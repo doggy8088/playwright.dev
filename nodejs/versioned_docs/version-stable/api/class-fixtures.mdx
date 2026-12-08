@@ -5,6 +5,7 @@ title: "Fixtures"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
+import ProgressiveImage from '@theme/ProgressiveImage';
 
 
 Playwright Test is based on the concept of the [test fixtures](../test-fixtures.mdx). Test fixtures are used to establish environment for each test, giving the test everything it needs and nothing else.
@@ -26,57 +27,9 @@ Playwright Test comes with builtin fixtures listed below, and you can add your o
 
 ---
 
-## Methods
+## 屬性 (Properties)
 
-### mount {/* #fixtures-mount */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.62</font><x-search>fixtures.mount</x-search>
-
-Mounts a component story and returns a [Locator] pointing to the root element the story was rendered into. Scope your queries from the returned locator: `component.getByRole('button')`, not `page.getByRole('button')`.
-
-A **story** is a small wrapper component that embeds the component under test in one specific scenario: hard-coded props, mock data, providers, recorded callbacks. Stories are rendered by a **gallery** page that you implement and serve at [testOptions.baseURL](/api/class-testoptions.mdx#test-options-base-url). The gallery exposes `window.mount(params)` and `window.unmount()` functions that render a story into its root element. Each call to [fixtures.mount()](/api/class-fixtures.mdx#fixtures-mount) navigates to [testOptions.baseURL](/api/class-testoptions.mdx#test-options-base-url) and calls `window.mount()` with the story id and props, so tests are fully isolated from each other.
-
-**Usage**
-
-```js
-test('click should expand', async ({ mount }) => {
-  const component = await mount('components/Expandable/Stateful');
-  await component.getByRole('button').click();
-  await expect(component.getByTestId('expanded')).toHaveValue('true');
-});
-```
-
-Pass the story type as a template argument to type-check the props:
-
-```js
-import type { WithTitle } from './Button.story';
-
-test('renders the title', async ({ mount }) => {
-  const component = await mount<typeof WithTitle>('Button/WithTitle', { title: 'Hello' });
-  await expect(component).toContainText('Hello');
-});
-```
-
-The returned locator is augmented with two methods:
-* `update(props)` - re-renders the same story with new props without remounting, preserving component state;
-* `unmount()` - unmounts the story.
-
-**Arguments**
-- `storyId` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="fixtures-mount-option-story-id"/><a href="#fixtures-mount-option-story-id" class="list-anchor">#</a>
-  
-  Identifier of the story to mount, as resolved by the gallery page. Conventionally, the story file path plus the exported story name, for example `'components/Button/Primary'`.
-- `props` [Object] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="fixtures-mount-option-props"/><a href="#fixtures-mount-option-props" class="list-anchor">#</a>
-  
-  Optional plain, serializable props passed to the story.
-
-**Returns**
-- [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="fixtures-mount-return"/><a href="#fixtures-mount-return" class="list-anchor">#</a>
-
----
-
-## Properties
-
-### browser {/* #fixtures-browser */}
+### browser {#fixtures-browser}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>fixtures.browser</x-search>
 
@@ -84,7 +37,7 @@ The returned locator is augmented with two methods:
 
 Learn how to [configure browser](../test-configuration.mdx) and see [available options][TestOptions].
 
-**Usage**
+**使用方式**
 
 ```js
 test.beforeAll(async ({ browser }) => {
@@ -93,18 +46,18 @@ test.beforeAll(async ({ browser }) => {
 });
 ```
 
-**Type**
+**型別 (Type)**
 - [Browser]
 
 ---
 
-### browserName {/* #fixtures-browser-name */}
+### browserName {#fixtures-browser-name}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>fixtures.browserName</x-search>
 
 Name of the browser that runs tests. Defaults to `'chromium'`. Useful to [annotate tests](../test-annotations.mdx) based on the browser.
 
-**Usage**
+**使用方式**
 
 ```js
 test('skip this test in Firefox', async ({ page, browserName }) => {
@@ -113,12 +66,12 @@ test('skip this test in Firefox', async ({ page, browserName }) => {
 });
 ```
 
-**Type**
+**型別 (Type)**
 - "chromium" | "firefox" | "webkit"
 
 ---
 
-### context {/* #fixtures-context */}
+### context {#fixtures-context}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>fixtures.context</x-search>
 
@@ -128,7 +81,7 @@ Learn how to [configure context](../test-configuration.mdx) and see [available o
 
 Default [fixtures.page](/api/class-fixtures.mdx#fixtures-page) belongs to this context.
 
-**Usage**
+**使用方式**
 
 ```js
 test('example test', async ({ page, context }) => {
@@ -137,12 +90,12 @@ test('example test', async ({ page, context }) => {
 });
 ```
 
-**Type**
+**型別 (Type)**
 - [BrowserContext]
 
 ---
 
-### page {/* #fixtures-page */}
+### page {#fixtures-page}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>fixtures.page</x-search>
 
@@ -150,7 +103,7 @@ Isolated [Page] instance, created for each test. Pages are isolated between test
 
 This is the most common fixture used in a test.
 
-**Usage**
+**使用方式**
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -164,18 +117,18 @@ test('basic test', async ({ page }) => {
 });
 ```
 
-**Type**
+**型別 (Type)**
 - [Page]
 
 ---
 
-### request {/* #fixtures-request */}
+### request {#fixtures-request}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>fixtures.request</x-search>
 
 Isolated [APIRequestContext] instance for each test.
 
-**Usage**
+**使用方式**
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -191,10 +144,16 @@ test('basic test', async ({ request }) => {
 });
 ```
 
-**Type**
+**型別 (Type)**
 - [APIRequestContext]
 
 
+[Accessibility]: /api/class-accessibility.mdx "Accessibility"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -207,11 +166,10 @@ test('basic test', async ({ request }) => {
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
-[Credentials]: /api/class-credentials.mdx "Credentials"
-[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
-[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -230,7 +188,6 @@ test('basic test', async ({ request }) => {
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
-[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -238,18 +195,9 @@ test('basic test', async ({ request }) => {
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
-[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
-[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -267,7 +215,6 @@ test('basic test', async ({ request }) => {
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
-[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -280,7 +227,6 @@ test('basic test', async ({ request }) => {
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
-[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -302,7 +248,6 @@ test('basic test', async ({ request }) => {
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
-[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

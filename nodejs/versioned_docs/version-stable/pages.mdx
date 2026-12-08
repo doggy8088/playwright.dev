@@ -1,14 +1,15 @@
 ---
 id: pages
-title: "Pages"
+title: "頁面"
 ---
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
+import ProgressiveImage from '@theme/ProgressiveImage';
 
-## Pages
+## 頁面
 
-Each [BrowserContext] can have multiple pages. A [Page] refers to a single tab or a popup window within a browser context. It should be used to navigate to URLs and interact with the page content.
+每個 [BrowserContext] 可以有多個頁面。 [Page] 指的是瀏覽器情境中的單個分頁或彈出視窗。它應該用於導航到 URL 並與頁面內容進行互動。
 
 ```js
 // Create a page.
@@ -25,11 +26,11 @@ await page.locator('#submit').click();
 console.log(page.url());
 ```
 
-## Multiple pages
+## 多個頁面
 
-Each browser context can host multiple pages (tabs).
-* Each page behaves like a focused, active page. Bringing the page to front is not required.
-* Pages inside a context respect context-level emulation, like viewport sizes, custom network routes or browser locale.
+每個瀏覽器情境可以承載多個頁面（分頁）。
+* 每個頁面都像一個專注的、活躍的頁面。不需要將頁面帶到前面。
+* 情境內的頁面遵循情境級別的模擬，例如檢視區大小、自訂網路路由或瀏覽器語言環境。
 
 ```js
 // Create two pages
@@ -40,9 +41,9 @@ const pageTwo = await context.newPage();
 const allPages = context.pages();
 ```
 
-## Handling new pages
+## 處理新頁面
 
-The `page` event on browser contexts can be used to get new pages that are created in the context. This can be used to handle new pages opened by `target="_blank"` links.
+瀏覽器情境上的 `page` 事件可以用來獲取在該情境中建立的新頁面。這可以用來處理由 `target="_blank"` 連結打開的新頁面。
 
 ```js
 // Start waiting for new page before clicking. Note no await.
@@ -54,7 +55,7 @@ await newPage.getByRole('button').click();
 console.log(await newPage.title());
 ```
 
-If the action that triggers the new page is unknown, the following pattern can be used.
+如果觸發新頁面的動作未知，可以使用以下模式。
 
 ```js
 // Get all new pages (including popups) in the context
@@ -64,11 +65,11 @@ context.on('page', async page => {
 });
 ```
 
-## Handling popups
+## 處理彈出視窗
 
-If the page opens a pop-up (e.g. pages opened by `target="_blank"` links), you can get a reference to it by listening to the `popup` event on the page.
+如果頁面打開一個彈出視窗（例如由 `target="_blank"` 連結打開的頁面），您可以透過監聽頁面上的 `popup` 事件來獲取對它的參考。
 
-This event is emitted in addition to the `browserContext.on('page')` event, but only for popups relevant to this page.
+此事件除了 `browserContext.on('page')` 事件之外也會發出，但僅針對與此頁面相關的彈出視窗。
 
 ```js
 // Start waiting for popup before clicking. Note no await.
@@ -80,7 +81,7 @@ await popup.getByRole('button').click();
 console.log(await popup.title());
 ```
 
-If the action that triggers the popup is unknown, the following pattern can be used.
+如果觸發彈出視窗的動作未知，可以使用以下模式。
 
 ```js
 // Get all popups when they open
@@ -91,6 +92,12 @@ page.on('popup', async popup => {
 ```
 
 
+[Accessibility]: /api/class-accessibility.mdx "Accessibility"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -103,11 +110,10 @@ page.on('popup', async popup => {
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
-[Credentials]: /api/class-credentials.mdx "Credentials"
-[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
-[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -126,7 +132,6 @@ page.on('popup', async popup => {
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
-[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -134,18 +139,9 @@ page.on('popup', async popup => {
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
-[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
-[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -163,7 +159,6 @@ page.on('popup', async popup => {
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
-[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -176,7 +171,6 @@ page.on('popup', async popup => {
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
-[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -198,7 +192,6 @@ page.on('popup', async popup => {
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
-[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

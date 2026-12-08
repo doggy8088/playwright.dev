@@ -1,26 +1,27 @@
 ---
 id: videos
-title: "Videos"
+title: "影片"
 ---
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
+import ProgressiveImage from '@theme/ProgressiveImage';
 
-## Introduction
+## 簡介
 
-With Playwright you can record videos for your tests.
+使用 Playwright 您可以為測試錄製影片。
 
-## Record video
+## 錄製影片
 
-Playwright Test can record videos for your tests, controlled by the `video` option in your Playwright config. By default videos are off.
-- `'off'` - Do not record video.
-- `'on'` - Record video for each test.
-- `'retain-on-failure'` - Record video for each test, but remove all videos from successful test runs.
-- `'on-first-retry'` - Record video only when retrying a test for the first time.
+Playwright Test 可以為您的測試錄製影片，由 Playwright 組態設定中的 `video` 選項控制。預設情況下影片錄製功能是關閉的。
+- `'off'` - 不錄製影片。
+- `'on'` - 為每個測試錄製影片。
+- `'retain-on-failure'` - 為每個測試錄製影片，但移除所有成功測試執行的影片。
+- `'on-first-retry'` - 僅在第一次重試測試時錄製影片。
 
-Video files will appear in the test output directory, typically `test-results`. See [testOptions.video](/api/class-testoptions.mdx#test-options-video) for advanced video configuration.
+影片檔案將出現在測試輸出目錄中，通常是 `test-results`。請參閱 [testOptions.video](/api/class-testoptions.mdx#test-options-video) 進行進階影片組態設定。
 
-Videos are saved upon [browser context](./browser-contexts.mdx) closure at the end of a test. If you create a browser context manually, make sure to await [browserContext.close()](/api/class-browsercontext.mdx#browser-context-close).
+影片會在測試結束時於[瀏覽器情境](./browser-contexts.mdx)關閉時儲存。如果您手動建立瀏覽器情境，請確保等待 [browserContext.close()](/api/class-browsercontext.mdx#browser-context-close)。
 
 <Tabs
   groupId="js-flavor"
@@ -53,11 +54,17 @@ await context.close();
 </TabItem>
 </Tabs>
 
-You can also specify video size and annotation. The video size defaults to the viewport size scaled down to fit 800x800. The video of the viewport is placed in the top-left corner of the output video, scaled down to fit if necessary. You may need to set the viewport size to match your desired video size.
+您也可以指定影片大小。影片大小預設為檢視區大小縮放以符合 800x800。檢視區的影片會放置在輸出影片的左上角，必要時會縮放以符合大小。您可能需要設定檢視區大小以符合您所需的影片大小。
 
-When `show: { actions }` is specified, each action will be visually highlighted in the video with the element outline and action title subtitle. The optional `duration` property controls how long each annotation is displayed (defaults to `500`ms).
-
-When `show: { test }` is specified, video will be annotated with the current test information with configurable `level`.
+<Tabs
+  groupId="js-flavor"
+  defaultValue="test"
+  values={[
+    {label: 'Test', value: 'test'},
+    {label: 'Library', value: 'library'}
+  ]
+}>
+<TabItem value="test">
 
 ```js title="playwright.config.ts"
 import { defineConfig } from '@playwright/test';
@@ -65,35 +72,44 @@ export default defineConfig({
   use: {
     video: {
       mode: 'on-first-retry',
-      size: { width: 640, height: 480 },
-      show: {
-        actions: {
-          duration: 500,
-          position: 'top-right',
-          fontSize: 14,
-        },
-        test: {
-          level: 'step',
-          position: 'top-left',
-          fontSize: 12,
-        }
-      },
-    },
+      size: { width: 640, height: 480 }
+    }
   },
 });
 ```
 
-For multi-page scenarios, you can access the video file associated with the page via the [page.video()](/api/class-page.mdx#page-video).
+</TabItem>
+<TabItem value="library">
+
+```js
+const context = await browser.newContext({
+  recordVideo: {
+    dir: 'videos/',
+    size: { width: 640, height: 480 },
+  }
+});
+```
+
+</TabItem>
+</Tabs>
+
+對於多頁面情境，您可以透過 [page.video()](/api/class-page.mdx#page-video) 存取與頁面相關聯的影片檔案。
 
 ```js
 const path = await page.video().path();
 ```
 
 :::note
-Note that the video is only available after the page or browser context is closed.
+請注意，影片僅在頁面或瀏覽器情境關閉後才可使用。
 :::
 
 
+[Accessibility]: /api/class-accessibility.mdx "Accessibility"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -106,11 +122,10 @@ Note that the video is only available after the page or browser context is close
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
-[Credentials]: /api/class-credentials.mdx "Credentials"
-[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
-[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -129,7 +144,6 @@ Note that the video is only available after the page or browser context is close
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
-[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -137,18 +151,9 @@ Note that the video is only available after the page or browser context is close
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
-[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
-[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -166,7 +171,6 @@ Note that the video is only available after the page or browser context is close
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
-[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -179,7 +183,6 @@ Note that the video is only available after the page or browser context is close
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
-[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -201,7 +204,6 @@ Note that the video is only available after the page or browser context is close
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
-[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

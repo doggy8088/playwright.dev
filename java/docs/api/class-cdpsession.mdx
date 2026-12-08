@@ -5,6 +5,7 @@ title: "CDPSession"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
+import ProgressiveImage from '@theme/ProgressiveImage';
 
 
 The `CDPSession` instances are used to talk raw Chrome Devtools Protocol:
@@ -33,136 +34,90 @@ client.send("Animation.setPlaybackRate", params);
 
 ---
 
-## Methods
+## 方法 (Methods)
 
-### detach {/* #cdp-session-detach */}
+### detach {#cdp-session-detach}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>cdpSession.detach</x-search>
 
 Detaches the CDPSession from the target. Once detached, the CDPSession object won't emit any events and can't be used to send messages.
 
-**Usage**
+**使用方式**
 
 ```java
 CDPSession.detach();
 ```
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="cdp-session-detach-return"/><a href="#cdp-session-detach-return" class="list-anchor">#</a>
 
 ---
 
-### off {/* #cdp-session-off */}
+### off {#cdp-session-off}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.37</font><x-search>cdpSession.off</x-search>
 
 Unregister an event handler for events with the specified event name. The given handler will not be called anymore for events with the given name.
 
-**Usage**
+**使用方式**
 
 ```java
 CDPSession.off(eventName, handler);
 ```
 
-**Arguments**
+**參數**
 - `eventName` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="cdp-session-off-option-event-name"/><a href="#cdp-session-off-option-event-name" class="list-anchor">#</a>
   
   CDP event name.
-- `handler` [Consumer]&lt;JsonObject&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="cdp-session-off-option-handler"/><a href="#cdp-session-off-option-handler" class="list-anchor">#</a>
+- `handler` [Consumer]&lt;[JsonObject]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="cdp-session-off-option-handler"/><a href="#cdp-session-off-option-handler" class="list-anchor">#</a>
   
   Event handler.
 
 ---
 
-### on {/* #cdp-session-on */}
+### on {#cdp-session-on}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.37</font><x-search>cdpSession.on</x-search>
 
 Register an event handler for events with the specified event name. The given handler will be called for every event with the given name.
 
-**Usage**
+**使用方式**
 
 ```java
 CDPSession.on(eventName, handler);
 ```
 
-**Arguments**
+**參數**
 - `eventName` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="cdp-session-on-option-event-name"/><a href="#cdp-session-on-option-event-name" class="list-anchor">#</a>
   
   CDP event name.
-- `handler` [Consumer]&lt;JsonObject&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="cdp-session-on-option-handler"/><a href="#cdp-session-on-option-handler" class="list-anchor">#</a>
+- `handler` [Consumer]&lt;[JsonObject]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="cdp-session-on-option-handler"/><a href="#cdp-session-on-option-handler" class="list-anchor">#</a>
   
   Event handler.
 
 ---
 
-### send {/* #cdp-session-send */}
+### send {#cdp-session-send}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>cdpSession.send</x-search>
 
-**Usage**
+**使用方式**
 
 ```java
 CDPSession.send(method);
-CDPSession.send(method, args, options);
+CDPSession.send(method, args);
 ```
 
-**Arguments**
+**參數**
 - `method` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="cdp-session-send-option-method"/><a href="#cdp-session-send-option-method" class="list-anchor">#</a>
   
   Protocol method name.
 - `args` [JsonObject] *(optional)* <font size="2">Added in: v1.37</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="cdp-session-send-option-params"/><a href="#cdp-session-send-option-params" class="list-anchor">#</a>
   
   Optional method parameters.
-- `options` `CdpSession.SendOptions` *(optional)*
-  - `setTimeout` [double] *(optional)* <font size="2">Added in: v1.65</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="cdp-session-send-option-timeout"/><a href="#cdp-session-send-option-timeout" class="list-anchor">#</a>
-    
-    Maximum time in milliseconds to wait for the response. Defaults to `0` - no timeout.
 
-**Returns**
+**傳回值**
 - [JsonObject]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="cdp-session-send-return"/><a href="#cdp-session-send-return" class="list-anchor">#</a>
-
----
-
-## Events
-
-### onClose(handler) {/* #cdp-session-event-close */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.59</font><x-search>cdpSession.onClose(handler)</x-search>
-
-Emitted when the session is closed, either because the target was closed or `session.detach()` was called.
-
-**Usage**
-
-```java
-CDPSession.onClose(handler)
-```
-
-**Event data**
-- [CDPSession]
-
----
-
-### onEvent(handler) {/* #cdp-session-event-event */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.66</font><x-search>cdpSession.onEvent(handler)</x-search>
-
-Emitted for every CDP event received from the session. Allows subscribing to all CDP events at once without knowing their names ahead of time.
-
-**Usage**
-
-```java
-session.onEvent(event -> System.out.println("CDP event: " + event.method + " " + event.params));
-```
-
-**Event data**
-- Event
-  - `method` [String]
-    
-    CDP event name.
-  - `params` [JsonObject] *(optional)*
-    
-    CDP event parameters.
 
 
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
@@ -175,8 +130,6 @@ session.onEvent(event -> System.out.println("CDP event: " + event.method + " " +
 [CDPSession]: /api/class-cdpsession.mdx "CDPSession"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
-[Credentials]: /api/class-credentials.mdx "Credentials"
-[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -198,18 +151,15 @@ session.onEvent(event -> System.out.println("CDP event: " + event.method + " " +
 [RequestOptions]: /api/class-requestoptions.mdx "RequestOptions"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
-[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
-[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
-[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -222,7 +172,6 @@ session.onEvent(event -> System.out.println("CDP event: " + event.method + " " +
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
-[BiConsumer]: https://docs.oracle.com/javase/8/docs/api/java/util/function/BiConsumer.html "BiConsumer"
 [boolean]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "boolean"
 [byte&#91;&#93;]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "byte[]"
 [Consumer]: https://docs.oracle.com/javase/8/docs/api/java/util/function/Consumer.html "Consumer"
@@ -230,7 +179,6 @@ session.onEvent(event -> System.out.println("CDP event: " + event.method + " " +
 [double]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "double"
 [InputStream]: https://docs.oracle.com/javase/8/docs/api/java/io/InputStream.html "InputStream"
 [int]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "int"
-[Integer]: https://docs.oracle.com/javase/8/docs/api/java/lang/Integer.html "Integer"
 [long]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "long"
 [JsonObject]: https://www.javadoc.io/doc/com.google.code.gson/gson/latest/com.google.gson/com/google/gson/JsonObject.html "JsonObject"
 [List]: https://docs.oracle.com/javase/8/docs/api/java/util/List.html "List"

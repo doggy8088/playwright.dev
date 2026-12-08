@@ -5,6 +5,7 @@ title: "Playwright Test"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
+import ProgressiveImage from '@theme/ProgressiveImage';
 
 
 Playwright Test provides a `test` function to declare tests and `expect` function to write assertions.
@@ -22,9 +23,9 @@ test('basic test', async ({ page }) => {
 
 ---
 
-## Methods
+## 方法 (Methods)
 
-### test {/* #test-call */}
+### test {#test-call}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test</x-search>
 
@@ -32,7 +33,7 @@ Declares a test.
 * `test(title, body)`
 * `test(title, details, body)`
 
-**Usage**
+**使用方式**
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -95,26 +96,7 @@ You can also add annotations during runtime by manipulating [testInfo.annotation
 
 Learn more about [test annotations](../test-annotations.mdx).
 
-**Locks**
-
-You can declare named locks to prevent specific tests from running at the same time, while all other tests continue to run in parallel. Tests that share a lock name never run concurrently, even when they are declared in different files or belong to different [projects](../test-projects.mdx). This is useful when a few tests access a shared resource that does not support concurrent access.
-
-```js
-import { test, expect } from '@playwright/test';
-
-test('update user settings', {
-  lock: 'user-settings',
-}, async ({ page }) => {
-  // This test never runs concurrently with other tests
-  // that declare the 'user-settings' lock.
-});
-```
-
-The built-in `-exclusive-` lock runs the test only when no other tests are running.
-
-Learn more about [test locks](../test-parallel.mdx#test-locks).
-
-**Arguments**
+**參數**
 - `title` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-call-option-title"/><a href="#test-call-option-title" class="list-anchor">#</a>
   
   Test title.
@@ -131,9 +113,6 @@ Learn more about [test locks](../test-parallel.mdx#test-locks).
       Optional annotation description, for example an issue url.
     
     
-  - `lock` [string] | [Array]&lt;[string]&gt; *(optional)*
-    
-    
   Additional test details.
 - `body` [function]\([Fixtures], [TestInfo]\)<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-call-option-body"/><a href="#test-call-option-body" class="list-anchor">#</a>
   
@@ -141,34 +120,7 @@ Learn more about [test locks](../test-parallel.mdx#test-locks).
 
 ---
 
-### test.abort {/* #test-abort */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.60</font><x-search>test.test.abort</x-search>
-
-Aborts the currently running test by throwing an error. The test is immediately marked as failed and execution stops. This is useful from inside a fixture or a route handler when you have detected an unrecoverable misuse and want to fail the test right away.
-
-**Usage**
-
-```js
-import { test, expect } from '@playwright/test';
-
-test('does not publish to shared page', async ({ page }) => {
-  await page.route('**/publish', route => {
-    test.abort('Tests must not publish to the shared page. Use the `clone` option.');
-    return route.abort();
-  });
-  // ...
-});
-```
-
-**Arguments**
-- `message` [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-abort-option-message"/><a href="#test-abort-option-message" class="list-anchor">#</a>
-  
-  Optional message describing the reason for the abort. It will be included in the failure error.
-
----
-
-### test.afterAll {/* #test-after-all */}
+### test.afterAll {#test-after-all}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.afterAll</x-search>
 
@@ -176,7 +128,7 @@ Declares an `afterAll` hook that is executed once per worker after all tests.
 
 When called in the scope of a test file, runs after all tests in the file. When called inside a [test.describe()](/api/class-test.mdx#test-describe) group, runs after all tests in the group.
 
-**Usage**
+**使用方式**
 
 ```js
 test.afterAll(async () => {
@@ -194,7 +146,7 @@ test.afterAll('Teardown', async () => {
 });
 ```
 
-**Arguments**
+**參數**
 - `title` [string] *(optional)* <font size="2">Added in: v1.38</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-after-all-option-title"/><a href="#test-after-all-option-title" class="list-anchor">#</a>
   
   Hook title.
@@ -214,7 +166,7 @@ Playwright will continue running all applicable hooks even if some of them have 
 
 ---
 
-### test.afterEach {/* #test-after-each */}
+### test.afterEach {#test-after-each}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.afterEach</x-search>
 
@@ -226,7 +178,7 @@ You can access all the same [Fixtures] as the test body itself, and also the [Te
 * `test.afterEach(hookFunction)`
 * `test.afterEach(title, hookFunction)`
 
-**Usage**
+**使用方式**
 
 ```js title="example.spec.ts"
 import { test, expect } from '@playwright/test';
@@ -252,7 +204,7 @@ test.afterEach('Status check', async ({ page }) => {
 });
 ```
 
-**Arguments**
+**參數**
 - `title` [string] *(optional)* <font size="2">Added in: v1.38</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-after-each-option-title"/><a href="#test-after-each-option-title" class="list-anchor">#</a>
   
   Hook title.
@@ -268,7 +220,7 @@ Playwright will continue running all applicable hooks even if some of them have 
 
 ---
 
-### test.beforeAll {/* #test-before-all */}
+### test.beforeAll {#test-before-all}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.beforeAll</x-search>
 
@@ -280,7 +232,7 @@ You can use [test.afterAll()](/api/class-test.mdx#test-after-all) to teardown an
 * `test.beforeAll(hookFunction)`
 * `test.beforeAll(title, hookFunction)`
 
-**Usage**
+**使用方式**
 
 ```js title="example.spec.ts"
 import { test, expect } from '@playwright/test';
@@ -306,7 +258,7 @@ test.beforeAll('Setup', async () => {
 });
 ```
 
-**Arguments**
+**參數**
 - `title` [string] *(optional)* <font size="2">Added in: v1.38</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-before-all-option-title"/><a href="#test-before-all-option-title" class="list-anchor">#</a>
   
   Hook title.
@@ -324,7 +276,7 @@ Playwright will continue running all applicable hooks even if some of them have 
 
 ---
 
-### test.beforeEach {/* #test-before-each */}
+### test.beforeEach {#test-before-each}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.beforeEach</x-search>
 
@@ -338,7 +290,7 @@ You can use [test.afterEach()](/api/class-test.mdx#test-after-each) to teardown 
 * `test.beforeEach(hookFunction)`
 * `test.beforeEach(title, hookFunction)`
 
-**Usage**
+**使用方式**
 
 ```js title="example.spec.ts"
 import { test, expect } from '@playwright/test';
@@ -362,7 +314,7 @@ test.beforeEach('Open start URL', async ({ page }) => {
 });
 ```
 
-**Arguments**
+**參數**
 - `title` [string] *(optional)* <font size="2">Added in: v1.38</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-before-each-option-title"/><a href="#test-before-each-option-title" class="list-anchor">#</a>
   
   Hook title.
@@ -378,7 +330,7 @@ Playwright will continue running all applicable hooks even if some of them have 
 
 ---
 
-### test.describe {/* #test-describe */}
+### test.describe {#test-describe}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.describe</x-search>
 
@@ -387,7 +339,7 @@ Declares a group of tests.
 * `test.describe(callback)`
 * `test.describe(title, details, callback)`
 
-**Usage**
+**使用方式**
 
 You can declare a group of tests with a title. The title will be visible in the test report as a part of each test's title.
 
@@ -468,27 +420,7 @@ test.describe('two annotated tests', {
 
 Learn more about [test annotations](../test-annotations.mdx).
 
-**Locks**
-
-You can declare named locks for all tests in a group by providing additional details. Tests that share a lock name never run concurrently. Learn more about [test locks](../test-parallel.mdx#test-locks).
-
-```js
-import { test, expect } from '@playwright/test';
-
-test.describe('two tests with a lock', {
-  lock: 'user-settings',
-}, () => {
-  test('one', async ({ page }) => {
-    // ...
-  });
-
-  test('two', async ({ page }) => {
-    // ...
-  });
-});
-```
-
-**Arguments**
+**參數**
 - `title` [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-option-title"/><a href="#test-describe-option-title" class="list-anchor">#</a>
   
   Group title.
@@ -504,9 +436,6 @@ test.describe('two tests with a lock', {
       
       
     
-  - `lock` [string] | [Array]&lt;[string]&gt; *(optional)*
-    
-    
   Additional details for all tests in the group.
 - `callback` [function]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-option-callback"/><a href="#test-describe-option-callback" class="list-anchor">#</a>
   
@@ -514,7 +443,7 @@ test.describe('two tests with a lock', {
 
 ---
 
-### test.describe.configure {/* #test-describe-configure */}
+### test.describe.configure {#test-describe-configure}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.describe.configure</x-search>
 
@@ -522,7 +451,7 @@ Configures the enclosing scope. Can be executed either on the top level or insid
 
 Learn more about the execution modes [here](../test-parallel.mdx).
 
-**Usage**
+**使用方式**
 * Running tests in parallel.
   
   ```js
@@ -566,14 +495,6 @@ Learn more about the execution modes [here](../test-parallel.mdx).
   test('runs second', async ({ page }) => {});
   ```
   
-* Declaring locks for all tests in a scope.
-  
-  ```js
-  test.describe.configure({ lock: 'user-settings' });
-  test('update user settings', async ({ page }) => {});
-  test('reset user settings', async ({ page }) => {});
-  ```
-  
 * Run multiple describes in parallel, but tests inside each describe in order.
   
   ```js
@@ -592,11 +513,8 @@ Learn more about the execution modes [here](../test-parallel.mdx).
   });
   ```
   
-**Arguments**
+**參數**
 - `options` [Object] *(optional)*
-  - `lock` [string] | [Array]&lt;[string]&gt; *(optional)* <font size="2">Added in: v1.64</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-configure-option-lock"/><a href="#test-describe-configure-option-lock" class="list-anchor">#</a>
-    
-    Additional named locks for all tests in the enclosing scope, including nested groups.  Locks are added to those declared in [test.describe()](/api/class-test.mdx#test-describe) details and previous calls to [test.describe.configure()](/api/class-test.mdx#test-describe-configure).
   - `mode` "default" | "parallel" | "serial" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-configure-option-mode"/><a href="#test-describe-configure-option-mode" class="list-anchor">#</a>
     
     Execution mode. Learn more about the execution modes [here](../test-parallel.mdx).
@@ -609,7 +527,7 @@ Learn more about the execution modes [here](../test-parallel.mdx).
 
 ---
 
-### test.describe.fixme {/* #test-describe-fixme */}
+### test.describe.fixme {#test-describe-fixme}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.25</font><x-search>test.test.describe.fixme</x-search>
 
@@ -618,7 +536,7 @@ Declares a test group similarly to [test.describe()](/api/class-test.mdx#test-de
 * `test.describe.fixme(callback)`
 * `test.describe.fixme(title, details, callback)`
 
-**Usage**
+**使用方式**
 
 ```js
 test.describe.fixme('broken tests that should be fixed', () => {
@@ -636,7 +554,7 @@ test.describe.fixme(() => {
 });
 ```
 
-**Arguments**
+**參數**
 - `title` [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-fixme-option-title"/><a href="#test-describe-fixme-option-title" class="list-anchor">#</a>
   
   Group title.
@@ -659,7 +577,7 @@ test.describe.fixme(() => {
 
 ---
 
-### test.describe.only {/* #test-describe-only */}
+### test.describe.only {#test-describe-only}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.describe.only</x-search>
 
@@ -668,7 +586,7 @@ Declares a focused group of tests. If there are some focused tests or suites, al
 * `test.describe.only(callback)`
 * `test.describe.only(title, details, callback)`
 
-**Usage**
+**使用方式**
 
 ```js
 test.describe.only('focused group', () => {
@@ -689,7 +607,7 @@ test.describe.only(() => {
 });
 ```
 
-**Arguments**
+**參數**
 - `title` [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-only-option-title"/><a href="#test-describe-only-option-title" class="list-anchor">#</a>
   
   Group title.
@@ -712,7 +630,7 @@ test.describe.only(() => {
 
 ---
 
-### test.describe.skip {/* #test-describe-skip */}
+### test.describe.skip {#test-describe-skip}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.describe.skip</x-search>
 
@@ -721,7 +639,7 @@ Declares a skipped test group, similarly to [test.describe()](/api/class-test.md
 * `test.describe.skip(title)`
 * `test.describe.skip(title, details, callback)`
 
-**Usage**
+**使用方式**
 
 ```js
 test.describe.skip('skipped group', () => {
@@ -739,7 +657,7 @@ test.describe.skip(() => {
 });
 ```
 
-**Arguments**
+**參數**
 - `title` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-skip-option-title"/><a href="#test-describe-skip-option-title" class="list-anchor">#</a>
   
   Group title.
@@ -762,13 +680,13 @@ test.describe.skip(() => {
 
 ---
 
-### test.extend {/* #test-extend */}
+### test.extend {#test-extend}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.extend</x-search>
 
 Extends the `test` object by defining fixtures and/or options that can be used in the tests.
 
-**Usage**
+**使用方式**
 
 First define a fixture and/or an option.
 
@@ -900,17 +818,17 @@ module.exports = defineConfig({
 
 Learn more about [fixtures](../test-fixtures.mdx) and [parametrizing tests](../test-parameterize.mdx).
 
-**Arguments**
+**參數**
 - `fixtures` [Object]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-extend-option-fixtures"/><a href="#test-extend-option-fixtures" class="list-anchor">#</a>
   
   An object containing fixtures and/or options. Learn more about [fixtures format](../test-fixtures.mdx).
 
-**Returns**
+**傳回值**
 - [Test]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-extend-return"/><a href="#test-extend-return" class="list-anchor">#</a>
 
 ---
 
-### test.fail {/* #test-fail */}
+### test.fail {#test-fail}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.fail</x-search>
 
@@ -924,9 +842,8 @@ To annotate test as "failing" at runtime:
 * `test.fail(condition, description)`
 * `test.fail(callback, description)`
 * `test.fail()`
-* `test.fail(description)`
 
-**Usage**
+**使用方式**
 
 You can declare a test as failing, so that Playwright ensures it actually fails.
 
@@ -964,7 +881,7 @@ test('fail in WebKit 2', async ({ page }) => {
 });
 ```
 
-You can also call `test.fail()` without a condition inside the test body to always mark the test as failed, optionally with a `description`. We recommend declaring a failing test with `test.fail(title, body)` instead.
+You can also call `test.fail()` without arguments inside the test body to always mark the test as failed. We recommend declaring a failing test with `test.fail(title, body)` instead.
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -975,7 +892,7 @@ test('less readable', async ({ page }) => {
 });
 ```
 
-**Arguments**
+**參數**
 - `title` [string] *(optional)* <font size="2">Added in: v1.42</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-fail-option-title"/><a href="#test-fail-option-title" class="list-anchor">#</a>
   
   Test title.
@@ -1007,7 +924,7 @@ test('less readable', async ({ page }) => {
 
 ---
 
-### test.fail.only {/* #test-fail-only */}
+### test.fail.only {#test-fail-only}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.49</font><x-search>test.test.fail.only</x-search>
 
@@ -1017,7 +934,7 @@ To declare a focused "failing" test:
 * `test.fail.only(title, body)`
 * `test.fail.only(title, details, body)`
 
-**Usage**
+**使用方式**
 
 You can declare a focused failing test, so that Playwright runs only this test and ensures it actually fails.
 
@@ -1032,7 +949,7 @@ test('not in the focused group', async ({ page }) => {
 });
 ```
 
-**Arguments**
+**參數**
 - `title` [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-fail-only-option-title"/><a href="#test-fail-only-option-title" class="list-anchor">#</a>
   
   Test title.
@@ -1055,7 +972,7 @@ test('not in the focused group', async ({ page }) => {
 
 ---
 
-### test.fixme {/* #test-fixme */}
+### test.fixme {#test-fixme}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.fixme</x-search>
 
@@ -1069,9 +986,8 @@ To annotate test as "fixme" at runtime:
 * `test.fixme(condition, description)`
 * `test.fixme(callback, description)`
 * `test.fixme()`
-* `test.fixme(description)`
 
-**Usage**
+**使用方式**
 
 You can declare a test as to be fixed, and Playwright will not run it.
 
@@ -1109,7 +1025,7 @@ test('to be fixed in Safari 2', async ({ page }) => {
 });
 ```
 
-You can also call `test.fixme()` without a condition inside the test body to always mark the test as "fixme", optionally with a `description`. We recommend using `test.fixme(title, body)` instead.
+You can also call `test.fixme()` without arguments inside the test body to always mark the test as failed. We recommend using `test.fixme(title, body)` instead.
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -1120,7 +1036,7 @@ test('less readable', async ({ page }) => {
 });
 ```
 
-**Arguments**
+**參數**
 - `title` [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-fixme-option-title"/><a href="#test-fixme-option-title" class="list-anchor">#</a>
   
   Test title.
@@ -1152,13 +1068,13 @@ test('less readable', async ({ page }) => {
 
 ---
 
-### test.info {/* #test-info */}
+### test.info {#test-info}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.info</x-search>
 
 Returns information about the currently running test. This method can only be called during the test execution, otherwise it throws.
 
-**Usage**
+**使用方式**
 
 ```js
 test('example test', async ({ page }) => {
@@ -1170,12 +1086,12 @@ test('example test', async ({ page }) => {
 });
 ```
 
-**Returns**
+**傳回值**
 - [TestInfo]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-info-return"/><a href="#test-info-return" class="list-anchor">#</a>
 
 ---
 
-### test.only {/* #test-only */}
+### test.only {#test-only}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.only</x-search>
 
@@ -1183,7 +1099,7 @@ Declares a focused test. If there are some focused tests or suites, all of them 
 * `test.only(title, body)`
 * `test.only(title, details, body)`
 
-**Usage**
+**使用方式**
 
 ```js
 test.only('focus this test', async ({ page }) => {
@@ -1191,7 +1107,7 @@ test.only('focus this test', async ({ page }) => {
 });
 ```
 
-**Arguments**
+**參數**
 - `title` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-only-option-title"/><a href="#test-only-option-title" class="list-anchor">#</a>
   
   Test title.
@@ -1214,7 +1130,7 @@ test.only('focus this test', async ({ page }) => {
 
 ---
 
-### test.setTimeout {/* #test-set-timeout */}
+### test.setTimeout {#test-set-timeout}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.setTimeout</x-search>
 
@@ -1222,7 +1138,7 @@ Changes the timeout for the test. Zero means no timeout. Learn more about [vario
 
 Timeout for the currently running test is available through [testInfo.timeout](/api/class-testinfo.mdx#test-info-timeout).
 
-**Usage**
+**使用方式**
 * Changing test timeout.
   
   ```js
@@ -1263,14 +1179,14 @@ Timeout for the currently running test is available through [testInfo.timeout](/
   });
   ```
   
-**Arguments**
+**參數**
 - `timeout` [number]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-set-timeout-option-timeout"/><a href="#test-set-timeout-option-timeout" class="list-anchor">#</a>
   
   Timeout in milliseconds.
 
 ---
 
-### test.skip {/* #test-skip */}
+### test.skip {#test-skip}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.skip</x-search>
 
@@ -1286,9 +1202,8 @@ To skip a test at runtime:
 * `test.skip(condition, description)`
 * `test.skip(callback, description)`
 * `test.skip()`
-* `test.skip(description)`
 
-**Usage**
+**使用方式**
 
 You can declare a skipped test, and Playwright will not run it.
 
@@ -1326,18 +1241,18 @@ test('Safari-only test 2', async ({ page }) => {
 });
 ```
 
-You can also call `test.skip()` without a condition inside the test body to always skip the test, optionally with a `description`. However, we recommend using `test.skip(title, body)` instead.
+You can also call `test.skip()` without arguments inside the test body to always skip the test. However, we recommend using `test.skip(title, body)` instead.
 
 ```js
 import { test, expect } from '@playwright/test';
 
 test('less readable', async ({ page }) => {
-  test.skip('Not implemented yet');
+  test.skip();
   // ...
 });
 ```
 
-**Arguments**
+**參數**
 - `title` [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-skip-option-title"/><a href="#test-skip-option-title" class="list-anchor">#</a>
   
   Test title.
@@ -1369,7 +1284,7 @@ test('less readable', async ({ page }) => {
 
 ---
 
-### test.slow {/* #test-slow */}
+### test.slow {#test-slow}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.slow</x-search>
 
@@ -1377,11 +1292,10 @@ Marks a test as "slow". Slow test will be given triple the default timeout.
 
 Note that [test.slow()](/api/class-test.mdx#test-slow) cannot be used in a `beforeAll` or `afterAll` hook. Use [test.setTimeout()](/api/class-test.mdx#test-set-timeout) instead.
 * `test.slow()`
-* `test.slow(description)`
 * `test.slow(condition, description)`
 * `test.slow(callback, description)`
 
-**Usage**
+**使用方式**
 
 You can mark a test as slow by calling `test.slow()` inside the test body.
 
@@ -1420,7 +1334,7 @@ test('fail in Safari 2', async ({ page }) => {
 });
 ```
 
-**Arguments**
+**參數**
 - `condition` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-slow-option-condition"/><a href="#test-slow-option-condition" class="list-anchor">#</a>
   
   Test is marked as "slow" when the condition is `true`.
@@ -1433,13 +1347,13 @@ test('fail in Safari 2', async ({ page }) => {
 
 ---
 
-### test.step {/* #test-step */}
+### test.step {#test-step}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.step</x-search>
 
 Declares a test step that is shown in the report.
 
-**Usage**
+**使用方式**
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -1459,7 +1373,7 @@ test('test', async ({ page }) => {
 });
 ```
 
-**Arguments**
+**參數**
 - `title` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-step-option-title"/><a href="#test-step-option-title" class="list-anchor">#</a>
   
   Step name.
@@ -1473,17 +1387,11 @@ test('test', async ({ page }) => {
   - `location` [Location] *(optional)* <font size="2">Added in: v1.48</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-step-option-location"/><a href="#test-step-option-location" class="list-anchor">#</a>
     
     Specifies a custom location for the step to be shown in test reports and trace viewer. By default, location of the [test.step()](/api/class-test.mdx#test-step) call is shown.
-  - `params` [Object]&lt;[string], [Object]&gt; *(optional)* <font size="2">Added in: v1.63</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-step-option-params"/><a href="#test-step-option-params" class="list-anchor">#</a>
-    
-    Arbitrary serializable parameters describing the step. They are reported to the reporters as `testStep.params` and are shown in the trace viewer.
-  - `subtitle` [string] *(optional)* <font size="2">Added in: v1.63</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-step-option-subtitle"/><a href="#test-step-option-subtitle" class="list-anchor">#</a>
-    
-    Step subtitle that complements the title, for example the target of the step. It is reported to the reporters as `testStep.subtitle` and is shown next to the title in test reports and the trace viewer.
   - `timeout` [number] *(optional)* <font size="2">Added in: v1.50</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-step-option-timeout"/><a href="#test-step-option-timeout" class="list-anchor">#</a>
     
     The maximum time, in milliseconds, allowed for the step to complete. If the step does not complete within the specified timeout, the [test.step()](/api/class-test.mdx#test-step) method will throw a [TimeoutError]. Defaults to `0` (no timeout).
 
-**Returns**
+**傳回值**
 - [Promise]&lt;[Object]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-step-return"/><a href="#test-step-return" class="list-anchor">#</a>
 
 **Details**
@@ -1512,7 +1420,7 @@ function step(target: Function, context: ClassMethodDecoratorContext) {
     const name = this.constructor.name + '.' + (context.name as string);
     return test.step(name, async () => {
       return await target.call(this, ...args);
-    }, { box: true });
+    });
   };
 }
 
@@ -1615,7 +1523,7 @@ test('example', async ({ page }) => {
 
 ---
 
-### test.step.skip {/* #test-step-skip */}
+### test.step.skip {#test-step-skip}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.50</font><x-search>test.test.step.skip</x-search>
 
@@ -1623,7 +1531,7 @@ Mark a test step as "skip" to temporarily disable its execution, useful for step
 
 We recommend [testStepInfo.skip()](/api/class-teststepinfo.mdx#test-step-info-skip-1) instead.
 
-**Usage**
+**使用方式**
 
 You can declare a skipped step, and Playwright will not run it.
 
@@ -1638,7 +1546,7 @@ test('my test', async ({ page }) => {
 });
 ```
 
-**Arguments**
+**參數**
 - `title` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-step-skip-option-title"/><a href="#test-step-skip-option-title" class="list-anchor">#</a>
   
   Step name.
@@ -1652,28 +1560,22 @@ test('my test', async ({ page }) => {
   - `location` [Location] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-step-skip-option-location"/><a href="#test-step-skip-option-location" class="list-anchor">#</a>
     
     Specifies a custom location for the step to be shown in test reports and trace viewer. By default, location of the [test.step()](/api/class-test.mdx#test-step) call is shown.
-  - `params` [Object]&lt;[string], [Object]&gt; *(optional)* <font size="2">Added in: v1.63</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-step-skip-option-params"/><a href="#test-step-skip-option-params" class="list-anchor">#</a>
-    
-    Arbitrary serializable parameters describing the step. They are reported to the reporters as `testStep.params` and are shown in the trace viewer.
-  - `subtitle` [string] *(optional)* <font size="2">Added in: v1.63</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-step-skip-option-subtitle"/><a href="#test-step-skip-option-subtitle" class="list-anchor">#</a>
-    
-    Step subtitle that complements the title, for example the target of the step. It is reported to the reporters as `testStep.subtitle` and is shown next to the title in test reports and the trace viewer.
   - `timeout` [number] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-step-skip-option-timeout"/><a href="#test-step-skip-option-timeout" class="list-anchor">#</a>
     
     Maximum time in milliseconds for the step to finish. Defaults to `0` (no timeout).
 
-**Returns**
+**傳回值**
 - [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-step-skip-return"/><a href="#test-step-skip-return" class="list-anchor">#</a>
 
 ---
 
-### test.use {/* #test-use */}
+### test.use {#test-use}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.use</x-search>
 
 Specifies options or fixtures to use in a single test file or a [test.describe()](/api/class-test.mdx#test-describe) group. Most useful to set an option, for example set `locale` to configure `context` fixture.
 
-**Usage**
+**使用方式**
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -1685,7 +1587,7 @@ test('test with locale', async ({ page }) => {
 });
 ```
 
-**Arguments**
+**參數**
 - `options` [TestOptions]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-use-option-fixtures"/><a href="#test-use-option-fixtures" class="list-anchor">#</a>
   
   An object with local options.
@@ -1714,15 +1616,15 @@ test('test with locale', async ({ page }) => {
 
 ---
 
-## Properties
+## 屬性 (Properties)
 
-### test.expect {/* #test-expect */}
+### test.expect {#test-expect}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.expect</x-search>
 
 `expect` function can be used to create test assertions. Read more about [test assertions](../test-assertions.mdx).
 
-**Usage**
+**使用方式**
 
 ```js
 test('example', async ({ page }) => {
@@ -1730,14 +1632,14 @@ test('example', async ({ page }) => {
 });
 ```
 
-**Type**
+**型別 (Type)**
 - [Object]
 
 ---
 
-## Deprecated
+## 已棄用 (Deprecated)
 
-### test.describe.parallel {/* #test-describe-parallel */}
+### test.describe.parallel {#test-describe-parallel}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.describe.parallel</x-search>
 
@@ -1753,7 +1655,7 @@ Declares a group of tests that could be run in parallel. By default, tests in a 
 * `test.describe.parallel(callback)`
 * `test.describe.parallel(title, details, callback)`
 
-**Usage**
+**使用方式**
 
 ```js
 test.describe.parallel('group', () => {
@@ -1772,7 +1674,7 @@ test.describe.parallel(() => {
 });
 ```
 
-**Arguments**
+**參數**
 - `title` [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-parallel-option-title"/><a href="#test-describe-parallel-option-title" class="list-anchor">#</a>
   
   Group title.
@@ -1795,7 +1697,7 @@ test.describe.parallel(() => {
 
 ---
 
-### test.describe.parallel.only {/* #test-describe-parallel-only */}
+### test.describe.parallel.only {#test-describe-parallel-only}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.describe.parallel.only</x-search>
 
@@ -1811,7 +1713,7 @@ Declares a focused group of tests that could be run in parallel. This is similar
 * `test.describe.parallel.only(callback)`
 * `test.describe.parallel.only(title, details, callback)`
 
-**Usage**
+**使用方式**
 
 ```js
 test.describe.parallel.only('group', () => {
@@ -1828,7 +1730,7 @@ test.describe.parallel.only(() => {
 });
 ```
 
-**Arguments**
+**參數**
 - `title` [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-parallel-only-option-title"/><a href="#test-describe-parallel-only-option-title" class="list-anchor">#</a>
   
   Group title.
@@ -1851,7 +1753,7 @@ test.describe.parallel.only(() => {
 
 ---
 
-### test.describe.serial {/* #test-describe-serial */}
+### test.describe.serial {#test-describe-serial}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.describe.serial</x-search>
 
@@ -1873,7 +1775,7 @@ Using serial is not recommended. It is usually better to make your tests isolate
 * `test.describe.serial(title)`
 * `test.describe.serial(title, details, callback)`
 
-**Usage**
+**使用方式**
 
 ```js
 test.describe.serial('group', () => {
@@ -1890,7 +1792,7 @@ test.describe.serial(() => {
 });
 ```
 
-**Arguments**
+**參數**
 - `title` [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-serial-option-title"/><a href="#test-describe-serial-option-title" class="list-anchor">#</a>
   
   Group title.
@@ -1913,7 +1815,7 @@ test.describe.serial(() => {
 
 ---
 
-### test.describe.serial.only {/* #test-describe-serial-only */}
+### test.describe.serial.only {#test-describe-serial-only}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.describe.serial.only</x-search>
 
@@ -1935,7 +1837,7 @@ Using serial is not recommended. It is usually better to make your tests isolate
 * `test.describe.serial.only(title)`
 * `test.describe.serial.only(title, details, callback)`
 
-**Usage**
+**使用方式**
 
 ```js
 test.describe.serial.only('group', () => {
@@ -1954,7 +1856,7 @@ test.describe.serial.only(() => {
 });
 ```
 
-**Arguments**
+**參數**
 - `title` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-serial-only-option-title"/><a href="#test-describe-serial-only-option-title" class="list-anchor">#</a>
   
   Group title.
@@ -1976,6 +1878,12 @@ test.describe.serial.only(() => {
   A callback that is run immediately when calling [test.describe.serial.only()](/api/class-test.mdx#test-describe-serial-only). Any tests added in this callback will belong to the group.
 
 
+[Accessibility]: /api/class-accessibility.mdx "Accessibility"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -1988,11 +1896,10 @@ test.describe.serial.only(() => {
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
-[Credentials]: /api/class-credentials.mdx "Credentials"
-[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
-[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -2011,7 +1918,6 @@ test.describe.serial.only(() => {
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
-[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -2019,18 +1925,9 @@ test.describe.serial.only(() => {
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
-[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
-[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -2048,7 +1945,6 @@ test.describe.serial.only(() => {
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
-[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -2061,7 +1957,6 @@ test.describe.serial.only(() => {
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
-[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -2083,7 +1978,6 @@ test.describe.serial.only(() => {
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
-[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

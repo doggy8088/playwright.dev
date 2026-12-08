@@ -2,7 +2,7 @@ module.exports = {
   docs: [
     {
       type: 'category',
-      label: 'Getting Started',
+      label: '開始使用',
       items: [
         { type: 'doc', id: 'intro' },
         { type: 'doc', id: 'writing-tests' },
@@ -18,7 +18,7 @@ module.exports = {
     { type: 'doc', id: 'release-notes' },
     {
       type: 'category',
-      label: 'Guides',
+      label: '指南',
       items: [
         { type: 'doc', id: 'input' },
         { type: 'doc', id: 'actionability' },
@@ -56,7 +56,7 @@ module.exports = {
     },
     {
       type: 'category',
-      label: 'Integrations',
+      label: '整合',
       items: [
         { type: 'doc', id: 'docker' },
         { type: 'doc', id: 'ci' },
@@ -69,16 +69,17 @@ module.exports = {
   api: [
     {
       type: 'category',
-      label: 'API reference',
+      label: 'API 參考',
       items: [
         { type: 'doc', id: 'api/class-playwright' },
         {
           type: 'category',
-          label: 'Classes',
+          label: '類別',
           items: [
             { type: 'doc', id: 'api/class-apirequest' },
             { type: 'doc', id: 'api/class-apirequestcontext' },
             { type: 'doc', id: 'api/class-apiresponse' },
+            { type: 'doc', id: 'api/class-accessibility' },
             { type: 'doc', id: 'api/class-browser' },
             { type: 'doc', id: 'api/class-browsercontext' },
             { type: 'doc', id: 'api/class-browsertype' },
@@ -86,8 +87,6 @@ module.exports = {
             { type: 'doc', id: 'api/class-cdpsessionevent' },
             { type: 'doc', id: 'api/class-clock' },
             { type: 'doc', id: 'api/class-consolemessage' },
-            { type: 'doc', id: 'api/class-credentials' },
-            { type: 'doc', id: 'api/class-debugger' },
             { type: 'doc', id: 'api/class-dialog' },
             { type: 'doc', id: 'api/class-download' },
             { type: 'doc', id: 'api/class-elementhandle' },
@@ -103,30 +102,26 @@ module.exports = {
             { type: 'doc', id: 'api/class-request' },
             { type: 'doc', id: 'api/class-response' },
             { type: 'doc', id: 'api/class-route' },
-            { type: 'doc', id: 'api/class-screencast' },
             { type: 'doc', id: 'api/class-selectors' },
             { type: 'doc', id: 'api/class-timeouterror' },
             { type: 'doc', id: 'api/class-touchscreen' },
             { type: 'doc', id: 'api/class-tracing' },
             { type: 'doc', id: 'api/class-video' },
             { type: 'doc', id: 'api/class-weberror' },
-            { type: 'doc', id: 'api/class-webmcp' },
             { type: 'doc', id: 'api/class-websocket' },
             { type: 'doc', id: 'api/class-websocketframe' },
             { type: 'doc', id: 'api/class-websocketroute' },
-            { type: 'doc', id: 'api/class-webstorage' },
             { type: 'doc', id: 'api/class-worker' }
           ],
           collapsed: false
         },
         {
           type: 'category',
-          label: 'Assertions',
+          label: '斷言',
           items: [
             { type: 'doc', id: 'api/class-apiresponseassertions' },
             { type: 'doc', id: 'api/class-locatorassertions' },
-            { type: 'doc', id: 'api/class-pageassertions' },
-            { type: 'doc', id: 'api/class-playwrightassertions' }
+            { type: 'doc', id: 'api/class-pageassertions' }
           ],
           collapsed: false
         }

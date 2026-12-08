@@ -1,18 +1,19 @@
 ---
 id: protractor
-title: "Migrating from Protractor"
+title: "從 Protractor 遷移"
 ---
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
+import ProgressiveImage from '@theme/ProgressiveImage';
 
-## Migration Principles
-- No need for "webdriver-manager" / Selenium.
-- Protractor’s [ElementFinder] ⇄ [Playwright Test Locator](./api/class-locator)
-- Protractor’s [`waitForAngular`] ⇄ Playwright Test [auto-waiting](./actionability.mdx)
-- Don’t forget to await in Playwright Test
+## 遷移原則
+- 不需要 "webdriver-manager" / Selenium。
+- Protractor 的 [ElementFinder] ⇄ Playwright Test 的 [Locator](./api/class-locator)
+- Protractor 的 [`waitForAngular`] ⇄ Playwright Test 的[自動等待](./actionability.mdx)
+- 在 Playwright Test 中別忘了使用 await
 
-## Cheat Sheet
+## 速查表
 
 | Protractor                                        | Playwright Test                         |
 |---------------------------------------------------|-----------------------------------------|
@@ -27,9 +28,9 @@ import HTMLCard from '@site/src/components/HTMLCard';
 | `browser.get(url)`                                | `await page.goto(url)`                  |
 | `browser.getCurrentUrl()`                         | `page.url()`                            |
 
-## Example
+## 範例
 
-Protractor:
+Protractor：
 
 ```js
 describe('angularjs homepage todo list', function() {
@@ -43,7 +44,7 @@ describe('angularjs homepage todo list', function() {
     expect(todoList.count()).toEqual(3);
     expect(todoList.get(2).getText()).toEqual('first test');
 
-    // You wrote your first test, cross it off the list
+    // 你寫下第一個測試，將它從清單中勾選
     todoList.get(2).element(by.css('input')).click();
     const completedAmount = element.all(by.css('.done-true'));
     expect(completedAmount.count()).toEqual(2);
@@ -51,7 +52,7 @@ describe('angularjs homepage todo list', function() {
 });
 ```
 
-Line-by-line migration to Playwright Test:
+逐行遷移到 Playwright Test：
 
 ```js
 const { test, expect } = require('@playwright/test'); // 1
@@ -69,7 +70,7 @@ test.describe('angularjs homepage todo list', () => {
       useInnerText: true,
     });
 
-    // You wrote your first test, cross it off the list
+    // 你寫下第一個測試，將它從清單中勾選
     await todoList.nth(2).getByRole('textbox').click();
     const completedAmount = page.locator('.done-true');
     await expect(completedAmount).toHaveCount(2);
@@ -77,20 +78,20 @@ test.describe('angularjs homepage todo list', () => {
 });
 ```
 
-Migration highlights (see inline comments in the Playwright Test code snippet):
-1. Each Playwright Test file has explicit import of the `test` and `expect` functions
-1. Test function is marked with `async`
-1. Playwright Test is given a `page` as one of its parameters. This is one of the many [useful fixtures](./api/class-fixtures) in Playwright Test.
-1. Almost all Playwright calls are prefixed with `await`
-1. Locator creation with [page.locator()](/api/class-page.mdx#page-locator) is one of the few methods that is sync.
+遷移重點（請參考 Playwright Test 程式碼片段中的行內註解）：
+1. 每個 Playwright Test 檔案都要明確匯入 `test` 與 `expect` 函式
+1. 測試函式需標記為 `async`
+1. Playwright Test 會透過參數提供 `page`。這是 Playwright Test 眾多[實用的 fixtures](./api/class-fixtures) 之一。
+1. 幾乎所有 Playwright 呼叫前都需加上 `await`
+1. 使用 [page.locator()](/api/class-page.mdx#page-locator) 建立定位器是少數同步的方法之一。
 
-## Polyfilling `waitForAngular`
+## 為 `waitForAngular` 提供 Polyfill
 
-Playwright Test has built-in [auto-waiting](./actionability.mdx) that makes protractor's [`waitForAngular`] unneeded in general case.
+Playwright Test 內建[自動等待](./actionability.mdx)，一般情況下不需要 Protractor 的 [`waitForAngular`]。
 
-However, it might come handy in some edge cases. Here's how to polyfill `waitForAngular` function in Playwright Test:
-1. Make sure you have protractor installed in your package.json
-1. Polyfill function
+不過在某些邊界情境時仍可能有用。以下是在 Playwright Test 中為 `waitForAngular` 提供 polyfill 的方式：
+1. 確保你的 package.json 已安裝 protractor
+1. 補丁函式
    
    ```js
    async function waitForAngular(page) {
@@ -114,7 +115,7 @@ However, it might come handy in some edge cases. Here's how to polyfill `waitFor
    }
    ```
    
-   If you don't want to keep a version protractor around, you can also use this simpler approach using this function (only works for Angular 2+):
+   如果你不想保留某個版本的 protractor，你也可以使用更簡單的方法（只適用於 Angular 2+）：
    
    ```js
    async function waitForAngular(page) {
@@ -132,7 +133,7 @@ However, it might come handy in some edge cases. Here's how to polyfill `waitFor
    }
    ```
    
-1. Polyfill usage
+1. 使用方式
    
    ```js
    const page = await context.newPage();
@@ -140,33 +141,39 @@ However, it might come handy in some edge cases. Here's how to polyfill `waitFor
    await waitForAngular(page);
    ```
    
-## Playwright Test Super Powers
+## Playwright Test 超能力
 
-Once you're on Playwright Test, you get a lot!
-- Full zero-configuration TypeScript support
-- Run tests across **all web engines** (Chrome, Firefox, Safari) on **any popular operating system** (Windows, macOS, Ubuntu)
-- Full support for multiple origins, [(i)frames](./api/class-frame), [tabs and contexts](./pages)
-- Run tests in parallel across multiple browsers
-- Built-in test [artifact collection](./test-use-options.mdx#recording-options)
+遷移到 Playwright Test 後，你能獲得很多功能！
+- 零設定的 TypeScript 支援
+- 在所有主流瀏覽器引擎（Chrome、Firefox、Safari）與常見作業系統（Windows、macOS、Ubuntu）上執行測試
+- 完整支援多來源、[(i)frame](./api/class-frame)、[分頁與情境（contexts）](./pages)
+- 在多個瀏覽器間並行執行測試
+- 內建測試[產物收集](./test-use-options.mdx#recording-options)
 
-You also get all these ✨ awesome tools ✨ that come bundled with Playwright Test:
+此外還有這些 ✨ 超好用工具 ✨ 與 Playwright Test 一起提供：
 - [Playwright Inspector](./debug.mdx)
-- [Playwright Test Code generation](./codegen-intro.mdx)
-- [Playwright Tracing](./trace-viewer.mdx) for post-mortem debugging
+- [Playwright Test 程式碼產生器](./codegen-intro.mdx)
+- 用於事後除錯的[Playwright 追蹤](./trace-viewer.mdx)
 
-## Further Reading
+## 延伸閱讀
 
-Learn more about Playwright Test runner:
-- [Getting Started](./intro)
+深入了解 Playwright Test 測試執行器：
+- [快速開始](./intro)
 - [Fixtures](./test-fixtures)
 - [Locators](./locators)
-- [Assertions](./test-assertions)
-- [Auto-waiting](./actionability)
+- [斷言](./test-assertions)
+- [自動等待](./actionability)
 
 [ElementFinder]: https://www.protractortest.org/#/api?view=ElementFinder
 [`waitForAngular`]: https://www.protractortest.org/#/api?view=ProtractorBrowser.prototype.waitForAngular
 
 
+[Accessibility]: /api/class-accessibility.mdx "Accessibility"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -179,11 +186,10 @@ Learn more about Playwright Test runner:
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
-[Credentials]: /api/class-credentials.mdx "Credentials"
-[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
-[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -202,7 +208,6 @@ Learn more about Playwright Test runner:
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
-[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -210,18 +215,9 @@ Learn more about Playwright Test runner:
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
-[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
-[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -239,7 +235,6 @@ Learn more about Playwright Test runner:
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
-[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -252,7 +247,6 @@ Learn more about Playwright Test runner:
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
-[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -271,10 +265,9 @@ Learn more about Playwright Test runner:
 [Readable]: https://nodejs.org/api/stream.html#stream_class_stream_readable "Readable"
 [ReadStream]: https://nodejs.org/api/fs.html#class-fsreadstream "ReadStream"
 [RegExp]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp "RegExp"
-[string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
+[string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "String"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
-[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

@@ -5,6 +5,7 @@ title: "Reporter"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
+import ProgressiveImage from '@theme/ProgressiveImage';
 
 
 Test runner notifies the reporter about various events during test execution. All methods of the reporter are optional.
@@ -107,10 +108,6 @@ Additionally, [reporter.onStdOut()](/api/class-reporter.mdx#reporter-on-std-out)
 
 If your custom reporter does not print anything to the terminal, implement [reporter.printsToStdio()](/api/class-reporter.mdx#reporter-prints-to-stdio) and return `false`. This way, Playwright will use one of the standard terminal reporters in addition to your custom reporter to enhance user experience.
 
-**Reporter errors**
-
-Playwright will swallow any errors thrown in your custom reporter methods. If you need to detect or fail on reporter errors, you must wrap and handle them yourself.
-
 **Merged report API notes**
 
 When merging multiple [`blob`](../test-reporters#blob-reporter) reports via [`merge-reports`](../test-sharding#merge-reports-cli) CLI command, the same [Reporter] API is called to produce final reports and all existing reporters should work without any changes. There some subtle differences though which might affect some custom reporters.
@@ -119,21 +116,21 @@ When merging multiple [`blob`](../test-reporters#blob-reporter) reports via [`me
 
 ---
 
-## Methods
+## 方法 (Methods)
 
-### onBegin {/* #reporter-on-begin */}
+### onBegin {#reporter-on-begin}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>reporter.onBegin</x-search>
 
 Called once before running tests. All tests have been already discovered and put into a hierarchy of [Suite]s.
 
-**Usage**
+**使用方式**
 
 ```js
 reporter.onBegin(config, suite);
 ```
 
-**Arguments**
+**參數**
 - `config` [FullConfig]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-on-begin-option-config"/><a href="#reporter-on-begin-option-config" class="list-anchor">#</a>
   
   Resolved configuration.
@@ -143,19 +140,19 @@ reporter.onBegin(config, suite);
 
 ---
 
-### onEnd {/* #reporter-on-end */}
+### onEnd {#reporter-on-end}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>reporter.onEnd</x-search>
 
 Called after all tests have been run, or testing has been interrupted. Note that this method may return a [Promise] and Playwright Test will await it. Reporter is allowed to override the status and hence affect the exit code of the test runner.
 
-**Usage**
+**使用方式**
 
 ```js
 await reporter.onEnd(result);
 ```
 
-**Arguments**
+**參數**
 - `result` [Object]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-on-end-option-result"/><a href="#reporter-on-end-option-result" class="list-anchor">#</a>
   - `status` "passed" | "failed" | "timedout" | "interrupted"
     
@@ -173,66 +170,62 @@ await reporter.onEnd(result);
   * `'timedout'` - The [testConfig.globalTimeout](/api/class-testconfig.mdx#test-config-global-timeout) has been reached.
   * `'interrupted'` - Interrupted by the user.
 
-**Returns**
+**傳回值**
 - [Promise]&lt;[Object]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-on-end-return"/><a href="#reporter-on-end-return" class="list-anchor">#</a>
   - `status` "passed" | "failed" | "timedout" | "interrupted" *(optional)*
     
     
 ---
 
-### onError {/* #reporter-on-error */}
+### onError {#reporter-on-error}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>reporter.onError</x-search>
 
 Called on some global error, for example unhandled exception in the worker process.
 
-**Usage**
+**使用方式**
 
 ```js
 reporter.onError(error);
-reporter.onError(error, workerInfo);
 ```
 
-**Arguments**
+**參數**
 - `error` [TestError]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-on-error-option-error"/><a href="#reporter-on-error-option-error" class="list-anchor">#</a>
   
   The error.
-- `workerInfo` [WorkerInfo] *(optional)* <font size="2">Added in: v1.60</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-on-error-option-worker-info"/><a href="#reporter-on-error-option-worker-info" class="list-anchor">#</a>
-  
-  Contains information about the worker that produced this error. `undefined` for errors that are not associated with a specific worker.
 
 ---
 
-### onExit {/* #reporter-on-exit */}
+### onExit {#reporter-on-exit}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.33</font><x-search>reporter.onExit</x-search>
 
 Called immediately before test runner exists. At this point all the reporters have received the [reporter.onEnd()](/api/class-reporter.mdx#reporter-on-end) signal, so all the reports should be build. You can run the code that uploads the reports in this hook.
 
-**Usage**
+**使用方式**
 
 ```js
 await reporter.onExit();
 ```
 
-**Returns**
+**傳回值**
 - [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-on-exit-return"/><a href="#reporter-on-exit-return" class="list-anchor">#</a>
 
 ---
 
-### onStdErr {/* #reporter-on-std-err */}
+### onStdErr {#reporter-on-std-err}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>reporter.onStdErr</x-search>
 
 Called when something has been written to the standard error in the worker process.
 
-**Usage**
+**使用方式**
 
 ```js
 reporter.onStdErr(chunk, test, result);
 ```
 
-**Arguments**
+**參數**
 - `chunk` [string] | [Buffer]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-on-std-err-option-chunk"/><a href="#reporter-on-std-err-option-chunk" class="list-anchor">#</a>
   
   Output chunk.
@@ -245,19 +238,19 @@ reporter.onStdErr(chunk, test, result);
 
 ---
 
-### onStdOut {/* #reporter-on-std-out */}
+### onStdOut {#reporter-on-std-out}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>reporter.onStdOut</x-search>
 
 Called when something has been written to the standard output in the worker process.
 
-**Usage**
+**使用方式**
 
 ```js
 reporter.onStdOut(chunk, test, result);
 ```
 
-**Arguments**
+**參數**
 - `chunk` [string] | [Buffer]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-on-std-out-option-chunk"/><a href="#reporter-on-std-out-option-chunk" class="list-anchor">#</a>
   
   Output chunk.
@@ -270,19 +263,19 @@ reporter.onStdOut(chunk, test, result);
 
 ---
 
-### onStepBegin {/* #reporter-on-step-begin */}
+### onStepBegin {#reporter-on-step-begin}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>reporter.onStepBegin</x-search>
 
 Called when a test step started in the worker process.
 
-**Usage**
+**使用方式**
 
 ```js
 reporter.onStepBegin(test, result, step);
 ```
 
-**Arguments**
+**參數**
 - `test` [TestCase]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-on-step-begin-option-test"/><a href="#reporter-on-step-begin-option-test" class="list-anchor">#</a>
   
   Test that the step belongs to.
@@ -295,19 +288,19 @@ reporter.onStepBegin(test, result, step);
 
 ---
 
-### onStepEnd {/* #reporter-on-step-end */}
+### onStepEnd {#reporter-on-step-end}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>reporter.onStepEnd</x-search>
 
 Called when a test step finished in the worker process.
 
-**Usage**
+**使用方式**
 
 ```js
 reporter.onStepEnd(test, result, step);
 ```
 
-**Arguments**
+**參數**
 - `test` [TestCase]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-on-step-end-option-test"/><a href="#reporter-on-step-end-option-test" class="list-anchor">#</a>
   
   Test that the step belongs to.
@@ -320,19 +313,19 @@ reporter.onStepEnd(test, result, step);
 
 ---
 
-### onTestBegin {/* #reporter-on-test-begin */}
+### onTestBegin {#reporter-on-test-begin}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>reporter.onTestBegin</x-search>
 
 Called after a test has been started in the worker process.
 
-**Usage**
+**使用方式**
 
 ```js
 reporter.onTestBegin(test, result);
 ```
 
-**Arguments**
+**參數**
 - `test` [TestCase]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-on-test-begin-option-test"/><a href="#reporter-on-test-begin-option-test" class="list-anchor">#</a>
   
   Test that has been started.
@@ -342,19 +335,19 @@ reporter.onTestBegin(test, result);
 
 ---
 
-### onTestEnd {/* #reporter-on-test-end */}
+### onTestEnd {#reporter-on-test-end}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>reporter.onTestEnd</x-search>
 
 Called after a test has been finished in the worker process.
 
-**Usage**
+**使用方式**
 
 ```js
 reporter.onTestEnd(test, result);
 ```
 
-**Arguments**
+**參數**
 - `test` [TestCase]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-on-test-end-option-test"/><a href="#reporter-on-test-end-option-test" class="list-anchor">#</a>
   
   Test that has been finished.
@@ -364,55 +357,28 @@ reporter.onTestEnd(test, result);
 
 ---
 
-### preprocess {/* #reporter-preprocess */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.62</font><x-search>reporter.preprocess</x-search>
-
-Called after the configuration has been resolved and before [reporter.onBegin()](/api/class-reporter.mdx#reporter-on-begin). Allows a reporter to mark individual tests as skipped, excluded, fixed or failing.
-
-**Usage**
-
-```js
-await reporter.preprocess(params);
-```
-
-**Arguments**
-- `params` [Object]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-preprocess-option-params"/><a href="#reporter-preprocess-option-params" class="list-anchor">#</a>
-  - `config` [FullConfig]
-    
-    Resolved configuration.
-  - `suite` [Suite]
-    
-    The root suite that contains the projects, files and test cases that will run.
-  - `testRun` [TestRun]
-    
-    Control which tests will run and their expected status.
-  
-  The suite reflects `--project`, `--grep`/`--grep-invert` and `.only` filtering, so it only contains tests that match the current invocation. Setup and dependency projects are readonly and cannot be changed through [TestRun].
-  
-  The suite ignores the `--shard` argument: it always contains the full, un-sharded corpus. Playwright applies its built-in sharding after [reporter.preprocess()](/api/class-reporter.mdx#reporter-preprocess) returns, unless the reporter calls [testRun.skipSharding()](/api/class-testrun.mdx#test-run-skip-sharding).
-
-**Returns**
-- [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-preprocess-return"/><a href="#reporter-preprocess-return" class="list-anchor">#</a>
-
----
-
-### printsToStdio {/* #reporter-prints-to-stdio */}
+### printsToStdio {#reporter-prints-to-stdio}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>reporter.printsToStdio</x-search>
 
 Whether this reporter uses stdio for reporting. When it does not, Playwright Test could add some output to enhance user experience. If your reporter does not print to the terminal, it is strongly recommended to return `false`.
 
-**Usage**
+**使用方式**
 
 ```js
 reporter.printsToStdio();
 ```
 
-**Returns**
+**傳回值**
 - [boolean]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-prints-to-stdio-return"/><a href="#reporter-prints-to-stdio-return" class="list-anchor">#</a>
 
 
+[Accessibility]: /api/class-accessibility.mdx "Accessibility"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -425,11 +391,10 @@ reporter.printsToStdio();
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
-[Credentials]: /api/class-credentials.mdx "Credentials"
-[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
-[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -448,7 +413,6 @@ reporter.printsToStdio();
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
-[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -456,18 +420,9 @@ reporter.printsToStdio();
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
-[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
-[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -485,7 +440,6 @@ reporter.printsToStdio();
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
-[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -498,7 +452,6 @@ reporter.printsToStdio();
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
-[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -520,7 +473,6 @@ reporter.printsToStdio();
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
-[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

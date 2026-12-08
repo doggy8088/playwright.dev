@@ -1,672 +1,86 @@
 ---
 id: release-notes
-title: "Release notes"
+title: "發行說明"
 toc_max_heading_level: 2
 ---
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
+import ProgressiveImage from '@theme/ProgressiveImage';
 
-import LiteYouTube from '@site/src/components/LiteYouTube';
+## 版本 1.55
 
-## Version 1.65
+### 錄製測試
+- 自動 `to_be_visible()` 斷言：Codegen 現在可以為常見的 UI 互動產生自動 `to_be_visible()` 斷言。此功能可以在 Codegen 設定 UI 中啟用。
 
-### 🧾 Locator code in Python
+### 重大變更
+- ⚠️ 已移除對 Chromium 擴充功能 manifest v2 的支援。
 
-A locator from [locator.normalize()](/api/class-locator.mdx#locator-normalize) now converts to a string as Python code. Use it with [page.get_by_ref()](/api/class-page.mdx#page-get-by-ref) to turn an element that an agent picks from a [page.aria_snapshot()](/api/class-page.mdx#page-aria-snapshot) in the `"ai"` mode into code for your test:
+### 其他
+- 新增對 Debian 13 "Trixie" 的支援。
 
-```python
-normalized = page.get_by_ref("e2").normalize()
-print(str(normalized))
-# get_by_role("button", name="Submit")
-```
-
-### New APIs
-- New option [timeout](/api/class-cdpsession.mdx#cdp-session-send-option-timeout) in [cdp_session.send()](/api/class-cdpsession.mdx#cdp-session-send).
-
-### Breaking Changes ⚠️
-- Actions such as [locator.click()](/api/class-locator.mdx#locator-click), [locator.check()](/api/class-locator.mdx#locator-check), [locator.tap()](/api/class-locator.mdx#locator-tap), [locator.fill()](/api/class-locator.mdx#locator-fill), [locator.clear()](/api/class-locator.mdx#locator-clear) and [locator.select_option()](/api/class-locator.mdx#locator-select-option) now wait for the element to be [not inert](./actionability.mdx#not-inert). An action on an element with the `inert` attribute, or inside such an element, now times out if the element stays inert.
-- Cookie matching now follows RFC 6265. With a URL, [browser_context.cookies()](/api/class-browsercontext.mdx#browser-context-cookies) and [api_request_context.cookies()](/api/class-apirequestcontext.mdx#api-request-context-cookies) no longer return host-only cookies for subdomains or `Path=/api` cookies for `/apiv2`, and a `Path=/foo/` cookie does not match `/foo`. [APIRequestContext] sends a cookie without a name as `Cookie: x` instead of `Cookie: =x`, and stores `Set-Cookie: token` as a cookie without a name.
-- Proxy credentials are no longer sent to websites. The credentials in the [proxy](/api/class-browsertype.mdx#browser-type-launch-option-proxy) option now answer only proxy challenges. To authenticate on a website, use [http_credentials](/api/class-browser.mdx#browser-new-context-option-http-credentials).
-- Text that the browser does not render, such as text that is not assigned to a slot or text directly inside a closed `<details>`, is no longer part of accessible names and aria snapshots. This can change the results of [page.get_by_role()](/api/class-page.mdx#page-get-by-role) with a name, [locator.aria_snapshot()](/api/class-locator.mdx#locator-aria-snapshot) and [expect(locator).to_match_aria_snapshot()](/api/class-locatorassertions.mdx#locator-assertions-to-match-aria-snapshot).
-- String values of the `params` option in [APIRequestContext] requests are now appended to the query that the URL already has, instead of replacing it.
-
-### Announcements
-- Playwright for Python now bundles Node.js 26 instead of Node.js 24. On Linux, Node.js 26 requires `libatomic.so.1`. Minimal images, including `python:*-slim`, may need [`libatomic1` installed](./intro.mdx#linux-system-dependency) before running Playwright, including `playwright install --with-deps`.
-
-### Browser Versions
-- Chromium 158.0.8127.18
-- Mozilla Firefox 159.0
-- WebKit 27.2
-
-This version was also tested against the following stable channels:
-- Google Chrome 157
-- Microsoft Edge 156
-
-## Version 1.64
-
-### 🧰 WebMCP
-
-New [page.webmcp](/api/class-page.mdx#page-webmcp) and [frame.webmcp](/api/class-frame.mdx#frame-webmcp) give access to the tools that a page registers through the experimental [WebMCP](https://webmachinelearning.github.io/webmcp/) browser API, so you can test them like any other part of your app:
-
-```python
-browser = chromium.launch(args=["--enable-features=WebMCP"])
-page = browser.new_page()
-page.goto("https://example.com")
-
-for tool in page.webmcp.tools():
-    print(tool["name"], tool["description"])
-
-result = page.webmcp.call_tool("add", {"a": 2, "b": 40})
-print(result["content"][0]["text"])  # "42"
-```
-
-[Playwright MCP](https://playwright.dev/mcp/introduction) also supports WebMCP by default, with page-defined tools offered to the agent as `webmcp_<tool>`. Pass `--no-webmcp` to opt out.
-
-[`playwright-cli`](https://playwright.dev/agent-cli/introduction) exposes them as well:
-
-```bash
-playwright-cli webmcp-list
-playwright-cli webmcp-call search_catalog --params '{"query":"cats"}'
-```
-
-### 🎬 Better videos
-
-Videos can now be recorded at a custom frame rate, and the decorations for actions are styled with plain CSS:
-
-```python
-page.screencast.start(path="video.webm", size={"width": 1920, "height": 1080}, fps=60)
-page.screencast.show_actions(
-    style={
-        "point": "width: 20px; height: 20px; border-radius: 50%; background: red",
-        "highlight": "outline: 2px solid #333; background: rgba(0, 128, 255, .15)",
-        "title": "font-size: 16px",
-    }
-)
-```
-
-- New [record_video_fps](/api/class-browser.mdx#browser-new-context-option-record-video-fps) option and new [fps](/api/class-screencast.mdx#screencast-start-option-fps) option in [screencast.start()](/api/class-screencast.mdx#screencast-start). Firefox and WebKit currently capture up to 25 frames per second.
-- New [style](/api/class-screencast.mdx#screencast-show-actions-option-style) option takes CSS declarations for the `point` marker, the target `highlight` and the action `title`. It replaces the `font_size` option, which is now deprecated.
-- The cursor stays visible at the last action point, survives navigations and travels along a natural, eased path.
-- Videos are encoded with VP9 instead of VP8, which takes less CPU and produces smaller files of the same or better quality.
-- All video options are also available in [Playwright MCP](https://playwright.dev/mcp/introduction) and [`playwright-cli`](https://playwright.dev/agent-cli/introduction).
-
-### 🪆 Locator.within()
-
-New [locator.within()](/api/class-locator.mdx#locator-within) combines two locators that you already have, reading in the natural order — "this button, within that dialog":
-
-```python
-save_button = page.get_by_role("button", name="Save")
-dialog = page.get_by_test_id("settings-dialog")
-
-save_button.within(dialog).click()
-```
-
-Relative locators such as [locator.nth()](/api/class-locator.mdx#locator-nth) or [locator.first](/api/class-locator.mdx#locator-first) are resolved inside each parent separately, which makes column-like queries straightforward:
-
-```python
-# The third cell of every row, not the third cell in the table.
-third_column = page.get_by_role("cell").nth(2).within(page.get_by_role("row"))
-expect(third_column).to_have_text(["Apple", "Banana", "Cherry"])
-```
-
-### New APIs
-- New [page.get_by_ref()](/api/class-page.mdx#page-get-by-ref) locates an element by its aria ref, such as `e2`, reported by [page.aria_snapshot()](/api/class-page.mdx#page-aria-snapshot) in the `"ai"` mode.
-- New option [include_shadow](/api/class-page.mdx#page-content-option-include-shadow) in [page.content()](/api/class-page.mdx#page-content) and [frame.content()](/api/class-frame.mdx#frame-content) serializes open shadow roots as [declarative shadow DOM](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_shadow_DOM#declaratively_with_html).
-- New option [sign_count](/api/class-credentials.mdx#credentials-create-option-sign-count) sets the initial signature counter of a virtual credential. [credentials.create()](/api/class-credentials.mdx#credentials-create) and [credentials.get()](/api/class-credentials.mdx#credentials-get) return the current `sign_count`, and it is saved and restored together with the credentials in the storage state.
-- New [api_request_context.add_cookies()](/api/class-apirequestcontext.mdx#api-request-context-add-cookies), [api_request_context.cookies()](/api/class-apirequestcontext.mdx#api-request-context-cookies) and [api_request_context.clear_cookies()](/api/class-apirequestcontext.mdx#api-request-context-clear-cookies) manage cookies of a request context, mirroring the [BrowserContext] methods:
-  
-  ```python
-  request.add_cookies(
-      [{"name": "session-id", "value": "42", "url": "https://example.com"}]
-  )
-  print(request.cookies("https://example.com"))
-  request.clear_cookies(name="session-id")
-  ```
-  
-### Breaking Changes ⚠️
-- Elements inside hidden iframes are considered hidden. Elements inside an iframe that is not visible, for example with `visibility: hidden`, are now considered hidden by actions, [locator.is_visible()](/api/class-locator.mdx#locator-is-visible) and [expect(locator).to_be_visible()](/api/class-locatorassertions.mdx#locator-assertions-to-be-visible).
-
-### Browser Versions
-- Chromium 156.0.8078.4
-- Mozilla Firefox 157.0
-- WebKit 27.2
-
-This version was also tested against the following stable channels:
-- Google Chrome 155
-- Microsoft Edge 155
-
-## Version 1.63
-
-### 🪟 Locate across frames
-
-[page.frame_locator()](/api/class-page.mdx#page-frame-locator) and [frame.frame_locator()](/api/class-frame.mdx#frame-frame-locator) called without a selector search in any frame of the subtree, so you no longer need to locate the iframe first:
-
-```python
-# Finds the button in any frame on the page.
-page.frame_locator().get_by_role("button").click()
-```
-
-The rest of the locator resolves inside a single frame, just like a regular locator, and an error is thrown when it matches elements in several frames.
-
-### 👁️ Visible-only locators
-
-New [locator.visible](/api/class-locator.mdx#locator-visible) returns a locator that matches only visible elements. It is the recommended replacement for the `:visible` CSS pseudo-class:
-
-```python
-page.locator("button").visible.click()
-```
-
-### 🖼️ Aria and screen snapshots in traces
-
-New [aria_snapshots](/api/class-tracing.mdx#tracing-start-option-aria-snapshots) and [screen_snapshots](/api/class-tracing.mdx#tracing-start-option-screen-snapshots) options of [tracing.start()](/api/class-tracing.mdx#tracing-start) capture an aria snapshot and a screenshot of the page on every action:
-
-```python
-context.tracing.start(snapshots=True, aria_snapshots=True, screen_snapshots=True)
-```
-
-With aria and screen snapshots recorded, the new **Display Aria** mode in the trace viewer shows the action screenshot side by side with the aria snapshot, and hovering an aria node highlights it on the screenshot.
-
-### New APIs
-
-#### Browser and Context
-- [http_credentials](/api/class-browser.mdx#browser-new-context-option-http-credentials) now also accepts an array of credentials. The first entry matching the request origin is used, and entries without an origin match any request.
-- New option [opfs](/api/class-browsercontext.mdx#browser-context-storage-state-option-opfs) includes the [origin private file system](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system) in the storage state, so it can be persisted and restored into later contexts.
-- New events [page.on("dialogclosed")](/api/class-page.mdx#page-event-dialog-closed) and [browser_context.on("dialogclosed")](/api/class-browsercontext.mdx#browser-context-event-dialog-closed) are emitted when a JavaScript dialog is accepted, dismissed or closed by the user.
-
-#### Command line
-- `playwright install --no-remove` keeps the browsers of other Playwright installations instead of removing them.
-- `playwright codegen --http-credentials` records against pages behind HTTP authentication.
-
-### Announcements
-* ⚠️ Ubuntu 20.04 is not supported anymore.
-* 🐧 On Linux arm64, Playwright now downloads the [Chrome for Testing](https://developer.chrome.com/blog/chrome-for-testing) build of Chromium, the same build used on all other platforms.
-
-### Browser Versions
-- Chromium 153.0.8010.12
-- Mozilla Firefox 155.0
-- WebKit 26.6
-
-This version was also tested against the following stable channels:
-- Google Chrome 153
-- Microsoft Edge 153
-
-## Version 1.62
-
-### 🖼️ WebP screenshots
-
-[page.screenshot()](/api/class-page.mdx#page-screenshot) and [locator.screenshot()](/api/class-locator.mdx#locator-screenshot) can now capture screenshots in the WebP format — Playwright infers the format from a `.webp` file extension, or you can set the `type` explicitly. Quality `100` (the default) is lossless, while lower values use lossy compression:
-
-```python
-page.screenshot(path="homepage.webp", quality=50)
-```
-
-### New APIs
-- New `scroll` option (`"auto"` | `"none"`) on actions to opt out of Playwright's automatic scroll-into-view.
-- New [locator.wait_for_function()](/api/class-locator.mdx#locator-wait-for-function) waits until a function — called with the matching element — returns a truthy value.
-- New [api_response.timing](/api/class-apiresponse.mdx#api-response-timing) returns resource timing information for an API response.
-
-### Announcements
-* 📋 The clipboard is now isolated from the operating system in headless mode, so tests that use `navigator.clipboard` no longer read or overwrite the clipboard of the machine running them.
-* ⚠️ Debian 11 is not supported anymore.
-
-### Browser Versions
-- Chromium 151.0.7922.34
-- Mozilla Firefox 153.0
-- WebKit 26.5
-
-This version was also tested against the following stable channels:
-- Google Chrome 151
-- Microsoft Edge 151
-
-## Version 1.61
-
-### 🔑 WebAuthn passkeys
-
-New [Credentials] virtual authenticator, available via [browser_context.credentials](/api/class-browsercontext.mdx#browser-context-credentials), lets tests register passkeys and answer `navigator.credentials.create()` / `navigator.credentials.get()` ceremonies in the page — no real hardware key required, works in all browsers:
-
-```python
-context = browser.new_context()
-
-# Seed a passkey your backend provisioned for a test user.
-context.credentials.create("example.com",
-    id=credential_id,
-    user_handle=user_handle,
-    private_key=private_key,
-    public_key=public_key,
-)
-context.credentials.install()
-
-page = context.new_page()
-page.goto("https://example.com/login")
-# The page's navigator.credentials.get() is answered with the seeded passkey.
-```
-
-You can also let the app register a passkey once in a setup test, read it back with [credentials.get()](/api/class-credentials.mdx#credentials-get), and seed it into later tests — see [Credentials] for details.
-
-### 🗃️ Web Storage
-
-New [WebStorage] API, available via [page.local_storage](/api/class-page.mdx#page-local-storage) and [page.session_storage](/api/class-page.mdx#page-session-storage), reads and writes the page's storage for the current origin:
-
-```python
-page.local_storage.set_item("token", "abc")
-token = page.local_storage.get_item("token")
-items = page.session_storage.items()
-```
-
-### New APIs
-- [api_response.security_details()](/api/class-apiresponse.mdx#api-response-security-details) and [api_response.server_addr()](/api/class-apiresponse.mdx#api-response-server-addr) mirror the browser-side [response.security_details()](/api/class-response.mdx#response-security-details) and [response.server_addr()](/api/class-response.mdx#response-server-addr).
-- New option `artifacts_dir` in [browser_type.connect_over_cdp()](/api/class-browsertype.mdx#browser-type-connect-over-cdp) controls where artifacts such as traces and downloads are stored when attached to an existing browser.
-- New option `cursor` in [screencast.show_actions()](/api/class-screencast.mdx#screencast-show-actions) controls the cursor decoration rendered for pointer actions.
-- The `on_frame` callback in [screencast.start()](/api/class-screencast.mdx#screencast-start) now receives a `timestamp` of when the frame was presented by the browser.
-
-### 🛠️ Other improvements
-- Playwright now supports Ubuntu 26.04.
-- HAR and trace recordings now include WebSocket requests.
-
-### Browser Versions
-- Chromium 149.0.7827.55
-- Mozilla Firefox 151.0
-- WebKit 26.5
-
-This version was also tested against the following stable channels:
-- Google Chrome 149
-- Microsoft Edge 149
-
-## Version 1.60
-
-### 🌐 HAR recording on Tracing
-
-[tracing.start_har()](/api/class-tracing.mdx#tracing-start-har) / [tracing.stop_har()](/api/class-tracing.mdx#tracing-stop-har) expose HAR recording as a first-class tracing API, with the same `content`, `mode` and `url_filter` options as `record_har`:
-
-```python
-context.tracing.start_har("trace.har")
-page = context.new_page()
-page.goto("https://playwright.dev")
-context.tracing.stop_har()
-```
-
-### 🪝 Drop API
-
-New [locator.drop()](/api/class-locator.mdx#locator-drop) simulates an external drag-and-drop of files or clipboard-like data onto an element. Playwright dispatches `dragenter`, `dragover`, and `drop` with a synthetic [DataTransfer] in the page context — works cross-browser and is great for testing upload zones:
-
-```python
-page.locator("#dropzone").drop(
-    files={"name": "note.txt", "mime_type": "text/plain", "buffer": b"hello"},
-)
-
-page.locator("#dropzone").drop(
-    data={
-        "text/plain": "hello world",
-        "text/uri-list": "https://example.com",
-    },
-)
-```
-
-### 🎯 Aria snapshots
-- [expect(page).to_match_aria_snapshot()](/api/class-pageassertions.mdx#page-assertions-to-match-aria-snapshot) now works on a [Page], in addition to a [Locator] — equivalent to asserting against `page.locator("body")`.
-- New `boxes` option on [locator.aria_snapshot()](/api/class-locator.mdx#locator-aria-snapshot) / [page.aria_snapshot()](/api/class-page.mdx#page-aria-snapshot) appends each element's bounding box as `[box=x,y,width,height]`, useful for AI consumption.
-
-### New APIs
-
-#### Browser, Context and Page
-- Event [browser.on("context")](/api/class-browser.mdx#browser-event-context) — fired when a new context is created on the browser.
-- [BrowserContext] now mirrors lifecycle events from its pages: [browser_context.on("download")](/api/class-browsercontext.mdx#browser-context-event-download), [browser_context.on("frameattached")](/api/class-browsercontext.mdx#browser-context-event-frame-attached), [browser_context.on("framedetached")](/api/class-browsercontext.mdx#browser-context-event-frame-detached), [browser_context.on("framenavigated")](/api/class-browsercontext.mdx#browser-context-event-frame-navigated), [browser_context.on("pageclose")](/api/class-browsercontext.mdx#browser-context-event-page-close), [browser_context.on("pageload")](/api/class-browsercontext.mdx#browser-context-event-page-load).
-
-#### Locators and Assertions
-- New option `description` in [page.get_by_role()](/api/class-page.mdx#page-get-by-role) / [locator.get_by_role()](/api/class-locator.mdx#locator-get-by-role) / [frame.get_by_role()](/api/class-frame.mdx#frame-get-by-role) / [frame_locator.get_by_role()](/api/class-framelocator.mdx#frame-locator-get-by-role) for matching the [accessible description](https://www.w3.org/TR/wai-aria-1.2/#dfn-accessible-description).
-- New option `pseudo` in [expect(locator).to_have_css()](/api/class-locatorassertions.mdx#locator-assertions-to-have-css) reads computed styles from `::before` or `::after`.
-- New option `style` in [locator.highlight()](/api/class-locator.mdx#locator-highlight) applies extra inline CSS to the highlight overlay, plus new [page.hide_highlight()](/api/class-page.mdx#page-hide-highlight) to clear all highlights.
-
-#### Network
-- [web_socket_route.protocols](/api/class-websocketroute.mdx#web-socket-route-protocols) returns the WebSocket subprotocols requested by the page.
-- New option `no_defaults` in [browser_type.connect_over_cdp()](/api/class-browsertype.mdx#browser-type-connect-over-cdp) disables Playwright's default overrides on the default context (download behavior, focus emulation, media emulation), so attaching to a user's daily-driver browser doesn't disturb its state.
-
-#### Errors
-- New [web_error.location](/api/class-weberror.mdx#web-error-location) mirrors [console_message.location](/api/class-consolemessage.mdx#console-message-location).
-- [console_message.location](/api/class-consolemessage.mdx#console-message-location) now exposes `line` / `column` properties (`line_number` / `column_number` are deprecated).
-
-### 🛠️ Other improvements
-- Trace Viewer adds a pretty-print toggle for JSON / form request and response bodies in the network details panel.
-
-### Breaking Changes ⚠️
-- Removed long-deprecated `handle` option on `BrowserContext.expose_binding` and `Page.expose_binding`.
-
-### Browser Versions
-- Chromium 148.0.7778.96
-- Mozilla Firefox 150.0.2
-- WebKit 26.4
-
-This version was also tested against the following stable channels:
-- Google Chrome 147
-- Microsoft Edge 147
-
-## Version 1.59
-
-### 🎬 Screencast
-
-New [page.screencast](/api/class-page.mdx#page-screencast) API provides a unified interface for capturing page content with:
-- Screencast recordings
-- Action annotations
-- Visual overlays
-- Real-time frame capture
-- Agentic video receipts
-
-<center>
-
-<img src="https://raw.githubusercontent.com/microsoft/playwright/main/docs/src/images/release-notes-1.59-screencast-demo.gif" alt="Demo" width="500" height="313" />
-
-</center>
-
-**Screencast recording** — record video with precise start/stop control, as an alternative to the [record_video_dir](/api/class-browser.mdx#browser-new-context-option-record-video-dir) option:
-
-```python
-page.screencast.start(path="video.webm")
-# ... perform actions ...
-page.screencast.stop()
-```
-
-**Action annotations** — enable built-in visual annotations that highlight interacted elements and display action titles during recording:
-
-```python
-page.screencast.show_actions(position="top-right")
-```
-
-[screencast.show_actions()](/api/class-screencast.mdx#screencast-show-actions) accepts `position` (`'top-left'`, `'top'`, `'top-right'`, `'bottom-left'`, `'bottom'`, `'bottom-right'`), `duration` (ms per annotation), and `font_size` (px). Returns a disposable to stop showing actions.
-
-**Visual overlays** — add chapter titles and custom HTML overlays on top of the page for richer narration:
-
-```python
-page.screencast.show_chapter("Adding TODOs",
-    description="Type and press enter for each TODO",
-    duration=1000,
-)
-
-page.screencast.show_overlay('<div style="color: red">Recording</div>')
-```
-
-**Real-time frame capture** — stream JPEG-encoded frames for custom processing like thumbnails, live previews, AI vision, and more:
-
-```python
-page.screencast.start(
-    on_frame=lambda frame: send_to_vision_model(frame["data"]),
-)
-```
-
-**Agentic video receipts** — coding agents can produce video evidence of their work. After completing a task, an agent can record a walkthrough video with rich annotations for human review:
-
-```python
-page.screencast.start(path="receipt.webm")
-page.screencast.show_actions(position="top-right")
-
-page.screencast.show_chapter("Verifying checkout flow",
-    description="Added coupon code support per ticket #1234",
-)
-
-# Agent performs the verification steps...
-page.locator("#coupon").fill("SAVE20")
-page.locator("#apply-coupon").click()
-expect(page.locator(".discount")).to_contain_text("20%")
-
-page.screencast.show_chapter("Done",
-    description="Coupon applied, discount reflected in total",
-)
-
-page.screencast.stop()
-```
-
-The resulting video serves as a receipt: chapter titles provide context, action annotations highlight each interaction, and the visual walkthrough is faster to review than text logs.
-
-### 🔍 Snapshots and Locators
-- Method [page.aria_snapshot()](/api/class-page.mdx#page-aria-snapshot) to capture the aria snapshot of the page — equivalent to `page.locator('body').aria_snapshot()`.
-- Options `depth` and `mode` in [locator.aria_snapshot()](/api/class-locator.mdx#locator-aria-snapshot).
-- Method [locator.normalize()](/api/class-locator.mdx#locator-normalize) converts a locator to follow best practices like test ids and aria roles.
-- Method [page.pick_locator()](/api/class-page.mdx#page-pick-locator) enters an interactive mode where hovering over elements highlights them and shows the corresponding locator. Click an element to get its [Locator] back. Use [page.cancel_pick_locator()](/api/class-page.mdx#page-cancel-pick-locator) to cancel.
-
-### New APIs
-
-#### Screencast
-- [page.screencast](/api/class-page.mdx#page-screencast) provides video recording, real-time frame streaming, and overlay management.
-- Methods [screencast.start()](/api/class-screencast.mdx#screencast-start) and [screencast.stop()](/api/class-screencast.mdx#screencast-stop) for recording and frame capture.
-- Methods [screencast.show_actions()](/api/class-screencast.mdx#screencast-show-actions) and [screencast.hide_actions()](/api/class-screencast.mdx#screencast-hide-actions) for action annotations.
-- Methods [screencast.show_chapter()](/api/class-screencast.mdx#screencast-show-chapter) and [screencast.show_overlay()](/api/class-screencast.mdx#screencast-show-overlay) for visual overlays.
-- Methods [screencast.show_overlays()](/api/class-screencast.mdx#screencast-show-overlays) and [screencast.hide_overlays()](/api/class-screencast.mdx#screencast-hide-overlays) for overlay visibility control.
-
-#### Storage, Console and Errors
-- Method [browser_context.set_storage_state()](/api/class-browsercontext.mdx#browser-context-set-storage-state) clears existing cookies, local storage, and IndexedDB for all origins and sets a new storage state — no need to create a new context.
-- Methods [page.clear_console_messages()](/api/class-page.mdx#page-clear-console-messages) and [page.clear_page_errors()](/api/class-page.mdx#page-clear-page-errors) to clear stored messages and errors.
-- Option `filter` in [page.console_messages()](/api/class-page.mdx#page-console-messages) and [page.page_errors()](/api/class-page.mdx#page-page-errors) controls which messages are returned.
-- Method [console_message.timestamp](/api/class-consolemessage.mdx#console-message-timestamp).
-
-#### Miscellaneous
-- [browser_context.debugger](/api/class-browsercontext.mdx#browser-context-debugger) provides programmatic control over the Playwright debugger.
-- Method [browser_context.is_closed()](/api/class-browsercontext.mdx#browser-context-is-closed).
-- Method [request.existing_response](/api/class-request.mdx#request-existing-response) returns the response without waiting.
-- Method [response.http_version()](/api/class-response.mdx#response-http-version) returns the HTTP version used by the response.
-- Option `live` in [tracing.start()](/api/class-tracing.mdx#tracing-start) for real-time trace updates.
-- Option `artifacts_dir` in [browser_type.launch()](/api/class-browsertype.mdx#browser-type-launch) to configure the artifacts directory.
-
-### 🔗 Interoperability
-
-New [browser.bind()](/api/class-browser.mdx#browser-bind) API makes a launched browser available for `playwright-cli`, `@playwright/mcp`, and other clients to connect to.
-
-**Bind a browser** — start a browser and bind it so others can connect:
-
-```python
-server_info = await browser.bind("my-session",
-    workspace_dir="/my/project",
-)
-```
-
-**Connect from playwright-cli** — connect to the running browser from your favorite coding agent.
-
-```bash
-playwright-cli attach my-session
-playwright-cli -s my-session snapshot
-```
-
-**Connect from @playwright/mcp** — or point your MCP server to the running browser.
-
-```bash
-@playwright/mcp --endpoint=my-session
-```
-
-**Connect from a Playwright client** — use API to connect to the browser. Multiple clients at a time are supported!
-
-```python
-browser = await chromium.connect(server_info["endpoint"])
-```
-
-Pass `host` and `port` options to bind over WebSocket instead of a named pipe:
-
-```python
-server_info = await browser.bind("my-session",
-    host="localhost",
-    port=0,
-)
-# server_info["endpoint"] is a ws:// URL
-```
-
-Call [browser.unbind()](/api/class-browser.mdx#browser-unbind) to stop accepting new connections.
-
-### 📊 Observability
-
-Run `playwright-cli show` to open the Dashboard that lists all the bound browsers, their statuses, and allows interacting with them:
-- See what your agent is doing on the background browsers
-- Click into the sessions for manual interventions
-- Open DevTools to inspect pages from the background browsers.
-
-<center>
-
-<img src="https://raw.githubusercontent.com/microsoft/playwright/main/docs/src/images/release-notes-1.59-dashboard.png" alt="Demo" width="1169" height="835" />
-
-</center>
-- `playwright-cli` binds all of its browsers automatically, so you can see what your agents are doing.
-- Pass `PLAYWRIGHT_DASHBOARD=1` env variable to see all `@playwright/test` browsers in the dashboard.
-
-### Breaking Changes ⚠️
-- Removed macOS 14 support for WebKit. We recommend upgrading your macOS version, or keeping an older Playwright version.
-
-### Browser Versions
-- Chromium 147.0.7727.15
-- Mozilla Firefox 148.0.2
-- WebKit 26.4
-
-This version was also tested against the following stable channels:
-- Google Chrome 146
-- Microsoft Edge 146
-
-## Version 1.58
-
-### UI Mode and Trace Viewer Improvements
-- New 'system' theme option follows your OS dark/light mode preference
-- Search functionality (Cmd/Ctrl+F) is now available in code editors
-- Network details panel has been reorganized for better usability
-- JSON responses are now automatically formatted for readability
-
-Thanks to [@cpAdm](https://github.com/cpAdm) for contributing these improvements!
-
-### Miscellaneous
-
-[browser_type.connect_over_cdp()](/api/class-browsertype.mdx#browser-type-connect-over-cdp) now accepts an `is_local` option. When set to `True`, it tells Playwright that it runs on the same host as the CDP server, enabling file system optimizations.
-
-### Breaking Changes ⚠️
-- Removed `_react` and `_vue` selectors. See [locators guide](./locators.mdx) for alternatives.
-- Removed `:light` selector engine suffix. Use standard CSS selectors instead.
-- Option `devtools` from [browser_type.launch()](/api/class-browsertype.mdx#browser-type-launch) has been removed. Use `args=['--auto-open-devtools-for-tabs']` instead.
-- Removed macOS 13 support for WebKit. We recommend to upgrade your macOS version, or keep using an older Playwright version.
-
-### Browser Versions
-- Chromium 145.0.7632.6
-- Mozilla Firefox 146.0.1
-- WebKit 26.0
-
-This version was also tested against the following stable channels:
-- Google Chrome 144
-- Microsoft Edge 144
-
-## Version 1.57
-
-### Chrome for Testing
-
-Playwright now runs on [Chrome for Testing](https://googlechromelabs.github.io/chrome-for-testing/) builds rather than Chromium. Headed mode uses `chrome`; headless mode uses `chrome-headless-shell`. Existing tests should continue to pass after upgrading to v1.57.
-
-We're expecting no functional changes to come from this switch. The biggest change is the new icon and title in your toolbar.
-
-![new and old logo](../images/cft-logo-change.png)
-
-If you still see an unexpected behaviour change, please [file an issue](https://github.com/microsoft/playwright/issues/new).
-
-On Arm64 Linux, Playwright continues to use Chromium.
-
-### Breaking Change
-
-After 3 years of being deprecated, we removed `page.accessibility` from our API. Please use other libraries such as [Axe](https://www.deque.com/axe/) if you need to test page accessibility. See our Node.js [guide](https://playwright.dev/docs/accessibility-testing) for integration with Axe.
-
-### New APIs
-- [worker.on("console")](/api/class-worker.mdx#worker-event-console) event is emitted when JavaScript within the worker calls one of console API methods, e.g. console.log or console.dir. [worker.expect_event()](/api/class-worker.mdx#worker-wait-for-event) can be used to wait for it.
-- [locator.description](/api/class-locator.mdx#locator-description) returns locator description previously set with [locator.describe()](/api/class-locator.mdx#locator-describe).
-- New option [steps](/api/class-locator.mdx#locator-click-option-steps) in [locator.click()](/api/class-locator.mdx#locator-click) and [locator.drag_to()](/api/class-locator.mdx#locator-drag-to) that configures the number of `mousemove` events emitted while moving the mouse pointer to the target element.
-- Network requests issued by [Service Workers](./service-workers.mdx#network-events-and-routing) are now reported and can be routed through the [BrowserContext](./api/class-browsercontext.mdx), only in Chromium. You can opt out using the `PLAYWRIGHT_DISABLE_SERVICE_WORKER_NETWORK` environment variable.
-- Console messages from Service Workers are dispatched through [worker.on("console")](/api/class-worker.mdx#worker-event-console). You can opt out of this using the `PLAYWRIGHT_DISABLE_SERVICE_WORKER_CONSOLE` environment variable.
-
-### Browser Versions
-- Chromium 143.0.7499.4
-- Mozilla Firefox 144.0.2
-- WebKit 26.0
-
-## Version 1.56
-
-### New APIs
-- New methods [page.console_messages()](/api/class-page.mdx#page-console-messages) and [page.page_errors()](/api/class-page.mdx#page-page-errors) for retrieving the most recent console messages from the page
-- New method [page.requests()](/api/class-page.mdx#page-requests) for retrieving the most recent network requests from the page
-
-### Breaking Changes
-- Event [browser_context.on("backgroundpage")](/api/class-browsercontext.mdx#browser-context-event-background-page) has been deprecated and will not be emitted. Method [browser_context.background_pages](/api/class-browsercontext.mdx#browser-context-background-pages) will return an empty list
-
-### Miscellaneous
-- Aria snapshots render and compare `input` `placeholder`
-
-### Browser Versions
-- Chromium 141.0.7390.37
-- Mozilla Firefox 142.0.1
-- WebKit 26.0
-
-## Version 1.55
-
-### Codegen
-- Automatic `to_be_visible()` assertions: Codegen can now generate automatic `to_be_visible()` assertions for common UI interactions. This feature can be enabled in the Codegen settings UI.
-
-### Breaking Changes
-- ⚠️ Dropped support for Chromium extension manifest v2.
-
-### Miscellaneous
-- Added support for Debian 13 "Trixie".
-
-### Browser Versions
+### 瀏覽器版本
 - Chromium 140.0.7339.16
 - Mozilla Firefox 141.0
 - WebKit 26.0
 
-This version was also tested against the following stable channels:
+此版本也對以下穩定頻道進行了測試：
 - Google Chrome 139
 - Microsoft Edge 139
 
-## Version 1.54
+## 版本 1.54
 
-### Highlights
-- New cookie property `partition_key` in [browser_context.cookies()](/api/class-browsercontext.mdx#browser-context-cookies) and [browser_context.add_cookies()](/api/class-browsercontext.mdx#browser-context-add-cookies). This property allows to save and restore partitioned cookies. See [CHIPS MDN article](https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/Privacy_sandbox/Partitioned_cookies) for more information. Note that browsers have different support and defaults for cookie partitioning.
-- New option `--user-data-dir` in multiple commands. You can specify the same user data dir to reuse browsing state, like authentication, between sessions.
+### 重點
+- 在 [browser_context.cookies()](/api/class-browsercontext.mdx#browser-context-cookies) 和 [browser_context.add_cookies()](/api/class-browsercontext.mdx#browser-context-add-cookies) 中新增 cookie 屬性 `partition_key`。此屬性允許儲存和還原分割的 cookies。請參閱 [CHIPS MDN 文章](https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/Privacy_sandbox/Partitioned_cookies) 以取得更多資訊。請注意，瀏覽器對 cookie 分割有不同的支援和預設值。
+- 在多個指令中新增選項 `--user-data-dir`。您可以指定相同的使用者資料目錄來重複使用瀏覽狀態，例如驗證，在不同的會話之間。
   
   ```bash
   playwright codegen --user-data-dir=./user-data
   ```
   
-- `playwright open` does not open the test recorder anymore. Use `playwright codegen` instead.
+- `playwright open` 不再開啟測試錄製器。請改用 `playwright codegen`。
 
-### Browser Versions
+### 瀏覽器版本
 - Chromium 139.0.7258.5
 - Mozilla Firefox 140.0.2
 - WebKit 26.0
 
-This version was also tested against the following stable channels:
+此版本也對以下穩定頻道進行了測試：
 - Google Chrome 140
 - Microsoft Edge 140
 
-## Version 1.53
+## 版本 1.53
 
-### Trace Viewer and HTML Reporter Updates
-- New Steps in Trace Viewer:
-  
-  <img src="https://github.com/user-attachments/assets/1963ff7d-4070-41be-a79b-4333176921a2" alt="New Trace Viewer Steps" width="1562" height="1364" />
-- New method [locator.describe()](/api/class-locator.mdx#locator-describe) to describe a locator. Used for trace viewer.
+### 追蹤檢視器和 HTML 報告器更新
+- 追蹤檢視器中的新步驟：![新的追蹤檢視器步驟](https://github.com/user-attachments/assets/1963ff7d-4070-41be-a79b-4333176921a2)
+- 新方法 [locator.describe()](/api/class-locator.mdx#locator-describe) 用於描述定位器，在追蹤檢視器中使用。
   
   ```python
   button = page.get_by_test_id("btn-sub").describe("Subscribe button")
   button.click()
   ```
   
-- `python -m playwright install --list` will now list all installed browsers, versions and locations.
+- `python -m playwright install --list` 現在會列出所有已安裝的瀏覽器、版本和位置。
 
-### Browser Versions
+### 瀏覽器版本
 - Chromium 138.0.7204.4
 - Mozilla Firefox 139.0
 - WebKit 18.5
 
-This version was also tested against the following stable channels:
+此版本也對以下穩定頻道進行了測試：
 - Google Chrome 137
 - Microsoft Edge 137
 
-## Version 1.52
+## 版本 1.52
 
-### Highlights
-- New method [expect(locator).to_contain_class()](/api/class-locatorassertions.mdx#locator-assertions-to-contain-class) to ergonomically assert individual class names on the element.
+### 重點
+- 新方法 [expect(locator).to_contain_class()](/api/class-locatorassertions.mdx#locator-assertions-to-contain-class) 用於人體工學地斷言元素上的個別類別名稱。
   
   ```python
     expect(page.get_by_role('listitem', name='Ship v1.52')).to_contain_class('done')
   ```
   
-- [Aria Snapshots](./aria-snapshots.mdx) got two new properties: [`/children`](./aria-snapshots.mdx#strict-matching) for strict matching and [`/url`](./aria-snapshots.mdx#links) for links.
+- [Aria Snapshots](./aria-snapshots.mdx) 獲得兩個新屬性：[`/children`](./aria-snapshots.mdx#strict-matching) 用於嚴格匹配和 `/url` 用於連結。
   
   ```python
   expect(locator).to_match_aria_snapshot("""
@@ -679,29 +93,29 @@ This version was also tested against the following stable channels:
   """)
   ```
   
-### Miscellaneous
-- New option [max_redirects](/api/class-apirequest.mdx#api-request-new-context-option-max-redirects) in [api_request.new_context()](/api/class-apirequest.mdx#api-request-new-context) to control the maximum number of redirects.
+### 其他
+- [api_request.new_context()](/api/class-apirequest.mdx#api-request-new-context) 中的新選項 [max_redirects](/api/class-apirequest.mdx#api-request-new-context-選項-max-redirects) 用於控制重定向的最大次數。
 
-### Breaking Changes
-- Glob URL patterns in methods like [page.route()](/api/class-page.mdx#page-route) do not support `?` and `[]` anymore. We recommend using regular expressions instead.
-- Method [route.continue_()](/api/class-route.mdx#route-continue) does not allow to override the `Cookie` header anymore. If a `Cookie` header is provided, it will be ignored, and the cookie will be loaded from the browser's cookie store. To set custom cookies, use [browser_context.add_cookies()](/api/class-browsercontext.mdx#browser-context-add-cookies).
-- macOS 13 is now deprecated and will no longer receive WebKit updates. Please upgrade to a more recent macOS version to continue benefiting from the latest WebKit improvements.
+### 重大變更
+- 像 [page.route()](/api/class-page.mdx#page-route) 這樣的方法中的全域 URL 模式不再支援 `?` 和 `[]`。我們建議改用正規表達式。
+- 方法 [route.continue_()](/api/class-route.mdx#route-continue) 不再允許覆寫 `Cookie` 標頭。如果提供了 `Cookie` 標頭，它將被忽略，cookie 將從瀏覽器的 cookie 儲存中載入。要設定自訂 cookies，請使用 [browser_context.add_cookies()](/api/class-browsercontext.mdx#browser-context-add-cookies)。
+- macOS 13 現已棄用，將不再接收 WebKit 更新。請升級到更新的 macOS 版本以繼續受益於最新的 WebKit 改進。
 
-### Browser Versions
+### 瀏覽器版本
 - Chromium 136.0.7103.25
 - Mozilla Firefox 137.0
 - WebKit 18.4
 
-This version was also tested against the following stable channels:
+此版本也對以下穩定頻道進行了測試：
 - Google Chrome 135
 - Microsoft Edge 135
 
-## Version 1.51
+## 版本 1.51
 
-### Highlights
-* New option [indexed_db](/api/class-browsercontext.mdx#browser-context-storage-state-option-indexed-db) for [browser_context.storage_state()](/api/class-browsercontext.mdx#browser-context-storage-state) allows to save and restore IndexedDB contents. Useful when your application uses [IndexedDB API](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API) to store authentication tokens, like Firebase Authentication.
+### 重點
+* [browser_context.storage_state()](/api/class-browsercontext.mdx#browser-context-storage-state) 的新選項 [indexed_db](/api/class-browsercontext.mdx#browser-context-storage-state-選項-indexed-db) 允許儲存和還原 IndexedDB 內容。當您的應用程式使用 [IndexedDB API](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API) 儲存驗證權杖時很有用，例如 Firebase Authentication。
   
-  Here is an example following the [authentication guide](./auth.mdx#reusing-signed-in-state):
+  以下是遵循[驗證指南](./auth.mdx#reusing-signed-in-state)的範例：
   
   ```python
   # Save storage state into the file. Make sure to include IndexedDB.
@@ -711,7 +125,7 @@ This version was also tested against the following stable channels:
   context = await browser.new_context(storage_state="state.json")
   ```
   
-* New option [visible](/api/class-locator.mdx#locator-filter-option-visible) for [locator.filter()](/api/class-locator.mdx#locator-filter) allows matching only visible elements.
+* [locator.filter()](/api/class-locator.mdx#locator-filter) 的新選項 [visible](/api/class-locator.mdx#locator-filter-選項-visible) 允許僅匹配可見元素。
   
   ```python
   # Ignore invisible todo items.
@@ -720,56 +134,56 @@ This version was also tested against the following stable channels:
   await expect(todo_items).to_have_count(3)
   ```
   
-* New option `contrast` for methods [page.emulate_media()](/api/class-page.mdx#page-emulate-media) and [browser.new_context()](/api/class-browser.mdx#browser-new-context) allows to emulate the `prefers-contrast` media feature.
-* New option [fail_on_status_code](/api/class-apirequest.mdx#api-request-new-context-option-fail-on-status-code) makes all fetch requests made through the [APIRequestContext] throw on response codes other than 2xx and 3xx.
+* 方法 [page.emulate_media()](/api/class-page.mdx#page-emulate-media) 和 [browser.new_context()](/api/class-browser.mdx#browser-new-context) 的新選項 `contrast` 允許模擬 `prefers-contrast` 媒體功能。
+* 新選項 [fail_on_status_code](/api/class-apirequest.mdx#api-request-new-context-選項-fail-on-status-code) 使透過 [APIRequestContext] 進行的所有 fetch 請求在回應代碼不是 2xx 和 3xx 時拋出錯誤。
 
-### Browser Versions
+### 瀏覽器版本
 * Chromium 134.0.6998.35
 * Mozilla Firefox 135.0
 * WebKit 18.4
 
-This version was also tested against the following stable channels:
+此版本也對以下穩定頻道進行了測試：
 * Google Chrome 133
 * Microsoft Edge 133
 
-## Version 1.50
+## 版本 1.50
 
-### Async Pytest Plugin
-* [Playwright's Pytest plugin](./test-runners.mdx) now has support for [Async Fixtures](https://playwright.dev/python/docs/test-runners#async-fixtures).
+### 非同步 Pytest 外掛
+* [Playwright's Pytest plugin](./test-runners.mdx) now has support for [Async Fixtures](https://playwright.tw/python/docs/test-runners#async-fixtures).
 
-### Miscellaneous
-* Added method [expect(locator).to_have_accessible_error_message()](/api/class-locatorassertions.mdx#locator-assertions-to-have-accessible-error-message) to assert the Locator points to an element with a given [aria errormessage](https://w3c.github.io/aria/#aria-errormessage).
+### 其他
+* 新增方法 [expect(locator).to_have_accessible_error_message()](/api/class-locatorassertions.mdx#locator-assertions-to-have-accessible-error-message) 用來斷言定位器指向具有指定 [aria errormessage](https://w3c.github.io/aria/#aria-errormessage) 的元素。
 
-### UI updates
-* New button in Codegen for picking elements to produce aria snapshots.
-* Additional details (such as keys pressed) are now displayed alongside action API calls in traces.
-* Display of `canvas` content in traces is error-prone. Display is now disabled by default, and can be enabled via the `Display canvas content` UI setting.
-* `Call` and `Network` panels now display additional time information.
+### UI 更新
+* Codegen 中用於選擇元素以產生 aria 快照的新按鈕。
+* 現在在追蹤中的動作 API 呼叫旁邊顯示額外的詳細資訊（例如按下的按鍵）。
+* 在追蹤中顯示 `canvas` 內容容易出錯。顯示功能現在預設停用，可透過 `Display canvas content` UI 設定啟用。
+* `Call` 和 `Network` 面板現在顯示額外的時間資訊。
 
-### Breaking
-* [expect(locator).to_be_editable()](/api/class-locatorassertions.mdx#locator-assertions-to-be-editable) and [locator.is_editable()](/api/class-locator.mdx#locator-is-editable) now throw if the target element is not `<input>`, `<select>`, or a number of other editable elements.
+### 重大變更
+* [expect(locator).to_be_editable()](/api/class-locatorassertions.mdx#locator-assertions-to-be-editable) 和 [locator.is_editable()](/api/class-locator.mdx#locator-is-editable) 現在如果目標元素不是 `<input>`、`<select>` 或其他可編輯元素會拋出例外。
 
-### Browser Versions
+### 瀏覽器版本
 * Chromium 133.0.6943.16
 * Mozilla Firefox 134.0
 * WebKit 18.2
 
-This version was also tested against the following stable channels:
+此版本也對以下穩定頻道進行了測試：
 * Google Chrome 132
 * Microsoft Edge 132
 
-## Version 1.49
+## 版本 1.49
 
-### Aria snapshots
+### Aria 快照
 
-New assertion [expect(locator).to_match_aria_snapshot()](/api/class-locatorassertions.mdx#locator-assertions-to-match-aria-snapshot) verifies page structure by comparing to an expected accessibility tree, represented as YAML.
+新斷言 [expect(locator).to_match_aria_snapshot()](/api/class-locatorassertions.mdx#locator-assertions-to-match-aria-snapshot) 透過與預期的無障礙樹（以 YAML 表示）比較來驗證頁面結構。
 
 ```python
 page.goto("https://playwright.dev")
 expect(page.locator('body')).to_match_aria_snapshot('''
   - banner:
     - heading /Playwright enables reliable/ [level=1]
-    - link "Get started"
+    - link "開始使用"
     - link "Star microsoft/playwright on GitHub"
   - main:
     - img "Browsers (Chromium, Firefox, WebKit)"
@@ -777,272 +191,122 @@ expect(page.locator('body')).to_match_aria_snapshot('''
 ''')
 ```
 
-You can generate this assertion with [Test Generator](./codegen) or by calling [locator.aria_snapshot()](/api/class-locator.mdx#locator-aria-snapshot).
+您可以使用[測試產生器](./codegen)或呼叫 [locator.aria_snapshot()](/api/class-locator.mdx#locator-aria-snapshot) 產生此斷言。
 
-Learn more in the [aria snapshots guide](./aria-snapshots).
+在 [aria 快照指南](./aria-snapshots)中了解更多。
 
-### Tracing groups
+### 追蹤群組
 
-New method [tracing.group()](/api/class-tracing.mdx#tracing-group) allows you to visually group actions in the trace viewer.
+新方法 [tracing.group()](/api/class-tracing.mdx#tracing-group) 允許您在追蹤檢視器中視覺化地群組動作。
 
 ```python
-# All actions between group and group_end
-# will be shown in the trace viewer as a group.
+# group 和 group_end 之間的所有動作
+# 將在追蹤檢視器中顯示為一個群組。
 page.context.tracing.group("Open Playwright.dev > API")
 page.goto("https://playwright.dev/")
 page.get_by_role("link", name="API").click()
 page.context.tracing.group_end()
 ```
 
-### Breaking: `chrome` and `msedge` channels switch to new headless mode
+### Breaking: `chrome` 和 `msedge` 頻道切換到新的無頭模式
 
-This change affects you if you're using one of the following channels in your `playwright.config.ts`:
-- `chrome`, `chrome-dev`, `chrome-beta`, or `chrome-canary`
-- `msedge`, `msedge-dev`, `msedge-beta`, or `msedge-canary`
+如果您在 `playwright.config.ts` 中使用以下任一通道，此變更會影響您：
+- `chrome`、`chrome-dev`、`chrome-beta` 或 `chrome-canary`
+- `msedge`、`msedge-dev`、`msedge-beta` 或 `msedge-canary`
 
-After updating to Playwright v1.49, run your test suite. If it still passes, you're good to go. If not, you will probably need to update your snapshots, and adapt some of your test code around PDF viewers and extensions. See [issue #33566](https://github.com/microsoft/playwright/issues/33566) for more details.
+更新到 Playwright v1.49 後，執行您的測試套件。如果仍然通過，您就可以繼續。如果沒有，您可能需要更新快照，並調整一些關於 PDF 檢視器和擴充功能的測試程式碼。請參閱 [issue #33566](https://github.com/microsoft/playwright/issues/33566) 以取得更多詳細資訊。
 
-### Try new Chromium headless
+### 嘗試新的 Chromium 無頭模式
 
-You can opt into the new headless mode by using `'chromium'` channel. As [official Chrome documentation puts it](https://developer.chrome.com/blog/chrome-headless-shell):
+您可以透過使用 `'chromium'` 頻道選擇新的無頭模式。如 [官方 Chrome 文件所述](https://developer.chrome.com/blog/chrome-headless-shell)：
 
-> New Headless on the other hand is the real Chrome browser, and is thus more authentic, reliable, and offers more features. This makes it more suitable for high-accuracy end-to-end web app testing or browser extension testing.
+> 另一方面，新的無頭模式是真正的 Chrome 瀏覽器，因此更真實、可靠，並提供更多功能。這使其更適合高精度的端到端網頁應用程式測試或瀏覽器擴充功能測試。
 
-See [issue #33566](https://github.com/microsoft/playwright/issues/33566) for the list of possible breakages you could encounter and more details on Chromium headless. Please file an issue if you see any problems after opting in.
+請參閱...以取得更多詳細資訊.
 
-```bash
-pytest test_login.py --browser-channel chromium
-```
-
-### Miscellaneous
-- There will be no more updates for WebKit on Ubuntu 20.04 and Debian 11. We recommend updating your OS to a later version.
-- `<canvas>` elements inside a snapshot now draw a preview.
-- Python 3.8 is not supported anymore.
-
-### Browser Versions
-- Chromium 131.0.6778.33
-- Mozilla Firefox 132.0
-- WebKit 18.2
-
-This version was also tested against the following stable channels:
-- Google Chrome 130
-- Microsoft Edge 130
-
-## Version 1.48
-
-### WebSocket routing
-
-New methods [page.route_web_socket()](/api/class-page.mdx#page-route-web-socket) and [browser_context.route_web_socket()](/api/class-browsercontext.mdx#browser-context-route-web-socket) allow to intercept, modify and mock WebSocket connections initiated in the page. Below is a simple example that mocks WebSocket communication by responding to a `"request"` with a `"response"`.
-
-```python
-def message_handler(ws: WebSocketRoute, message: Union[str, bytes]):
-  if message == "request":
-    ws.send("response")
-
-page.route_web_socket("/ws", lambda ws: ws.on_message(
-    lambda message: message_handler(ws, message)
-))
-```
-
-See [WebSocketRoute] for more details.
-
-### UI updates
-- New "copy" buttons for annotations and test location in the HTML report.
-- Route method calls like [route.fulfill()](/api/class-route.mdx#route-fulfill) are not shown in the report and trace viewer anymore. You can see which network requests were routed in the network tab instead.
-- New "Copy as cURL" and "Copy as fetch" buttons for requests in the network tab.
-
-### Miscellaneous
-- New method [page.request_gc()](/api/class-page.mdx#page-request-gc) may help detect memory leaks.
-- Requests made by [APIRequestContext] now record detailed timing and security information in the HAR.
-
-### Browser Versions
-- Chromium 130.0.6723.19
-- Mozilla Firefox 130.0
-- WebKit 18.0
-
-This version was also tested against the following stable channels:
-- Google Chrome 129
-- Microsoft Edge 129
-
-## Version 1.47
-
-### Network Tab improvements
-
-The Network tab in the trace viewer has several nice improvements:
-- filtering by asset type and URL
-- better display of query string parameters
-- preview of font assets
-
-<img src="https://github.com/user-attachments/assets/4bd1b67d-90bd-438b-a227-00b9e86872e2" alt="Network tab now has filters" width="1712" height="418" />
-
-### Miscellaneous
-- The `mcr.microsoft.com/playwright/python:v1.47.0` now serves a Playwright image based on Ubuntu 24.04 Noble. To use the 22.04 jammy-based image, please use `mcr.microsoft.com/playwright/python:v1.47.0-jammy` instead.
-- The `:latest`/`:focal`/`:jammy` tag for Playwright Docker images is no longer being published. Pin to a specific version for better stability and reproducibility.
-- TLS client certificates can now be passed from memory by passing [client_certificates.cert](/api/class-browser.mdx#browser-new-context-option-client-certificates) and [client_certificates.key](/api/class-browser.mdx#browser-new-context-option-client-certificates) as bytes instead of file paths.
-- [no_wait_after](/api/class-locator.mdx#locator-select-option-option-no-wait-after) in [locator.select_option()](/api/class-locator.mdx#locator-select-option) was deprecated.
-- We've seen reports of WebGL in Webkit misbehaving on GitHub Actions `macos-13`. We recommend upgrading GitHub Actions to `macos-14`.
-
-### Browser Versions
-- Chromium 129.0.6668.29
-- Mozilla Firefox 130.0
-- WebKit 18.0
-
-This version was also tested against the following stable channels:
-- Google Chrome 128
-- Microsoft Edge 128
-
-## Version 1.46
-
-### TLS Client Certificates
-
-Playwright now allows to supply client-side certificates, so that server can verify them, as specified by TLS Client Authentication.
-
-You can provide client certificates as a parameter of [browser.new_context()](/api/class-browser.mdx#browser-new-context) and [api_request.new_context()](/api/class-apirequest.mdx#api-request-new-context). The following snippet sets up a client certificate for `https://example.com`:
-
-```python
-context = browser.new_context(
-    client_certificates=[
-        {
-            "origin": "https://example.com",
-            "certPath": "client-certificates/cert.pem",
-            "keyPath": "client-certificates/key.pem",
-        }
-    ],
-)
-```
-
-### Trace Viewer Updates
-- Content of text attachments is now rendered inline in the attachments pane.
-- New setting to show/hide routing actions like [route.continue_()](/api/class-route.mdx#route-continue).
-- Request method and status are shown in the network details tab.
-- New button to copy source file location to clipboard.
-- Metadata pane now displays the `base_url`.
-
-### Miscellaneous
-- New `maxRetries` option in [api_request_context.fetch()](/api/class-apirequestcontext.mdx#api-request-context-fetch) which retries on the `ECONNRESET` network error.
-
-### Browser Versions
-- Chromium 128.0.6613.18
-- Mozilla Firefox 128.0
-- WebKit 18.0
-
-This version was also tested against the following stable channels:
-- Google Chrome 127
-- Microsoft Edge 127
-
-## Version 1.45
-
-### Clock
-
-Utilizing the new [Clock] API allows to manipulate and control time within tests to verify time-related behavior. This API covers many common scenarios, including:
-* testing with predefined time;
-* keeping consistent time and timers;
-* monitoring inactivity;
-* ticking through time manually.
-
-```python
-# Initialize clock with some time before the test time and let the page load
-# naturally. `Date.now` will progress as the timers fire.
-page.clock.install(time=datetime.datetime(2024, 2, 2, 8, 0, 0))
-page.goto("http://localhost:3333")
-
-# Pretend that the user closed the laptop lid and opened it again at 10am.
-# Pause the time once reached that point.
-page.clock.pause_at(datetime.datetime(2024, 2, 2, 10, 0, 0))
-
-# Assert the page state.
-expect(page.get_by_test_id("current-time")).to_have_text("2/2/2024, 10:00:00 AM")
-
-# Close the laptop lid again and open it at 10:30am.
-page.clock.fast_forward("30:00")
-expect(page.get_by_test_id("current-time")).to_have_text("2/2/2024, 10:30:00 AM")
-```
-
-See [the clock guide](./clock.mdx) for more details.
-
-### Miscellaneous
-- Method [locator.set_input_files()](/api/class-locator.mdx#locator-set-input-files) now supports uploading a directory for `<input type=file webkitdirectory>` elements.
+### 其他
+- 方法 [locator.set_input_files()](/api/class-locator.mdx#locator-set-input-files) 現在支援為 `<input type=file webkitdirectory>` 元素上傳目錄。
   
   ```python
   page.get_by_label("Upload directory").set_input_files('mydir')
   ```
   
-- Multiple methods like [locator.click()](/api/class-locator.mdx#locator-click) or [locator.press()](/api/class-locator.mdx#locator-press) now support a `ControlOrMeta` modifier key. This key maps to `Meta` on macOS and maps to `Control` on Windows and Linux.
+- 多個方法（如 [locator.click()](/api/class-locator.mdx#locator-click) 或 [locator.press()](/api/class-locator.mdx#locator-press)）現在支援 `ControlOrMeta` 修飾鍵。此鍵在 macOS 上對應到 `Meta`，在 Windows 和 Linux 上對應到 `Control`。
   
   ```python
-  # Press the common keyboard shortcut Control+S or Meta+S to trigger a "Save" operation.
+  # 按下常見的鍵盤快捷鍵 Control+S 或 Meta+S 來觸發「儲存」操作。
   page.keyboard.press("ControlOrMeta+S")
   ```
   
-- New property `httpCredentials.send` in [api_request.new_context()](/api/class-apirequest.mdx#api-request-new-context) that allows to either always send the `Authorization` header or only send it in response to `401 Unauthorized`.
-- Playwright now supports Chromium, Firefox and WebKit on Ubuntu 24.04.
-- v1.45 is the last release to receive WebKit update for macOS 12 Monterey. Please update macOS to keep using the latest WebKit.
+- 新屬性 `httpCredentials.send` 在 [api_request.new_context()](/api/class-apirequest.mdx#api-request-new-context) 中，允許永遠傳送 `Authorization` 標頭，或僅在回應 `401 Unauthorized` 時傳送。
+- Playwright 現在支援在 Ubuntu 24.04 上的 Chromium、Firefox 和 WebKit。
+- v1.45 是最後一個為 macOS 12 Monterey 接收 WebKit 更新的版本。請更新 macOS 以繼續使用最新的 WebKit。
 
-### Browser Versions
+### 瀏覽器版本
 * Chromium 127.0.6533.5
 * Mozilla Firefox 127.0
 * WebKit 17.4
 
-This version was also tested against the following stable channels:
+此版本也對以下穩定頻道進行了測試：
 * Google Chrome 126
 * Microsoft Edge 126
 
-## Version 1.44
+## 版本 1.44
 
-### New APIs
+### 新的 API
 
-**Accessibility assertions**
-- [expect(locator).to_have_accessible_name()](/api/class-locatorassertions.mdx#locator-assertions-to-have-accessible-name) checks if the element has the specified accessible name:
+**無障礙斷言**
+- [expect(locator).to_have_accessible_name()](/api/class-locatorassertions.mdx#locator-assertions-to-have-accessible-name) 檢查元素是否具有指定的無障礙名稱：
   
   ```python
   locator = page.get_by_role("button")
   expect(locator).to_have_accessible_name("Submit")
   ```
   
-- [expect(locator).to_have_accessible_description()](/api/class-locatorassertions.mdx#locator-assertions-to-have-accessible-description) checks if the element has the specified accessible description:
+- [expect(locator).to_have_accessible_description()](/api/class-locatorassertions.mdx#locator-assertions-to-have-accessible-description) 檢查元素是否具有指定的無障礙描述：
   
   ```python
   locator = page.get_by_role("button")
   expect(locator).to_have_accessible_description("Upload a photo")
   ```
   
-- [expect(locator).to_have_role()](/api/class-locatorassertions.mdx#locator-assertions-to-have-role) checks if the element has the specified ARIA role:
+- [expect(locator).to_have_role()](/api/class-locatorassertions.mdx#locator-assertions-to-have-role) 檢查元素是否具有指定的 ARIA 角色：
   
   ```python
   locator = page.get_by_test_id("save-button")
   expect(locator).to_have_role("button")
   ```
   
-**Locator handler**
-- After executing the handler added with [page.add_locator_handler()](/api/class-page.mdx#page-add-locator-handler), Playwright will now wait until the overlay that triggered the handler is not visible anymore. You can opt-out of this behavior with the new `no_wait_after` option.
-- You can use new `times` option in [page.add_locator_handler()](/api/class-page.mdx#page-add-locator-handler) to specify maximum number of times the handler should be run.
-- The handler in [page.add_locator_handler()](/api/class-page.mdx#page-add-locator-handler) now accepts the locator as argument.
-- New [page.remove_locator_handler()](/api/class-page.mdx#page-remove-locator-handler) method for removing previously added locator handlers.
+**定位器處理器**
+- 執行使用 [page.add_locator_handler()](/api/class-page.mdx#page-add-locator-handler) 新增的處理器後，Playwright 現在會等待直到觸發處理器的覆蓋層不再可見。您可以使用新的 `no_wait_after` 選項退出此行為。
+- 您可以在 [page.add_locator_handler()](/api/class-page.mdx#page-add-locator-handler) 中使用新的 `times` 選項來指定處理器應執行的最大次數。
+- [page.add_locator_handler()](/api/class-page.mdx#page-add-locator-handler) 中的處理器現在接受 locator 作為參數。
+- 新的 [page.remove_locator_handler()](/api/class-page.mdx#page-remove-locator-handler) 方法用於移除先前新增的 locator 處理器。
 
 ```python
-locator = page.get_by_text("This interstitial covers the button")
+locator = page.get_by_text("此插頁覆蓋了按鈕")
 page.add_locator_handler(locator, lambda overlay: overlay.locator("#close").click(), times=3, no_wait_after=True)
-# Run your tests that can be interrupted by the overlay.
+# 執行可能被覆蓋層中斷的測試。
 # ...
 page.remove_locator_handler(locator)
 ```
 
-**Miscellaneous options**
-- [expect(page).to_have_url()](/api/class-pageassertions.mdx#page-assertions-to-have-url) now supports `ignore_case` [option](./api/class-pageassertions#page-assertions-to-have-url-option-ignore-case).
+**其他選項**
+- [expect(page).to_have_url()](/api/class-pageassertions.mdx#page-assertions-to-have-url) 現在支援 `ignore_case` [選項](./api/class-pageassertions#page-assertions-to-have-url-選項-ignore-case).
 
-### Browser Versions
+### 瀏覽器版本
 * Chromium 125.0.6422.14
 * Mozilla Firefox 125.0.1
 * WebKit 17.4
 
-This version was also tested against the following stable channels:
+此版本也對以下穩定頻道進行了測試：
 * Google Chrome 124
 * Microsoft Edge 124
 
-## Version 1.43
+## 版本 1.43
 
-### New APIs
-- Method [browser_context.clear_cookies()](/api/class-browsercontext.mdx#browser-context-clear-cookies) now supports filters to remove only some cookies.
+### 新的 API
+- 方法 [browser_context.clear_cookies()](/api/class-browsercontext.mdx#browser-context-clear-cookies) 現在支援篩選器以僅移除某些 Cookie。
   
   ```python
   # Clear all cookies.
@@ -1053,16 +317,16 @@ This version was also tested against the following stable channels:
   context.clear_cookies(domain="my-origin.com")
   ```
   
-- New method [locator.content_frame](/api/class-locator.mdx#locator-content-frame) converts a [Locator] object to a [FrameLocator]. This can be useful when you have a [Locator] object obtained somewhere, and later on would like to interact with the content inside the frame.
+- 新方法 [locator.content_frame](/api/class-locator.mdx#locator-content-frame) 將 [Locator] 物件轉換為 [FrameLocator]。當您在某處取得 [Locator] 物件，稍後想要與框架內的內容互動時，這會很有用。
   
   ```python
   locator = page.locator("iframe[name='embedded']")
   # ...
   frame_locator = locator.content_frame
-  frame_locator.get_by_role("button").click()
+  frame_locator.getByRole("button").click()
   ```
   
-- New method [frame_locator.owner](/api/class-framelocator.mdx#frame-locator-owner) converts a [FrameLocator] object to a [Locator]. This can be useful when you have a [FrameLocator] object obtained somewhere, and later on would like to interact with the `iframe` element.
+- 新方法 [frame_locator.owner](/api/class-framelocator.mdx#frame-locator-owner) 將 [FrameLocator] 物件轉換為 [Locator]。當您在某處取得 [FrameLocator] 物件，稍後想要與 `iframe` 元素互動時，這會很有用。
   
   ```python
   frame_locator = page.frame_locator("iframe[name='embedded']")
@@ -1071,22 +335,22 @@ This version was also tested against the following stable channels:
   expect(locator).to_be_visible()
   ```
   
-- Conda builds are now published for macOS-arm64 and Linux-arm64.
+- Conda 建置現在發佈用於 macOS-arm64 和 Linux-arm64。
 
-### Browser Versions
+### 瀏覽器版本
 * Chromium 124.0.6367.8
 * Mozilla Firefox 124.0
 * WebKit 17.4
 
-This version was also tested against the following stable channels:
+此版本也對以下穩定頻道進行了測試：
 * Google Chrome 123
 * Microsoft Edge 123
 
-## Version 1.42
+## 版本 1.42
 
-### New Locator Handler
+### 新的定位器處理器
 
-New method [page.add_locator_handler()](/api/class-page.mdx#page-add-locator-handler) registers a callback that will be invoked when specified element becomes visible and may block Playwright actions. The callback can get rid of the overlay. Here is an example that closes a cookie dialog when it appears.
+新方法 [page.add_locator_handler()](/api/class-page.mdx#page-add-locator-handler) 註冊一個回呼函數，當指定元素變為可見且可能阻擋 Playwright 動作時會被調用。回呼函數可以移除覆蓋層。以下是一個當 cookie 對話框出現時關閉它的範例。
 
 ```python
 # Setup the handler.
@@ -1100,56 +364,56 @@ page.get_by_role("link", name="Collection of blue and white").click()
 expect(page.get_by_role("heading", name="Light and easy")).to_be_visible()
 ```
 
-### New APIs
-- [page.pdf()](/api/class-page.mdx#page-pdf) accepts two new options [tagged](/api/class-page.mdx#page-pdf-option-tagged) and [outline](/api/class-page.mdx#page-pdf-option-outline).
+### 新的 API
+- [page.pdf()](/api/class-page.mdx#page-pdf) 接受兩個新選項 [tagged](/api/class-page.mdx#page-pdf-選項-tagged) 和 [outline](/api/class-page.mdx#page-pdf-選項-outline)。
 
-### Announcements
-* ⚠️ Ubuntu 18 is not supported anymore.
+### 公告
+* ⚠️ 不再支援Ubuntu 18。
 
-### Browser Versions
+### 瀏覽器版本
 * Chromium 123.0.6312.4
 * Mozilla Firefox 123.0
 * WebKit 17.4
 
-This version was also tested against the following stable channels:
+此版本也對以下穩定頻道進行了測試：
 * Google Chrome 122
 * Microsoft Edge 123
 
-## Version 1.41
+## 版本 1.41
 
-### New APIs
-- New method [page.unroute_all()](/api/class-page.mdx#page-unroute-all) removes all routes registered by [page.route()](/api/class-page.mdx#page-route) and [page.route_from_har()](/api/class-page.mdx#page-route-from-har). Optionally allows to wait for ongoing routes to finish, or ignore any errors from them.
-- New method [browser_context.unroute_all()](/api/class-browsercontext.mdx#browser-context-unroute-all) removes all routes registered by [browser_context.route()](/api/class-browsercontext.mdx#browser-context-route) and [browser_context.route_from_har()](/api/class-browsercontext.mdx#browser-context-route-from-har). Optionally allows to wait for ongoing routes to finish, or ignore any errors from them.
-- New options [style](/api/class-page.mdx#page-screenshot-option-style) in [page.screenshot()](/api/class-page.mdx#page-screenshot) and [style](/api/class-locator.mdx#locator-screenshot-option-style) in [locator.screenshot()](/api/class-locator.mdx#locator-screenshot) to add custom CSS to the page before taking a screenshot.
+### 新的 API
+- 新方法 [page.unroute_all()](/api/class-page.mdx#page-unroute-all) 移除所有由 [page.route()](/api/class-page.mdx#page-route) 和 [page.route_from_har()](/api/class-page.mdx#page-route-from-har) 註冊的路由。可選擇等待正在進行的路由完成，或忽略來自它們的任何錯誤。
+- 新方法 [browser_context.unroute_all()](/api/class-browsercontext.mdx#browser-context-unroute-all) 移除所有由 [browser_context.route()](/api/class-browsercontext.mdx#browser-context-route) 和 [browser_context.route_from_har()](/api/class-browsercontext.mdx#browser-context-route-from-har) 註冊的路由。可選擇等待正在進行的路由完成，或忽略來自它們的任何錯誤。
+- 新選項 [style](/api/class-page.mdx#page-screenshot-選項-style) 在 [page.screenshot()](/api/class-page.mdx#page-screenshot) 和 [style](/api/class-locator.mdx#locator-screenshot-選項-style) 在 [locator.screenshot()](/api/class-locator.mdx#locator-screenshot) 中，用於在執行螢幕截圖之前將自訂 CSS 新增至頁面。
 
-### Browser Versions
+### 瀏覽器版本
 * Chromium 121.0.6167.57
 * Mozilla Firefox 121.0
 * WebKit 17.4
 
-This version was also tested against the following stable channels:
+此版本也對以下穩定頻道進行了測試：
 * Google Chrome 120
 * Microsoft Edge 120
 
-## Version 1.40
+## 版本 1.40
 
-### Test Generator Update
+### 測試產生器更新
 
-<img src="https://github.com/microsoft/playwright/assets/9881434/e8d67e2e-f36d-4301-8631-023948d3e190" alt="Playwright Test Generator" width="2788" height="1824" />
+![Playwright Test Generator](https://github.com/microsoft/playwright/assets/9881434/e8d67e2e-f36d-4301-8631-023948d3e190)
 
-New tools to generate assertions:
-- "Assert visibility" tool generates [expect(locator).to_be_visible()](/api/class-locatorassertions.mdx#locator-assertions-to-be-visible).
-- "Assert value" tool generates [expect(locator).to_have_value()](/api/class-locatorassertions.mdx#locator-assertions-to-have-value).
-- "Assert text" tool generates [expect(locator).to_contain_text()](/api/class-locatorassertions.mdx#locator-assertions-to-contain-text).
+新的產生斷言工具：
+- "Assert visibility" 工具產生 [expect(locator).to_be_visible()](/api/class-locatorassertions.mdx#locator-assertions-to-be-visible)。
+- "Assert value" 工具產生 [expect(locator).to_have_value()](/api/class-locatorassertions.mdx#locator-assertions-to-have-value)。
+- "Assert text" 工具產生 [expect(locator).to_contain_text()](/api/class-locatorassertions.mdx#locator-assertions-to-contain-text)。
 
-Here is an example of a generated test with assertions:
+以下是產生的測試與斷言範例：
 
 ```python
 from playwright.sync_api import Page, expect
 
 def test_example(page: Page) -> None:
     page.goto("https://playwright.dev/")
-    page.get_by_role("link", name="Get started").click()
+    page.get_by_role("link", name="開始使用").click()
     expect(page.get_by_label("Breadcrumbs").get_by_role("list")).to_contain_text("Installation")
     expect(page.get_by_label("Search")).to_be_visible()
     page.get_by_label("Search").click()
@@ -1157,71 +421,71 @@ def test_example(page: Page) -> None:
     expect(page.get_by_placeholder("Search docs")).to_have_value("locator");
 ```
 
-### New APIs
-- Options [reason](/api/class-page.mdx#page-close-option-reason) in [page.close()](/api/class-page.mdx#page-close), [reason](/api/class-browsercontext.mdx#browser-context-close-option-reason) in [browser_context.close()](/api/class-browsercontext.mdx#browser-context-close) and [reason](/api/class-browser.mdx#browser-close-option-reason) in [browser.close()](/api/class-browser.mdx#browser-close). Close reason is reported for all operations interrupted by the closure.
-- Option [firefox_user_prefs](/api/class-browsertype.mdx#browser-type-launch-persistent-context-option-firefox-user-prefs) in [browser_type.launch_persistent_context()](/api/class-browsertype.mdx#browser-type-launch-persistent-context).
+### 新的 API
+- [page.close()](/api/class-page.mdx#page-close) 中的選項 [reason](/api/class-page.mdx#page-close-選項-reason)、[browser_context.close()](/api/class-browsercontext.mdx#browser-context-close) 中的選項 [reason](/api/class-browsercontext.mdx#browser-context-close-選項-reason) 和 [browser.close()](/api/class-browser.mdx#browser-close) 中的選項 [reason](/api/class-browser.mdx#browser-close-選項-reason)。關閉原因會回報給所有因關閉而中斷的操作。
+- [browser_type.launch_persistent_context()](/api/class-browsertype.mdx#browser-type-launch-persistent-context) 中的選項 [firefox_user_prefs](/api/class-browsertype.mdx#browser-type-launch-persistent-context-選項-firefox-user-prefs)。
 
-### Other Changes
-- Method [download.path()](/api/class-download.mdx#download-path) throws an error for failed and cancelled downloads.
+### 其他變更
+- 方法 [download.path()](/api/class-download.mdx#download-path) 在失敗和取消的下載時會拋出錯誤。
 
-### Browser Versions
+### 瀏覽器版本
 * Chromium 120.0.6099.28
 * Mozilla Firefox 119.0
 * WebKit 17.4
 
-This version was also tested against the following stable channels:
+此版本也對以下穩定頻道進行了測試：
 * Google Chrome 119
 * Microsoft Edge 119
 
-## Version 1.39
+## 版本 1.39
 
-Evergreen browsers update.
+更新長青瀏覽器。
 
-### Browser Versions
+### 瀏覽器版本
 * Chromium 119.0.6045.9
 * Mozilla Firefox 118.0.1
 * WebKit 17.4
 
-This version was also tested against the following stable channels:
+此版本也對以下穩定頻道進行了測試：
 * Google Chrome 118
 * Microsoft Edge 118
 
-## Version 1.38
+## 版本 1.38
 
-### Trace Viewer Updates
+### 追蹤檢視器更新
 
-<img src="https://github.com/microsoft/playwright/assets/746130/0c41e20d-c54b-4600-8ca8-1cbb6393ddef" alt="Playwright Trace Viewer" width="1091" height="722" />
-1. Zoom into time range.
-1. Network panel redesign.
+![Playwright Trace Viewer](https://github.com/microsoft/playwright/assets/746130/0c41e20d-c54b-4600-8ca8-1cbb6393ddef)
+1. 放大到時間範圍。
+1. 網路面板重新設計。
 
-### New APIs
+### 新的 API
 - [browser_context.on("weberror")](/api/class-browsercontext.mdx#browser-context-event-web-error)
 - [locator.press_sequentially()](/api/class-locator.mdx#locator-press-sequentially)
 
-### Deprecations
-* The following methods were deprecated: [page.type()](/api/class-page.mdx#page-type), [frame.type()](/api/class-frame.mdx#frame-type), [locator.type()](/api/class-locator.mdx#locator-type) and [element_handle.type()](/api/class-elementhandle.mdx#element-handle-type). Please use [locator.fill()](/api/class-locator.mdx#locator-fill) instead which is much faster. Use [locator.press_sequentially()](/api/class-locator.mdx#locator-press-sequentially) only if there is a special keyboard handling on the page, and you need to press keys one-by-one.
+### 棄用
+* 以下方法已棄用：[page.type()](/api/class-page.mdx#page-type)、[frame.type()](/api/class-frame.mdx#frame-type)、[locator.type()](/api/class-locator.mdx#locator-type) 和 [element_handle.type()](/api/class-elementhandle.mdx#element-handle-type)。請改用 [locator.fill()](/api/class-locator.mdx#locator-fill)，它快得多。只有當頁面上有特殊的鍵盤處理，並且您需要逐個按鍵時，才使用 [locator.press_sequentially()](/api/class-locator.mdx#locator-press-sequentially)。
 
-### Browser Versions
+### 瀏覽器版本
 * Chromium 117.0.5938.62
 * Mozilla Firefox 117.0
 * WebKit 17.0
 
-This version was also tested against the following stable channels:
+此版本也對以下穩定頻道進行了測試：
 * Google Chrome 116
 * Microsoft Edge 116
 
-## Version 1.37
+## 版本 1.37
 
-### Highlights
-* New [--full-page-screenshot](./test-runners.mdx#cli-arguments) command line flag allows taking a full page screenshot on failure.
-* It is now possible to override the context options for a single test by using the [browser_context_args](./test-runners.mdx#fixtures) marker.
-* `pytest-playwright` is now also getting published [on Anaconda](https://anaconda.org/Microsoft/pytest-playwright/)
+### 重點
+* 新的 [--full-page-screenshot](./test-runners.mdx#cli-arguments) 命令列旗標允許在失敗時擷取完整頁面螢幕截圖。
+* 現在可以透過使用 [browser_context_args](./test-runners.mdx#fixtures) 標記為單一測試覆寫情境選項。
+* `pytest-playwright` 現在也在 [Anaconda](https://anaconda.org/Microsoft/pytest-playwright/) 上發布
 
-### 📚 Debian 12 Bookworm Support
+### 📚 Debian 12 Bookworm 支援
 
-Playwright now supports Debian 12 Bookworm on both x86_64 and arm64 for Chromium, Firefox and WebKit. Let us know if you encounter any issues!
+Playwright 現在支援 Debian 12 Bookworm 在 x86_64 和 arm64 上的 Chromium、Firefox 和 WebKit。如果您遇到任何問題，請告訴我們！
 
-Linux support looks like this:
+Linux 支援如下：
 
 |          | Ubuntu 20.04 | Ubuntu 22.04 | Debian 11 | Debian 12 |
 | :--- | :---: | :---: | :---: | :---: |
@@ -1229,72 +493,72 @@ Linux support looks like this:
 | WebKit | ✅ | ✅ | ✅ | ✅ |
 | Firefox | ✅ | ✅ | ✅ | ✅ |
 
-### Browser Versions
+### 瀏覽器版本
 * Chromium 116.0.5845.82
 * Mozilla Firefox 115.0
 * WebKit 17.0
 
-This version was also tested against the following stable channels:
+此版本也對以下穩定頻道進行了測試：
 * Google Chrome 115
 * Microsoft Edge 115
 
-## Version 1.36
+## 版本 1.36
 
-🏝️ Summer maintenance release.
+🏝️ 夏季維護版本。
 
-### Browser Versions
+### 瀏覽器版本
 * Chromium 115.0.5790.75
 * Mozilla Firefox 115.0
 * WebKit 17.0
 
-This version was also tested against the following stable channels:
+此版本也對以下穩定頻道進行了測試：
 * Google Chrome 114
 * Microsoft Edge 114
 
-## Version 1.35
+## 版本 1.35
 
-### Highlights
-* New option `mask_color` for methods [page.screenshot()](/api/class-page.mdx#page-screenshot) and [locator.screenshot()](/api/class-locator.mdx#locator-screenshot) to change default masking color.
-* New `uninstall` CLI command to uninstall browser binaries:
+### 重點
+* 新選項 `mask_color`用於方法[page.screenshot()](/api/class-page.mdx#page-screenshot) 和 [locator.screenshot()](/api/class-locator.mdx#locator-screenshot) 以變更預設遮罩顏色。
+* 新的 `uninstall` CLI 指令用於解除安裝瀏覽器二進位檔：
   
   ```bash
   $ playwright uninstall # remove browsers installed by this installation
   $ playwright uninstall --all # remove all ever-install Playwright browsers
   ```
   
-### Browser Versions
+### 瀏覽器版本
 * Chromium 115.0.5790.13
 * Mozilla Firefox 113.0
 * WebKit 16.4
 
-This version was also tested against the following stable channels:
+此版本也對以下穩定頻道進行了測試：
 * Google Chrome 114
 * Microsoft Edge 114
 
-## Version 1.34
+## 版本 1.34
 
-### Highlights
-* New [locator.and_()](/api/class-locator.mdx#locator-and) to create a locator that matches both locators.
+### 重點
+* 新方法 [locator.and_()](/api/class-locator.mdx#locator-and) 用於建立匹配兩個定位器的定位器。
   
   ```python
   button = page.get_by_role("button").and_(page.get_by_title("Subscribe"))
   ```
   
-* New events [browser_context.on("console")](/api/class-browsercontext.mdx#browser-context-event-console) and [browser_context.on("dialog")](/api/class-browsercontext.mdx#browser-context-event-dialog) to subscribe to any dialogs and console messages from any page from the given browser context. Use the new methods [console_message.page](/api/class-consolemessage.mdx#console-message-page) and [dialog.page](/api/class-dialog.mdx#dialog-page) to pin-point event source.
+* 新事件 [browser_context.on("console")](/api/class-browsercontext.mdx#browser-context-event-console) 和 [browser_context.on("dialog")](/api/class-browsercontext.mdx#browser-context-event-dialog) 用於訂閱來自指定瀏覽器上下文中任何頁面的對話框和控制台訊息。使用新方法 [console_message.page](/api/class-consolemessage.mdx#console-message-page) 和 [dialog.page](/api/class-dialog.mdx#dialog-page) 來精確定位事件來源。
 
-### Browser Versions
+### 瀏覽器版本
 * Chromium 114.0.5735.26
 * Mozilla Firefox 113.0
 * WebKit 16.4
 
-This version was also tested against the following stable channels:
+此版本也對以下穩定頻道進行了測試：
 * Google Chrome 113
 * Microsoft Edge 113
 
-## Version 1.33
+## 版本 1.33
 
-### Locators Update
-* Use [locator.or_()](/api/class-locator.mdx#locator-or) to create a locator that matches either of the two locators. Consider a scenario where you'd like to click on a "New email" button, but sometimes a security settings dialog shows up instead. In this case, you can wait for either a "New email" button, or a dialog and act accordingly:
+### 定位器更新
+* 使用 [locator.or_()](/api/class-locator.mdx#locator-or) 建立符合兩個定位器其中之一的定位器。考慮這樣的情境：您想要點擊「新電子郵件」按鈕，但有時會出現安全性設定對話框。在這種情況下，您可以等待「新電子郵件」按鈕或對話框，並據此採取行動：
   
   ```python
   new_email = page.get_by_role("button", name="New email")
@@ -1305,7 +569,7 @@ This version was also tested against the following stable channels:
   new_email.click()
   ```
   
-* Use new options [has_not](/api/class-locator.mdx#locator-filter-option-has-not) and [has_not_text](/api/class-locator.mdx#locator-filter-option-has-not-text) in [locator.filter()](/api/class-locator.mdx#locator-filter) to find elements that **do not match** certain conditions.
+* 在 [locator.filter()](/api/class-locator.mdx#locator-filter) 中使用新選項 [has_not](/api/class-locator.mdx#locator-filter-選項-has-not) 和 [has_not_text](/api/class-locator.mdx#locator-filter-選項-has-not-text) 來尋找**不符合**特定條件的元素。
   
   ```python
   row_locator = page.locator("tr")
@@ -1314,48 +578,48 @@ This version was also tested against the following stable channels:
   ).screenshot()
   ```
   
-* Use new web-first assertion [expect(locator).to_be_attached()](/api/class-locatorassertions.mdx#locator-assertions-to-be-attached) to ensure that the element is present in the page's DOM. Do not confuse with the [expect(locator).to_be_visible()](/api/class-locatorassertions.mdx#locator-assertions-to-be-visible) that ensures that element is both attached & visible.
+* 使用新的 web-first 斷言 [expect(locator).to_be_attached()](/api/class-locatorassertions.mdx#locator-assertions-to-be-attached) 確保元素存在於頁面的 DOM 中。不要與 [expect(locator).to_be_visible()](/api/class-locatorassertions.mdx#locator-assertions-to-be-visible) 混淆，後者確保元素既已附加又可見。
 
-### New APIs
+### 新的 API
 - [locator.or_()](/api/class-locator.mdx#locator-or)
-- New option [has_not](/api/class-locator.mdx#locator-filter-option-has-not) in [locator.filter()](/api/class-locator.mdx#locator-filter)
-- New option [has_not_text](/api/class-locator.mdx#locator-filter-option-has-not-text) in [locator.filter()](/api/class-locator.mdx#locator-filter)
+- 新選項 [has_not](/api/class-locator.mdx#locator-filter-選項-has-not) in [locator.filter()](/api/class-locator.mdx#locator-filter)
+- 新選項 [has_not_text](/api/class-locator.mdx#locator-filter-選項-has-not-text) in [locator.filter()](/api/class-locator.mdx#locator-filter)
 - [expect(locator).to_be_attached()](/api/class-locatorassertions.mdx#locator-assertions-to-be-attached)
-- New option [timeout](/api/class-route.mdx#route-fetch-option-timeout) in [route.fetch()](/api/class-route.mdx#route-fetch)
+- 新選項 [timeout](/api/class-route.mdx#route-fetch-選項-timeout) in [route.fetch()](/api/class-route.mdx#route-fetch)
 
-### ⚠️ Breaking change
-* The `mcr.microsoft.com/playwright/python:v1.33.0` now serves a Playwright image based on Ubuntu Jammy. To use the focal-based image, please use `mcr.microsoft.com/playwright/python:v1.33.0-focal` instead.
+### ⚠️ 重大變更
+* `mcr.microsoft.com/playwright/python:v1.33.0` 現在提供基於 Ubuntu Jammy 的 Playwright 映像。若要使用基於 focal 的映像，請改用 `mcr.microsoft.com/playwright/python:v1.33.0-focal`。
 
-### Browser Versions
+### 瀏覽器版本
 * Chromium 113.0.5672.53
 * Mozilla Firefox 112.0
 * WebKit 16.4
 
-This version was also tested against the following stable channels:
+此版本也對以下穩定頻道進行了測試：
 * Google Chrome 112
 * Microsoft Edge 112
 
-## Version 1.32
+## 版本 1.32
 
-### New APIs
-- Custom expect message, see [test assertions documentation](./test-assertions.mdx#custom-expect-message).
-- New options [update_mode](/api/class-page.mdx#page-route-from-har-option-update-mode) and [update_content](/api/class-page.mdx#page-route-from-har-option-update-content) in [page.route_from_har()](/api/class-page.mdx#page-route-from-har) and [browser_context.route_from_har()](/api/class-browsercontext.mdx#browser-context-route-from-har).
-- Chaining existing locator objects, see [locator docs](./locators.mdx#matching-inside-a-locator) for details.
-- New option [name](/api/class-tracing.mdx#tracing-start-chunk-option-name) in method [tracing.start_chunk()](/api/class-tracing.mdx#tracing-start-chunk).
+### 新的 API
+- 自訂預期訊息，請參閱[測試斷言文件](./test-assertions.mdx#custom-expect-message)。
+- 新選項 [update_mode](/api/class-page.mdx#page-route-from-har-選項-update-mode) 和 [update_content](/api/class-page.mdx#page-route-from-har-選項-update-content) 在 [page.route_from_har()](/api/class-page.mdx#page-route-from-har) 和 [browser_context.route_from_har()](/api/class-browsercontext.mdx#browser-context-route-from-har) 中。
+- 串連現有的定位器物件，請參閱[定位器文件](./locators.mdx#matching-inside-a-locator)以瞭解詳細資訊。
+- 新選項 [name](/api/class-tracing.mdx#tracing-start-chunk-選項-name) in 方法 [tracing.start_chunk()](/api/class-tracing.mdx#tracing-start-chunk).
 
-### Browser Versions
+### 瀏覽器版本
 * Chromium 112.0.5615.29
 * Mozilla Firefox 111.0
 * WebKit 16.4
 
-This version was also tested against the following stable channels:
+此版本也對以下穩定頻道進行了測試：
 * Google Chrome 111
 * Microsoft Edge 111
 
-## Version 1.31
+## 版本 1.31
 
-### New APIs
-- New assertion [expect(locator).to_be_in_viewport()](/api/class-locatorassertions.mdx#locator-assertions-to-be-in-viewport) ensures that locator points to an element that intersects viewport, according to the [intersection observer API](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API).
+### 新的 API
+- 新斷言 [expect(locator).to_be_in_viewport()](/api/class-locatorassertions.mdx#locator-assertions-to-be-in-viewport) 確保定位器指向與視窗區域相交的元素，根據 [intersection observer API](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API)。
   
   ```python
   from playwright.sync_api import expect
@@ -1372,36 +636,36 @@ This version was also tested against the following stable channels:
   expect(locator).to_be_in_viewport(ratio=0.5)
   ```
   
-### Miscellaneous
-- DOM snapshots in trace viewer can be now opened in a separate window.
-- New option [max_redirects](/api/class-route.mdx#route-fetch-option-max-redirects) for method [route.fetch()](/api/class-route.mdx#route-fetch).
-- Playwright now supports Debian 11 arm64.
-- Official [docker images](./docker.mdx) now include Node 18 instead of Node 16.
+### 其他
+- 追蹤檢視器中的 DOM 快照現在可在單獨視窗中開啟。
+- 新選項 [max_redirects](/api/class-route.mdx#route-fetch-選項-max-redirects) 用於方法 [route.fetch()](/api/class-route.mdx#route-fetch).
+- Playwright 現在支援 Debian 11 arm64.
+- 官方 [docker images](./docker.mdx) 現在包含 Node 18 而非 Node 16。
 
-### Browser Versions
+### 瀏覽器版本
 * Chromium 111.0.5563.19
 * Mozilla Firefox 109.0
 * WebKit 16.4
 
-This version was also tested against the following stable channels:
+此版本也對以下穩定頻道進行了測試：
 * Google Chrome 110
 * Microsoft Edge 110
 
-## Version 1.30
+## 版本 1.30
 
-### Browser Versions
+### 瀏覽器版本
 * Chromium 110.0.5481.38
 * Mozilla Firefox 108.0.2
 * WebKit 16.4
 
-This version was also tested against the following stable channels:
+此版本也對以下穩定頻道進行了測試：
 * Google Chrome 109
 * Microsoft Edge 109
 
-## Version 1.29
+## 版本 1.29
 
-### New APIs
-- New method [route.fetch()](/api/class-route.mdx#route-fetch) and new option `json` for [route.fulfill()](/api/class-route.mdx#route-fulfill):
+### 新的 API
+- 新方法 [route.fetch()](/api/class-route.mdx#route-fetch) 和新選項 `json` 用於[route.fulfill()](/api/class-route.mdx#route-fulfill):
   
   ```python
   def handle_route(route: Route):
@@ -1419,7 +683,7 @@ This version was also tested against the following stable channels:
   page.route("**/api/settings", handle_route)
   ```
   
-- New method [locator.all()](/api/class-locator.mdx#locator-all) to iterate over all matching elements:
+- 新方法 [locator.all()](/api/class-locator.mdx#locator-all) to iterate over all matching elements:
   
   ```python
   # Check all checkboxes!
@@ -1428,13 +692,13 @@ This version was also tested against the following stable channels:
     checkbox.check()
   ```
   
-- [locator.select_option()](/api/class-locator.mdx#locator-select-option) matches now by value or label:
+- [locator.select_option()](/api/class-locator.mdx#locator-select-選項) 現在可以依據值或標籤進行匹配：
   
   ```html
   <select multiple>
-    <option value="red">Red</option>
-    <option value="green">Green</option>
-    <option value="blue">Blue</option>
+    <選項 value="red">Red</選項>
+    <選項 value="green">Green</選項>
+    <選項 value="blue">Blue</選項>
   </select>
   ```
   
@@ -1442,50 +706,50 @@ This version was also tested against the following stable channels:
   element.select_option("Red")
   ```
   
-### Miscellaneous
-- Option `postData` in method [route.continue_()](/api/class-route.mdx#route-continue) now supports [Serializable] values.
+### 其他
+- 選項 `postData` in 方法 [route.continue_()](/api/class-route.mdx#route-continue) 現在支援 [Serializable] values.
 
-### Browser Versions
+### 瀏覽器版本
 * Chromium 109.0.5414.46
 * Mozilla Firefox 107.0
 * WebKit 16.4
 
-This version was also tested against the following stable channels:
+此版本也對以下穩定頻道進行了測試：
 * Google Chrome 108
 * Microsoft Edge 108
 
-## Version 1.28
+## 版本 1.28
 
-### Playwright Tools
-* **Live Locators in CodeGen.** Generate a locator for any element on the page using "Explore" tool.
+### Playwright 工具
+* **CodeGen 中的即時定位器。** 使用「探索」工具為頁面上的任何元素產生定位器。
 
-<img src="https://user-images.githubusercontent.com/9798949/202293514-8e2eade6-c809-4b0a-864b-899dfcee3d84.png" alt="Locator Explorer" width="1424" height="1096" />
+![Locator Explorer](https://user-images.githubusercontent.com/9798949/202293514-8e2eade6-c809-4b0a-864b-899dfcee3d84.png)
 
-### New APIs
+### 新的 API
 - [locator.blur()](/api/class-locator.mdx#locator-blur)
 - [locator.clear()](/api/class-locator.mdx#locator-clear)
 
-### Browser Versions
+### 瀏覽器版本
 * Chromium 108.0.5359.29
 * Mozilla Firefox 106.0
 * WebKit 16.4
 
-This version was also tested against the following stable channels:
+此版本也對以下穩定頻道進行了測試：
 * Google Chrome 107
 * Microsoft Edge 107
 
-## Version 1.27
+## 版本 1.27
 
-### Locators
+### 定位器
 
-With these new APIs writing locators is a joy:
-- [page.get_by_text()](/api/class-page.mdx#page-get-by-text) to locate by text content.
-- [page.get_by_role()](/api/class-page.mdx#page-get-by-role) to locate by [ARIA role](https://www.w3.org/TR/wai-aria-1.2/#roles), [ARIA attributes](https://www.w3.org/TR/wai-aria-1.2/#aria-attributes) and [accessible name](https://w3c.github.io/accname/#dfn-accessible-name).
-- [page.get_by_label()](/api/class-page.mdx#page-get-by-label) to locate a form control by associated label's text.
-- [page.get_by_test_id()](/api/class-page.mdx#page-get-by-test-id) to locate an element based on its `data-testid` attribute (other attribute can be configured).
-- [page.get_by_placeholder()](/api/class-page.mdx#page-get-by-placeholder) to locate an input by placeholder.
-- [page.get_by_alt_text()](/api/class-page.mdx#page-get-by-alt-text) to locate an element, usually image, by its text alternative.
-- [page.get_by_title()](/api/class-page.mdx#page-get-by-title) to locate an element by its title.
+使用這些新 API 編寫定位器是一種樂趣：
+- [page.get_by_text()](/api/class-page.mdx#page-get-by-text) 透過文字內容定位。
+- [page.get_by_role()](/api/class-page.mdx#page-get-by-role) 透過 [ARIA role](https://www.w3.org/TR/wai-aria-1.2/#roles)、[ARIA attributes](https://www.w3.org/TR/wai-aria-1.2/#aria-attributes) 和 [accessible name](https://w3c.github.io/accname/#dfn-accessible-name) 定位。
+- [page.get_by_label()](/api/class-page.mdx#page-get-by-label) 透過關聯標籤的文字定位表單控制項。
+- [page.get_by_test_id()](/api/class-page.mdx#page-get-by-test-id) 根據 `data-testid` 屬性定位元素（可配置其他屬性）。
+- [page.get_by_placeholder()](/api/class-page.mdx#page-get-by-placeholder) 根據預留位置文字定位輸入元素。
+- [page.get_by_alt_text()](/api/class-page.mdx#page-get-by-alt-text) 根據替代文字定位元素，通常是圖像。
+- [page.get_by_title()](/api/class-page.mdx#page-get-by-title) 根據標題定位元素。
 
 ```python
 page.get_by_label("User Name").fill("John")
@@ -1497,85 +761,89 @@ page.get_by_role("button", name="Sign in").click()
 expect(page.get_by_text("Welcome, John!")).to_be_visible()
 ```
 
-All the same methods are also available on [Locator], [FrameLocator] and [Frame] classes.
+[Locator]、[FrameLocator] 和 [Frame] 類別也都提供相同的方法。
 
-### Other highlights
-- As announced in v1.25, Ubuntu 18 will not be supported as of Dec 2022. In addition to that, there will be no WebKit updates on Ubuntu 18 starting from the next Playwright release.
+### 其他重點
+- 如 v1.25 所宣布，Ubuntu 18 將自 2022 年 12 月起不再支援。此外，從下一個 Playwright 版本開始，Ubuntu 18 將不再有 WebKit 更新。
 
-### Behavior Changes
-- [expect(locator).to_have_attribute()](/api/class-locatorassertions.mdx#locator-assertions-to-have-attribute) with an empty value does not match missing attribute anymore. For example, the following snippet will succeed when `button` **does not** have a `disabled` attribute.
+### 行為變更
+- [expect(locator).to_have_attribute()](/api/class-locatorassertions.mdx#locator-assertions-to-have-attribute) 使用空值時不再匹配缺少的屬性。例如，當 `button` **沒有** `disabled` 屬性時，以下程式碼片段會成功。
   
   ```python
   expect(page.get_by_role("button")).to_have_attribute("disabled", "")
   ```
   
-### Browser Versions
+### 瀏覽器版本
 * Chromium 107.0.5304.18
 * Mozilla Firefox 105.0.1
 * WebKit 16.0
 
-This version was also tested against the following stable channels:
+此版本也對以下穩定頻道進行了測試：
 * Google Chrome 106
 * Microsoft Edge 106
 
-## Version 1.26
+## 版本 1.26
 
-### Assertions
-- New option `enabled` for [expect(locator).to_be_enabled()](/api/class-locatorassertions.mdx#locator-assertions-to-be-enabled).
-- [expect(locator).to_have_text()](/api/class-locatorassertions.mdx#locator-assertions-to-have-text) now pierces open shadow roots.
-- New option `editable` for [expect(locator).to_be_editable()](/api/class-locatorassertions.mdx#locator-assertions-to-be-editable).
-- New option `visible` for [expect(locator).to_be_visible()](/api/class-locatorassertions.mdx#locator-assertions-to-be-visible).
+### 斷言
+- [expect(locator).to_be_enabled()](/api/class-locatorassertions.mdx#locator-assertions-to-be-enabled) 新的 `enabled` 選項。
+- [expect(locator).to_have_text()](/api/class-locatorassertions.mdx#locator-assertions-to-have-text) 現在可以穿透開放的陰影根。
+- [expect(locator).to_be_editable()](/api/class-locatorassertions.mdx#locator-assertions-to-be-editable) 新的 `editable` 選項。
+- [expect(locator).to_be_visible()](/api/class-locatorassertions.mdx#locator-assertions-to-be-visible) 新的 `visible` 選項。
 
-### Other highlights
-- New option `max_redirects` for [api_request_context.get()](/api/class-apirequestcontext.mdx#api-request-context-get) and others to limit redirect count.
-- Python 3.11 is now supported.
+### 其他重點
+- 新選項 `max_redirects` 用於 [api_request_context.get()](/api/class-apirequestcontext.mdx#api-request-context-get) 和其他方法以限制重定向次數。
+- 現在支援Python 3.11。
 
-### Behavior Change
+### 行為變更
 
-A bunch of Playwright APIs already support the `wait_until: "domcontentloaded"` option. For example:
+許多 Playwright API 已經支援 `wait_until: "domcontentloaded"` 選項。例如：
 
 ```python
 page.goto("https://playwright.dev", wait_until="domcontentloaded")
 ```
 
-Prior to 1.26, this would wait for all iframes to fire the `DOMContentLoaded` event.
+在 1.26 之前，這將等待所有 iframe 觸發 `DOMContentLoaded` 事件。
 
-To align with web specification, the `'domcontentloaded'` value only waits for the target frame to fire the `'DOMContentLoaded'` event. Use `wait_until="load"` to wait for all iframes.
+為了與網頁規範保持一致，`'domcontentloaded'` 值只會等待目標框架觸發 `'DOMContentLoaded'` 事件。使用 `wait_until="load"` 來等待所有 iframe。
 
-### Browser Versions
+### 瀏覽器版本
 * Chromium 106.0.5249.30
 * Mozilla Firefox 104.0
 * WebKit 16.0
 
-This version was also tested against the following stable channels:
+此版本也對以下穩定頻道進行了測試：
 * Google Chrome 105
 * Microsoft Edge 105
 
-## Version 1.25
+## 版本 1.25
 
-### Announcements
-* 🎁 We now ship Ubuntu 22.04 Jammy Jellyfish docker image: `mcr.microsoft.com/playwright/python:v1.34.0-jammy`.
-* 🪦 This is the last release with macOS 10.15 support (deprecated as of 1.21).
-* ⚠️ Ubuntu 18 is now deprecated and will not be supported as of Dec 2022.
+### 公告
+* 🎁 我們現在發佈 Ubuntu 22.04 Jammy Jellyfish docker 映像：`mcr.microsoft.com/playwright/python:v1.34.0-jammy`。
+* 🪦 這是最後一個支援macOS 10.15 的版本（自 1.21 版起已棄用）。
+* ⚠️ Ubuntu 18 現已棄用，於 2022 年 12 月起將不再支援。
 
-### Browser Versions
+### 瀏覽器版本
 * Chromium 105.0.5195.19
 * Mozilla Firefox 103.0
 * WebKit 16.0
 
-This version was also tested against the following stable channels:
+此版本也對以下穩定頻道進行了測試：
 * Google Chrome 104
 * Microsoft Edge 104
 
-## Version 1.24
+## 版本 1.24
 
-<LiteYouTube id="9F05o1shxcY" title="Playwright 1.24" />
+<div className="embed-youtube">
+
+<iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/9F05o1shxcY" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+
+</div>
 
 ### 🐂 Debian 11 Bullseye Support
 
-Playwright now supports Debian 11 Bullseye on x86_64 for Chromium, Firefox and WebKit. Let us know if you encounter any issues!
+Playwright 現在支援 Debian 11 Bullseye 在 x86_64 上的 Chromium、Firefox 和 WebKit。如果您遇到任何問題，請告訴我們！
 
-Linux support looks like this:
+Linux 支援如下：
 
 |          | Ubuntu 20.04 | Ubuntu 22.04 | Debian 11
 | :--- | :---: | :---: | :---: | :---: |
@@ -1583,23 +851,23 @@ Linux support looks like this:
 | WebKit | ✅ | ✅ | ✅ |
 | Firefox | ✅ | ✅ | ✅ |
 
-### New introduction docs
+### 新的介紹文件
 
-We rewrote our Getting Started docs to be more end-to-end testing focused. Check them out on [playwright.dev](https://playwright.dev/python/docs/intro).
+我們重新撰寫了入門文件，更專注於端對端測試。請在 [playwright.dev](https://playwright.tw/python/docs/intro) 查看這些文件。
 
-## Version 1.23
+## 版本 1.23
 
-### Network Replay
+### 網路重播
 
-Now you can record network traffic into a HAR file and re-use this traffic in your tests.
+現在您可以將網路流量錄製到 HAR 檔案中，並在測試中重複使用此流量。
 
-To record network into HAR file:
+要將網路錄製到 HAR 檔案：
 
 ```bash
 npx playwright open --save-har=github.har.zip https://github.com/microsoft
 ```
 
-Alternatively, you can record HAR programmatically:
+或者，您可以透過程式方式錄製 HAR：
 
 <Tabs
   groupId="python-flavor"
@@ -1629,7 +897,7 @@ await context.close()
 </TabItem>
 </Tabs>
 
-Use the new methods [page.route_from_har()](/api/class-page.mdx#page-route-from-har) or [browser_context.route_from_har()](/api/class-browsercontext.mdx#browser-context-route-from-har) to serve matching responses from the [HAR](http://www.softwareishard.com/blog/har-12-spec/) file:
+使用新方法 [page.route_from_har()](/api/class-page.mdx#page-route-from-har) 或 [browser_context.route_from_har()](/api/class-browsercontext.mdx#browser-context-route-from-har) 來從 [HAR](http://www.softwareishard.com/blog/har-12-spec/) 檔案提供匹配的回應：
 
 <Tabs
   groupId="python-flavor"
@@ -1655,13 +923,13 @@ await context.route_from_har("github.har.zip")
 </TabItem>
 </Tabs>
 
-Read more in [our documentation](./mock.mdx#mocking-with-har-files).
+在[我們的文件](./mock.mdx#mocking-with-har-files)中閱讀更多。
 
-### Advanced Routing
+### 進階路由
 
-You can now use [route.fallback()](/api/class-route.mdx#route-fallback) to defer routing to other handlers.
+您現在可以使用 [route.fallback()](/api/class-route.mdx#route-fallback) 將路由移交給其他處理器。
 
-Consider the following example:
+請考慮以下範例：
 
 <Tabs
   groupId="python-flavor"
@@ -1719,14 +987,14 @@ await page.route("**/*", abort_images_handler)
 </TabItem>
 </Tabs>
 
-Note that the new methods [page.route_from_har()](/api/class-page.mdx#page-route-from-har) and [browser_context.route_from_har()](/api/class-browsercontext.mdx#browser-context-route-from-har) also participate in routing and could be deferred to.
+請注意新方法 [page.route_from_har()](/api/class-page.mdx#page-route-from-har) 和 [browser_context.route_from_har()](/api/class-browsercontext.mdx#browser-context-route-from-har) 也參與路由並可以被延遲執行。
 
-### Web-First Assertions Update
-* New method [expect(locator).to_have_values()](/api/class-locatorassertions.mdx#locator-assertions-to-have-values) that asserts all selected values of `<select multiple>` element.
-* Methods [expect(locator).to_contain_text()](/api/class-locatorassertions.mdx#locator-assertions-to-contain-text) and [expect(locator).to_have_text()](/api/class-locatorassertions.mdx#locator-assertions-to-have-text) now accept `ignore_case` option.
+### Web-First 斷言更新
+* 新方法 [expect(locator).to_have_values()](/api/class-locatorassertions.mdx#locator-assertions-to-have-values) 用於斷言 `<select multiple>` 元素的所有選定值。
+* Methods [expect(locator).to_contain_text()](/api/class-locatorassertions.mdx#locator-assertions-to-contain-text) 和 [expect(locator).to_have_text()](/api/class-locatorassertions.mdx#locator-assertions-to-have-text) 現在接受 `ignore_case` 選項。
 
-### Miscellaneous
-* If there's a service worker that's in your way, you can now easily disable it with a new context option `service_workers`:
+### 其他
+* 如果有阻礙您的 Service Worker，您現在可以透過新的上下文選項 `service_workers` 輕鬆停用它：
   
   <Tabs
     groupId="python-flavor"
@@ -1753,7 +1021,7 @@ Note that the new methods [page.route_from_har()](/api/class-page.mdx#page-route
   
   </TabItem>
   </Tabs>
-* Using `.zip` path for `recordHar` context option automatically zips the resulting HAR:
+* Using `.zip` path for `recordHar` context 選項 自動壓縮 the resulting HAR:
   
   <Tabs
     groupId="python-flavor"
@@ -1778,7 +1046,7 @@ Note that the new methods [page.route_from_har()](/api/class-page.mdx#page-route
   
   </TabItem>
   </Tabs>
-* If you intend to edit HAR by hand, consider using the `"minimal"` HAR recording mode that only records information that is essential for replaying:
+* 如果您打算手動編輯 HAR，請考慮使用僅記錄重播所需基本資訊的 `"minimal"` HAR 記錄模式：
   
   <Tabs
     groupId="python-flavor"
@@ -1803,20 +1071,20 @@ Note that the new methods [page.route_from_har()](/api/class-page.mdx#page-route
   
   </TabItem>
   </Tabs>
-* Playwright now runs on Ubuntu 22 amd64 and Ubuntu 22 arm64.
+* Playwright 現在在 Ubuntu 22 amd64 和 Ubuntu 22 arm64 上執行。
 
-## Version 1.22
+## 版本 1.22
 
-### Highlights
-- Role selectors that allow selecting elements by their [ARIA role](https://www.w3.org/TR/wai-aria-1.2/#roles), [ARIA attributes](https://www.w3.org/TR/wai-aria-1.2/#aria-attributes) and [accessible name](https://w3c.github.io/accname/#dfn-accessible-name).
+### 重點
+- 角色選擇器，允許依據其 [ARIA role](https://www.w3.org/TR/wai-aria-1.2/#roles)、[ARIA attributes](https://www.w3.org/TR/wai-aria-1.2/#aria-attributes) 和[無障礙名稱](https://w3c.github.io/accname/#dfn-accessible-name)選取元素。
   
   ```py
   # Click a button with accessible name "log in"
   page.locator("role=button[name='log in']").click()
   ```
   
-  Read more in [our documentation](./locators.mdx#locate-by-role).
-- New [locator.filter()](/api/class-locator.mdx#locator-filter) API to filter an existing locator
+  在[我們的文件](./locators.mdx#locate-by-role)中閱讀更多。
+- 新 API [locator.filter()](/api/class-locator.mdx#locator-filter) 用於篩選現有定位器
   
   ```py
   buttons = page.locator("role=button")
@@ -1825,14 +1093,14 @@ Note that the new methods [page.route_from_har()](/api/class-page.mdx#page-route
   submit_button.click()
   ```
   
-- Codegen now supports generating Pytest Tests
+- Codegen 現在支援產生 Pytest 測試
   
-  <img src="https://user-images.githubusercontent.com/746130/168098384-40784024-6c26-4426-8255-e714862af6fc.png" alt="Graphics" width="1424" height="1090" />
+  ![Graphics](https://user-images.githubusercontent.com/746130/168098384-40784024-6c26-4426-8255-e714862af6fc.png)
 
-## Version 1.21
+## 版本 1.21
 
-### Highlights
-- New role selectors that allow selecting elements by their [ARIA role](https://www.w3.org/TR/wai-aria-1.2/#roles), [ARIA attributes](https://www.w3.org/TR/wai-aria-1.2/#aria-attributes) and [accessible name](https://w3c.github.io/accname/#dfn-accessible-name).
+### 重點
+- 新的角色選擇器允許根據元素的 [ARIA 角色](https://www.w3.org/TR/wai-aria-1.2/#roles)、[ARIA 屬性](https://www.w3.org/TR/wai-aria-1.2/#aria-attributes) 和 [可存取名稱](https://w3c.github.io/accname/#dfn-accessible-name) 來選擇元素。
   
   <Tabs
     groupId="python-flavor"
@@ -1860,49 +1128,49 @@ Note that the new methods [page.route_from_har()](/api/class-page.mdx#page-route
   </TabItem>
   </Tabs>
   
-  Read more in [our documentation](./locators.mdx#locate-by-role).
-- New `scale` option in [page.screenshot()](/api/class-page.mdx#page-screenshot) for smaller sized screenshots.
-- New `caret` option in [page.screenshot()](/api/class-page.mdx#page-screenshot) to control text caret. Defaults to `"hide"`.
+  在[我們的文件](./locators.mdx#locate-by-role)中閱讀更多。
+- [page.screenshot()](/api/class-page.mdx#page-screenshot) 中新的 `scale` 選項，用於較小尺寸的螢幕截圖。
+- [page.screenshot()](/api/class-page.mdx#page-screenshot) 中新的 `caret` 選項，用於控制文字游標。預設為 `"hide"`。
 
-### Behavior Changes
-- The `mcr.microsoft.com/playwright` docker image no longer contains Python. Please use `mcr.microsoft.com/playwright/python` as a Playwright-ready docker image with pre-installed Python.
-- Playwright now supports large file uploads (100s of MBs) via [locator.set_input_files()](/api/class-locator.mdx#locator-set-input-files) API.
+### 行為變更
+- `mcr.microsoft.com/playwright` Docker 映像不再包含 Python。請使用 `mcr.microsoft.com/playwright/python` 作為預裝 Python 的 Playwright 就緒 Docker 映像。
+- Playwright 現在透過 [locator.set_input_files()](/api/class-locator.mdx#locator-set-input-files) API 支援大檔案上傳（數百 MB）。
 
-### Browser Versions
+### 瀏覽器版本
 - Chromium 101.0.4951.26
 - Mozilla Firefox 98.0.2
 - WebKit 15.4
 
-This version was also tested against the following stable channels:
+此版本也對以下穩定頻道進行了測試：
 - Google Chrome 100
 - Microsoft Edge 100
 
-## Version 1.20
+## 版本 1.20
 
-### Highlights
-- New options for methods [page.screenshot()](/api/class-page.mdx#page-screenshot), [locator.screenshot()](/api/class-locator.mdx#locator-screenshot) and [element_handle.screenshot()](/api/class-elementhandle.mdx#element-handle-screenshot):
-  * Option `animations: "disabled"` rewinds all CSS animations and transitions to a consistent state
-  * Option `mask: Locator[]` masks given elements, overlaying them with pink `#FF00FF` boxes.
-- [Trace Viewer](./trace-viewer) now shows [API testing requests](./api-testing).
-- [locator.highlight()](/api/class-locator.mdx#locator-highlight) visually reveals element(s) for easier debugging.
+### 重點
+- 新選項s用於方法[page.screenshot()](/api/class-page.mdx#page-screenshot), [locator.screenshot()](/api/class-locator.mdx#locator-screenshot) 和 [element_handle.screenshot()](/api/class-elementhandle.mdx#element-handle-screenshot):
+  * 選項 `animations: "disabled"` 將所有 CSS 動畫和轉場重置為一致狀態
+  * 選項 `mask: Locator[]` 遮罩指定的元素，在其上方覆蓋粉色 `#FF00FF` 方框。
+- [Trace Viewer](./trace-viewer)現在shows [API testing requests](./api-testing).
+- [locator.highlight()](/api/class-locator.mdx#locator-highlight)視覺化地顯示element(s)以便更輕鬆地debugging.
 
-### Announcements
-- We now ship a designated Python docker image `mcr.microsoft.com/playwright/python`. Please switch over to it if you use Python. This is the last release that includes Python inside our javascript `mcr.microsoft.com/playwright` docker image.
-- v1.20 is the last release to receive WebKit update for macOS 10.15 Catalina. Please update macOS to keep using latest & greatest WebKit!
+### 公告
+- 我們現在提供專用的 Python docker 映像 `mcr.microsoft.com/playwright/python`。如果您使用 Python，請切換到此映像。這是在我們的 javascript `mcr.microsoft.com/playwright` docker 映像中包含 Python 的最後一個版本。
+- v1.20 是最後一個接收 WebKit 更新的 macOS 10.15 Catalina 版本。請更新 macOS 以繼續使用最新且最棒的 WebKit！
 
-### Browser Versions
+### 瀏覽器版本
 - Chromium 101.0.4921.0
 - Mozilla Firefox 97.0.1
 - WebKit 15.4
 
-This version was also tested against the following stable channels:
+此版本也對以下穩定頻道進行了測試：
 - Google Chrome 99
 - Microsoft Edge 99
 
-## Version 1.19
+## 版本 1.19
 
-### Highlights
-- Locator now supports a `has` option that makes sure it contains another locator inside:
+### 重點
+- Locator 現在支援 `has` 選項，確保它在內部包含另一個 locator：
   
   <Tabs
     groupId="python-flavor"
@@ -1928,30 +1196,30 @@ This version was also tested against the following stable channels:
   </TabItem>
   </Tabs>
   
-  Read more in [locator documentation](./api/class-locator#locator-locator)
-- New [locator.page](/api/class-locator.mdx#locator-page)
-- [page.screenshot()](/api/class-page.mdx#page-screenshot) and [locator.screenshot()](/api/class-locator.mdx#locator-screenshot) now automatically hide blinking caret
-- Playwright Codegen now generates locators and frame locators
+  在[定位器文件](./api/class-locator#locator-locator)中閱讀更多
+- 新的 [locator.page](/api/class-locator.mdx#locator-page)
+- [page.screenshot()](/api/class-page.mdx#page-screenshot) 和 [locator.screenshot()](/api/class-locator.mdx#locator-screenshot) 現在會自動隐藏閃爍的游標
+- Playwright 錄製器現在會產生定位器和框架定位器
 
-### Browser Versions
+### 瀏覽器版本
 - Chromium 100.0.4863.0
 - Mozilla Firefox 96.0.1
 - WebKit 15.4
 
-This version was also tested against the following stable channels:
+此版本也對以下穩定頻道進行了測試：
 - Google Chrome 98
 - Microsoft Edge 98
 
-## Version 1.18
+## 版本 1.18
 
-### API Testing
+### API 測試
 
-Playwright for Python 1.18 introduces new [API Testing](./api/class-apirequestcontext) that lets you send requests to the server directly from Python! Now you can:
+Playwright for Python 1.18 引入新的 [API 測試](./api/class-apirequestcontext)，讓您可以直接從 Python 向伺服器發送請求！現在您可以：
 - test your server API
 - prepare server side state before visiting the web application in a test
 - validate server side post-conditions after running some actions in the browser
 
-To do a request on behalf of Playwright's Page, use **new [page.request](/api/class-page.mdx#page-request) API**:
+要代表 Playwright 的 Page 執行請求，請使用**新的 [page.request](/api/class-page.mdx#page-request) API**：
 
 <Tabs
   groupId="python-flavor"
@@ -1979,13 +1247,13 @@ res = await page.request.get("http://example.com/foo.json")
 </TabItem>
 </Tabs>
 
-Read more in [our documentation](./api/class-apirequestcontext).
+在[我們的文件](./api/class-apirequestcontext)中閱讀更多。
 
-### Web-First Assertions
+### Web-First 斷言
 
-Playwright for Python 1.18 introduces [Web-First Assertions](./test-assertions).
+Playwright for Python 1.18 引入了 [Web-First 斷言](./test-assertions)。
 
-Consider the following example:
+請考慮以下範例：
 
 <Tabs
   groupId="python-flavor"
@@ -2021,13 +1289,13 @@ async def test_status_becomes_submitted(page: Page) -> None:
 </TabItem>
 </Tabs>
 
-Playwright will be re-testing the node with the selector `.status` until fetched Node has the `"Submitted"` text. It will be re-fetching the node and checking it over and over, until the condition is met or until the timeout is reached. You can pass this timeout as an option.
+Playwright 會使用選擇器 `.status` 重複測試節點，直到獲取的節點具有 `"Submitted"` 文字。它會重複獲取節點並反覆檢查，直到滿足條件或達到逾時為止。您可以將此逾時作為選項傳遞。
 
-Read more in [our documentation](./test-assertions).
+在[我們的文件](./test-assertions)中閱讀更多。
 
-### Locator Improvements
+### 定位器改進
 - [locator.drag_to()](/api/class-locator.mdx#locator-drag-to)
-- Each locator can now be optionally filtered by the text it contains:
+- 每個定位器現在可以選擇性地依其包含的文字進行篩選：
   
   <Tabs
     groupId="python-flavor"
@@ -2053,115 +1321,115 @@ Read more in [our documentation](./test-assertions).
   </TabItem>
   </Tabs>
   
-  Read more in [locator documentation](./api/class-locator#locator-locator)
+  在[定位器文件](./api/class-locator#locator-locator)中閱讀更多
 
-### New APIs & changes
-- [`accept_downloads`](./api/class-browser#browser-new-context-option-accept-downloads) option now defaults to `True`.
-- [`sources`](./api/class-tracing#tracing-start-option-sources) option to embed sources into traces.
+### 新的 API 與變更
+- [`accept_downloads`](./api/class-browser#browser-new-context-選項-accept-downloads) 選項現在預設為 `True`。
+- [`sources`](./api/class-tracing#tracing-start-選項-sources) 選項 to embed sources into traces.
 
-### Browser Versions
+### 瀏覽器版本
 - Chromium 99.0.4812.0
 - Mozilla Firefox 95.0
 - WebKit 15.4
 
-This version was also tested against the following stable channels:
+此版本也對以下穩定頻道進行了測試：
 - Google Chrome 97
 - Microsoft Edge 97
 
-## Version 1.17
+## 版本 1.17
 
-### Frame Locators
+### 框架定位器
 
-Playwright 1.17 introduces [frame locators](./api/class-framelocator) - a locator to the iframe on the page. Frame locators capture the logic sufficient to retrieve the `iframe` and then locate elements in that iframe. Frame locators are strict by default, will wait for `iframe` to appear and can be used in Web-First assertions.
+Playwright 1.17 引入了[框架定位器](./api/class-framelocator) - 頁面上 iframe 的定位器。框架定位器捕獲足以檢索 `iframe` 然後在該 iframe 中定位元素的邏輯。框架定位器預設為嚴格模式，會等待 `iframe` 出現並可在 Web-First 斷言中使用。
 
-<img src="https://user-images.githubusercontent.com/746130/142082759-2170db38-370d-43ec-8d41-5f9941f57d83.png" alt="Graphics" width="600" height="237" />
+![Graphics](https://user-images.githubusercontent.com/746130/142082759-2170db38-370d-43ec-8d41-5f9941f57d83.png)
 
-Frame locators can be created with either [page.frame_locator()](/api/class-page.mdx#page-frame-locator) or [locator.frame_locator()](/api/class-locator.mdx#locator-frame-locator) method.
+框架定位器可以使用 [page.frame_locator()](/api/class-page.mdx#page-frame-locator) 或 [locator.frame_locator()](/api/class-locator.mdx#locator-frame-locator) 方法建立。
 
 ```python
 locator = page.frame_locator("my-frame").locator("text=Submit")
 locator.click()
 ```
 
-Read more at [our documentation](./api/class-framelocator).
+在[我們的文件](./api/class-framelocator)中閱讀更多。
 
-### Trace Viewer Update
+### 追蹤檢視器更新
 
-Playwright Trace Viewer is now **available online** at https://trace.playwright.dev! Just drag-and-drop your `trace.zip` file to inspect its contents.
+Playwright 追蹤檢視器現在**可在線上使用**於 https://trace.playwright.dev！只需拖放您的 `trace.zip` 檔案即可檢查其內容。
 
 > **NOTE**: trace files are not uploaded anywhere; [trace.playwright.dev](https://trace.playwright.dev) is a [progressive web application](https://web.dev/progressive-web-apps/) that processes traces locally.
-- Playwright Test traces now include sources by default (these could be turned off with tracing option)
-- Trace Viewer now shows test name
-- New trace metadata tab with browser details
-- Snapshots now have URL bar
+- Playwright 測試追蹤現在預設包含原始碼（這些可以透過追蹤選項關閉）
+- 追蹤檢視器現在顯示測試名稱
+- 含有瀏覽器詳細資訊的新追蹤中繼資料標籤
+- 快照現在有 URL 列
 
-<img src="https://user-images.githubusercontent.com/746130/141877831-29e37cd1-e574-4bd9-aab5-b13a463bb4ae.png" alt="image" width="2230" height="1562" />
+![image](https://user-images.githubusercontent.com/746130/141877831-29e37cd1-e574-4bd9-aab5-b13a463bb4ae.png)
 
 ### HTML Report Update
-- HTML report now supports dynamic filtering
-- Report is now a **single static HTML file** that could be sent by e-mail or as a slack attachment.
+- HTML report 現在支援dynamic filtering
+- 報告現在是一個**單一靜態 HTML 檔案**，可以透過電子郵件傳送或作為 slack 附件。
 
-<img src="https://user-images.githubusercontent.com/746130/141877402-e486643d-72c7-4db3-8844-ed2072c5d676.png" alt="image" width="2494" height="1624" />
+![image](https://user-images.githubusercontent.com/746130/141877402-e486643d-72c7-4db3-8844-ed2072c5d676.png)
 
-### Ubuntu ARM64 support + more
-- Playwright now supports **Ubuntu 20.04 ARM64**. You can now run Playwright tests inside Docker on Apple M1 and on Raspberry Pi.
-- You can now use Playwright to install stable version of Edge on Linux:
+### Ubuntu ARM64 支援與更多功能
+- Playwright 現在支援 **Ubuntu 20.04 ARM64**。您現在可以在 Apple M1 和 Raspberry Pi 的 Docker 中執行 Playwright 測試。
+- 您現在可以使用 Playwright 在 Linux 上安裝穩定版本的 Edge：
   
   ```bash
   npx playwright install msedge
   ```
   
-### New APIs
-- Tracing now supports a [`'title'`](./api/class-tracing#tracing-start-option-title) option
-- Page navigations support a new [`'commit'`](./api/class-page#page-goto) waiting option
+### 新的 API
+- Tracing 現在支援a [`'title'`](./api/class-tracing#tracing-start-選項-title) 選項
+- 頁面導覽支援新的 [`'commit'`](./api/class-page#page-goto) 等待選項
 
-## Version 1.16
+## 版本 1.16
 
 ### 🎭 Playwright Library
 
 #### `locator.wait_for`
 
-Wait for a locator to resolve to a single element with a given state. Defaults to the `state: 'visible'`.
+等待定位器解析為具有給定狀態的單一元素。預設為 `state: 'visible'`。
 
-Comes especially handy when working with lists:
+在處理清單時特別有用：
 
 ```python
 order_sent = page.locator("#order-sent")
 order_sent.wait_for()
 ```
 
-Read more about [locator.wait_for()](/api/class-locator.mdx#locator-wait-for).
+在[locator.wait_for()](/api/class-locator.mdx#locator-wait-for).
 
 ### Docker support for Arm64
 
-Playwright Docker image is now published for Arm64 so it can be used on Apple Silicon.
+Playwright Docker 映像現在已發佈 Arm64 版本，因此可以在 Apple Silicon 上使用。
 
-Read more about [Docker integration](./docker).
+在[Docker integration](./docker).
 
 ### 🎭 Playwright Trace Viewer
 - run trace viewer with `npx playwright show-trace` and drop trace files to the trace viewer PWA
 - better visual attribution of action targets
 
-Read more about [Trace Viewer](./trace-viewer).
+在[Trace Viewer](./trace-viewer).
 
-### Browser Versions
+### 瀏覽器版本
 - Chromium 97.0.4666.0
 - Mozilla Firefox 93.0
 - WebKit 15.4
 
-This version of Playwright was also tested against the following stable channels:
+此版本也對以下穩定頻道進行了測試：
 - Google Chrome 94
 - Microsoft Edge 94
 
-## Version 1.15
+## 版本 1.15
 
 ### 🖱️ Mouse Wheel
 
-By using [mouse.wheel()](/api/class-mouse.mdx#mouse-wheel) you are now able to scroll vertically or horizontally.
+透過使用 [mouse.wheel()](/api/class-mouse.mdx#mouse-wheel)，您現在可以垂直或水平滾動。
 
-### 📜 New Headers API
+### 📜 新的 Headers API
 
-Previously it was not possible to get multiple header values of a response. This is now  possible and additional helper functions are available:
+以前無法取得回應的多個標頭值。現在這是可能的，並且有額外的輔助函數可用：
 - [request.all_headers()](/api/class-request.mdx#request-all-headers)
 - [request.headers_array()](/api/class-request.mdx#request-headers-array)
 - [request.header_value()](/api/class-request.mdx#request-header-value)
@@ -2172,60 +1440,60 @@ Previously it was not possible to get multiple header values of a response. This
 
 ### 🌈 Forced-Colors emulation
 
-Its now possible to emulate the `forced-colors` CSS media feature by passing it in the [browser.new_context()](/api/class-browser.mdx#browser-new-context) or calling [page.emulate_media()](/api/class-page.mdx#page-emulate-media).
+現在可以透過在 [browser.new_context()](/api/class-browser.mdx#browser-new-context) 中傳遞它或呼叫 [page.emulate_media()](/api/class-page.mdx#page-emulate-media) 來模擬 `forced-colors` CSS 媒體功能。
 
-### New APIs
-- [page.route()](/api/class-page.mdx#page-route) accepts new `times` option to specify how many times this route should be matched.
-- [page.set_checked()](/api/class-page.mdx#page-set-checked) and [locator.set_checked()](/api/class-locator.mdx#locator-set-checked) were introduced to set the checked state of a checkbox.
-- [request.sizes()](/api/class-request.mdx#request-sizes) Returns resource size information for given http request.
+### 新的 API
+- [page.route()](/api/class-page.mdx#page-route) 接受新的 `times` 選項來指定此路由應匹配多少次。
+- [page.set_checked()](/api/class-page.mdx#page-set-checked) 和 [locator.set_checked()](/api/class-locator.mdx#locator-set-checked) 被引入以設定the checked state of a checkbox.
+- [request.sizes()](/api/class-request.mdx#request-sizes) 回傳 resource size information for given http request.
 - [tracing.start_chunk()](/api/class-tracing.mdx#tracing-start-chunk) - Start a new trace chunk.
 - [tracing.stop_chunk()](/api/class-tracing.mdx#tracing-stop-chunk) - Stops a new trace chunk.
 
-### Browser Versions
+### 瀏覽器版本
 - Chromium 96.0.4641.0
 - Mozilla Firefox 92.0
 - WebKit 15.0
 
-## Version 1.14
+## 版本 1.14
 
 #### ⚡️ New "strict" mode
 
-Selector ambiguity is a common problem in automation testing. **"strict" mode** ensures that your selector points to a single element and throws otherwise.
+選擇器歧義是自動化測試中的常見問題。**「嚴格」模式**確保您的選擇器指向單一元素，否則會拋出例外。
 
-Pass `strict=true` into your action calls to opt in.
+在您的動作呼叫中傳遞 `strict=true` 以啟用此功能。
 
 ```py
 # This will throw if you have more than one button!
 page.click("button", strict=True)
 ```
 
-#### 📍 New [**Locators API**](./api/class-locator)
+#### 📍 新的 [**Locators API**](./api/class-locator)
 
-Locator represents a view to the element(s) on the page. It captures the logic sufficient to retrieve the element at any given moment.
+Locator 代表頁面上元素的檢視。它捕獲在任何時刻擷取元素所需的邏輯。
 
-The difference between the [Locator](./api/class-locator) and [ElementHandle](./api/class-elementhandle) is that the latter points to a particular element, while [Locator](./api/class-locator) captures the logic of how to retrieve that element.
+[Locator](./api/class-locator) 和 [ElementHandle](./api/class-elementhandle) 之間的差異在於後者指向特定元素，而 [Locator](./api/class-locator) 捕獲如何擷取該元素的邏輯。
 
-Also, locators are **"strict" by default**!
+此外，定位器**預設為「嚴格」模式**！
 
 ```py
 locator = page.locator("button")
 locator.click()
 ```
 
-Learn more in the [documentation](./api/class-locator).
+在[文件](./api/class-locator)中了解更多。
 
-#### 🧩 Experimental [**React**](./other-locators.mdx) and [**Vue**](./other-locators.mdx) selector engines
+#### 🧩 Experimental [**React**](./other-locators.mdx#react-locator) 和 [**Vue**](./other-locators.mdx#vue-locator) selector engines
 
-React and Vue selectors allow selecting elements by its component name and/or property values. The syntax is very similar to [attribute selectors](https://developer.mozilla.org/en-US/docs/Web/CSS/Attribute_selectors) and supports all attribute selector operators.
+React 和 Vue 選擇器允許按組件名稱和/或屬性值選擇元素。語法與[屬性選擇器](https://developer.mozilla.org/en-US/docs/Web/CSS/Attribute_selectors)非常相似，並支援所有屬性選擇器運算子。
 
 ```py
 page.locator("_react=SubmitButton[enabled=true]").click()
 page.locator("_vue=submit-button[enabled=true]").click()
 ```
 
-Learn more in the [react selectors documentation](./other-locators.mdx) and the [vue selectors documentation](./other-locators.mdx).
+在 [react 選擇器文件](./other-locators.mdx#react-locator) 和 [vue 選擇器文件](./other-locators.mdx#vue-locator) 中了解更多。
 
-#### ✨ New [**`nth`**](./other-locators.mdx#n-th-element-locator) and [**`visible`**](./other-locators.mdx#css-matching-only-visible-elements) selector engines
+#### ✨ New [**`nth`**](./other-locators.mdx#n-th-element-locator) 和 [**`visible`**](./other-locators.mdx#css-matching-only-visible-elements) selector engines
 - [`nth`](./other-locators.mdx#n-th-element-locator) selector engine is equivalent to the `:nth-match` pseudo class, but could be combined with other selector engines.
 - [`visible`](./other-locators.mdx#css-matching-only-visible-elements) selector engine is equivalent to the `:visible` pseudo class, but could be combined with other selector engines.
 
@@ -2239,49 +1507,49 @@ page.locator("button").first.click()
 button.click("button >> visible=true")
 ```
 
-### Browser Versions
+### 瀏覽器版本
 - Chromium 94.0.4595.0
 - Mozilla Firefox 91.0
 - WebKit 15.0
 
-## Version 1.13
+## 版本 1.13
 
 #### Playwright
 - **🖖 Programmatic drag-and-drop support** via the [page.drag_and_drop()](/api/class-page.mdx#page-drag-and-drop) API.
-- **🔎 Enhanced HAR** with body sizes for requests and responses. Use via `recordHar` option in [browser.new_context()](/api/class-browser.mdx#browser-new-context).
+- **🔎 Enhanced HAR**具有請求和回應的主體大小. 透過 `recordHar` 選項 in [browser.new_context()](/api/class-browser.mdx#browser-new-context). 使用
 
-#### Tools
-- Playwright Trace Viewer now shows parameters, returned values and `console.log()` calls.
+#### 工具
+- Playwright Trace Viewer現在shows parameters, returned values and `console.log()` calls.
 
-#### New and Overhauled Guides
+#### 新增與重新編寫的指南
 - [Intro](./intro.mdx)
 - [Authentication](./auth.mdx)
 - [Chrome Extensions](./chrome-extensions.mdx)
 
-#### Browser Versions
+#### 瀏覽器版本
 - Chromium 93.0.4576.0
 - Mozilla Firefox 90.0
 - WebKit 14.2
 
-#### New Playwright APIs
-- new `baseURL` option in [browser.new_context()](/api/class-browser.mdx#browser-new-context) and [browser.new_page()](/api/class-browser.mdx#browser-new-page)
-- [response.security_details()](/api/class-response.mdx#response-security-details) and [response.server_addr()](/api/class-response.mdx#response-server-addr)
-- [page.drag_and_drop()](/api/class-page.mdx#page-drag-and-drop) and [frame.drag_and_drop()](/api/class-frame.mdx#frame-drag-and-drop)
+#### 新的 Playwright API
+- new `baseURL` 選項 in [browser.new_context()](/api/class-browser.mdx#browser-new-context) 和 [browser.new_page()](/api/class-browser.mdx#browser-new-page)
+- [response.security_details()](/api/class-response.mdx#response-security-details) 和 [response.server_addr()](/api/class-response.mdx#response-server-addr)
+- [page.drag_and_drop()](/api/class-page.mdx#page-drag-and-drop) 和 [frame.drag_and_drop()](/api/class-frame.mdx#frame-drag-and-drop)
 - [download.cancel()](/api/class-download.mdx#download-cancel)
-- [page.input_value()](/api/class-page.mdx#page-input-value), [frame.input_value()](/api/class-frame.mdx#frame-input-value) and [element_handle.input_value()](/api/class-elementhandle.mdx#element-handle-input-value)
-- new `force` option in [page.fill()](/api/class-page.mdx#page-fill), [frame.fill()](/api/class-frame.mdx#frame-fill), and [element_handle.fill()](/api/class-elementhandle.mdx#element-handle-fill)
-- new `force` option in [page.select_option()](/api/class-page.mdx#page-select-option), [frame.select_option()](/api/class-frame.mdx#frame-select-option), and [element_handle.select_option()](/api/class-elementhandle.mdx#element-handle-select-option)
+- [page.input_value()](/api/class-page.mdx#page-input-value), [frame.input_value()](/api/class-frame.mdx#frame-input-value) 和 [element_handle.input_value()](/api/class-elementhandle.mdx#element-handle-input-value)
+- new `force` 選項 in [page.fill()](/api/class-page.mdx#page-fill), [frame.fill()](/api/class-frame.mdx#frame-fill), 和 [element_handle.fill()](/api/class-elementhandle.mdx#element-handle-fill)
+- new `force` 選項 in [page.select_option()](/api/class-page.mdx#page-select-選項), [frame.select_option()](/api/class-frame.mdx#frame-select-選項), 和 [element_handle.select_option()](/api/class-elementhandle.mdx#element-handle-select-選項)
 
-## Version 1.12
+## 版本 1.12
 
 #### 🧟‍♂️ Introducing Playwright Trace Viewer
 
-[Playwright Trace Viewer](./trace-viewer.mdx) is a new GUI tool that helps exploring recorded Playwright traces after the script ran. Playwright traces let you examine:
+[Playwright Trace Viewer](./trace-viewer.mdx) 是一個新的 GUI 工具，可幫助探索在腳本執行後記錄的 Playwright 追蹤。Playwright 追蹤讓您檢查：
 - page DOM before and after each Playwright action
 - page rendering before and after each Playwright action
 - browser network during script execution
 
-Traces are recorded using the new [browser_context.tracing](/api/class-browsercontext.mdx#browser-context-tracing) API:
+使用新的 [browser_context.tracing](/api/class-browsercontext.mdx#browser-context-tracing) API 錄製追蹤：
 
 ```python
 browser = chromium.launch()
@@ -2296,109 +1564,109 @@ page.goto("https://playwright.dev")
 context.tracing.stop(path = "trace.zip")
 ```
 
-Traces are examined later with the Playwright CLI:
+稍後使用 Playwright CLI 檢查追蹤：
 
 ```sh
 playwright show-trace trace.zip
 ```
 
-That will open the following GUI:
+這將開啟以下 GUI：
 
-<img src="https://user-images.githubusercontent.com/746130/121109654-d66c4480-c7c0-11eb-8d4d-eb70d2b03811.png" alt="image" width="2424" height="1544" />
+![image](https://user-images.githubusercontent.com/746130/121109654-d66c4480-c7c0-11eb-8d4d-eb70d2b03811.png)
 
-👉 Read more in [trace viewer documentation](./trace-viewer.mdx).
+👉 在[追蹤檢視器文件](./trace-viewer.mdx)中閱讀更多。
 
-#### Browser Versions
+#### 瀏覽器版本
 - Chromium 93.0.4530.0
 - Mozilla Firefox 89.0
 - WebKit 14.2
 
-This version of Playwright was also tested against the following stable channels:
+此版本也對以下穩定頻道進行了測試：
 - Google Chrome 91
 - Microsoft Edge 91
 
-#### New APIs
-- `reducedMotion` option in [page.emulate_media()](/api/class-page.mdx#page-emulate-media), [browser_type.launch_persistent_context()](/api/class-browsertype.mdx#browser-type-launch-persistent-context), [browser.new_context()](/api/class-browser.mdx#browser-new-context) and [browser.new_page()](/api/class-browser.mdx#browser-new-page)
+#### 新的 API
+- `reducedMotion` 選項 in [page.emulate_media()](/api/class-page.mdx#page-emulate-media), [browser_type.launch_persistent_context()](/api/class-browsertype.mdx#browser-type-launch-persistent-context), [browser.new_context()](/api/class-browser.mdx#browser-new-context) 和 [browser.new_page()](/api/class-browser.mdx#browser-new-page)
 - [browser_context.on("request")](/api/class-browsercontext.mdx#browser-context-event-request)
 - [browser_context.on("requestfailed")](/api/class-browsercontext.mdx#browser-context-event-request-failed)
 - [browser_context.on("requestfinished")](/api/class-browsercontext.mdx#browser-context-event-request-finished)
 - [browser_context.on("response")](/api/class-browsercontext.mdx#browser-context-event-response)
-- `tracesDir` option in [browser_type.launch()](/api/class-browsertype.mdx#browser-type-launch) and [browser_type.launch_persistent_context()](/api/class-browsertype.mdx#browser-type-launch-persistent-context)
+- `tracesDir` 選項 in [browser_type.launch()](/api/class-browsertype.mdx#browser-type-launch) 和 [browser_type.launch_persistent_context()](/api/class-browsertype.mdx#browser-type-launch-persistent-context)
 - new [browser_context.tracing](/api/class-browsercontext.mdx#browser-context-tracing) API namespace
-- new [download.page](/api/class-download.mdx#download-page) method
+- new [download.page](/api/class-download.mdx#download-page) 方法
 
-## Version 1.11
+## 版本 1.11
 
-🎥  New video: [Playwright: A New Test Automation Framework for the Modern Web](https://youtu.be/_Jla6DyuEu4) ([slides](https://docs.google.com/presentation/d/1xFhZIJrdHkVe2CuMKOrni92HoG2SWslo0DhJJQMR1DI/edit?usp=sharing))
-- We talked about Playwright
-- Showed engineering work behind the scenes
-- Did live demos with new features ✨
-- **Special thanks** to [applitools](http://applitools.com/) for hosting the event and inviting us!
+🎥  新影片：[Playwright: A New Test Automation Framework for the Modern Web](https://youtu.be/_Jla6DyuEu4) ([投影片](https://docs.google.com/presentation/d/1xFhZIJrdHkVe2CuMKOrni92HoG2SWslo0DhJJQMR1DI/edit?usp=sharing))
+- 我們談論 Playwright
+- 展示幕後的工程工作
+- 使用新功能進行實時演示 ✨
+- **特別感謝** [applitools](http://applitools.com/) 主辦活動並邀請我們!
 
-#### Browser Versions
+#### 瀏覽器版本
 - Chromium 92.0.4498.0
 - Mozilla Firefox 89.0b6
 - WebKit 14.2
 
-#### New APIs
+#### 新的 API
 - support for **async predicates** across the API in methods such as [page.expect_request()](/api/class-page.mdx#page-wait-for-request) and others
 - new **emulation devices**: Galaxy S8, Galaxy S9+, Galaxy Tab S4, Pixel 3, Pixel 4
 - new methods:
   * [page.wait_for_url()](/api/class-page.mdx#page-wait-for-url) to await navigations to URL
-  * [video.delete()](/api/class-video.mdx#video-delete) and [video.save_as()](/api/class-video.mdx#video-save-as) to manage screen recording
+  * [video.delete()](/api/class-video.mdx#video-delete) 和 [video.save_as()](/api/class-video.mdx#video-save-as) to manage screen recording
 - new options:
-  * `screen` option in the [browser.new_context()](/api/class-browser.mdx#browser-new-context) method to emulate `window.screen` dimensions
-  * `position` option in [page.check()](/api/class-page.mdx#page-check) and [page.uncheck()](/api/class-page.mdx#page-uncheck) methods
-  * `trial` option to dry-run actions in [page.check()](/api/class-page.mdx#page-check), [page.uncheck()](/api/class-page.mdx#page-uncheck), [page.click()](/api/class-page.mdx#page-click), [page.dblclick()](/api/class-page.mdx#page-dblclick), [page.hover()](/api/class-page.mdx#page-hover) and [page.tap()](/api/class-page.mdx#page-tap)
+  * `screen` 選項 in the [browser.new_context()](/api/class-browser.mdx#browser-new-context) 方法 to emulate `window.screen` dimensions
+  * `position` 選項 in [page.check()](/api/class-page.mdx#page-check) 和 [page.uncheck()](/api/class-page.mdx#page-uncheck) methods
+  * `trial` 選項 to dry-run actions in [page.check()](/api/class-page.mdx#page-check), [page.uncheck()](/api/class-page.mdx#page-uncheck), [page.click()](/api/class-page.mdx#page-click), [page.dblclick()](/api/class-page.mdx#page-dblclick), [page.hover()](/api/class-page.mdx#page-hover) 和 [page.tap()](/api/class-page.mdx#page-tap)
 
-## Version 1.10
-- [Playwright for Java v1.10](https://github.com/microsoft/playwright-java) is **now stable**!
-- Run Playwright against **Google Chrome** and **Microsoft Edge** stable channels with the [new channels API](./browsers).
-- Chromium screenshots are **fast** on Mac & Windows.
+## 版本 1.10
+- [Playwright for Java v1.10](https://github.com/microsoft/playwright-java) 現在**穩定**！
+- 在 Google Chrome 和 Microsoft Edge 穩定頻道上執行 Playwright，使用[新的頻道 API](./browsers)。
+- Chromium 截圖在 Mac 和 Windows 上**快速**。
 
 #### Bundled Browser Versions
 - Chromium 90.0.4430.0
 - Mozilla Firefox 87.0b10
 - WebKit 14.2
 
-This version of Playwright was also tested against the following stable channels:
+此版本也對以下穩定頻道進行了測試：
 - Google Chrome 89
 - Microsoft Edge 89
 
-#### New APIs
-- [browser_type.launch()](/api/class-browsertype.mdx#browser-type-launch) now accepts the new `'channel'` option. Read more in [our documentation](./browsers).
+#### 新的 API
+- [browser_type.launch()](/api/class-browsertype.mdx#browser-type-launch) 現在接受新的 `'channel'` 選項。在[我們的文件](./browsers)中閱讀更多。
 
-## Version 1.9
-- [Playwright Inspector](./debug.mdx) is a **new GUI tool** to author and debug your tests.
-  - **Line-by-line debugging** of your Playwright scripts, with play, pause and step-through.
-  - Author new scripts by **recording user actions**.
-  - **Generate element selectors** for your script by hovering over elements.
+## 版本 1.9
+- [Playwright Inspector](./debug.mdx) 是一個**新的 GUI 工具**，用於編寫和偵錯您的測試。
+  - **逐行偵錯**您的 Playwright 腳本，支援播放、暫停和逐步執行。
+  - 透過**錄製使用者操作**編寫新腳本。
+  - 透過滑鼠懸停在元素上為您的腳本**產生元素選擇器**。
   - Set the `PWDEBUG=1` environment variable to launch the Inspector
 - **Pause script execution** with [page.pause()](/api/class-page.mdx#page-pause) in headed mode. Pausing the page launches [Playwright Inspector](./debug.mdx) for debugging.
-- **New has-text pseudo-class** for CSS selectors. `:has-text("example")` matches any element containing `"example"` somewhere inside, possibly in a child or a descendant element. See [more examples](./other-locators.mdx#css-matching-by-text).
-- **Page dialogs are now auto-dismissed** during execution, unless a listener for `dialog` event is configured. [Learn more](./dialogs.mdx) about this.
-- [Playwright for Python](https://github.com/microsoft/playwright-python) is **now stable** with an idiomatic snake case API and pre-built [Docker image](./docker.mdx) to run tests in CI/CD.
+- **新的 has-text 偽類別** 用於 CSS 選擇器。`:has-text("example")` 比對任何在內部包含 `"example"` 的元素，可能在子元素或後代元素中。請參閱[更多範例](./other-locators.mdx#css-matching-by-text)。
+- **頁面對話框現在自動關閉**：除非配置了 `dialog` 事件的監聽器，否則在執行過程中會自動關閉頁面對話框。[了解更多](./dialogs.mdx)相關資訊。
+- [Playwright for Python](https://github.com/microsoft/playwright-python) 現在**穩定**，具有符合慣用語的 snake case API 和預建的 [Docker 映像](./docker.mdx) 以在 CI/CD 中執行測試。
 
-#### Browser Versions
+#### 瀏覽器版本
 - Chromium 90.0.4421.0
 - Mozilla Firefox 86.0b10
 - WebKit 14.1
 
-#### New APIs
+#### 新的 API
 - [page.pause()](/api/class-page.mdx#page-pause).
 
-## Version 1.8
-- [Selecting elements based on layout](./other-locators.mdx#css-matching-elements-based-on-layout) with `:left-of()`, `:right-of()`, `:above()` and `:below()`.
-- Playwright now includes command line interface, former playwright-cli.
+## 版本 1.8
+- [基於佈局選擇元素](./other-locators.mdx#css-matching-elements-based-on-layout)，使用 `:left-of()`、`:right-of()`、`:above()` 和 `:below()`。
+- Playwright 現在包含命令列介面，以前稱為 playwright-cli。
   
   ```bash
   playwright --help
   ```
   
-- [page.select_option()](/api/class-page.mdx#page-select-option) now waits for the options to be present.
-- New methods to [assert element state](./actionability#assertions) like [page.is_editable()](/api/class-page.mdx#page-is-editable).
+- [page.select_option()](/api/class-page.mdx#page-select-選項) 現在會等待選項出現。
+- 新方法s to [assert element state](./actionability#assertions) like [page.is_editable()](/api/class-page.mdx#page-is-editable).
 
-#### New APIs
+#### 新的 API
 - [element_handle.is_checked()](/api/class-elementhandle.mdx#element-handle-is-checked).
 - [element_handle.is_disabled()](/api/class-elementhandle.mdx#element-handle-is-disabled).
 - [element_handle.is_editable()](/api/class-elementhandle.mdx#element-handle-is-editable).
@@ -2411,30 +1679,31 @@ This version of Playwright was also tested against the following stable channels
 - [page.is_enabled()](/api/class-page.mdx#page-is-enabled).
 - [page.is_hidden()](/api/class-page.mdx#page-is-hidden).
 - [page.is_visible()](/api/class-page.mdx#page-is-visible).
-- New option `'editable'` in [element_handle.wait_for_element_state()](/api/class-elementhandle.mdx#element-handle-wait-for-element-state).
+- 新選項 `'editable'` in [element_handle.wait_for_element_state()](/api/class-elementhandle.mdx#element-handle-wait-for-element-state).
 
-#### Browser Versions
+#### 瀏覽器版本
 - Chromium 90.0.4392.0
 - Mozilla Firefox 85.0b5
 - WebKit 14.1
 
-## Version 1.7
-- **New Java SDK**: [Playwright for Java](https://github.com/microsoft/playwright-java) is now on par with [JavaScript](https://github.com/microsoft/playwright), [Python](https://github.com/microsoft/playwright-python) and [.NET bindings](https://github.com/microsoft/playwright-dotnet).
-- **Browser storage API**: New convenience APIs to save and load browser storage state (cookies, local storage) to simplify automation scenarios with authentication.
-- **New CSS selectors**: We heard your feedback for more flexible selectors and have revamped the selectors implementation. Playwright 1.7 introduces [new CSS extensions](./other-locators.mdx#css-locator) and there's more coming soon.
-- **New website**: The docs website at [playwright.dev](https://playwright.dev/) has been updated and is now built with [Docusaurus](https://v2.docusaurus.io/).
-- **Support for Apple Silicon**: Playwright browser binaries for WebKit and Chromium are now built for Apple Silicon.
+## 版本 1.7
+- **新 Java SDK**：[Playwright for Java](https://github.com/microsoft/playwright-java) 現在與 [JavaScript](https://github.com/microsoft/playwright)、[Python](https://github.com/microsoft/playwright-python) 和 [.NET bindings](https://github.com/microsoft/playwright-dotnet) 並駕齊驅。
+- **瀏覽器儲存 API**：新的便利 API 用於儲存和載入瀏覽器儲存狀態（cookies、本地儲存），以簡化驗證的自動化場景。
+- **新的 CSS 選擇器**：我們聽到了您對更靈活選擇器的回饋意見，並改良了選擇器實作。Playwright 1.7 引入了[新的 CSS 擴充功能](./other-locators.mdx#css-locator)，更多功能即將推出。
+- **新網站**：[playwright.dev](https://playwright.tw/) 的文件網站已更新，現在使用 [Docusaurus](https://v2.docusaurus.io/) 建置。
+- **支援Apple Silicon**：WebKit 和 Chromium 的 Playwright 瀏覽器二進位檔現在為 Apple Silicon 建置。
 
-#### New APIs
-- [browser_context.storage_state()](/api/class-browsercontext.mdx#browser-context-storage-state) to get current state for later reuse.
-- `storageState` option in [browser.new_context()](/api/class-browser.mdx#browser-new-context) and [browser.new_page()](/api/class-browser.mdx#browser-new-page) to setup browser context state.
+#### 新的 API
+- [browser_context.storage_state()](/api/class-browsercontext.mdx#browser-context-storage-state) 用於取得目前狀態以供稍後重複使用。
+- `storageState` 選項 in [browser.new_context()](/api/class-browser.mdx#browser-new-context) 和 [browser.new_page()](/api/class-browser.mdx#browser-new-page) to setup browser context state.
 
-#### Browser Versions
+#### 瀏覽器版本
 - Chromium 89.0.4344.0
 - Mozilla Firefox 84.0b9
 - WebKit 14.1
 
 
+[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -2445,15 +1714,11 @@ This version of Playwright was also tested against the following stable channels
 [CDPSession]: /api/class-cdpsession.mdx "CDPSession"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
-[Credentials]: /api/class-credentials.mdx "Credentials"
-[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
-[Disposable]: /api/class-disposable.mdx "Disposable"
-[Download]: /api/class-download.mdx "Download"
+[Download]: /api/class-download.mdx "下載"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [Error]: /api/class-error.mdx "Error"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
-[FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
@@ -2467,17 +1732,14 @@ This version of Playwright was also tested against the following stable channels
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
-[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
-[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
-[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

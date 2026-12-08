@@ -5,6 +5,7 @@ title: "Page"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
+import ProgressiveImage from '@theme/ProgressiveImage';
 
 
 Page provides methods to interact with a single tab in a [Browser], or an [extension background page](https://developer.chrome.com/extensions/background_pages) in Chromium. One [Browser] instance might have multiple [Page] instances.
@@ -51,9 +52,9 @@ page.offRequest(logRequest);
 
 ---
 
-## Methods
+## 方法 (Methods)
 
-### addInitScript {/* #page-add-init-script */}
+### addInitScript {#page-add-init-script}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.addInitScript</x-search>
 
@@ -63,7 +64,7 @@ Adds a script which would be evaluated in one of the following scenarios:
 
 The script is evaluated after the document was created but before any of its scripts were run. This is useful to amend the JavaScript environment, e.g. to seed `Math.random`.
 
-**Usage**
+**使用方式**
 
 An example of overriding `Math.random` before the page loads:
 
@@ -81,17 +82,17 @@ page.addInitScript(Paths.get("./preload.js"));
 The order of evaluation of multiple scripts installed via [BrowserContext.addInitScript()](/api/class-browsercontext.mdx#browser-context-add-init-script) and [Page.addInitScript()](/api/class-page.mdx#page-add-init-script) is not defined.
 :::
 
-**Arguments**
+**參數**
 - `script` [String] | [Path]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-add-init-script-option-script"/><a href="#page-add-init-script-option-script" class="list-anchor">#</a>
   
   Script to be evaluated in all pages in the browser context.
 
-**Returns**
-- [Disposable]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-add-init-script-return"/><a href="#page-add-init-script-return" class="list-anchor">#</a>
+**傳回值**
+- [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-add-init-script-return"/><a href="#page-add-init-script-return" class="list-anchor">#</a>
 
 ---
 
-### addLocatorHandler {/* #page-add-locator-handler */}
+### addLocatorHandler {#page-add-locator-handler}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.42</font><x-search>page.addLocatorHandler</x-search>
 
@@ -115,7 +116,7 @@ For example, consider a test that calls [Locator.focus()](/api/class-locator.mdx
 Another example is a series of mouse actions, where [Mouse.move()](/api/class-mouse.mdx#mouse-move) is followed by [Mouse.down()](/api/class-mouse.mdx#mouse-down). Again, when the handler runs between these two actions, the mouse position will be wrong during the mouse down. Prefer self-contained actions like [Locator.click()](/api/class-locator.mdx#locator-click) that do not rely on the state being unchanged by a handler.
 :::
 
-**Usage**
+**使用方式**
 
 An example that closes a "Sign up to the newsletter" dialog when it appears:
 
@@ -164,11 +165,11 @@ page.addLocatorHandler(page.getByLabel("Close"), locator -> {
 }, new Page.AddLocatorHandlerOptions().setTimes(1));
 ```
 
-**Arguments**
+**參數**
 - `locator` [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-add-locator-handler-option-locator"/><a href="#page-add-locator-handler-option-locator" class="list-anchor">#</a>
   
   Locator that triggers the handler.
-- `handler` [Consumer]&lt;Locator&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-add-locator-handler-option-handler"/><a href="#page-add-locator-handler-option-handler" class="list-anchor">#</a>
+- `handler` [Consumer]&lt;[Locator]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-add-locator-handler-option-handler"/><a href="#page-add-locator-handler-option-handler" class="list-anchor">#</a>
   
   Function that should be run once [locator](/api/class-page.mdx#page-add-locator-handler-option-locator) appears. This function should get rid of the element that blocks actions like click.
 - `options` `Page.AddLocatorHandlerOptions` *(optional)*
@@ -179,25 +180,25 @@ page.addLocatorHandler(page.getByLabel("Close"), locator -> {
     
     Specifies the maximum number of times this handler should be called. Unlimited by default.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-add-locator-handler-return"/><a href="#page-add-locator-handler-return" class="list-anchor">#</a>
 
 ---
 
-### addScriptTag {/* #page-add-script-tag */}
+### addScriptTag {#page-add-script-tag}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.addScriptTag</x-search>
 
 Adds a `<script>` tag into the page with the desired url or content. Returns the added tag when the script's onload fires or when the script content was injected into frame.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.addScriptTag();
 Page.addScriptTag(options);
 ```
 
-**Arguments**
+**參數**
 - `options` `Page.AddScriptTagOptions` *(optional)*
   - `setContent` [String] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-add-script-tag-option-content"/><a href="#page-add-script-tag-option-content" class="list-anchor">#</a>
     
@@ -212,25 +213,25 @@ Page.addScriptTag(options);
     
     URL of a script to be added.
 
-**Returns**
+**傳回值**
 - [ElementHandle]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-add-script-tag-return"/><a href="#page-add-script-tag-return" class="list-anchor">#</a>
 
 ---
 
-### addStyleTag {/* #page-add-style-tag */}
+### addStyleTag {#page-add-style-tag}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.addStyleTag</x-search>
 
 Adds a `<link rel="stylesheet">` tag into the page with the desired url or a `<style type="text/css">` tag with the content. Returns the added tag when the stylesheet's onload fires or when the CSS content was injected into frame.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.addStyleTag();
 Page.addStyleTag(options);
 ```
 
-**Arguments**
+**參數**
 - `options` `Page.AddStyleTagOptions` *(optional)*
   - `setContent` [String] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-add-style-tag-option-content"/><a href="#page-add-style-tag-option-content" class="list-anchor">#</a>
     
@@ -242,113 +243,29 @@ Page.addStyleTag(options);
     
     URL of the `<link>` tag.
 
-**Returns**
+**傳回值**
 - [ElementHandle]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-add-style-tag-return"/><a href="#page-add-style-tag-return" class="list-anchor">#</a>
 
 ---
 
-### ariaSnapshot {/* #page-aria-snapshot */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.59</font><x-search>page.ariaSnapshot</x-search>
-
-Captures the aria snapshot of the page. Read more about [aria snapshots](../aria-snapshots.mdx).
-
-**Usage**
-
-```java
-Page.ariaSnapshot();
-Page.ariaSnapshot(options);
-```
-
-**Arguments**
-- `options` `Page.AriaSnapshotOptions` *(optional)*
-  - `setBoxes` [boolean] *(optional)* <font size="2">Added in: v1.60</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-aria-snapshot-option-boxes"/><a href="#page-aria-snapshot-option-boxes" class="list-anchor">#</a>
-    
-    When `true`, appends each element's bounding box as `[box=x,y,width,height]` to the snapshot. Coordinates are relative to the viewport, in CSS pixels, as returned by [`Element.getBoundingClientRect()`](https://developer.mozilla.org/en-US/docs/Web/API/Element/getBoundingClientRect). Defaults to `false`.
-  - `setDepth` [int] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-aria-snapshot-option-depth"/><a href="#page-aria-snapshot-option-depth" class="list-anchor">#</a>
-    
-    When specified, limits the depth of the snapshot.
-  - `setMode` `enum AriaSnapshotMode { AI, DEFAULT }` *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-aria-snapshot-option-mode"/><a href="#page-aria-snapshot-option-mode" class="list-anchor">#</a>
-    
-    When set to `"ai"`, returns a snapshot optimized for AI consumption: including element references like `[ref=e2]` and snapshots of `<iframe>`s. Defaults to `"default"`.
-  - `setTimeout` [double] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-aria-snapshot-option-timeout"/><a href="#page-aria-snapshot-option-timeout" class="list-anchor">#</a>
-    
-    Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
-
-**Returns**
-- [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-aria-snapshot-return"/><a href="#page-aria-snapshot-return" class="list-anchor">#</a>
-
----
-
-### bringToFront {/* #page-bring-to-front */}
+### bringToFront {#page-bring-to-front}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.bringToFront</x-search>
 
 Brings page to front (activates tab).
 
-**Usage**
+**使用方式**
 
 ```java
 Page.bringToFront();
 ```
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-bring-to-front-return"/><a href="#page-bring-to-front-return" class="list-anchor">#</a>
 
 ---
 
-### cancelPickLocator {/* #page-cancel-pick-locator */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.59</font><x-search>page.cancelPickLocator</x-search>
-
-Cancels an ongoing [Page.pickLocator()](/api/class-page.mdx#page-pick-locator) call by deactivating pick locator mode. If no pick locator mode is active, this method is a no-op.
-
-**Usage**
-
-```java
-Page.cancelPickLocator();
-```
-
-**Returns**
-- [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-cancel-pick-locator-return"/><a href="#page-cancel-pick-locator-return" class="list-anchor">#</a>
-
----
-
-### clearConsoleMessages {/* #page-clear-console-messages */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.59</font><x-search>page.clearConsoleMessages</x-search>
-
-Clears all stored console messages from this page. Subsequent calls to [Page.consoleMessages()](/api/class-page.mdx#page-console-messages) will only return messages logged after the clear.
-
-**Usage**
-
-```java
-Page.clearConsoleMessages();
-```
-
-**Returns**
-- [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-clear-console-messages-return"/><a href="#page-clear-console-messages-return" class="list-anchor">#</a>
-
----
-
-### clearPageErrors {/* #page-clear-page-errors */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.59</font><x-search>page.clearPageErrors</x-search>
-
-Clears all stored page errors from this page. Subsequent calls to [Page.pageErrors()](/api/class-page.mdx#page-page-errors) will only return errors thrown after the clear.
-
-**Usage**
-
-```java
-Page.clearPageErrors();
-```
-
-**Returns**
-- [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-clear-page-errors-return"/><a href="#page-clear-page-errors-return" class="list-anchor">#</a>
-
----
-
-### close {/* #page-close */}
+### close {#page-close}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.close</x-search>
 
@@ -361,14 +278,14 @@ By default, `page.close()` **does not** run `beforeunload` handlers.
 if [setRunBeforeUnload](/api/class-page.mdx#page-close-option-run-before-unload) is passed as true, a `beforeunload` dialog might be summoned and should be handled manually via [Page.onDialog(handler)](/api/class-page.mdx#page-event-dialog) event.
 :::
 
-**Usage**
+**使用方式**
 
 ```java
 Page.close();
 Page.close(options);
 ```
 
-**Arguments**
+**參數**
 - `options` `Page.CloseOptions` *(optional)*
   - `setReason` [String] *(optional)* <font size="2">Added in: v1.40</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-close-option-reason"/><a href="#page-close-option-reason" class="list-anchor">#</a>
     
@@ -377,83 +294,52 @@ Page.close(options);
     
     Defaults to `false`. Whether to run the [before unload](https://developer.mozilla.org/en-US/docs/Web/Events/beforeunload) page handlers.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-close-return"/><a href="#page-close-return" class="list-anchor">#</a>
 
 ---
 
-### consoleMessages {/* #page-console-messages */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.56</font><x-search>page.consoleMessages</x-search>
-
-Returns up to (currently) 200 last console messages from this page. See [Page.onConsoleMessage(handler)](/api/class-page.mdx#page-event-console) for more details.
-
-**Usage**
-
-```java
-Page.consoleMessages();
-Page.consoleMessages(options);
-```
-
-**Arguments**
-- `options` `Page.ConsoleMessagesOptions` *(optional)*
-  - `setFilter` `enum ConsoleMessagesFilter { ALL, SINCE_NAVIGATION }` *(optional)* <font size="2">Added in: v1.59</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-console-messages-option-filter"/><a href="#page-console-messages-option-filter" class="list-anchor">#</a>
-    
-    Controls which messages are returned:
-
-**Returns**
-- [List]&lt;[ConsoleMessage]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-console-messages-return"/><a href="#page-console-messages-return" class="list-anchor">#</a>
-
----
-
-### content {/* #page-content */}
+### content {#page-content}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.content</x-search>
 
 Gets the full HTML contents of the page, including the doctype.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.content();
-Page.content(options);
 ```
 
-**Arguments**
-- `options` `Page.ContentOptions` *(optional)*
-  - `setIncludeShadow` [boolean] *(optional)* <font size="2">Added in: v1.64</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-content-option-include-shadow"/><a href="#page-content-option-include-shadow" class="list-anchor">#</a>
-    
-    When true, contents of open shadow roots are included as [declarative shadow DOM](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_shadow_DOM#declaratively_with_html), i.e. `<template shadowrootmode="open">` elements nested inside their host elements. Closed shadow roots are never included. Defaults to `false`.
-
-**Returns**
+**傳回值**
 - [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-content-return"/><a href="#page-content-return" class="list-anchor">#</a>
 
 ---
 
-### context {/* #page-context */}
+### context {#page-context}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.context</x-search>
 
 Get the browser context that the page belongs to.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.context();
 ```
 
-**Returns**
+**傳回值**
 - [BrowserContext]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-context-return"/><a href="#page-context-return" class="list-anchor">#</a>
 
 ---
 
-### dragAndDrop {/* #page-drag-and-drop */}
+### dragAndDrop {#page-drag-and-drop}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.13</font><x-search>page.dragAndDrop</x-search>
 
 This method drags the source element to the target element. It will first move to the source element, perform a `mousedown`, then move to the target element and perform a `mouseup`.
 
-**Usage**
+**使用方式**
 
 ```java
 page.dragAndDrop("#source", "#target");
@@ -462,7 +348,7 @@ page.dragAndDrop("#source", "#target", new Page.DragAndDropOptions()
   .setSourcePosition(34, 7).setTargetPosition(10, 20));
 ```
 
-**Arguments**
+**參數**
 - `source` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-drag-and-drop-option-source"/><a href="#page-drag-and-drop-option-source" class="list-anchor">#</a>
   
   A selector to search for an element to drag. If there are multiple elements satisfying the selector, the first will be used.
@@ -481,9 +367,6 @@ page.dragAndDrop("#source", "#target", new Page.DragAndDropOptions()
     
     
     This option has no effect.
-  - `setScroll` `enum ScrollMode { AUTO, NONE }` *(optional)* <font size="2">Added in: v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-drag-and-drop-option-scroll"/><a href="#page-drag-and-drop-option-scroll" class="list-anchor">#</a>
-    
-    Controls whether Playwright scrolls the element into view before performing the action. Defaults to `"auto"`, which scrolls the element into view when necessary, including scrolling nested scrollable containers. When set to `"none"`, Playwright does not scroll the element and the action fails if the element is not already in the viewport. This is useful to assert that an element is reachable by the user without additional scrolling.
   - `setSourcePosition` SourcePosition *(optional)* <font size="2">Added in: v1.14</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-drag-and-drop-option-source-position"/><a href="#page-drag-and-drop-option-source-position" class="list-anchor">#</a>
     - `setX` [double]
       
@@ -492,9 +375,6 @@ page.dragAndDrop("#source", "#target", new Page.DragAndDropOptions()
       
       
     Clicks on the source element at this point relative to the top-left corner of the element's padding box. If not specified, some visible point of the element is used.
-  - `setSteps` [int] *(optional)* <font size="2">Added in: v1.57</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-drag-and-drop-option-steps"/><a href="#page-drag-and-drop-option-steps" class="list-anchor">#</a>
-    
-    Defaults to 1. Sends `n` interpolated `mousemove` events to represent travel between the `mousedown` and `mouseup` of the drag. When set to 1, emits a single `mousemove` event at the destination location.
   - `setStrict` [boolean] *(optional)* <font size="2">Added in: v1.14</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-drag-and-drop-option-strict"/><a href="#page-drag-and-drop-option-strict" class="list-anchor">#</a>
     
     When true, the call requires selector to resolve to a single element. If given selector resolves to more than one element, the call throws an exception.
@@ -513,18 +393,18 @@ page.dragAndDrop("#source", "#target", new Page.DragAndDropOptions()
     
     When set, this method only performs the [actionability](../actionability.mdx) checks and skips the action. Defaults to `false`. Useful to wait until the element is ready for the action without performing it.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-drag-and-drop-return"/><a href="#page-drag-and-drop-return" class="list-anchor">#</a>
 
 ---
 
-### emulateMedia {/* #page-emulate-media */}
+### emulateMedia {#page-emulate-media}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.emulateMedia</x-search>
 
 This method changes the `CSS media type` through the `media` argument, and/or the `'prefers-colors-scheme'` media feature, using the `colorScheme` argument.
 
-**Usage**
+**使用方式**
 
 ```java
 page.evaluate("() => matchMedia('screen').matches");
@@ -553,7 +433,7 @@ page.evaluate("() => matchMedia('(prefers-color-scheme: light)').matches");
 // → false
 ```
 
-**Arguments**
+**參數**
 - `options` `Page.EmulateMediaOptions` *(optional)*
   - `setColorScheme` [null] | `enum ColorScheme { LIGHT, DARK, NO_PREFERENCE }` *(optional)* <font size="2">Added in: v1.9</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-emulate-media-option-color-scheme"/><a href="#page-emulate-media-option-color-scheme" class="list-anchor">#</a>
     
@@ -571,12 +451,12 @@ page.evaluate("() => matchMedia('(prefers-color-scheme: light)').matches");
     
     Emulates `'prefers-reduced-motion'` media feature, supported values are `'reduce'`, `'no-preference'`. Passing `null` disables reduced motion emulation.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-emulate-media-return"/><a href="#page-emulate-media-return" class="list-anchor">#</a>
 
 ---
 
-### evaluate {/* #page-evaluate */}
+### evaluate {#page-evaluate}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.evaluate</x-search>
 
@@ -586,7 +466,7 @@ If the function passed to the [Page.evaluate()](/api/class-page.mdx#page-evaluat
 
 If the function passed to the [Page.evaluate()](/api/class-page.mdx#page-evaluate) returns a non-[Serializable] value, then [Page.evaluate()](/api/class-page.mdx#page-evaluate) resolves to `undefined`. Playwright also supports transferring some additional values that are not serializable by `JSON`: `-0`, `NaN`, `Infinity`, `-Infinity`.
 
-**Usage**
+**使用方式**
 
 Passing argument to [expression](/api/class-page.mdx#page-evaluate-option-expression):
 
@@ -606,12 +486,12 @@ System.out.println(page.evaluate("1 + 2")); // prints "3"
 [ElementHandle] instances can be passed as an argument to the [Page.evaluate()](/api/class-page.mdx#page-evaluate):
 
 ```java
-ElementHandle bodyHandle = page.evaluateHandle("document.body");
+ElementHandle bodyHandle = page.evaluate("document.body");
 String html = (String) page.evaluate("([body, suffix]) => body.innerHTML + suffix", Arrays.asList(bodyHandle, "hello"));
 bodyHandle.dispose();
 ```
 
-**Arguments**
+**參數**
 - `expression` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-evaluate-option-expression"/><a href="#page-evaluate-option-expression" class="list-anchor">#</a>
   
   JavaScript expression to be evaluated in the browser context. If the expression evaluates to a function, the function is automatically invoked.
@@ -619,12 +499,12 @@ bodyHandle.dispose();
   
   Optional argument to pass to [expression](/api/class-page.mdx#page-evaluate-option-expression).
 
-**Returns**
+**傳回值**
 - [Object]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-evaluate-return"/><a href="#page-evaluate-return" class="list-anchor">#</a>
 
 ---
 
-### evaluateHandle {/* #page-evaluate-handle */}
+### evaluateHandle {#page-evaluate-handle}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.evaluateHandle</x-search>
 
@@ -634,7 +514,7 @@ The only difference between [Page.evaluate()](/api/class-page.mdx#page-evaluate)
 
 If the function passed to the [Page.evaluateHandle()](/api/class-page.mdx#page-evaluate-handle) returns a [Promise], then [Page.evaluateHandle()](/api/class-page.mdx#page-evaluate-handle) would wait for the promise to resolve and return its value.
 
-**Usage**
+**使用方式**
 
 ```java
 // Handle for the window object.
@@ -656,7 +536,7 @@ System.out.println(resultHandle.jsonValue());
 resultHandle.dispose();
 ```
 
-**Arguments**
+**參數**
 - `expression` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-evaluate-handle-option-expression"/><a href="#page-evaluate-handle-option-expression" class="list-anchor">#</a>
   
   JavaScript expression to be evaluated in the browser context. If the expression evaluates to a function, the function is automatically invoked.
@@ -664,12 +544,12 @@ resultHandle.dispose();
   
   Optional argument to pass to [expression](/api/class-page.mdx#page-evaluate-handle-option-expression).
 
-**Returns**
+**傳回值**
 - [JSHandle]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-evaluate-handle-return"/><a href="#page-evaluate-handle-return" class="list-anchor">#</a>
 
 ---
 
-### exposeBinding {/* #page-expose-binding */}
+### exposeBinding {#page-expose-binding}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.exposeBinding</x-search>
 
@@ -684,7 +564,7 @@ See [BrowserContext.exposeBinding()](/api/class-browsercontext.mdx#browser-conte
 Functions installed via [Page.exposeBinding()](/api/class-page.mdx#page-expose-binding) survive navigations.
 :::
 
-**Usage**
+**使用方式**
 
 An example of exposing page URL to all frames in a page:
 
@@ -712,20 +592,29 @@ public class Example {
 }
 ```
 
-**Arguments**
+**參數**
 - `name` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-expose-binding-option-name"/><a href="#page-expose-binding-option-name" class="list-anchor">#</a>
   
   Name of the function on the window object.
 - `callback` `BindingCallback`<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-expose-binding-option-callback"/><a href="#page-expose-binding-option-callback" class="list-anchor">#</a>
   
   Callback function that will be called in the Playwright's context.
+- `options` `Page.ExposeBindingOptions` *(optional)*
+  - `setHandle` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-expose-binding-option-handle"/><a href="#page-expose-binding-option-handle" class="list-anchor">#</a>
+    
+    :::warning[Deprecated]
+    This option will be removed in the future.
+    :::
+    
+    
+    Whether to pass the argument as a handle, instead of passing by value. When passing a handle, only one argument is supported. When passing by value, multiple arguments are supported.
 
-**Returns**
-- [Disposable]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-expose-binding-return"/><a href="#page-expose-binding-return" class="list-anchor">#</a>
+**傳回值**
+- [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-expose-binding-return"/><a href="#page-expose-binding-return" class="list-anchor">#</a>
 
 ---
 
-### exposeFunction {/* #page-expose-function */}
+### exposeFunction {#page-expose-function}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.exposeFunction</x-search>
 
@@ -740,7 +629,7 @@ See [BrowserContext.exposeFunction()](/api/class-browsercontext.mdx#browser-cont
 Functions installed via [Page.exposeFunction()](/api/class-page.mdx#page-expose-function) survive navigations.
 :::
 
-**Usage**
+**使用方式**
 
 An example of adding a `sha256` function to the page:
 
@@ -783,7 +672,7 @@ public class Example {
 }
 ```
 
-**Arguments**
+**參數**
 - `name` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-expose-function-option-name"/><a href="#page-expose-function-option-name" class="list-anchor">#</a>
   
   Name of the function on the window object
@@ -791,18 +680,18 @@ public class Example {
   
   Callback function which will be called in Playwright's context.
 
-**Returns**
-- [Disposable]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-expose-function-return"/><a href="#page-expose-function-return" class="list-anchor">#</a>
+**傳回值**
+- [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-expose-function-return"/><a href="#page-expose-function-return" class="list-anchor">#</a>
 
 ---
 
-### frame {/* #page-frame */}
+### frame {#page-frame}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.frame</x-search>
 
 Returns frame matching the specified criteria. Either `name` or `url` must be specified.
 
-**Usage**
+**使用方式**
 
 ```java
 Frame frame = page.frame("frame-name");
@@ -812,47 +701,45 @@ Frame frame = page.frame("frame-name");
 Frame frame = page.frameByUrl(Pattern.compile(".*domain.*"));
 ```
 
-**Arguments**
+**參數**
 - `name` [String] <font size="2">Added in: v1.9</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-frame-option-name"/><a href="#page-frame-option-name" class="list-anchor">#</a>
   
   Frame name specified in the `iframe`'s `name` attribute.
 
-**Returns**
+**傳回值**
 - [null] | [Frame]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-frame-return"/><a href="#page-frame-return" class="list-anchor">#</a>
 
 ---
 
-### frameByUrl {/* #page-frame-by-url */}
+### frameByUrl {#page-frame-by-url}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.frameByUrl</x-search>
 
 Returns frame with matching URL.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.frameByUrl(url);
 ```
 
-**Arguments**
+**參數**
 - `url` [String] | [Pattern] | [Predicate]&lt;[String]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-frame-by-url-option-url"/><a href="#page-frame-by-url-option-url" class="list-anchor">#</a>
   
   A glob pattern, regex pattern or predicate receiving frame's `url` as a [URL] object.
 
-**Returns**
+**傳回值**
 - [null] | [Frame]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-frame-by-url-return"/><a href="#page-frame-by-url-return" class="list-anchor">#</a>
 
 ---
 
-### frameLocator {/* #page-frame-locator */}
+### frameLocator {#page-frame-locator}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.17</font><x-search>page.frameLocator</x-search>
 
 When working with iframes, you can create a frame locator that will enter the iframe and allow selecting elements in that iframe.
 
-When called without [selector](/api/class-page.mdx#page-frame-locator-option-selector), the search starts in any frame on the page - the main frame or any of the iframes - so that you don't need to locate each iframe first. Note that the rest of the locator is resolved inside a single frame, just like any other locator. If it matches elements inside multiple frames, an error is thrown.
-
-**Usage**
+**使用方式**
 
 Following snippet locates element with text "Submit" in the iframe with id `my-frame`, like `<iframe id="my-frame">`:
 
@@ -861,47 +748,40 @@ Locator locator = page.frameLocator("#my-iframe").getByText("Submit");
 locator.click();
 ```
 
-Following snippet locates a button, either in the main frame or in one of the iframes:
-
-```java
-Locator locator = page.frameLocator().getByRole(AriaRole.BUTTON);
-locator.click();
-```
-
-**Arguments**
-- `selector` [String] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-frame-locator-option-selector"/><a href="#page-frame-locator-option-selector" class="list-anchor">#</a>
+**參數**
+- `selector` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-frame-locator-option-selector"/><a href="#page-frame-locator-option-selector" class="list-anchor">#</a>
   
-  A selector that matches the frame element. When not specified, locator is matched in any frame on the page.
+  A selector to use when resolving DOM element.
 
-**Returns**
+**傳回值**
 - [FrameLocator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-frame-locator-return"/><a href="#page-frame-locator-return" class="list-anchor">#</a>
 
 ---
 
-### frames {/* #page-frames */}
+### frames {#page-frames}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.frames</x-search>
 
 An array of all frames attached to the page.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.frames();
 ```
 
-**Returns**
+**傳回值**
 - [List]&lt;[Frame]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-frames-return"/><a href="#page-frames-return" class="list-anchor">#</a>
 
 ---
 
-### getByAltText {/* #page-get-by-alt-text */}
+### getByAltText {#page-get-by-alt-text}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.27</font><x-search>page.getByAltText</x-search>
 
 Allows locating elements by their alt text.
 
-**Usage**
+**使用方式**
 
 For example, this method will find the image by alt text "Playwright logo":
 
@@ -913,7 +793,7 @@ For example, this method will find the image by alt text "Playwright logo":
 page.getByAltText("Playwright logo").click();
 ```
 
-**Arguments**
+**參數**
 - `text` [String] | [Pattern]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-alt-text-option-text"/><a href="#page-get-by-alt-text-option-text" class="list-anchor">#</a>
   
   Text to locate the element for.
@@ -922,18 +802,18 @@ page.getByAltText("Playwright logo").click();
     
     Whether to find an exact match: case-sensitive and whole-string. Default to false. Ignored when locating by a regular expression. Note that exact match still trims whitespace.
 
-**Returns**
+**傳回值**
 - [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-alt-text-return"/><a href="#page-get-by-alt-text-return" class="list-anchor">#</a>
 
 ---
 
-### getByLabel {/* #page-get-by-label */}
+### getByLabel {#page-get-by-label}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.27</font><x-search>page.getByLabel</x-search>
 
 Allows locating input elements by the text of the associated `<label>` or `aria-labelledby` element, or by the `aria-label` attribute.
 
-**Usage**
+**使用方式**
 
 For example, this method will find inputs by label "Username" and "Password" in the following DOM:
 
@@ -948,7 +828,7 @@ page.getByLabel("Username").fill("john");
 page.getByLabel("Password").fill("secret");
 ```
 
-**Arguments**
+**參數**
 - `text` [String] | [Pattern]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-label-option-text"/><a href="#page-get-by-label-option-text" class="list-anchor">#</a>
   
   Text to locate the element for.
@@ -957,18 +837,18 @@ page.getByLabel("Password").fill("secret");
     
     Whether to find an exact match: case-sensitive and whole-string. Default to false. Ignored when locating by a regular expression. Note that exact match still trims whitespace.
 
-**Returns**
+**傳回值**
 - [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-label-return"/><a href="#page-get-by-label-return" class="list-anchor">#</a>
 
 ---
 
-### getByPlaceholder {/* #page-get-by-placeholder */}
+### getByPlaceholder {#page-get-by-placeholder}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.27</font><x-search>page.getByPlaceholder</x-search>
 
 Allows locating input elements by the placeholder text.
 
-**Usage**
+**使用方式**
 
 For example, consider the following DOM structure.
 
@@ -982,7 +862,7 @@ You can fill the input after locating it by the placeholder text:
 page.getByPlaceholder("name@example.com").fill("playwright@microsoft.com");
 ```
 
-**Arguments**
+**參數**
 - `text` [String] | [Pattern]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-placeholder-option-text"/><a href="#page-get-by-placeholder-option-text" class="list-anchor">#</a>
   
   Text to locate the element for.
@@ -991,48 +871,18 @@ page.getByPlaceholder("name@example.com").fill("playwright@microsoft.com");
     
     Whether to find an exact match: case-sensitive and whole-string. Default to false. Ignored when locating by a regular expression. Note that exact match still trims whitespace.
 
-**Returns**
+**傳回值**
 - [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-placeholder-return"/><a href="#page-get-by-placeholder-return" class="list-anchor">#</a>
 
 ---
 
-### getByRef {/* #page-get-by-ref */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.64</font><x-search>page.getByRef</x-search>
-
-Locate element by its aria ref. Refs like `[ref=e2]` are reported by [Page.ariaSnapshot()](/api/class-page.mdx#page-aria-snapshot) when called with the `"ai"` mode, and resolve against the latest snapshot taken in the element's frame.
-
-**Usage**
-
-Consider the following aria snapshot.
-
-```yaml
-- button "Submit" [ref=e2]
-```
-
-You can locate the button by its ref:
-
-```java
-page.getByRef("e2").click();
-```
-
-**Arguments**
-- `ref` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-ref-option-ref"/><a href="#page-get-by-ref-option-ref" class="list-anchor">#</a>
-  
-  Aria ref of the element, for example `e2` or `f1e3`.
-
-**Returns**
-- [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-ref-return"/><a href="#page-get-by-ref-return" class="list-anchor">#</a>
-
----
-
-### getByRole {/* #page-get-by-role */}
+### getByRole {#page-get-by-role}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.27</font><x-search>page.getByRole</x-search>
 
 Allows locating elements by their [ARIA role](https://www.w3.org/TR/wai-aria-1.2/#roles), [ARIA attributes](https://www.w3.org/TR/wai-aria-1.2/#aria-attributes) and [accessible name](https://w3c.github.io/accname/#dfn-accessible-name).
 
-**Usage**
+**使用方式**
 
 Consider the following DOM structure.
 
@@ -1045,7 +895,7 @@ Consider the following DOM structure.
 <button>Submit</button>
 ```
 
-You can locate each element by its implicit role:
+You can locate each element by it's implicit role:
 
 ```java
 assertThat(page
@@ -1063,7 +913,7 @@ page.getByRole(AriaRole.BUTTON,
     .click();
 ```
 
-**Arguments**
+**參數**
 - `role` `enum AriaRole { ALERT, ALERTDIALOG, APPLICATION, ARTICLE, BANNER, BLOCKQUOTE, BUTTON, CAPTION, CELL, CHECKBOX, CODE, COLUMNHEADER, COMBOBOX, COMPLEMENTARY, CONTENTINFO, DEFINITION, DELETION, DIALOG, DIRECTORY, DOCUMENT, EMPHASIS, FEED, FIGURE, FORM, GENERIC, GRID, GRIDCELL, GROUP, HEADING, IMG, INSERTION, LINK, LIST, LISTBOX, LISTITEM, LOG, MAIN, MARQUEE, MATH, METER, MENU, MENUBAR, MENUITEM, MENUITEMCHECKBOX, MENUITEMRADIO, NAVIGATION, NONE, NOTE, OPTION, PARAGRAPH, PRESENTATION, PROGRESSBAR, RADIO, RADIOGROUP, REGION, ROW, ROWGROUP, ROWHEADER, SCROLLBAR, SEARCH, SEARCHBOX, SEPARATOR, SLIDER, SPINBUTTON, STATUS, STRONG, SUBSCRIPT, SUPERSCRIPT, SWITCH, TAB, TABLE, TABLIST, TABPANEL, TERM, TEXTBOX, TIME, TIMER, TOOLBAR, TOOLTIP, TREE, TREEGRID, TREEITEM }`<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-role-option-role"/><a href="#page-get-by-role-option-role" class="list-anchor">#</a>
   
   Required aria role.
@@ -1073,11 +923,6 @@ page.getByRole(AriaRole.BUTTON,
     An attribute that is usually set by `aria-checked` or native `<input type=checkbox>` controls.
     
     Learn more about [`aria-checked`](https://www.w3.org/TR/wai-aria-1.2/#aria-checked).
-  - `setDescription` [String] | [Pattern] *(optional)* <font size="2">Added in: v1.60</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-role-option-description"/><a href="#page-get-by-role-option-description" class="list-anchor">#</a>
-    
-    Option to match the [accessible description](https://w3c.github.io/accname/#dfn-accessible-description). By default, matching is case-insensitive and searches for a substring, use [setExact](/api/class-page.mdx#page-get-by-role-option-exact) to control this behavior.
-    
-    Learn more about [accessible description](https://w3c.github.io/accname/#dfn-accessible-description).
   - `setDisabled` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-role-option-disabled"/><a href="#page-get-by-role-option-disabled" class="list-anchor">#</a>
     
     An attribute that is usually set by `aria-disabled` or `disabled`.
@@ -1089,7 +934,7 @@ page.getByRole(AriaRole.BUTTON,
     
   - `setExact` [boolean] *(optional)* <font size="2">Added in: v1.28</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-role-option-exact"/><a href="#page-get-by-role-option-exact" class="list-anchor">#</a>
     
-    Whether [setName](/api/class-page.mdx#page-get-by-role-option-name) and [setDescription](/api/class-page.mdx#page-get-by-role-option-description) are matched exactly: case-sensitive and whole-string. Defaults to false. Ignored when the value is a regular expression. Note that exact match still trims whitespace.
+    Whether [setName](/api/class-page.mdx#page-get-by-role-option-name) is matched exactly: case-sensitive and whole-string. Defaults to false. Ignored when [setName](/api/class-page.mdx#page-get-by-role-option-name) is a regular expression. Note that exact match still trims whitespace.
   - `setExpanded` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-role-option-expanded"/><a href="#page-get-by-role-option-expanded" class="list-anchor">#</a>
     
     An attribute that is usually set by `aria-expanded`.
@@ -1121,7 +966,7 @@ page.getByRole(AriaRole.BUTTON,
     
     Learn more about [`aria-selected`](https://www.w3.org/TR/wai-aria-1.2/#aria-selected).
 
-**Returns**
+**傳回值**
 - [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-role-return"/><a href="#page-get-by-role-return" class="list-anchor">#</a>
 
 **Details**
@@ -1132,13 +977,13 @@ Many html elements have an implicitly [defined role](https://w3c.github.io/html-
 
 ---
 
-### getByTestId {/* #page-get-by-test-id */}
+### getByTestId {#page-get-by-test-id}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.27</font><x-search>page.getByTestId</x-search>
 
 Locate element by the test id.
 
-**Usage**
+**使用方式**
 
 Consider the following DOM structure.
 
@@ -1146,18 +991,18 @@ Consider the following DOM structure.
 <button data-testid="directions">Itinéraire</button>
 ```
 
-You can locate the element by its test id:
+You can locate the element by it's test id:
 
 ```java
 page.getByTestId("directions").click();
 ```
 
-**Arguments**
+**參數**
 - `testId` [String] | [Pattern]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-test-id-option-test-id"/><a href="#page-get-by-test-id-option-test-id" class="list-anchor">#</a>
   
   Id to locate the element by.
 
-**Returns**
+**傳回值**
 - [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-test-id-return"/><a href="#page-get-by-test-id-return" class="list-anchor">#</a>
 
 **Details**
@@ -1166,7 +1011,7 @@ By default, the `data-testid` attribute is used as a test id. Use [Selectors.set
 
 ---
 
-### getByText {/* #page-get-by-text */}
+### getByText {#page-get-by-text}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.27</font><x-search>page.getByText</x-search>
 
@@ -1174,7 +1019,7 @@ Allows locating elements that contain given text.
 
 See also [Locator.filter()](/api/class-locator.mdx#locator-filter) that allows to match by another criteria, like an accessible role, and then filter by the text content.
 
-**Usage**
+**使用方式**
 
 Consider the following DOM structure:
 
@@ -1202,7 +1047,7 @@ page.getByText(Pattern.compile("Hello"));
 page.getByText(Pattern.compile("^hello$", Pattern.CASE_INSENSITIVE));
 ```
 
-**Arguments**
+**參數**
 - `text` [String] | [Pattern]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-text-option-text"/><a href="#page-get-by-text-option-text" class="list-anchor">#</a>
   
   Text to locate the element for.
@@ -1211,7 +1056,7 @@ page.getByText(Pattern.compile("^hello$", Pattern.CASE_INSENSITIVE));
     
     Whether to find an exact match: case-sensitive and whole-string. Default to false. Ignored when locating by a regular expression. Note that exact match still trims whitespace.
 
-**Returns**
+**傳回值**
 - [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-text-return"/><a href="#page-get-by-text-return" class="list-anchor">#</a>
 
 **Details**
@@ -1222,13 +1067,13 @@ Input elements of the type `button` and `submit` are matched by their `value` in
 
 ---
 
-### getByTitle {/* #page-get-by-title */}
+### getByTitle {#page-get-by-title}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.27</font><x-search>page.getByTitle</x-search>
 
 Allows locating elements by their title attribute.
 
-**Usage**
+**使用方式**
 
 Consider the following DOM structure.
 
@@ -1242,7 +1087,7 @@ You can check the issues count after locating it by the title text:
 assertThat(page.getByTitle("Issues count")).hasText("25 issues");
 ```
 
-**Arguments**
+**參數**
 - `text` [String] | [Pattern]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-title-option-text"/><a href="#page-get-by-title-option-text" class="list-anchor">#</a>
   
   Text to locate the element for.
@@ -1251,12 +1096,12 @@ assertThat(page.getByTitle("Issues count")).hasText("25 issues");
     
     Whether to find an exact match: case-sensitive and whole-string. Default to false. Ignored when locating by a regular expression. Note that exact match still trims whitespace.
 
-**Returns**
+**傳回值**
 - [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-title-return"/><a href="#page-get-by-title-return" class="list-anchor">#</a>
 
 ---
 
-### goBack {/* #page-go-back */}
+### goBack {#page-go-back}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.goBack</x-search>
 
@@ -1264,19 +1109,14 @@ Returns the main resource response. In case of multiple redirects, the navigatio
 
 Navigate to the previous page in history.
 
-:::warning
-
-**Testing Back/Forward Cache (BFCache) is not supported.** By default, Playwright disables the Back/Forward Cache across all browsers. Even if explicitly enabled, Playwright's internal state relies on network-level navigation events. Because BFCache restores unfreeze the DOM without firing these events, using `page.goBack()` or `page.goForward()` to trigger a BFCache restore will result in timeouts and a desynchronized `Page` state.
-:::
-
-**Usage**
+**使用方式**
 
 ```java
 Page.goBack();
 Page.goBack(options);
 ```
 
-**Arguments**
+**參數**
 - `options` `Page.GoBackOptions` *(optional)*
   - `setTimeout` [double] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-go-back-option-timeout"/><a href="#page-go-back-option-timeout" class="list-anchor">#</a>
     
@@ -1289,12 +1129,12 @@ Page.goBack(options);
     * `'networkidle'` - **DISCOURAGED** consider operation to be finished when there are no network connections for at least `500` ms. Don't use this method for testing, rely on web assertions to assess readiness instead.
     * `'commit'` - consider operation to be finished when network response is received and the document started loading.
 
-**Returns**
+**傳回值**
 - [null] | [Response]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-go-back-return"/><a href="#page-go-back-return" class="list-anchor">#</a>
 
 ---
 
-### goForward {/* #page-go-forward */}
+### goForward {#page-go-forward}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.goForward</x-search>
 
@@ -1302,19 +1142,14 @@ Returns the main resource response. In case of multiple redirects, the navigatio
 
 Navigate to the next page in history.
 
-:::warning
-
-**Testing Back/Forward Cache (BFCache) is not supported.** By default, Playwright disables the Back/Forward Cache across all browsers. Even if explicitly enabled, Playwright's internal state relies on network-level navigation events. Because BFCache restores unfreeze the DOM without firing these events, using `page.goBack()` or `page.goForward()` to trigger a BFCache restore will result in timeouts and a desynchronized `Page` state.
-:::
-
-**Usage**
+**使用方式**
 
 ```java
 Page.goForward();
 Page.goForward(options);
 ```
 
-**Arguments**
+**參數**
 - `options` `Page.GoForwardOptions` *(optional)*
   - `setTimeout` [double] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-go-forward-option-timeout"/><a href="#page-go-forward-option-timeout" class="list-anchor">#</a>
     
@@ -1327,46 +1162,29 @@ Page.goForward(options);
     * `'networkidle'` - **DISCOURAGED** consider operation to be finished when there are no network connections for at least `500` ms. Don't use this method for testing, rely on web assertions to assess readiness instead.
     * `'commit'` - consider operation to be finished when network response is received and the document started loading.
 
-**Returns**
+**傳回值**
 - [null] | [Response]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-go-forward-return"/><a href="#page-go-forward-return" class="list-anchor">#</a>
 
 ---
 
-### hideHighlight {/* #page-hide-highlight */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.60</font><x-search>page.hideHighlight</x-search>
-
-Hide all locator highlight overlays previously added by [Locator.highlight()](/api/class-locator.mdx#locator-highlight) on this page.
-
-**Usage**
-
-```java
-Page.hideHighlight();
-```
-
-**Returns**
-- [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-hide-highlight-return"/><a href="#page-hide-highlight-return" class="list-anchor">#</a>
-
----
-
-### isClosed {/* #page-is-closed */}
+### isClosed {#page-is-closed}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.isClosed</x-search>
 
 Indicates that the page has been closed.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.isClosed();
 ```
 
-**Returns**
+**傳回值**
 - [boolean]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-is-closed-return"/><a href="#page-is-closed-return" class="list-anchor">#</a>
 
 ---
 
-### locator {/* #page-locator */}
+### locator {#page-locator}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.14</font><x-search>page.locator</x-search>
 
@@ -1374,14 +1192,14 @@ The method returns an element locator that can be used to perform actions on thi
 
 [Learn more about locators](../locators.mdx).
 
-**Usage**
+**使用方式**
 
 ```java
 Page.locator(selector);
 Page.locator(selector, options);
 ```
 
-**Arguments**
+**參數**
 - `selector` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-locator-option-selector"/><a href="#page-locator-option-selector" class="list-anchor">#</a>
   
   A selector to use when resolving DOM element.
@@ -1405,29 +1223,29 @@ Page.locator(selector, options);
     
     Matches elements containing specified text somewhere inside, possibly in a child or a descendant element. When passed a [string], matching is case-insensitive and searches for a substring. For example, `"Playwright"` matches `<article><div>Playwright</div></article>`.
 
-**Returns**
+**傳回值**
 - [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-locator-return"/><a href="#page-locator-return" class="list-anchor">#</a>
 
 ---
 
-### mainFrame {/* #page-main-frame */}
+### mainFrame {#page-main-frame}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.mainFrame</x-search>
 
 The page's main frame. Page is guaranteed to have a main frame which persists during navigations.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.mainFrame();
 ```
 
-**Returns**
+**傳回值**
 - [Frame]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-main-frame-return"/><a href="#page-main-frame-return" class="list-anchor">#</a>
 
 ---
 
-### navigate {/* #page-goto */}
+### navigate {#page-goto}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.navigate</x-search>
 
@@ -1451,14 +1269,14 @@ The method either throws an error or returns a main resource response. The only 
 Headless mode doesn't support navigation to a PDF document. See the [upstream issue](https://bugs.chromium.org/p/chromium/issues/detail?id=761295).
 :::
 
-**Usage**
+**使用方式**
 
 ```java
 Page.navigate(url);
 Page.navigate(url, options);
 ```
 
-**Arguments**
+**參數**
 - `url` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-goto-option-url"/><a href="#page-goto-option-url" class="list-anchor">#</a>
   
   URL to navigate page to. The url should include scheme, e.g. `https://`. When a [setBaseURL](/api/class-browser.mdx#browser-new-context-option-base-url) via the context options was provided and the passed URL is a path, it gets merged via the [`new URL()`](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL) constructor.
@@ -1477,12 +1295,12 @@ Page.navigate(url, options);
     * `'networkidle'` - **DISCOURAGED** consider operation to be finished when there are no network connections for at least `500` ms. Don't use this method for testing, rely on web assertions to assess readiness instead.
     * `'commit'` - consider operation to be finished when network response is received and the document started loading.
 
-**Returns**
+**傳回值**
 - [null] | [Response]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-goto-return"/><a href="#page-goto-return" class="list-anchor">#</a>
 
 ---
 
-### onceDialog {/* #page-once-dialog */}
+### onceDialog {#page-once-dialog}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>page.onceDialog</x-search>
 
@@ -1519,54 +1337,37 @@ System.out.println(page.evaluate("prompt('Enter string:')"));
 System.out.println(page.evaluate("prompt('Enter string:')"));
 ```
 
-**Usage**
+**使用方式**
 
 ```java
 Page.onceDialog(handler);
 ```
 
-**Arguments**
-- `handler` [Consumer]&lt;Dialog&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-once-dialog-option-handler"/><a href="#page-once-dialog-option-handler" class="list-anchor">#</a>
+**參數**
+- `handler` [Consumer]&lt;[Dialog]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-once-dialog-option-handler"/><a href="#page-once-dialog-option-handler" class="list-anchor">#</a>
   
   Receives the [Dialog] object, it **must** either [Dialog.accept()](/api/class-dialog.mdx#dialog-accept) or [Dialog.dismiss()](/api/class-dialog.mdx#dialog-dismiss) the dialog - otherwise the page will [freeze](https://developer.mozilla.org/en-US/docs/Web/JavaScript/EventLoop#never_blocking) waiting for the dialog, and actions like click will never finish.
 
 ---
 
-### opener {/* #page-opener */}
+### opener {#page-opener}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.opener</x-search>
 
 Returns the opener for popup pages and `null` for others. If the opener has been closed already the returns `null`.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.opener();
 ```
 
-**Returns**
+**傳回值**
 - [null] | [Page]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-opener-return"/><a href="#page-opener-return" class="list-anchor">#</a>
 
 ---
 
-### pageErrors {/* #page-page-errors */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.56</font><x-search>page.pageErrors</x-search>
-
-Returns up to (currently) 200 last page errors from this page. See [Page.onPageError(handler)](/api/class-page.mdx#page-event-page-error) for more details.
-
-**Usage**
-
-```java
-Page.pageErrors();
-```
-
-**Returns**
-- [List]&lt;[String]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-page-errors-return"/><a href="#page-page-errors-return" class="list-anchor">#</a>
-
----
-
-### pause {/* #page-pause */}
+### pause {#page-pause}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.pause</x-search>
 
@@ -1579,18 +1380,18 @@ User can inspect selectors or perform manual steps while paused. Resume will con
 This method requires Playwright to be started in a headed mode, with a falsy [setHeadless](/api/class-browsertype.mdx#browser-type-launch-option-headless) option.
 :::
 
-**Usage**
+**使用方式**
 
 ```java
 Page.pause();
 ```
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-pause-return"/><a href="#page-pause-return" class="list-anchor">#</a>
 
 ---
 
-### pdf {/* #page-pdf */}
+### pdf {#page-pdf}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.pdf</x-search>
 
@@ -1603,7 +1404,7 @@ Returns the PDF buffer.
 By default, `page.pdf()` generates a pdf with modified colors for printing. Use the [`-webkit-print-color-adjust`](https://developer.mozilla.org/en-US/docs/Web/CSS/-webkit-print-color-adjust) property to force rendering of exact colors.
 :::
 
-**Usage**
+**使用方式**
 
 ```java
 // Generates a PDF with "screen" media type.
@@ -1642,7 +1443,7 @@ The [setFormat](/api/class-page.mdx#page-pdf-option-format) options are:
 [setHeaderTemplate](/api/class-page.mdx#page-pdf-option-header-template) and [setFooterTemplate](/api/class-page.mdx#page-pdf-option-footer-template) markup have the following limitations: > 1. Script tags inside templates are not evaluated. > 2. Page styles are not visible inside templates.
 :::
 
-**Arguments**
+**參數**
 - `options` `Page.PdfOptions` *(optional)*
   - `setDisplayHeaderFooter` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-pdf-option-display-header-footer"/><a href="#page-pdf-option-display-header-footer" class="list-anchor">#</a>
     
@@ -1707,43 +1508,25 @@ The [setFormat](/api/class-page.mdx#page-pdf-option-format) options are:
     
     Paper width, accepts values labeled with units.
 
-**Returns**
+**傳回值**
 - [byte&#91;&#93;]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-pdf-return"/><a href="#page-pdf-return" class="list-anchor">#</a>
 
 ---
 
-### pickLocator {/* #page-pick-locator */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.59</font><x-search>page.pickLocator</x-search>
-
-Enters pick locator mode where hovering over page elements highlights them and shows the corresponding locator. Once the user clicks an element, the mode is deactivated and the [Locator] for the picked element is returned.
-
-**Usage**
-
-```java
-Locator locator = page.pickLocator();
-System.out.println(locator);
-```
-
-**Returns**
-- [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-pick-locator-return"/><a href="#page-pick-locator-return" class="list-anchor">#</a>
-
----
-
-### reload {/* #page-reload */}
+### reload {#page-reload}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.reload</x-search>
 
 This method reloads the current page, in the same way as if the user had triggered a browser refresh. Returns the main resource response. In case of multiple redirects, the navigation will resolve with the response of the last redirect.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.reload();
 Page.reload(options);
 ```
 
-**Arguments**
+**參數**
 - `options` `Page.ReloadOptions` *(optional)*
   - `setTimeout` [double] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-reload-option-timeout"/><a href="#page-reload-option-timeout" class="list-anchor">#</a>
     
@@ -1756,34 +1539,34 @@ Page.reload(options);
     * `'networkidle'` - **DISCOURAGED** consider operation to be finished when there are no network connections for at least `500` ms. Don't use this method for testing, rely on web assertions to assess readiness instead.
     * `'commit'` - consider operation to be finished when network response is received and the document started loading.
 
-**Returns**
+**傳回值**
 - [null] | [Response]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-reload-return"/><a href="#page-reload-return" class="list-anchor">#</a>
 
 ---
 
-### removeLocatorHandler {/* #page-remove-locator-handler */}
+### removeLocatorHandler {#page-remove-locator-handler}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.44</font><x-search>page.removeLocatorHandler</x-search>
 
 Removes all locator handlers added by [Page.addLocatorHandler()](/api/class-page.mdx#page-add-locator-handler) for a specific locator.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.removeLocatorHandler(locator);
 ```
 
-**Arguments**
+**參數**
 - `locator` [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-remove-locator-handler-option-locator"/><a href="#page-remove-locator-handler-option-locator" class="list-anchor">#</a>
   
   Locator passed to [Page.addLocatorHandler()](/api/class-page.mdx#page-add-locator-handler).
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-remove-locator-handler-return"/><a href="#page-remove-locator-handler-return" class="list-anchor">#</a>
 
 ---
 
-### requestGC {/* #page-request-gc */}
+### requestGC {#page-request-gc}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.48</font><x-search>page.requestGC</x-search>
 
@@ -1800,39 +1583,18 @@ page.requestGC();
 assertTrue(page.evaluate("!globalThis.suspectWeakRef.deref()"));
 ```
 
-**Usage**
+**使用方式**
 
 ```java
 Page.requestGC();
 ```
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-request-gc-return"/><a href="#page-request-gc-return" class="list-anchor">#</a>
 
 ---
 
-### requests {/* #page-requests */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.56</font><x-search>page.requests</x-search>
-
-Returns up to (currently) 100 last network request from this page. See [Page.onRequest(handler)](/api/class-page.mdx#page-event-request) for more details.
-
-Returned requests should be accessed immediately, otherwise they might be collected to prevent unbounded memory growth as new requests come in. Once collected, retrieving most information about the request is impossible.
-
-Note that requests reported through the [Page.onRequest(handler)](/api/class-page.mdx#page-event-request) request are not collected, so there is a trade off between efficient memory usage with [Page.requests()](/api/class-page.mdx#page-requests) and the amount of available information reported through [Page.onRequest(handler)](/api/class-page.mdx#page-event-request).
-
-**Usage**
-
-```java
-Page.requests();
-```
-
-**Returns**
-- [List]&lt;[Request]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-requests-return"/><a href="#page-requests-return" class="list-anchor">#</a>
-
----
-
-### route {/* #page-route */}
+### route {#page-route}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.route</x-search>
 
@@ -1853,7 +1615,7 @@ The handler will only be called for the first url if the response is a redirect.
 [Page.route()](/api/class-page.mdx#page-route) will not intercept the first request of a popup page. Use [BrowserContext.route()](/api/class-browsercontext.mdx#browser-context-route) instead.
 :::
 
-**Usage**
+**使用方式**
 
 An example of a naive handler that aborts all image requests:
 
@@ -1884,8 +1646,6 @@ page.route("/api/**", route -> {
 });
 ```
 
-If a request matches multiple registered routes, the most recently registered route takes precedence.
-
 Page routes take precedence over browser context routes (set up with [BrowserContext.route()](/api/class-browsercontext.mdx#browser-context-route)) when request matches both handlers.
 
 To remove a route with its handler you can use [Page.unroute()](/api/class-page.mdx#page-unroute).
@@ -1895,11 +1655,11 @@ To remove a route with its handler you can use [Page.unroute()](/api/class-page.
 Enabling routing disables http cache.
 :::
 
-**Arguments**
+**參數**
 - `url` [String] | [Pattern] | [Predicate]&lt;[String]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-route-option-url"/><a href="#page-route-option-url" class="list-anchor">#</a>
   
   A glob pattern, regex pattern, or predicate that receives a [URL] to match during routing. If [setBaseURL](/api/class-browser.mdx#browser-new-context-option-base-url) is set in the context options and the provided URL is a string that does not start with `*`, it is resolved using the [`new URL()`](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL) constructor.
-- `handler` [Consumer]&lt;Route&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-route-option-handler"/><a href="#page-route-option-handler" class="list-anchor">#</a>
+- `handler` [Consumer]&lt;[Route]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-route-option-handler"/><a href="#page-route-option-handler" class="list-anchor">#</a>
   
   handler function to route the request.
 - `options` `Page.RouteOptions` *(optional)*
@@ -1907,12 +1667,12 @@ Enabling routing disables http cache.
     
     How often a route should be used. By default it will be used every time.
 
-**Returns**
-- [Disposable]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-route-return"/><a href="#page-route-return" class="list-anchor">#</a>
+**傳回值**
+- [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-route-return"/><a href="#page-route-return" class="list-anchor">#</a>
 
 ---
 
-### routeFromHAR {/* #page-route-from-har */}
+### routeFromHAR {#page-route-from-har}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.23</font><x-search>page.routeFromHAR</x-search>
 
@@ -1920,14 +1680,14 @@ If specified the network requests that are made in the page will be served from 
 
 Playwright will not serve requests intercepted by Service Worker from the HAR file. See [this](https://github.com/microsoft/playwright/issues/1090) issue. We recommend disabling Service Workers when using request interception by setting [setServiceWorkers](/api/class-browser.mdx#browser-new-context-option-service-workers) to `'block'`.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.routeFromHAR(har);
 Page.routeFromHAR(har, options);
 ```
 
-**Arguments**
+**參數**
 - `har` [Path]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-route-from-har-option-har"/><a href="#page-route-from-har-option-har" class="list-anchor">#</a>
   
   Path to a [HAR](http://www.softwareishard.com/blog/har-12-spec) file with prerecorded network data. If `path` is a relative path, then it is resolved relative to the current working directory.
@@ -1950,12 +1710,12 @@ Page.routeFromHAR(har, options);
     
     A glob pattern, regular expression or predicate to match the request URL. Only requests with URL matching the pattern will be served from the HAR file. If not specified, all requests are served from the HAR file.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-route-from-har-return"/><a href="#page-route-from-har-return" class="list-anchor">#</a>
 
 ---
 
-### routeWebSocket {/* #page-route-web-socket */}
+### routeWebSocket {#page-route-web-socket}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.48</font><x-search>page.routeWebSocket</x-search>
 
@@ -1963,7 +1723,7 @@ This method allows to modify websocket connections that are made by the page.
 
 Note that only `WebSocket`s created after this method was called will be routed. It is recommended to call this method before navigating the page.
 
-**Usage**
+**使用方式**
 
 Below is an example of a simple mock that responds to a single message. See [WebSocketRoute] for more details and examples.
 
@@ -1976,33 +1736,33 @@ page.routeWebSocket("/ws", ws -> {
 });
 ```
 
-**Arguments**
+**參數**
 - `url` [String] | [Pattern] | [Predicate]&lt;[String]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-route-web-socket-option-url"/><a href="#page-route-web-socket-option-url" class="list-anchor">#</a>
   
   Only WebSockets with the url matching this pattern will be routed. A string pattern can be relative to the [setBaseURL](/api/class-browser.mdx#browser-new-context-option-base-url) context option.
-- `handler` [Consumer]&lt;WebSocketRoute&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-route-web-socket-option-handler"/><a href="#page-route-web-socket-option-handler" class="list-anchor">#</a>
+- `handler` [Consumer]&lt;[WebSocketRoute]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-route-web-socket-option-handler"/><a href="#page-route-web-socket-option-handler" class="list-anchor">#</a>
   
   Handler function to route the WebSocket.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-route-web-socket-return"/><a href="#page-route-web-socket-return" class="list-anchor">#</a>
 
 ---
 
-### screenshot {/* #page-screenshot */}
+### screenshot {#page-screenshot}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.screenshot</x-search>
 
 Returns the buffer with the captured screenshot.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.screenshot();
 Page.screenshot(options);
 ```
 
-**Arguments**
+**參數**
 - `options` `Page.ScreenshotOptions` *(optional)*
   - `setAnimations` `enum ScreenshotAnimations { DISABLED, ALLOW }` *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-screenshot-option-animations"/><a href="#page-screenshot-option-animations" class="list-anchor">#</a>
     
@@ -2046,7 +1806,7 @@ Page.screenshot(options);
     The file path to save the image to. The screenshot type will be inferred from file extension. If [setPath](/api/class-page.mdx#page-screenshot-option-path) is a relative path, then it is resolved relative to the current working directory. If no path is provided, the image won't be saved to the disk.
   - `setQuality` [int] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-screenshot-option-quality"/><a href="#page-screenshot-option-quality" class="list-anchor">#</a>
     
-    The quality of the image, between 0-100. Not applicable to `png` images. For `jpeg` the default is `80`. For `webp`, a quality of `100` (the default) produces a lossless image, while lower values use lossy compression.
+    The quality of the image, between 0-100. Not applicable to `png` images.
   - `setScale` `enum ScreenshotScale { CSS, DEVICE }` *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-screenshot-option-scale"/><a href="#page-screenshot-option-scale" class="list-anchor">#</a>
     
     When set to `"css"`, screenshot will have a single pixel per each css pixel on the page. For high-dpi devices, this will keep screenshots small. Using `"device"` option will produce a single pixel per each device pixel, so screenshots of high-dpi devices will be twice as large or even larger.
@@ -2058,29 +1818,29 @@ Page.screenshot(options);
   - `setTimeout` [double] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-screenshot-option-timeout"/><a href="#page-screenshot-option-timeout" class="list-anchor">#</a>
     
     Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
-  - `setType` `enum ScreenshotType { PNG, JPEG, WEBP }` *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-screenshot-option-type"/><a href="#page-screenshot-option-type" class="list-anchor">#</a>
+  - `setType` `enum ScreenshotType { PNG, JPEG }` *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-screenshot-option-type"/><a href="#page-screenshot-option-type" class="list-anchor">#</a>
     
     Specify screenshot type, defaults to `png`.
 
-**Returns**
+**傳回值**
 - [byte&#91;&#93;]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-screenshot-return"/><a href="#page-screenshot-return" class="list-anchor">#</a>
 
 ---
 
-### setContent {/* #page-set-content */}
+### setContent {#page-set-content}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.setContent</x-search>
 
 This method internally calls [document.write()](https://developer.mozilla.org/en-US/docs/Web/API/Document/write), inheriting all its specific characteristics and behaviors.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.setContent(html);
 Page.setContent(html, options);
 ```
 
-**Arguments**
+**參數**
 - `html` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-set-content-option-html"/><a href="#page-set-content-option-html" class="list-anchor">#</a>
   
   HTML markup to assign to the page.
@@ -2096,12 +1856,12 @@ Page.setContent(html, options);
     * `'networkidle'` - **DISCOURAGED** consider operation to be finished when there are no network connections for at least `500` ms. Don't use this method for testing, rely on web assertions to assess readiness instead.
     * `'commit'` - consider operation to be finished when network response is received and the document started loading.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-set-content-return"/><a href="#page-set-content-return" class="list-anchor">#</a>
 
 ---
 
-### setDefaultNavigationTimeout {/* #page-set-default-navigation-timeout */}
+### setDefaultNavigationTimeout {#page-set-default-navigation-timeout}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.setDefaultNavigationTimeout</x-search>
 
@@ -2119,20 +1879,20 @@ This setting will change the default maximum navigation time for the following m
 [Page.setDefaultNavigationTimeout()](/api/class-page.mdx#page-set-default-navigation-timeout) takes priority over [Page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout), [BrowserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) and [BrowserContext.setDefaultNavigationTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-navigation-timeout).
 :::
 
-**Usage**
+**使用方式**
 
 ```java
 Page.setDefaultNavigationTimeout(timeout);
 ```
 
-**Arguments**
+**參數**
 - `timeout` [double]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-set-default-navigation-timeout-option-timeout"/><a href="#page-set-default-navigation-timeout-option-timeout" class="list-anchor">#</a>
   
   Maximum navigation time in milliseconds
 
 ---
 
-### setDefaultTimeout {/* #page-set-default-timeout */}
+### setDefaultTimeout {#page-set-default-timeout}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.setDefaultTimeout</x-search>
 
@@ -2143,20 +1903,20 @@ This setting will change the default maximum time for all the methods accepting 
 [Page.setDefaultNavigationTimeout()](/api/class-page.mdx#page-set-default-navigation-timeout) takes priority over [Page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout).
 :::
 
-**Usage**
+**使用方式**
 
 ```java
 Page.setDefaultTimeout(timeout);
 ```
 
-**Arguments**
+**參數**
 - `timeout` [double]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-set-default-timeout-option-timeout"/><a href="#page-set-default-timeout-option-timeout" class="list-anchor">#</a>
   
   Maximum time in milliseconds. Pass `0` to disable timeout.
 
 ---
 
-### setExtraHTTPHeaders {/* #page-set-extra-http-headers */}
+### setExtraHTTPHeaders {#page-set-extra-http-headers}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.setExtraHTTPHeaders</x-search>
 
@@ -2167,23 +1927,23 @@ The extra HTTP headers will be sent with every request the page initiates.
 [Page.setExtraHTTPHeaders()](/api/class-page.mdx#page-set-extra-http-headers) does not guarantee the order of headers in the outgoing requests.
 :::
 
-**Usage**
+**使用方式**
 
 ```java
 Page.setExtraHTTPHeaders(headers);
 ```
 
-**Arguments**
+**參數**
 - `headers` [Map]&lt;[String], [String]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-set-extra-http-headers-option-headers"/><a href="#page-set-extra-http-headers-option-headers" class="list-anchor">#</a>
   
   An object containing additional HTTP headers to be sent with every request. All header values must be strings.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-set-extra-http-headers-return"/><a href="#page-set-extra-http-headers-return" class="list-anchor">#</a>
 
 ---
 
-### setViewportSize {/* #page-set-viewport-size */}
+### setViewportSize {#page-set-viewport-size}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.setViewportSize</x-search>
 
@@ -2191,7 +1951,7 @@ In the case of multiple pages in a single browser, each page can have its own vi
 
 [Page.setViewportSize()](/api/class-page.mdx#page-set-viewport-size) will resize the page. A lot of websites don't expect phones to change size, so you should set the viewport size before navigating to the page. [Page.setViewportSize()](/api/class-page.mdx#page-set-viewport-size) will also reset `screen` size, use [Browser.newContext()](/api/class-browser.mdx#browser-new-context) with `screen` and `viewport` parameters if you need better control of these properties.
 
-**Usage**
+**使用方式**
 
 ```java
 Page page = browser.newPage();
@@ -2199,7 +1959,7 @@ page.setViewportSize(640, 480);
 page.navigate("https://example.com");
 ```
 
-**Arguments**
+**參數**
 - `width` [int] <font size="2">Added in: v1.10</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-set-viewport-size-option-width"/><a href="#page-set-viewport-size-option-width" class="list-anchor">#</a>
   
   Page width in pixels.
@@ -2207,114 +1967,114 @@ page.navigate("https://example.com");
   
   Page height in pixels.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-set-viewport-size-return"/><a href="#page-set-viewport-size-return" class="list-anchor">#</a>
 
 ---
 
-### title {/* #page-title */}
+### title {#page-title}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.title</x-search>
 
 Returns the page's title.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.title();
 ```
 
-**Returns**
+**傳回值**
 - [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-title-return"/><a href="#page-title-return" class="list-anchor">#</a>
 
 ---
 
-### unroute {/* #page-unroute */}
+### unroute {#page-unroute}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.unroute</x-search>
 
 Removes a route created with [Page.route()](/api/class-page.mdx#page-route). When [handler](/api/class-page.mdx#page-unroute-option-handler) is not specified, removes all routes for the [url](/api/class-page.mdx#page-unroute-option-url).
 
-**Usage**
+**使用方式**
 
 ```java
 Page.unroute(url);
 Page.unroute(url, handler);
 ```
 
-**Arguments**
+**參數**
 - `url` [String] | [Pattern] | [Predicate]&lt;[String]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-unroute-option-url"/><a href="#page-unroute-option-url" class="list-anchor">#</a>
   
-  A glob pattern, regex pattern, or predicate receiving [URL] to match while routing.
-- `handler` [Consumer]&lt;Route&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-unroute-option-handler"/><a href="#page-unroute-option-handler" class="list-anchor">#</a>
+  A glob pattern, regex pattern or predicate receiving [URL] to match while routing.
+- `handler` [Consumer]&lt;[Route]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-unroute-option-handler"/><a href="#page-unroute-option-handler" class="list-anchor">#</a>
   
   Optional handler function to route the request.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-unroute-return"/><a href="#page-unroute-return" class="list-anchor">#</a>
 
 ---
 
-### unrouteAll {/* #page-unroute-all */}
+### unrouteAll {#page-unroute-all}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.41</font><x-search>page.unrouteAll</x-search>
 
 Removes all routes created with [Page.route()](/api/class-page.mdx#page-route) and [Page.routeFromHAR()](/api/class-page.mdx#page-route-from-har).
 
-**Usage**
+**使用方式**
 
 ```java
 Page.unrouteAll();
 ```
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-unroute-all-return"/><a href="#page-unroute-all-return" class="list-anchor">#</a>
 
 ---
 
-### url {/* #page-url */}
+### url {#page-url}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.url</x-search>
 
-**Usage**
+**使用方式**
 
 ```java
 Page.url();
 ```
 
-**Returns**
+**傳回值**
 - [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-url-return"/><a href="#page-url-return" class="list-anchor">#</a>
 
 ---
 
-### video {/* #page-video */}
+### video {#page-video}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.video</x-search>
 
-Video object associated with this page. Can be used to access the video file when using the `recordVideo` context option.
+Video object associated with this page.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.video();
 ```
 
-**Returns**
+**傳回值**
 - [null] | [Video]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-video-return"/><a href="#page-video-return" class="list-anchor">#</a>
 
 ---
 
-### viewportSize {/* #page-viewport-size */}
+### viewportSize {#page-viewport-size}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.viewportSize</x-search>
 
-**Usage**
+**使用方式**
 
 ```java
 Page.viewportSize();
 ```
 
-**Returns**
+**傳回值**
 - [null] | ViewportSize<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-viewport-size-return"/><a href="#page-viewport-size-return" class="list-anchor">#</a>
   - `width` [int]
     
@@ -2325,20 +2085,20 @@ Page.viewportSize();
 
 ---
 
-### waitForClose {/* #page-wait-for-close */}
+### waitForClose {#page-wait-for-close}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.11</font><x-search>page.waitForClose</x-search>
 
 Performs action and waits for the Page to close.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.waitForClose(callback);
 Page.waitForClose(callback, options);
 ```
 
-**Arguments**
+**參數**
 - `options` `Page.WaitForCloseOptions` *(optional)*
   - `setTimeout` [double] *(optional)* <font size="2">Added in: v1.9</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-close-option-timeout"/><a href="#page-wait-for-close-option-timeout" class="list-anchor">#</a>
     
@@ -2347,18 +2107,18 @@ Page.waitForClose(callback, options);
   
   Callback that performs the action triggering the event.
 
-**Returns**
+**傳回值**
 - [Page]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-close-return"/><a href="#page-wait-for-close-return" class="list-anchor">#</a>
 
 ---
 
-### waitForCondition {/* #page-wait-for-condition */}
+### waitForCondition {#page-wait-for-condition}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.32</font><x-search>page.waitForCondition</x-search>
 
 The method will block until the condition returns true. All Playwright events will be dispatched while the method is waiting for the condition.
 
-**Usage**
+**使用方式**
 
 Use the method to wait for a condition that depends on page events:
 
@@ -2369,7 +2129,7 @@ page.getByText("Submit button").click();
 page.waitForCondition(() -> messages.size() > 3);
 ```
 
-**Arguments**
+**參數**
 - `condition` [BooleanSupplier]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-condition-option-condition"/><a href="#page-wait-for-condition-option-condition" class="list-anchor">#</a>
   
   Condition to wait for.
@@ -2378,25 +2138,25 @@ page.waitForCondition(() -> messages.size() > 3);
     
     Maximum time to wait for in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-condition-return"/><a href="#page-wait-for-condition-return" class="list-anchor">#</a>
 
 ---
 
-### waitForConsoleMessage {/* #page-wait-for-console-message */}
+### waitForConsoleMessage {#page-wait-for-console-message}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.waitForConsoleMessage</x-search>
 
 Performs action and waits for a [ConsoleMessage] to be logged by in the page. If predicate is provided, it passes [ConsoleMessage] value into the `predicate` function and waits for `predicate(message)` to return a truthy value. Will throw an error if the page is closed before the [Page.onConsoleMessage(handler)](/api/class-page.mdx#page-event-console) event is fired.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.waitForConsoleMessage(callback);
 Page.waitForConsoleMessage(callback, options);
 ```
 
-**Arguments**
+**參數**
 - `options` `Page.WaitForConsoleMessageOptions` *(optional)*
   - `setPredicate` [Predicate]&lt;[ConsoleMessage]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-console-message-option-predicate"/><a href="#page-wait-for-console-message-option-predicate" class="list-anchor">#</a>
     
@@ -2408,25 +2168,25 @@ Page.waitForConsoleMessage(callback, options);
   
   Callback that performs the action triggering the event.
 
-**Returns**
+**傳回值**
 - [ConsoleMessage]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-console-message-return"/><a href="#page-wait-for-console-message-return" class="list-anchor">#</a>
 
 ---
 
-### waitForDownload {/* #page-wait-for-download */}
+### waitForDownload {#page-wait-for-download}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.waitForDownload</x-search>
 
 Performs action and waits for a new [Download]. If predicate is provided, it passes [Download] value into the `predicate` function and waits for `predicate(download)` to return a truthy value. Will throw an error if the page is closed before the download event is fired.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.waitForDownload(callback);
 Page.waitForDownload(callback, options);
 ```
 
-**Arguments**
+**參數**
 - `options` `Page.WaitForDownloadOptions` *(optional)*
   - `setPredicate` [Predicate]&lt;[Download]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-download-option-predicate"/><a href="#page-wait-for-download-option-predicate" class="list-anchor">#</a>
     
@@ -2438,25 +2198,25 @@ Page.waitForDownload(callback, options);
   
   Callback that performs the action triggering the event.
 
-**Returns**
+**傳回值**
 - [Download]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-download-return"/><a href="#page-wait-for-download-return" class="list-anchor">#</a>
 
 ---
 
-### waitForFileChooser {/* #page-wait-for-file-chooser */}
+### waitForFileChooser {#page-wait-for-file-chooser}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.waitForFileChooser</x-search>
 
 Performs action and waits for a new [FileChooser] to be created. If predicate is provided, it passes [FileChooser] value into the `predicate` function and waits for `predicate(fileChooser)` to return a truthy value. Will throw an error if the page is closed before the file chooser is opened.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.waitForFileChooser(callback);
 Page.waitForFileChooser(callback, options);
 ```
 
-**Arguments**
+**參數**
 - `options` `Page.WaitForFileChooserOptions` *(optional)*
   - `setPredicate` [Predicate]&lt;[FileChooser]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-file-chooser-option-predicate"/><a href="#page-wait-for-file-chooser-option-predicate" class="list-anchor">#</a>
     
@@ -2468,18 +2228,18 @@ Page.waitForFileChooser(callback, options);
   
   Callback that performs the action triggering the event.
 
-**Returns**
+**傳回值**
 - [FileChooser]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-file-chooser-return"/><a href="#page-wait-for-file-chooser-return" class="list-anchor">#</a>
 
 ---
 
-### waitForFunction {/* #page-wait-for-function */}
+### waitForFunction {#page-wait-for-function}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.waitForFunction</x-search>
 
 Returns when the [expression](/api/class-page.mdx#page-wait-for-function-option-expression) returns a truthy value. It resolves to a JSHandle of the truthy value.
 
-**Usage**
+**使用方式**
 
 The [Page.waitForFunction()](/api/class-page.mdx#page-wait-for-function) can be used to observe viewport size change:
 
@@ -2507,7 +2267,7 @@ String selector = ".foo";
 page.waitForFunction("selector => !!document.querySelector(selector)", selector);
 ```
 
-**Arguments**
+**參數**
 - `expression` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-function-option-expression"/><a href="#page-wait-for-function-option-expression" class="list-anchor">#</a>
   
   JavaScript expression to be evaluated in the browser context. If the expression evaluates to a function, the function is automatically invoked.
@@ -2522,12 +2282,12 @@ page.waitForFunction("selector => !!document.querySelector(selector)", selector)
     
     Maximum time to wait for in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [JSHandle]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-function-return"/><a href="#page-wait-for-function-return" class="list-anchor">#</a>
 
 ---
 
-### waitForLoadState {/* #page-wait-for-load-state */}
+### waitForLoadState {#page-wait-for-load-state}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.waitForLoadState</x-search>
 
@@ -2540,7 +2300,7 @@ This resolves when the page reaches a required load state, `load` by default. Th
 Most of the time, this method is not needed because Playwright [auto-waits before every action](../actionability.mdx).
 :::
 
-**Usage**
+**使用方式**
 
 ```java
 page.getByRole(AriaRole.BUTTON).click(); // Click triggers navigation.
@@ -2556,7 +2316,7 @@ popup.waitForLoadState(LoadState.DOMCONTENTLOADED);
 System.out.println(popup.title()); // Popup is ready to use.
 ```
 
-**Arguments**
+**參數**
 - `state` `enum LoadState { LOAD, DOMCONTENTLOADED, NETWORKIDLE }` *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-load-state-option-state"/><a href="#page-wait-for-load-state-option-state" class="list-anchor">#</a>
   
   Optional load state to wait for, defaults to `load`. If the state has been already reached while loading current document, the method resolves immediately. Can be one of:
@@ -2568,25 +2328,25 @@ System.out.println(popup.title()); // Popup is ready to use.
     
     Maximum operation time in milliseconds, defaults to 30 seconds, pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.setDefaultNavigationTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-navigation-timeout), [BrowserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout), [Page.setDefaultNavigationTimeout()](/api/class-page.mdx#page-set-default-navigation-timeout) or [Page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-load-state-return"/><a href="#page-wait-for-load-state-return" class="list-anchor">#</a>
 
 ---
 
-### waitForPopup {/* #page-wait-for-popup */}
+### waitForPopup {#page-wait-for-popup}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.waitForPopup</x-search>
 
 Performs action and waits for a popup [Page]. If predicate is provided, it passes [Popup] value into the `predicate` function and waits for `predicate(page)` to return a truthy value. Will throw an error if the page is closed before the popup event is fired.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.waitForPopup(callback);
 Page.waitForPopup(callback, options);
 ```
 
-**Arguments**
+**參數**
 - `options` `Page.WaitForPopupOptions` *(optional)*
   - `setPredicate` [Predicate]&lt;[Page]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-popup-option-predicate"/><a href="#page-wait-for-popup-option-predicate" class="list-anchor">#</a>
     
@@ -2598,18 +2358,18 @@ Page.waitForPopup(callback, options);
   
   Callback that performs the action triggering the event.
 
-**Returns**
+**傳回值**
 - [Page]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-popup-return"/><a href="#page-wait-for-popup-return" class="list-anchor">#</a>
 
 ---
 
-### waitForRequest {/* #page-wait-for-request */}
+### waitForRequest {#page-wait-for-request}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.waitForRequest</x-search>
 
 Waits for the matching request and returns it. See [waiting for event](../events.mdx#waiting-for-event) for more details about events.
 
-**Usage**
+**使用方式**
 
 ```java
 // Waits for the next request with the specified url
@@ -2625,7 +2385,7 @@ Request request = page.waitForRequest(request -> "https://example.com".equals(re
 });
 ```
 
-**Arguments**
+**參數**
 - `urlOrPredicate` [String] | [Pattern] | [Predicate]&lt;[Request]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-request-option-url-or-predicate"/><a href="#page-wait-for-request-option-url-or-predicate" class="list-anchor">#</a>
   
   Request URL string, regex or predicate receiving [Request] object. When a [setBaseURL](/api/class-browser.mdx#browser-new-context-option-base-url) via the context options was provided and the passed URL is a path, it gets merged via the [`new URL()`](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL) constructor.
@@ -2637,25 +2397,25 @@ Request request = page.waitForRequest(request -> "https://example.com".equals(re
   
   Callback that performs the action triggering the event.
 
-**Returns**
+**傳回值**
 - [Request]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-request-return"/><a href="#page-wait-for-request-return" class="list-anchor">#</a>
 
 ---
 
-### waitForRequestFinished {/* #page-wait-for-request-finished */}
+### waitForRequestFinished {#page-wait-for-request-finished}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.12</font><x-search>page.waitForRequestFinished</x-search>
 
 Performs action and waits for a [Request] to finish loading. If predicate is provided, it passes [Request] value into the `predicate` function and waits for `predicate(request)` to return a truthy value. Will throw an error if the page is closed before the [Page.onRequestFinished(handler)](/api/class-page.mdx#page-event-request-finished) event is fired.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.waitForRequestFinished(callback);
 Page.waitForRequestFinished(callback, options);
 ```
 
-**Arguments**
+**參數**
 - `options` `Page.WaitForRequestFinishedOptions` *(optional)*
   - `setPredicate` [Predicate]&lt;[Request]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-request-finished-option-predicate"/><a href="#page-wait-for-request-finished-option-predicate" class="list-anchor">#</a>
     
@@ -2667,18 +2427,18 @@ Page.waitForRequestFinished(callback, options);
   
   Callback that performs the action triggering the event.
 
-**Returns**
+**傳回值**
 - [Request]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-request-finished-return"/><a href="#page-wait-for-request-finished-return" class="list-anchor">#</a>
 
 ---
 
-### waitForResponse {/* #page-wait-for-response */}
+### waitForResponse {#page-wait-for-response}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.waitForResponse</x-search>
 
 Returns the matched response. See [waiting for event](../events.mdx#waiting-for-event) for more details about events.
 
-**Usage**
+**使用方式**
 
 ```java
 // Waits for the next response with the specified url
@@ -2694,7 +2454,7 @@ Response response = page.waitForResponse(response -> "https://example.com".equal
 });
 ```
 
-**Arguments**
+**參數**
 - `urlOrPredicate` [String] | [Pattern] | [Predicate]&lt;[Response]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-response-option-url-or-predicate"/><a href="#page-wait-for-response-option-url-or-predicate" class="list-anchor">#</a>
   
   Request URL string, regex or predicate receiving [Response] object. When a [setBaseURL](/api/class-browser.mdx#browser-new-context-option-base-url) via the context options was provided and the passed URL is a path, it gets merged via the [`new URL()`](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL) constructor.
@@ -2706,28 +2466,28 @@ Response response = page.waitForResponse(response -> "https://example.com".equal
   
   Callback that performs the action triggering the event.
 
-**Returns**
+**傳回值**
 - [Response]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-response-return"/><a href="#page-wait-for-response-return" class="list-anchor">#</a>
 
 ---
 
-### waitForURL {/* #page-wait-for-url */}
+### waitForURL {#page-wait-for-url}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.11</font><x-search>page.waitForURL</x-search>
 
 Waits for the main frame to navigate to the given URL.
 
-**Usage**
+**使用方式**
 
 ```java
 page.click("a.delayed-navigation"); // Clicking the link will indirectly cause a navigation
 page.waitForURL("**/target.html");
 ```
 
-**Arguments**
+**參數**
 - `url` [String] | [Pattern] | [Predicate]&lt;[String]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-url-option-url"/><a href="#page-wait-for-url-option-url" class="list-anchor">#</a>
   
-  A glob pattern, regex pattern, or predicate receiving [URL] to match while waiting for the navigation. Note that if the parameter is a string without wildcard characters, the method will wait for navigation to URL that is exactly equal to the string.
+  A glob pattern, regex pattern or predicate receiving [URL] to match while waiting for the navigation. Note that if the parameter is a string without wildcard characters, the method will wait for navigation to URL that is exactly equal to the string.
 - `options` `Page.WaitForURLOptions` *(optional)*
   - `setTimeout` [double] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-url-option-timeout"/><a href="#page-wait-for-url-option-timeout" class="list-anchor">#</a>
     
@@ -2740,25 +2500,25 @@ page.waitForURL("**/target.html");
     * `'networkidle'` - **DISCOURAGED** consider operation to be finished when there are no network connections for at least `500` ms. Don't use this method for testing, rely on web assertions to assess readiness instead.
     * `'commit'` - consider operation to be finished when network response is received and the document started loading.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-url-return"/><a href="#page-wait-for-url-return" class="list-anchor">#</a>
 
 ---
 
-### waitForWebSocket {/* #page-wait-for-web-socket */}
+### waitForWebSocket {#page-wait-for-web-socket}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.waitForWebSocket</x-search>
 
 Performs action and waits for a new [WebSocket]. If predicate is provided, it passes [WebSocket] value into the `predicate` function and waits for `predicate(webSocket)` to return a truthy value. Will throw an error if the page is closed before the WebSocket event is fired.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.waitForWebSocket(callback);
 Page.waitForWebSocket(callback, options);
 ```
 
-**Arguments**
+**參數**
 - `options` `Page.WaitForWebSocketOptions` *(optional)*
   - `setPredicate` [Predicate]&lt;[WebSocket]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-web-socket-option-predicate"/><a href="#page-wait-for-web-socket-option-predicate" class="list-anchor">#</a>
     
@@ -2770,25 +2530,25 @@ Page.waitForWebSocket(callback, options);
   
   Callback that performs the action triggering the event.
 
-**Returns**
+**傳回值**
 - [WebSocket]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-web-socket-return"/><a href="#page-wait-for-web-socket-return" class="list-anchor">#</a>
 
 ---
 
-### waitForWorker {/* #page-wait-for-worker */}
+### waitForWorker {#page-wait-for-worker}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.waitForWorker</x-search>
 
 Performs action and waits for a new [Worker]. If predicate is provided, it passes [Worker] value into the `predicate` function and waits for `predicate(worker)` to return a truthy value. Will throw an error if the page is closed before the worker event is fired.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.waitForWorker(callback);
 Page.waitForWorker(callback, options);
 ```
 
-**Arguments**
+**參數**
 - `options` `Page.WaitForWorkerOptions` *(optional)*
   - `setPredicate` [Predicate]&lt;[Worker]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-worker-option-predicate"/><a href="#page-wait-for-worker-option-predicate" class="list-anchor">#</a>
     
@@ -2800,12 +2560,12 @@ Page.waitForWorker(callback, options);
   
   Callback that performs the action triggering the event.
 
-**Returns**
+**傳回值**
 - [Worker]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-worker-return"/><a href="#page-wait-for-worker-return" class="list-anchor">#</a>
 
 ---
 
-### workers {/* #page-workers */}
+### workers {#page-workers}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.workers</x-search>
 
@@ -2816,178 +2576,118 @@ This method returns all of the dedicated [WebWorkers](https://developer.mozilla.
 This does not contain ServiceWorkers
 :::
 
-**Usage**
+**使用方式**
 
 ```java
 Page.workers();
 ```
 
-**Returns**
+**傳回值**
 - [List]&lt;[Worker]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-workers-return"/><a href="#page-workers-return" class="list-anchor">#</a>
 
 ---
 
-## Properties
+## 屬性 (Properties)
 
-### clock() {/* #page-clock */}
+### clock() {#page-clock}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.45</font><x-search>page.clock()</x-search>
 
 Playwright has ability to mock clock and passage of time.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.clock()
 ```
 
-**Returns**
+**傳回值**
 - [Clock]
 
 ---
 
-### keyboard() {/* #page-keyboard */}
+### keyboard() {#page-keyboard}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.keyboard()</x-search>
 
-**Usage**
+**使用方式**
 
 ```java
 Page.keyboard()
 ```
 
-**Returns**
+**傳回值**
 - [Keyboard]
 
 ---
 
-### localStorage() {/* #page-local-storage */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.61</font><x-search>page.localStorage()</x-search>
-
-Provides access to the page's `localStorage` for the current origin. See [WebStorage].
-
-**Usage**
-
-```java
-Page.localStorage()
-```
-
-**Returns**
-- [WebStorage]
-
----
-
-### mouse() {/* #page-mouse */}
+### mouse() {#page-mouse}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.mouse()</x-search>
 
-**Usage**
+**使用方式**
 
 ```java
 Page.mouse()
 ```
 
-**Returns**
+**傳回值**
 - [Mouse]
 
 ---
 
-### request() {/* #page-request */}
+### request() {#page-request}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>page.request()</x-search>
 
 API testing helper associated with this page. This method returns the same instance as [BrowserContext.request()](/api/class-browsercontext.mdx#browser-context-request) on the page's context. See [BrowserContext.request()](/api/class-browsercontext.mdx#browser-context-request) for more details.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.request()
 ```
 
-**Returns**
+**傳回值**
 - [APIRequestContext]
 
 ---
 
-### screencast() {/* #page-screencast */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.59</font><x-search>page.screencast()</x-search>
-
-[Screencast] object associated with this page.
-
-**Usage**
-
-**Returns**
-- [Screencast]
-
----
-
-### sessionStorage() {/* #page-session-storage */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.61</font><x-search>page.sessionStorage()</x-search>
-
-Provides access to the page's `sessionStorage` for the current origin. See [WebStorage].
-
-**Usage**
-
-```java
-Page.sessionStorage()
-```
-
-**Returns**
-- [WebStorage]
-
----
-
-### touchscreen() {/* #page-touchscreen */}
+### touchscreen() {#page-touchscreen}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.touchscreen()</x-search>
 
-**Usage**
+**使用方式**
 
 ```java
 Page.touchscreen()
 ```
 
-**Returns**
+**傳回值**
 - [Touchscreen]
 
 ---
 
-### webmcp() {/* #page-webmcp */}
+## 事件 (Events)
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.64</font><x-search>page.webmcp()</x-search>
-
-Tools that the main frame registers through the experimental [WebMCP](https://webmachinelearning.github.io/webmcp/) browser API. Shortcut for [Frame.webmcp()](/api/class-frame.mdx#frame-webmcp) of [Page.mainFrame()](/api/class-page.mdx#page-main-frame), see [WebMCP] for details.
-
-**Usage**
-
-**Returns**
-- [WebMCP]
-
----
-
-## Events
-
-### onClose(handler) {/* #page-event-close */}
+### onClose(handler) {#page-event-close}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.onClose(handler)</x-search>
 
 Emitted when the page closes.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.onClose(handler)
 ```
 
-**Event data**
+**事件資料**
 - [Page]
 
 ---
 
-### onConsoleMessage(handler) {/* #page-event-console */}
+### onConsoleMessage(handler) {#page-event-console}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.onConsoleMessage(handler)</x-search>
 
@@ -2995,7 +2695,7 @@ Emitted when JavaScript within the page calls one of console API methods, e.g. `
 
 The arguments passed into `console.log` are available on the [ConsoleMessage] event handler argument.
 
-**Usage**
+**使用方式**
 
 ```java
 page.onConsoleMessage(msg -> {
@@ -3005,12 +2705,12 @@ page.onConsoleMessage(msg -> {
 page.evaluate("() => console.log('hello', 5, { foo: 'bar' })");
 ```
 
-**Event data**
+**事件資料**
 - [ConsoleMessage]
 
 ---
 
-### onCrash(handler) {/* #page-event-crash */}
+### onCrash(handler) {#page-event-crash}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.onCrash(handler)</x-search>
 
@@ -3029,24 +2729,24 @@ try {
 }
 ```
 
-**Usage**
+**使用方式**
 
 ```java
 Page.onCrash(handler)
 ```
 
-**Event data**
+**事件資料**
 - [Page]
 
 ---
 
-### onDialog(handler) {/* #page-event-dialog */}
+### onDialog(handler) {#page-event-dialog}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.onDialog(handler)</x-search>
 
 Emitted when a JavaScript dialog appears, such as `alert`, `prompt`, `confirm` or `beforeunload`. Listener **must** either [Dialog.accept()](/api/class-dialog.mdx#dialog-accept) or [Dialog.dismiss()](/api/class-dialog.mdx#dialog-dismiss) the dialog - otherwise the page will [freeze](https://developer.mozilla.org/en-US/docs/Web/JavaScript/EventLoop#never_blocking) waiting for the dialog, and actions like click will never finish.
 
-**Usage**
+**使用方式**
 
 ```java
 page.onDialog(dialog -> {
@@ -3058,63 +2758,46 @@ page.onDialog(dialog -> {
 When no [Page.onDialog(handler)](/api/class-page.mdx#page-event-dialog) or [BrowserContext.onDialog(handler)](/api/class-browsercontext.mdx#browser-context-event-dialog) listeners are present, all dialogs are automatically dismissed.
 :::
 
-**Event data**
+**事件資料**
 - [Dialog]
 
 ---
 
-### onDialogClosed(handler) {/* #page-event-dialog-closed */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.63</font><x-search>page.onDialogClosed(handler)</x-search>
-
-Emitted when a JavaScript dialog has been closed, either by [Dialog.accept()](/api/class-dialog.mdx#dialog-accept), by [Dialog.dismiss()](/api/class-dialog.mdx#dialog-dismiss), or manually by the user in the headed browser.
-
-**Usage**
-
-```java
-Page.onDialogClosed(handler)
-```
-
-**Event data**
-- [Dialog]
-
----
-
-### onDOMContentLoaded(handler) {/* #page-event-dom-content-loaded */}
+### onDOMContentLoaded(handler) {#page-event-dom-content-loaded}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.onDOMContentLoaded(handler)</x-search>
 
 Emitted when the JavaScript [`DOMContentLoaded`](https://developer.mozilla.org/en-US/docs/Web/Events/DOMContentLoaded) event is dispatched.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.onDOMContentLoaded(handler)
 ```
 
-**Event data**
+**事件資料**
 - [Page]
 
 ---
 
-### onDownload(handler) {/* #page-event-download */}
+### onDownload(handler) {#page-event-download}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.onDownload(handler)</x-search>
 
 Emitted when attachment download started. User can access basic file operations on downloaded content via the passed [Download] instance.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.onDownload(handler)
 ```
 
-**Event data**
+**事件資料**
 - [Download]
 
 ---
 
-### onFileChooser(handler) {/* #page-event-file-chooser */}
+### onFileChooser(handler) {#page-event-file-chooser}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.onFileChooser(handler)</x-search>
 
@@ -3126,86 +2809,86 @@ page.onFileChooser(fileChooser -> {
 });
 ```
 
-**Usage**
+**使用方式**
 
 ```java
 Page.onFileChooser(handler)
 ```
 
-**Event data**
+**事件資料**
 - [FileChooser]
 
 ---
 
-### onFrameAttached(handler) {/* #page-event-frame-attached */}
+### onFrameAttached(handler) {#page-event-frame-attached}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.onFrameAttached(handler)</x-search>
 
 Emitted when a frame is attached.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.onFrameAttached(handler)
 ```
 
-**Event data**
+**事件資料**
 - [Frame]
 
 ---
 
-### onFrameDetached(handler) {/* #page-event-frame-detached */}
+### onFrameDetached(handler) {#page-event-frame-detached}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.onFrameDetached(handler)</x-search>
 
 Emitted when a frame is detached.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.onFrameDetached(handler)
 ```
 
-**Event data**
+**事件資料**
 - [Frame]
 
 ---
 
-### onFrameNavigated(handler) {/* #page-event-frame-navigated */}
+### onFrameNavigated(handler) {#page-event-frame-navigated}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.onFrameNavigated(handler)</x-search>
 
 Emitted when a frame is navigated to a new url.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.onFrameNavigated(handler)
 ```
 
-**Event data**
+**事件資料**
 - [Frame]
 
 ---
 
-### onLoad(handler) {/* #page-event-load */}
+### onLoad(handler) {#page-event-load}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.onLoad(handler)</x-search>
 
 Emitted when the JavaScript [`load`](https://developer.mozilla.org/en-US/docs/Web/Events/load) event is dispatched.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.onLoad(handler)
 ```
 
-**Event data**
+**事件資料**
 - [Page]
 
 ---
 
-### onPageError(handler) {/* #page-event-page-error */}
+### onPageError(handler) {#page-event-page-error}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.onPageError(handler)</x-search>
 
@@ -3221,18 +2904,18 @@ page.onPageError(exception -> {
 page.navigate("data:text/html,<script>throw new Error('Test')</script>");
 ```
 
-**Usage**
+**使用方式**
 
 ```java
 Page.onPageError(handler)
 ```
 
-**Event data**
+**事件資料**
 - [String]
 
 ---
 
-### onPopup(handler) {/* #page-event-popup */}
+### onPopup(handler) {#page-event-popup}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.onPopup(handler)</x-search>
 
@@ -3251,35 +2934,35 @@ System.out.println(popup.evaluate("location.href"));
 Use [Page.waitForLoadState()](/api/class-page.mdx#page-wait-for-load-state) to wait until the page gets to a particular state (you should not need it in most cases).
 :::
 
-**Usage**
+**使用方式**
 
 ```java
 Page.onPopup(handler)
 ```
 
-**Event data**
+**事件資料**
 - [Page]
 
 ---
 
-### onRequest(handler) {/* #page-event-request */}
+### onRequest(handler) {#page-event-request}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.onRequest(handler)</x-search>
 
 Emitted when a page issues a request. The [request] object is read-only. In order to intercept and mutate requests, see [Page.route()](/api/class-page.mdx#page-route) or [BrowserContext.route()](/api/class-browsercontext.mdx#browser-context-route).
 
-**Usage**
+**使用方式**
 
 ```java
 Page.onRequest(handler)
 ```
 
-**Event data**
+**事件資料**
 - [Request]
 
 ---
 
-### onRequestFailed(handler) {/* #page-event-request-failed */}
+### onRequestFailed(handler) {#page-event-request-failed}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.onRequestFailed(handler)</x-search>
 
@@ -3295,88 +2978,88 @@ page.onRequestFailed(request -> {
 HTTP Error responses, such as 404 or 503, are still successful responses from HTTP standpoint, so request will complete with [Page.onRequestFinished(handler)](/api/class-page.mdx#page-event-request-finished) event and not with [Page.onRequestFailed(handler)](/api/class-page.mdx#page-event-request-failed). A request will only be considered failed when the client cannot get an HTTP response from the server, e.g. due to network error net::ERR_FAILED.
 :::
 
-**Usage**
+**使用方式**
 
 ```java
 Page.onRequestFailed(handler)
 ```
 
-**Event data**
+**事件資料**
 - [Request]
 
 ---
 
-### onRequestFinished(handler) {/* #page-event-request-finished */}
+### onRequestFinished(handler) {#page-event-request-finished}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.onRequestFinished(handler)</x-search>
 
 Emitted when a request finishes successfully after downloading the response body. For a successful response, the sequence of events is `request`, `response` and `requestfinished`.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.onRequestFinished(handler)
 ```
 
-**Event data**
+**事件資料**
 - [Request]
 
 ---
 
-### onResponse(handler) {/* #page-event-response */}
+### onResponse(handler) {#page-event-response}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.onResponse(handler)</x-search>
 
 Emitted when [response] status and headers are received for a request. For a successful response, the sequence of events is `request`, `response` and `requestfinished`.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.onResponse(handler)
 ```
 
-**Event data**
+**事件資料**
 - [Response]
 
 ---
 
-### onWebSocket(handler) {/* #page-event-web-socket */}
+### onWebSocket(handler) {#page-event-web-socket}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.onWebSocket(handler)</x-search>
 
 Emitted when [WebSocket] request is sent.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.onWebSocket(handler)
 ```
 
-**Event data**
+**事件資料**
 - [WebSocket]
 
 ---
 
-### onWorker(handler) {/* #page-event-worker */}
+### onWorker(handler) {#page-event-worker}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.onWorker(handler)</x-search>
 
 Emitted when a dedicated [WebWorker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API) is spawned by the page.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.onWorker(handler)
 ```
 
-**Event data**
+**事件資料**
 - [Worker]
 
 ---
 
-## Deprecated
+## 已棄用 (Deprecated)
 
-### check {/* #page-check */}
+### check {#page-check}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.check</x-search>
 
@@ -3397,14 +3080,14 @@ This method checks an element matching [selector](/api/class-page.mdx#page-check
 
 When all steps combined have not finished during the specified [setTimeout](/api/class-page.mdx#page-check-option-timeout), this method throws a [TimeoutError]. Passing zero timeout disables this.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.check(selector);
 Page.check(selector, options);
 ```
 
-**Arguments**
+**參數**
 - `selector` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-check-option-selector"/><a href="#page-check-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -3428,9 +3111,6 @@ Page.check(selector, options);
       
       
     A point to use relative to the top-left corner of element padding box. If not specified, uses some visible point of the element.
-  - `setScroll` `enum ScrollMode { AUTO, NONE }` *(optional)* <font size="2">Added in: v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-check-option-scroll"/><a href="#page-check-option-scroll" class="list-anchor">#</a>
-    
-    Controls whether Playwright scrolls the element into view before performing the action. Defaults to `"auto"`, which scrolls the element into view when necessary, including scrolling nested scrollable containers. When set to `"none"`, Playwright does not scroll the element and the action fails if the element is not already in the viewport. This is useful to assert that an element is reachable by the user without additional scrolling.
   - `setStrict` [boolean] *(optional)* <font size="2">Added in: v1.14</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-check-option-strict"/><a href="#page-check-option-strict" class="list-anchor">#</a>
     
     When true, the call requires selector to resolve to a single element. If given selector resolves to more than one element, the call throws an exception.
@@ -3441,12 +3121,12 @@ Page.check(selector, options);
     
     When set, this method only performs the [actionability](../actionability.mdx) checks and skips the action. Defaults to `false`. Useful to wait until the element is ready for the action without performing it.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-check-return"/><a href="#page-check-return" class="list-anchor">#</a>
 
 ---
 
-### click {/* #page-click */}
+### click {#page-click}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.click</x-search>
 
@@ -3466,14 +3146,14 @@ This method clicks an element matching [selector](/api/class-page.mdx#page-click
 
 When all steps combined have not finished during the specified [setTimeout](/api/class-page.mdx#page-click-option-timeout), this method throws a [TimeoutError]. Passing zero timeout disables this.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.click(selector);
 Page.click(selector, options);
 ```
 
-**Arguments**
+**參數**
 - `selector` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-click-option-selector"/><a href="#page-click-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -3509,9 +3189,6 @@ Page.click(selector, options);
       
       
     A point to use relative to the top-left corner of element padding box. If not specified, uses some visible point of the element.
-  - `setScroll` `enum ScrollMode { AUTO, NONE }` *(optional)* <font size="2">Added in: v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-click-option-scroll"/><a href="#page-click-option-scroll" class="list-anchor">#</a>
-    
-    Controls whether Playwright scrolls the element into view before performing the action. Defaults to `"auto"`, which scrolls the element into view when necessary, including scrolling nested scrollable containers. When set to `"none"`, Playwright does not scroll the element and the action fails if the element is not already in the viewport. This is useful to assert that an element is reachable by the user without additional scrolling.
   - `setStrict` [boolean] *(optional)* <font size="2">Added in: v1.14</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-click-option-strict"/><a href="#page-click-option-strict" class="list-anchor">#</a>
     
     When true, the call requires selector to resolve to a single element. If given selector resolves to more than one element, the call throws an exception.
@@ -3522,12 +3199,12 @@ Page.click(selector, options);
     
     When set, this method only performs the [actionability](../actionability.mdx) checks and skips the action. Defaults to `false`. Useful to wait until the element is ready for the action without performing it. Note that keyboard `modifiers` will be pressed regardless of `trial` to allow testing elements which are only visible when those keys are pressed.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-click-return"/><a href="#page-click-return" class="list-anchor">#</a>
 
 ---
 
-### dblclick {/* #page-dblclick */}
+### dblclick {#page-dblclick}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.dblclick</x-search>
 
@@ -3551,14 +3228,14 @@ When all steps combined have not finished during the specified [setTimeout](/api
 `page.dblclick()` dispatches two `click` events and a single `dblclick` event.
 :::
 
-**Usage**
+**使用方式**
 
 ```java
 Page.dblclick(selector);
 Page.dblclick(selector, options);
 ```
 
-**Arguments**
+**參數**
 - `selector` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-dblclick-option-selector"/><a href="#page-dblclick-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -3591,9 +3268,6 @@ Page.dblclick(selector, options);
       
       
     A point to use relative to the top-left corner of element padding box. If not specified, uses some visible point of the element.
-  - `setScroll` `enum ScrollMode { AUTO, NONE }` *(optional)* <font size="2">Added in: v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-dblclick-option-scroll"/><a href="#page-dblclick-option-scroll" class="list-anchor">#</a>
-    
-    Controls whether Playwright scrolls the element into view before performing the action. Defaults to `"auto"`, which scrolls the element into view when necessary, including scrolling nested scrollable containers. When set to `"none"`, Playwright does not scroll the element and the action fails if the element is not already in the viewport. This is useful to assert that an element is reachable by the user without additional scrolling.
   - `setStrict` [boolean] *(optional)* <font size="2">Added in: v1.14</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-dblclick-option-strict"/><a href="#page-dblclick-option-strict" class="list-anchor">#</a>
     
     When true, the call requires selector to resolve to a single element. If given selector resolves to more than one element, the call throws an exception.
@@ -3604,12 +3278,12 @@ Page.dblclick(selector, options);
     
     When set, this method only performs the [actionability](../actionability.mdx) checks and skips the action. Defaults to `false`. Useful to wait until the element is ready for the action without performing it. Note that keyboard `modifiers` will be pressed regardless of `trial` to allow testing elements which are only visible when those keys are pressed.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-dblclick-return"/><a href="#page-dblclick-return" class="list-anchor">#</a>
 
 ---
 
-### dispatchEvent {/* #page-dispatch-event */}
+### dispatchEvent {#page-dispatch-event}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.dispatchEvent</x-search>
 
@@ -3622,7 +3296,7 @@ Use locator-based [Locator.dispatchEvent()](/api/class-locator.mdx#locator-dispa
 
 The snippet below dispatches the `click` event on the element. Regardless of the visibility state of the element, `click` is dispatched. This is equivalent to calling [element.click()](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/click).
 
-**Usage**
+**使用方式**
 
 ```java
 page.dispatchEvent("button#submit", "click");
@@ -3652,7 +3326,7 @@ arg.put("dataTransfer", dataTransfer);
 page.dispatchEvent("#source", "dragstart", arg);
 ```
 
-**Arguments**
+**參數**
 - `selector` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-dispatch-event-option-selector"/><a href="#page-dispatch-event-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -3670,12 +3344,12 @@ page.dispatchEvent("#source", "dragstart", arg);
     
     Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-dispatch-event-return"/><a href="#page-dispatch-event-return" class="list-anchor">#</a>
 
 ---
 
-### evalOnSelector {/* #page-eval-on-selector */}
+### evalOnSelector {#page-eval-on-selector}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.evalOnSelector</x-search>
 
@@ -3690,7 +3364,7 @@ The method finds an element matching the specified selector within the page and 
 
 If [expression](/api/class-page.mdx#page-eval-on-selector-option-expression) returns a [Promise], then [Page.evalOnSelector()](/api/class-page.mdx#page-eval-on-selector) would wait for the promise to resolve and return its value.
 
-**Usage**
+**使用方式**
 
 ```java
 String searchValue = (String) page.evalOnSelector("#search", "el => el.value");
@@ -3698,7 +3372,7 @@ String preloadHref = (String) page.evalOnSelector("link[rel=preload]", "el => el
 String html = (String) page.evalOnSelector(".main-container", "(e, suffix) => e.outerHTML + suffix", "hello");
 ```
 
-**Arguments**
+**參數**
 - `selector` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-eval-on-selector-option-selector"/><a href="#page-eval-on-selector-option-selector" class="list-anchor">#</a>
   
   A selector to query for.
@@ -3713,12 +3387,12 @@ String html = (String) page.evalOnSelector(".main-container", "(e, suffix) => e.
     
     When true, the call requires selector to resolve to a single element. If given selector resolves to more than one element, the call throws an exception.
 
-**Returns**
+**傳回值**
 - [Object]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-eval-on-selector-return"/><a href="#page-eval-on-selector-return" class="list-anchor">#</a>
 
 ---
 
-### evalOnSelectorAll {/* #page-eval-on-selector-all */}
+### evalOnSelectorAll {#page-eval-on-selector-all}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.evalOnSelectorAll</x-search>
 
@@ -3733,13 +3407,13 @@ The method finds all elements matching the specified selector within the page an
 
 If [expression](/api/class-page.mdx#page-eval-on-selector-all-option-expression) returns a [Promise], then [Page.evalOnSelectorAll()](/api/class-page.mdx#page-eval-on-selector-all) would wait for the promise to resolve and return its value.
 
-**Usage**
+**使用方式**
 
 ```java
 boolean divCounts = (boolean) page.evalOnSelectorAll("div", "(divs, min) => divs.length >= min", 10);
 ```
 
-**Arguments**
+**參數**
 - `selector` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-eval-on-selector-all-option-selector"/><a href="#page-eval-on-selector-all-option-selector" class="list-anchor">#</a>
   
   A selector to query for.
@@ -3750,12 +3424,12 @@ boolean divCounts = (boolean) page.evalOnSelectorAll("div", "(divs, min) => divs
   
   Optional argument to pass to [expression](/api/class-page.mdx#page-eval-on-selector-all-option-expression).
 
-**Returns**
+**傳回值**
 - [Object]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-eval-on-selector-all-return"/><a href="#page-eval-on-selector-all-return" class="list-anchor">#</a>
 
 ---
 
-### fill {/* #page-fill */}
+### fill {#page-fill}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.fill</x-search>
 
@@ -3772,14 +3446,14 @@ If the target element is not an `<input>`, `<textarea>` or `[contenteditable]` e
 
 To send fine-grained keyboard events, use [Locator.pressSequentially()](/api/class-locator.mdx#locator-press-sequentially).
 
-**Usage**
+**使用方式**
 
 ```java
 Page.fill(selector, value);
 Page.fill(selector, value, options);
 ```
 
-**Arguments**
+**參數**
 - `selector` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-fill-option-selector"/><a href="#page-fill-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -3805,12 +3479,12 @@ Page.fill(selector, value, options);
     
     Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-fill-return"/><a href="#page-fill-return" class="list-anchor">#</a>
 
 ---
 
-### focus {/* #page-focus */}
+### focus {#page-focus}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.focus</x-search>
 
@@ -3823,14 +3497,14 @@ Use locator-based [Locator.focus()](/api/class-locator.mdx#locator-focus) instea
 
 This method fetches an element with [selector](/api/class-page.mdx#page-focus-option-selector) and focuses it. If there's no element matching [selector](/api/class-page.mdx#page-focus-option-selector), the method waits until a matching element appears in the DOM.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.focus(selector);
 Page.focus(selector, options);
 ```
 
-**Arguments**
+**參數**
 - `selector` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-focus-option-selector"/><a href="#page-focus-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -3842,12 +3516,12 @@ Page.focus(selector, options);
     
     Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-focus-return"/><a href="#page-focus-return" class="list-anchor">#</a>
 
 ---
 
-### getAttribute {/* #page-get-attribute */}
+### getAttribute {#page-get-attribute}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.getAttribute</x-search>
 
@@ -3860,14 +3534,14 @@ Use locator-based [Locator.getAttribute()](/api/class-locator.mdx#locator-get-at
 
 Returns element attribute value.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.getAttribute(selector, name);
 Page.getAttribute(selector, name, options);
 ```
 
-**Arguments**
+**參數**
 - `selector` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-attribute-option-selector"/><a href="#page-get-attribute-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -3882,12 +3556,12 @@ Page.getAttribute(selector, name, options);
     
     Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [null] | [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-attribute-return"/><a href="#page-get-attribute-return" class="list-anchor">#</a>
 
 ---
 
-### hover {/* #page-hover */}
+### hover {#page-hover}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.hover</x-search>
 
@@ -3906,14 +3580,14 @@ This method hovers over an element matching [selector](/api/class-page.mdx#page-
 
 When all steps combined have not finished during the specified [setTimeout](/api/class-page.mdx#page-hover-option-timeout), this method throws a [TimeoutError]. Passing zero timeout disables this.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.hover(selector);
 Page.hover(selector, options);
 ```
 
-**Arguments**
+**參數**
 - `selector` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-hover-option-selector"/><a href="#page-hover-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -3940,9 +3614,6 @@ Page.hover(selector, options);
       
       
     A point to use relative to the top-left corner of element padding box. If not specified, uses some visible point of the element.
-  - `setScroll` `enum ScrollMode { AUTO, NONE }` *(optional)* <font size="2">Added in: v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-hover-option-scroll"/><a href="#page-hover-option-scroll" class="list-anchor">#</a>
-    
-    Controls whether Playwright scrolls the element into view before performing the action. Defaults to `"auto"`, which scrolls the element into view when necessary, including scrolling nested scrollable containers. When set to `"none"`, Playwright does not scroll the element and the action fails if the element is not already in the viewport. This is useful to assert that an element is reachable by the user without additional scrolling.
   - `setStrict` [boolean] *(optional)* <font size="2">Added in: v1.14</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-hover-option-strict"/><a href="#page-hover-option-strict" class="list-anchor">#</a>
     
     When true, the call requires selector to resolve to a single element. If given selector resolves to more than one element, the call throws an exception.
@@ -3953,12 +3624,12 @@ Page.hover(selector, options);
     
     When set, this method only performs the [actionability](../actionability.mdx) checks and skips the action. Defaults to `false`. Useful to wait until the element is ready for the action without performing it. Note that keyboard `modifiers` will be pressed regardless of `trial` to allow testing elements which are only visible when those keys are pressed.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-hover-return"/><a href="#page-hover-return" class="list-anchor">#</a>
 
 ---
 
-### innerHTML {/* #page-inner-html */}
+### innerHTML {#page-inner-html}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.innerHTML</x-search>
 
@@ -3971,14 +3642,14 @@ Use locator-based [Locator.innerHTML()](/api/class-locator.mdx#locator-inner-htm
 
 Returns `element.innerHTML`.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.innerHTML(selector);
 Page.innerHTML(selector, options);
 ```
 
-**Arguments**
+**參數**
 - `selector` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-inner-html-option-selector"/><a href="#page-inner-html-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -3990,12 +3661,12 @@ Page.innerHTML(selector, options);
     
     Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-inner-html-return"/><a href="#page-inner-html-return" class="list-anchor">#</a>
 
 ---
 
-### innerText {/* #page-inner-text */}
+### innerText {#page-inner-text}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.innerText</x-search>
 
@@ -4008,14 +3679,14 @@ Use locator-based [Locator.innerText()](/api/class-locator.mdx#locator-inner-tex
 
 Returns `element.innerText`.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.innerText(selector);
 Page.innerText(selector, options);
 ```
 
-**Arguments**
+**參數**
 - `selector` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-inner-text-option-selector"/><a href="#page-inner-text-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -4027,12 +3698,12 @@ Page.innerText(selector, options);
     
     Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-inner-text-return"/><a href="#page-inner-text-return" class="list-anchor">#</a>
 
 ---
 
-### inputValue {/* #page-input-value */}
+### inputValue {#page-input-value}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.13</font><x-search>page.inputValue</x-search>
 
@@ -4047,14 +3718,14 @@ Returns `input.value` for the selected `<input>` or `<textarea>` or `<select>` e
 
 Throws for non-input elements. However, if the element is inside the `<label>` element that has an associated [control](https://developer.mozilla.org/en-US/docs/Web/API/HTMLLabelElement/control), returns the value of the control.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.inputValue(selector);
 Page.inputValue(selector, options);
 ```
 
-**Arguments**
+**參數**
 - `selector` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-input-value-option-selector"/><a href="#page-input-value-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -4066,12 +3737,12 @@ Page.inputValue(selector, options);
     
     Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-input-value-return"/><a href="#page-input-value-return" class="list-anchor">#</a>
 
 ---
 
-### isChecked {/* #page-is-checked */}
+### isChecked {#page-is-checked}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.isChecked</x-search>
 
@@ -4084,14 +3755,14 @@ Use locator-based [Locator.isChecked()](/api/class-locator.mdx#locator-is-checke
 
 Returns whether the element is checked. Throws if the element is not a checkbox or radio input.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.isChecked(selector);
 Page.isChecked(selector, options);
 ```
 
-**Arguments**
+**參數**
 - `selector` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-is-checked-option-selector"/><a href="#page-is-checked-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -4103,12 +3774,12 @@ Page.isChecked(selector, options);
     
     Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [boolean]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-is-checked-return"/><a href="#page-is-checked-return" class="list-anchor">#</a>
 
 ---
 
-### isDisabled {/* #page-is-disabled */}
+### isDisabled {#page-is-disabled}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.isDisabled</x-search>
 
@@ -4121,14 +3792,14 @@ Use locator-based [Locator.isDisabled()](/api/class-locator.mdx#locator-is-disab
 
 Returns whether the element is disabled, the opposite of [enabled](../actionability.mdx#enabled).
 
-**Usage**
+**使用方式**
 
 ```java
 Page.isDisabled(selector);
 Page.isDisabled(selector, options);
 ```
 
-**Arguments**
+**參數**
 - `selector` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-is-disabled-option-selector"/><a href="#page-is-disabled-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -4140,12 +3811,12 @@ Page.isDisabled(selector, options);
     
     Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [boolean]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-is-disabled-return"/><a href="#page-is-disabled-return" class="list-anchor">#</a>
 
 ---
 
-### isEditable {/* #page-is-editable */}
+### isEditable {#page-is-editable}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.isEditable</x-search>
 
@@ -4158,14 +3829,14 @@ Use locator-based [Locator.isEditable()](/api/class-locator.mdx#locator-is-edita
 
 Returns whether the element is [editable](../actionability.mdx#editable).
 
-**Usage**
+**使用方式**
 
 ```java
 Page.isEditable(selector);
 Page.isEditable(selector, options);
 ```
 
-**Arguments**
+**參數**
 - `selector` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-is-editable-option-selector"/><a href="#page-is-editable-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -4177,12 +3848,12 @@ Page.isEditable(selector, options);
     
     Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [boolean]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-is-editable-return"/><a href="#page-is-editable-return" class="list-anchor">#</a>
 
 ---
 
-### isEnabled {/* #page-is-enabled */}
+### isEnabled {#page-is-enabled}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.isEnabled</x-search>
 
@@ -4195,14 +3866,14 @@ Use locator-based [Locator.isEnabled()](/api/class-locator.mdx#locator-is-enable
 
 Returns whether the element is [enabled](../actionability.mdx#enabled).
 
-**Usage**
+**使用方式**
 
 ```java
 Page.isEnabled(selector);
 Page.isEnabled(selector, options);
 ```
 
-**Arguments**
+**參數**
 - `selector` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-is-enabled-option-selector"/><a href="#page-is-enabled-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -4214,12 +3885,12 @@ Page.isEnabled(selector, options);
     
     Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [boolean]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-is-enabled-return"/><a href="#page-is-enabled-return" class="list-anchor">#</a>
 
 ---
 
-### isHidden {/* #page-is-hidden */}
+### isHidden {#page-is-hidden}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.isHidden</x-search>
 
@@ -4232,14 +3903,14 @@ Use locator-based [Locator.isHidden()](/api/class-locator.mdx#locator-is-hidden)
 
 Returns whether the element is hidden, the opposite of [visible](../actionability.mdx#visible).  [selector](/api/class-page.mdx#page-is-hidden-option-selector) that does not match any elements is considered hidden.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.isHidden(selector);
 Page.isHidden(selector, options);
 ```
 
-**Arguments**
+**參數**
 - `selector` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-is-hidden-option-selector"/><a href="#page-is-hidden-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -4254,12 +3925,12 @@ Page.isHidden(selector, options);
     :::
     
 
-**Returns**
+**傳回值**
 - [boolean]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-is-hidden-return"/><a href="#page-is-hidden-return" class="list-anchor">#</a>
 
 ---
 
-### isVisible {/* #page-is-visible */}
+### isVisible {#page-is-visible}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.isVisible</x-search>
 
@@ -4272,14 +3943,14 @@ Use locator-based [Locator.isVisible()](/api/class-locator.mdx#locator-is-visibl
 
 Returns whether the element is [visible](../actionability.mdx#visible). [selector](/api/class-page.mdx#page-is-visible-option-selector) that does not match any elements is considered not visible.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.isVisible(selector);
 Page.isVisible(selector, options);
 ```
 
-**Arguments**
+**參數**
 - `selector` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-is-visible-option-selector"/><a href="#page-is-visible-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -4294,12 +3965,12 @@ Page.isVisible(selector, options);
     :::
     
 
-**Returns**
+**傳回值**
 - [boolean]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-is-visible-return"/><a href="#page-is-visible-return" class="list-anchor">#</a>
 
 ---
 
-### press {/* #page-press */}
+### press {#page-press}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.press</x-search>
 
@@ -4324,7 +3995,7 @@ If [key](/api/class-page.mdx#page-press-option-key) is a single character, it is
 
 Shortcuts such as `key: "Control+o"`, `key: "Control++` or `key: "Control+Shift+T"` are supported as well. When specified with the modifier, modifier is pressed and being held while the subsequent key is being pressed.
 
-**Usage**
+**使用方式**
 
 ```java
 Page page = browser.newPage();
@@ -4337,7 +4008,7 @@ page.press("body", "Shift+O");
 page.screenshot(new Page.ScreenshotOptions().setPath(Paths.get("O.png" )));
 ```
 
-**Arguments**
+**參數**
 - `selector` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-press-option-selector"/><a href="#page-press-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -4363,12 +4034,12 @@ page.screenshot(new Page.ScreenshotOptions().setPath(Paths.get("O.png" )));
     
     Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-press-return"/><a href="#page-press-return" class="list-anchor">#</a>
 
 ---
 
-### querySelector {/* #page-query-selector */}
+### querySelector {#page-query-selector}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.querySelector</x-search>
 
@@ -4381,14 +4052,14 @@ Use locator-based [Page.locator()](/api/class-page.mdx#page-locator) instead. Re
 
 The method finds an element matching the specified selector within the page. If no elements match the selector, the return value resolves to `null`. To wait for an element on the page, use [Locator.waitFor()](/api/class-locator.mdx#locator-wait-for).
 
-**Usage**
+**使用方式**
 
 ```java
 Page.querySelector(selector);
 Page.querySelector(selector, options);
 ```
 
-**Arguments**
+**參數**
 - `selector` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-query-selector-option-selector"/><a href="#page-query-selector-option-selector" class="list-anchor">#</a>
   
   A selector to query for.
@@ -4397,12 +4068,12 @@ Page.querySelector(selector, options);
     
     When true, the call requires selector to resolve to a single element. If given selector resolves to more than one element, the call throws an exception.
 
-**Returns**
+**傳回值**
 - [null] | [ElementHandle]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-query-selector-return"/><a href="#page-query-selector-return" class="list-anchor">#</a>
 
 ---
 
-### querySelectorAll {/* #page-query-selector-all */}
+### querySelectorAll {#page-query-selector-all}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.querySelectorAll</x-search>
 
@@ -4415,23 +4086,23 @@ Use locator-based [Page.locator()](/api/class-page.mdx#page-locator) instead. Re
 
 The method finds all elements matching the specified selector within the page. If no elements match the selector, the return value resolves to `[]`.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.querySelectorAll(selector);
 ```
 
-**Arguments**
+**參數**
 - `selector` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-query-selector-all-option-selector"/><a href="#page-query-selector-all-option-selector" class="list-anchor">#</a>
   
   A selector to query for.
 
-**Returns**
+**傳回值**
 - [List]&lt;[ElementHandle]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-query-selector-all-return"/><a href="#page-query-selector-all-return" class="list-anchor">#</a>
 
 ---
 
-### selectOption {/* #page-select-option */}
+### selectOption {#page-select-option}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.selectOption</x-search>
 
@@ -4450,7 +4121,7 @@ Returns the array of option values that have been successfully selected.
 
 Triggers a `change` and `input` event once all the provided options have been selected.
 
-**Usage**
+**使用方式**
 
 ```java
 // Single selection matching the value or label
@@ -4461,7 +4132,7 @@ page.selectOption("select#colors", new SelectOption().setLabel("Blue"));
 page.selectOption("select#colors", new String[] {"red", "green", "blue"});
 ```
 
-**Arguments**
+**參數**
 - `selector` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-select-option-option-selector"/><a href="#page-select-option-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -4496,12 +4167,12 @@ page.selectOption("select#colors", new String[] {"red", "green", "blue"});
     
     Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [List]&lt;[String]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-select-option-return"/><a href="#page-select-option-return" class="list-anchor">#</a>
 
 ---
 
-### setChecked {/* #page-set-checked */}
+### setChecked {#page-set-checked}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.15</font><x-search>page.setChecked</x-search>
 
@@ -4523,14 +4194,14 @@ This method checks or unchecks an element matching [selector](/api/class-page.md
 
 When all steps combined have not finished during the specified [setTimeout](/api/class-page.mdx#page-set-checked-option-timeout), this method throws a [TimeoutError]. Passing zero timeout disables this.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.setChecked(selector, checked);
 Page.setChecked(selector, checked, options);
 ```
 
-**Arguments**
+**參數**
 - `selector` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-set-checked-option-selector"/><a href="#page-set-checked-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -4557,9 +4228,6 @@ Page.setChecked(selector, checked, options);
       
       
     A point to use relative to the top-left corner of element padding box. If not specified, uses some visible point of the element.
-  - `setScroll` `enum ScrollMode { AUTO, NONE }` *(optional)* <font size="2">Added in: v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-set-checked-option-scroll"/><a href="#page-set-checked-option-scroll" class="list-anchor">#</a>
-    
-    Controls whether Playwright scrolls the element into view before performing the action. Defaults to `"auto"`, which scrolls the element into view when necessary, including scrolling nested scrollable containers. When set to `"none"`, Playwright does not scroll the element and the action fails if the element is not already in the viewport. This is useful to assert that an element is reachable by the user without additional scrolling.
   - `setStrict` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-set-checked-option-strict"/><a href="#page-set-checked-option-strict" class="list-anchor">#</a>
     
     When true, the call requires selector to resolve to a single element. If given selector resolves to more than one element, the call throws an exception.
@@ -4570,12 +4238,12 @@ Page.setChecked(selector, checked, options);
     
     When set, this method only performs the [actionability](../actionability.mdx) checks and skips the action. Defaults to `false`. Useful to wait until the element is ready for the action without performing it.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-set-checked-return"/><a href="#page-set-checked-return" class="list-anchor">#</a>
 
 ---
 
-### setInputFiles {/* #page-set-input-files */}
+### setInputFiles {#page-set-input-files}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.setInputFiles</x-search>
 
@@ -4590,14 +4258,14 @@ Sets the value of the file input to these file paths or files. If some of the `f
 
 This method expects [selector](/api/class-page.mdx#page-set-input-files-option-selector) to point to an [input element](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input). However, if the element is inside the `<label>` element that has an associated [control](https://developer.mozilla.org/en-US/docs/Web/API/HTMLLabelElement/control), targets the control instead.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.setInputFiles(selector, files);
 Page.setInputFiles(selector, files, options);
 ```
 
-**Arguments**
+**參數**
 - `selector` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-set-input-files-option-selector"/><a href="#page-set-input-files-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -4627,12 +4295,12 @@ Page.setInputFiles(selector, files, options);
     
     Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-set-input-files-return"/><a href="#page-set-input-files-return" class="list-anchor">#</a>
 
 ---
 
-### tap {/* #page-tap */}
+### tap {#page-tap}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.tap</x-search>
 
@@ -4653,17 +4321,17 @@ When all steps combined have not finished during the specified [setTimeout](/api
 
 :::note
 
-[Page.tap()](/api/class-page.mdx#page-tap) will throw if the [setHasTouch](/api/class-browser.mdx#browser-new-context-option-has-touch) option of the browser context is false.
+[Page.tap()](/api/class-page.mdx#page-tap) the method will throw if [setHasTouch](/api/class-browser.mdx#browser-new-context-option-has-touch) option of the browser context is false.
 :::
 
-**Usage**
+**使用方式**
 
 ```java
 Page.tap(selector);
 Page.tap(selector, options);
 ```
 
-**Arguments**
+**參數**
 - `selector` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-tap-option-selector"/><a href="#page-tap-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -4690,9 +4358,6 @@ Page.tap(selector, options);
       
       
     A point to use relative to the top-left corner of element padding box. If not specified, uses some visible point of the element.
-  - `setScroll` `enum ScrollMode { AUTO, NONE }` *(optional)* <font size="2">Added in: v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-tap-option-scroll"/><a href="#page-tap-option-scroll" class="list-anchor">#</a>
-    
-    Controls whether Playwright scrolls the element into view before performing the action. Defaults to `"auto"`, which scrolls the element into view when necessary, including scrolling nested scrollable containers. When set to `"none"`, Playwright does not scroll the element and the action fails if the element is not already in the viewport. This is useful to assert that an element is reachable by the user without additional scrolling.
   - `setStrict` [boolean] *(optional)* <font size="2">Added in: v1.14</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-tap-option-strict"/><a href="#page-tap-option-strict" class="list-anchor">#</a>
     
     When true, the call requires selector to resolve to a single element. If given selector resolves to more than one element, the call throws an exception.
@@ -4703,12 +4368,12 @@ Page.tap(selector, options);
     
     When set, this method only performs the [actionability](../actionability.mdx) checks and skips the action. Defaults to `false`. Useful to wait until the element is ready for the action without performing it. Note that keyboard `modifiers` will be pressed regardless of `trial` to allow testing elements which are only visible when those keys are pressed.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-tap-return"/><a href="#page-tap-return" class="list-anchor">#</a>
 
 ---
 
-### textContent {/* #page-text-content */}
+### textContent {#page-text-content}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.textContent</x-search>
 
@@ -4721,14 +4386,14 @@ Use locator-based [Locator.textContent()](/api/class-locator.mdx#locator-text-co
 
 Returns `element.textContent`.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.textContent(selector);
 Page.textContent(selector, options);
 ```
 
-**Arguments**
+**參數**
 - `selector` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-text-content-option-selector"/><a href="#page-text-content-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -4740,16 +4405,16 @@ Page.textContent(selector, options);
     
     Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [null] | [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-text-content-return"/><a href="#page-text-content-return" class="list-anchor">#</a>
 
 ---
 
-### type {/* #page-type */}
+### type {#page-type}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.type</x-search>
 
-:::warning[Deprecated]
+:::warning Deprecated
 
 In most cases, you should use [Locator.fill()](/api/class-locator.mdx#locator-fill) instead. You only need to press keys one by one if there is special keyboard handling on the page - in this case use [Locator.pressSequentially()](/api/class-locator.mdx#locator-press-sequentially).
 
@@ -4760,9 +4425,9 @@ Sends a `keydown`, `keypress`/`input`, and `keyup` event for each character in t
 
 To press a special key, like `Control` or `ArrowDown`, use [Keyboard.press()](/api/class-keyboard.mdx#keyboard-press).
 
-**Usage**
+**使用方式**
 
-**Arguments**
+**參數**
 - `selector` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-type-option-selector"/><a href="#page-type-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -4788,12 +4453,12 @@ To press a special key, like `Control` or `ArrowDown`, use [Keyboard.press()](/a
     
     Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-type-return"/><a href="#page-type-return" class="list-anchor">#</a>
 
 ---
 
-### uncheck {/* #page-uncheck */}
+### uncheck {#page-uncheck}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.uncheck</x-search>
 
@@ -4814,14 +4479,14 @@ This method unchecks an element matching [selector](/api/class-page.mdx#page-unc
 
 When all steps combined have not finished during the specified [setTimeout](/api/class-page.mdx#page-uncheck-option-timeout), this method throws a [TimeoutError]. Passing zero timeout disables this.
 
-**Usage**
+**使用方式**
 
 ```java
 Page.uncheck(selector);
 Page.uncheck(selector, options);
 ```
 
-**Arguments**
+**參數**
 - `selector` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-uncheck-option-selector"/><a href="#page-uncheck-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -4845,9 +4510,6 @@ Page.uncheck(selector, options);
       
       
     A point to use relative to the top-left corner of element padding box. If not specified, uses some visible point of the element.
-  - `setScroll` `enum ScrollMode { AUTO, NONE }` *(optional)* <font size="2">Added in: v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-uncheck-option-scroll"/><a href="#page-uncheck-option-scroll" class="list-anchor">#</a>
-    
-    Controls whether Playwright scrolls the element into view before performing the action. Defaults to `"auto"`, which scrolls the element into view when necessary, including scrolling nested scrollable containers. When set to `"none"`, Playwright does not scroll the element and the action fails if the element is not already in the viewport. This is useful to assert that an element is reachable by the user without additional scrolling.
   - `setStrict` [boolean] *(optional)* <font size="2">Added in: v1.14</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-uncheck-option-strict"/><a href="#page-uncheck-option-strict" class="list-anchor">#</a>
     
     When true, the call requires selector to resolve to a single element. If given selector resolves to more than one element, the call throws an exception.
@@ -4858,16 +4520,16 @@ Page.uncheck(selector, options);
     
     When set, this method only performs the [actionability](../actionability.mdx) checks and skips the action. Defaults to `false`. Useful to wait until the element is ready for the action without performing it.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-uncheck-return"/><a href="#page-uncheck-return" class="list-anchor">#</a>
 
 ---
 
-### waitForNavigation {/* #page-wait-for-navigation */}
+### waitForNavigation {#page-wait-for-navigation}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.waitForNavigation</x-search>
 
-:::warning[Deprecated]
+:::warning Deprecated
 
 This method is inherently racy, please use [Page.waitForURL()](/api/class-page.mdx#page-wait-for-url) instead.
 
@@ -4876,7 +4538,7 @@ This method is inherently racy, please use [Page.waitForURL()](/api/class-page.m
 
 Waits for the main frame navigation and returns the main resource response. In case of multiple redirects, the navigation will resolve with the response of the last redirect. In case of navigation to a different anchor or navigation due to History API usage, the navigation will resolve with `null`.
 
-**Usage**
+**使用方式**
 
 This resolves when the page navigates to a new URL or reloads. It is useful for when you run code which will indirectly cause the page to navigate. e.g. The click target has an `onclick` handler that triggers navigation from a `setTimeout`. Consider this example:
 
@@ -4892,14 +4554,14 @@ Response response = page.waitForNavigation(() -> {
 Usage of the [History API](https://developer.mozilla.org/en-US/docs/Web/API/History_API) to change the URL is considered a navigation.
 :::
 
-**Arguments**
+**參數**
 - `options` `Page.WaitForNavigationOptions` *(optional)*
   - `setTimeout` [double] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-navigation-option-timeout"/><a href="#page-wait-for-navigation-option-timeout" class="list-anchor">#</a>
     
     Maximum operation time in milliseconds, defaults to 30 seconds, pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.setDefaultNavigationTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-navigation-timeout), [BrowserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout), [Page.setDefaultNavigationTimeout()](/api/class-page.mdx#page-set-default-navigation-timeout) or [Page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
   - `setUrl` [String] | [Pattern] | [Predicate]&lt;[String]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-navigation-option-url"/><a href="#page-wait-for-navigation-option-url" class="list-anchor">#</a>
     
-    A glob pattern, regex pattern, or predicate receiving [URL] to match while waiting for the navigation. Note that if the parameter is a string without wildcard characters, the method will wait for navigation to URL that is exactly equal to the string.
+    A glob pattern, regex pattern or predicate receiving [URL] to match while waiting for the navigation. Note that if the parameter is a string without wildcard characters, the method will wait for navigation to URL that is exactly equal to the string.
   - `setWaitUntil` `enum WaitUntilState { LOAD, DOMCONTENTLOADED, NETWORKIDLE, COMMIT }` *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-navigation-option-wait-until"/><a href="#page-wait-for-navigation-option-wait-until" class="list-anchor">#</a>
     
     When to consider operation succeeded, defaults to `load`. Events can be either:
@@ -4911,12 +4573,12 @@ Usage of the [History API](https://developer.mozilla.org/en-US/docs/Web/API/Hist
   
   Callback that performs the action triggering the event.
 
-**Returns**
+**傳回值**
 - [null] | [Response]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-navigation-return"/><a href="#page-wait-for-navigation-return" class="list-anchor">#</a>
 
 ---
 
-### waitForSelector {/* #page-wait-for-selector */}
+### waitForSelector {#page-wait-for-selector}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.waitForSelector</x-search>
 
@@ -4936,7 +4598,7 @@ Playwright automatically waits for element to be ready before performing an acti
 
 Wait for the [selector](/api/class-page.mdx#page-wait-for-selector-option-selector) to satisfy [setState](/api/class-page.mdx#page-wait-for-selector-option-state) option (either appear/disappear from dom, or become visible/hidden). If at the moment of calling the method [selector](/api/class-page.mdx#page-wait-for-selector-option-selector) already satisfies the condition, the method will return immediately. If the selector doesn't satisfy the condition for the [setTimeout](/api/class-page.mdx#page-wait-for-selector-option-timeout) milliseconds, the function will throw.
 
-**Usage**
+**使用方式**
 
 This method works across navigations:
 
@@ -4960,7 +4622,7 @@ public class Example {
 }
 ```
 
-**Arguments**
+**參數**
 - `selector` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-selector-option-selector"/><a href="#page-wait-for-selector-option-selector" class="list-anchor">#</a>
   
   A selector to query for.
@@ -4979,12 +4641,12 @@ public class Example {
     
     Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [null] | [ElementHandle]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-selector-return"/><a href="#page-wait-for-selector-return" class="list-anchor">#</a>
 
 ---
 
-### waitForTimeout {/* #page-wait-for-timeout */}
+### waitForTimeout {#page-wait-for-timeout}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.waitForTimeout</x-search>
 
@@ -4999,19 +4661,19 @@ Waits for the given [timeout](/api/class-page.mdx#page-wait-for-timeout-option-t
 
 Note that `page.waitForTimeout()` should only be used for debugging. Tests using the timer in production are going to be flaky. Use signals such as network events, selectors becoming visible and others instead.
 
-**Usage**
+**使用方式**
 
 ```java
 // wait for 1 second
 page.waitForTimeout(1000);
 ```
 
-**Arguments**
+**參數**
 - `timeout` [double]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-timeout-option-timeout"/><a href="#page-wait-for-timeout-option-timeout" class="list-anchor">#</a>
   
   A timeout to wait for
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-timeout-return"/><a href="#page-wait-for-timeout-return" class="list-anchor">#</a>
 
 
@@ -5025,8 +4687,6 @@ page.waitForTimeout(1000);
 [CDPSession]: /api/class-cdpsession.mdx "CDPSession"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
-[Credentials]: /api/class-credentials.mdx "Credentials"
-[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -5048,18 +4708,15 @@ page.waitForTimeout(1000);
 [RequestOptions]: /api/class-requestoptions.mdx "RequestOptions"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
-[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
-[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
-[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -5072,7 +4729,6 @@ page.waitForTimeout(1000);
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
-[BiConsumer]: https://docs.oracle.com/javase/8/docs/api/java/util/function/BiConsumer.html "BiConsumer"
 [boolean]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "boolean"
 [byte&#91;&#93;]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "byte[]"
 [Consumer]: https://docs.oracle.com/javase/8/docs/api/java/util/function/Consumer.html "Consumer"
@@ -5080,7 +4736,6 @@ page.waitForTimeout(1000);
 [double]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "double"
 [InputStream]: https://docs.oracle.com/javase/8/docs/api/java/io/InputStream.html "InputStream"
 [int]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "int"
-[Integer]: https://docs.oracle.com/javase/8/docs/api/java/lang/Integer.html "Integer"
 [long]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "long"
 [JsonObject]: https://www.javadoc.io/doc/com.google.code.gson/gson/latest/com.google.gson/com/google/gson/JsonObject.html "JsonObject"
 [List]: https://docs.oracle.com/javase/8/docs/api/java/util/List.html "List"

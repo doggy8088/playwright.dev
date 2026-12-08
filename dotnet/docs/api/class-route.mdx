@@ -5,6 +5,7 @@ title: "Route"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
+import ProgressiveImage from '@theme/ProgressiveImage';
 
 
 Whenever a network route is set up with [Page.RouteAsync()](/api/class-page.mdx#page-route) or [BrowserContext.RouteAsync()](/api/class-browsercontext.mdx#browser-context-route), the `Route` object allows to handle the route.
@@ -14,21 +15,21 @@ Learn more about [networking](../network.mdx).
 
 ---
 
-## Methods
+## 方法 (Methods)
 
-### AbortAsync {/* #route-abort */}
+### AbortAsync {#route-abort}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>route.AbortAsync</x-search>
 
 Aborts the route's request.
 
-**Usage**
+**使用方式**
 
 ```csharp
 await Route.AbortAsync(errorCode);
 ```
 
-**Arguments**
+**參數**
 - `errorCode` [string]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="route-abort-option-error-code"/><a href="#route-abort-option-error-code" class="list-anchor">#</a>
   
   Optional error code. Defaults to `failed`, could be one of the following:
@@ -47,18 +48,18 @@ await Route.AbortAsync(errorCode);
   * `'timedout'` - An operation timed out.
   * `'failed'` - A generic failure occurred.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="route-abort-return"/><a href="#route-abort-return" class="list-anchor">#</a>
 
 ---
 
-### ContinueAsync {/* #route-continue */}
+### ContinueAsync {#route-continue}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>route.ContinueAsync</x-search>
 
 Sends route's request to the network with optional overrides.
 
-**Usage**
+**使用方式**
 
 ```csharp
 await page.RouteAsync("**/*", async route =>
@@ -69,7 +70,7 @@ await page.RouteAsync("**/*", async route =>
 });
 ```
 
-**Arguments**
+**參數**
 - `options` `RouteContinueOptions?` *(optional)*
   - `Headers` [IDictionary]?&lt;[string], [string]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="route-continue-option-headers"/><a href="#route-continue-option-headers" class="list-anchor">#</a>
     
@@ -84,7 +85,7 @@ await page.RouteAsync("**/*", async route =>
     
     If set changes the request URL. New URL must have same protocol as original one.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="route-continue-return"/><a href="#route-continue-return" class="list-anchor">#</a>
 
 **Details**
@@ -95,20 +96,18 @@ The [Headers](/api/class-route.mdx#route-continue-option-headers) option applies
 
 :::warning
 
-Some request headers are **forbidden** and cannot be overridden (for example, `Cookie`, `Host`, `Content-Length` and others, see [this MDN page](https://developer.mozilla.org/en-US/docs/Glossary/Forbidden_request_header) for full list). If an override is provided for a forbidden header, it will be ignored and the original request header will be used.
-
-To set custom cookies, use [BrowserContext.AddCookiesAsync()](/api/class-browsercontext.mdx#browser-context-add-cookies).
+The `Cookie` header cannot be overridden using this method. If a value is provided, it will be ignored, and the cookie will be loaded from the browser's cookie store. To set custom cookies, use [BrowserContext.AddCookiesAsync()](/api/class-browsercontext.mdx#browser-context-add-cookies).
 :::
 
 ---
 
-### FallbackAsync {/* #route-fallback */}
+### FallbackAsync {#route-fallback}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.23</font><x-search>route.FallbackAsync</x-search>
 
 Continues route's request with optional overrides. The method is similar to [Route.ContinueAsync()](/api/class-route.mdx#route-continue) with the difference that other matching handlers will be invoked before sending the request.
 
-**Usage**
+**使用方式**
 
 When several routes match the given pattern, they run in the order opposite to their registration. That way the last registered route can always override all the previous ones. In the example below, request will be handled by the bottom-most handler first, then it'll fall back to the previous one and in the end will be aborted by the first registered route.
 
@@ -166,7 +165,7 @@ await page.RouteAsync("**/*", async route =>
 
 Use [Route.ContinueAsync()](/api/class-route.mdx#route-continue) to immediately send the request to the network, other matching handlers won't be invoked in that case.
 
-**Arguments**
+**參數**
 - `options` `RouteFallbackOptions?` *(optional)*
   - `Headers` [IDictionary]?&lt;[string], [string]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="route-fallback-option-headers"/><a href="#route-fallback-option-headers" class="list-anchor">#</a>
     
@@ -181,18 +180,18 @@ Use [Route.ContinueAsync()](/api/class-route.mdx#route-continue) to immediately 
     
     If set changes the request URL. New URL must have same protocol as original one. Changing the URL won't affect the route matching, all the routes are matched using the original request URL.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="route-fallback-return"/><a href="#route-fallback-return" class="list-anchor">#</a>
 
 ---
 
-### FetchAsync {/* #route-fetch */}
+### FetchAsync {#route-fetch}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.29</font><x-search>route.FetchAsync</x-search>
 
 Performs the request and fetches result without fulfilling it, so that the response could be modified and then fulfilled.
 
-**Usage**
+**使用方式**
 
 ```csharp
 await page.RouteAsync("https://dog.ceo/api/breeds/list/all", async route =>
@@ -204,7 +203,7 @@ await page.RouteAsync("https://dog.ceo/api/breeds/list/all", async route =>
 });
 ```
 
-**Arguments**
+**參數**
 - `options` `RouteFetchOptions?` *(optional)*
   - `Headers` [IDictionary]?&lt;[string], [string]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="route-fetch-option-headers"/><a href="#route-fetch-option-headers" class="list-anchor">#</a>
     
@@ -228,7 +227,7 @@ await page.RouteAsync("https://dog.ceo/api/breeds/list/all", async route =>
     
     If set changes the request URL. New URL must have same protocol as original one.
 
-**Returns**
+**傳回值**
 - [APIResponse]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="route-fetch-return"/><a href="#route-fetch-return" class="list-anchor">#</a>
 
 **Details**
@@ -237,13 +236,13 @@ Note that [Headers](/api/class-route.mdx#route-fetch-option-headers) option will
 
 ---
 
-### FulfillAsync {/* #route-fulfill */}
+### FulfillAsync {#route-fulfill}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>route.FulfillAsync</x-search>
 
 Fulfills route's request with given response.
 
-**Usage**
+**使用方式**
 
 An example of fulfilling all requests with 404 responses:
 
@@ -262,7 +261,7 @@ An example of serving static file:
 await page.RouteAsync("**/xhr_endpoint", route => route.FulfillAsync(new() { Path = "mock_data.json" }));
 ```
 
-**Arguments**
+**參數**
 - `options` `RouteFulfillOptions?` *(optional)*
   - `Body` [string]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="route-fulfill-option-body"/><a href="#route-fulfill-option-body" class="list-anchor">#</a>
     
@@ -289,27 +288,28 @@ await page.RouteAsync("**/xhr_endpoint", route => route.FulfillAsync(new() { Pat
     
     Response status code, defaults to `200`.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="route-fulfill-return"/><a href="#route-fulfill-return" class="list-anchor">#</a>
 
 ---
 
-### Request {/* #route-request */}
+### Request {#route-request}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>route.Request</x-search>
 
 A request to be routed.
 
-**Usage**
+**使用方式**
 
 ```csharp
 Route.Request
 ```
 
-**Returns**
+**傳回值**
 - [Request]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="route-request-return"/><a href="#route-request-return" class="list-anchor">#</a>
 
 
+[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -321,8 +321,6 @@ Route.Request
 [CDPSessionEvent]: /api/class-cdpsessionevent.mdx "CDPSessionEvent"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
-[Credentials]: /api/class-credentials.mdx "Credentials"
-[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -330,7 +328,6 @@ Route.Request
 [FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
-[FunctionAssertions]: /api/class-functionassertions.mdx "FunctionAssertions"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
 [Keyboard]: /api/class-keyboard.mdx "Keyboard"
 [Locator]: /api/class-locator.mdx "Locator"
@@ -339,24 +336,19 @@ Route.Request
 [Page]: /api/class-page.mdx "Page"
 [PageAssertions]: /api/class-pageassertions.mdx "PageAssertions"
 [Playwright]: /api/class-playwright.mdx "Playwright"
-[PlaywrightAssertionException]: /api/class-playwrightassertionexception.mdx "PlaywrightAssertionException"
 [PlaywrightAssertions]: /api/class-playwrightassertions.mdx "PlaywrightAssertions"
-[PlaywrightException]: /api/class-playwrightexception.mdx "PlaywrightException"
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
-[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
-[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
-[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

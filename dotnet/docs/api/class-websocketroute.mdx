@@ -5,6 +5,7 @@ title: "WebSocketRoute"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
+import ProgressiveImage from '@theme/ProgressiveImage';
 
 
 Whenever a [`WebSocket`](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket) route is set up with [Page.RouteWebSocketAsync()](/api/class-page.mdx#page-route-web-socket) or [BrowserContext.RouteWebSocketAsync()](/api/class-browsercontext.mdx#browser-context-route-web-socket), the `WebSocketRoute` object allows to handle the WebSocket, like an actual server would do.
@@ -84,21 +85,21 @@ await page.RouteWebSocketAsync("/ws", ws => {
 
 ---
 
-## Methods
+## 方法 (Methods)
 
-### CloseAsync {/* #web-socket-route-close */}
+### CloseAsync {#web-socket-route-close}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.48</font><x-search>webSocketRoute.CloseAsync</x-search>
 
 Closes one side of the WebSocket connection.
 
-**Usage**
+**使用方式**
 
 ```csharp
 await WebSocketRoute.CloseAsync(options);
 ```
 
-**Arguments**
+**參數**
 - `options` `WebSocketRouteCloseOptions?` *(optional)*
   - `Code` [int]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-close-option-code"/><a href="#web-socket-route-close-option-code" class="list-anchor">#</a>
     
@@ -107,12 +108,12 @@ await WebSocketRoute.CloseAsync(options);
     
     Optional [close reason](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/close#reason).
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-close-return"/><a href="#web-socket-route-close-return" class="list-anchor">#</a>
 
 ---
 
-### ConnectToServer {/* #web-socket-route-connect-to-server */}
+### ConnectToServer {#web-socket-route-connect-to-server}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.48</font><x-search>webSocketRoute.ConnectToServer</x-search>
 
@@ -124,18 +125,18 @@ Once connected to the server:
 
 See examples at the top for more details.
 
-**Usage**
+**使用方式**
 
 ```csharp
 WebSocketRoute.ConnectToServer
 ```
 
-**Returns**
+**傳回值**
 - [WebSocketRoute]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-connect-to-server-return"/><a href="#web-socket-route-connect-to-server-return" class="list-anchor">#</a>
 
 ---
 
-### OnClose {/* #web-socket-route-on-close */}
+### OnClose {#web-socket-route-on-close}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.48</font><x-search>webSocketRoute.OnClose</x-search>
 
@@ -143,20 +144,20 @@ Allows to handle [`WebSocket.close`](https://developer.mozilla.org/en-US/docs/We
 
 By default, closing one side of the connection, either in the page or on the server, will close the other side. However, when [WebSocketRoute.OnClose()](/api/class-websocketroute.mdx#web-socket-route-on-close) handler is set up, the default forwarding of closure is disabled, and handler should take care of it.
 
-**Usage**
+**使用方式**
 
 ```csharp
 WebSocketRoute.OnClose(handler);
 ```
 
-**Arguments**
+**參數**
 - `handler` Action&lt;int?, string?&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-on-close-option-handler"/><a href="#web-socket-route-on-close-option-handler" class="list-anchor">#</a>
   
   Function that will handle WebSocket closure. Received an optional [close code](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/close#code) and an optional [close reason](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/close#reason).
 
 ---
 
-### OnMessage {/* #web-socket-route-on-message */}
+### OnMessage {#web-socket-route-on-message}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.48</font><x-search>webSocketRoute.OnMessage</x-search>
 
@@ -168,78 +169,55 @@ Once this method is called, messages are not automatically forwarded to the serv
 
 Calling this method again will override the handler with a new one.
 
-**Usage**
+**使用方式**
 
 ```csharp
 WebSocketRoute.OnMessage(handler);
 ```
 
-**Arguments**
+**參數**
 - `handler` [Action]&lt;[WebSocketFrame]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-on-message-option-handler"/><a href="#web-socket-route-on-message-option-handler" class="list-anchor">#</a>
   
   Function that will handle messages.
 
 ---
 
-### Protocols {/* #web-socket-route-protocols */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.60</font><x-search>webSocketRoute.Protocols</x-search>
-
-The list of WebSocket subprotocols requested by the page, as passed via the second argument to the [`WebSocket` constructor](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/WebSocket). Corresponds to the `Sec-WebSocket-Protocol` request header.
-
-Returns an empty array if no protocols were specified.
-
-**Usage**
-
-```csharp
-await page.RouteWebSocketAsync("wss://example.com/ws", ws => {
-  if (ws.Protocols.Contains("chat.v2"))
-    ws.OnMessage(frame => ws.Send($"v2:{frame.Text}"));
-  else
-    ws.CloseAsync(new() { Code = 1002, Reason = "Unsupported protocol" });
-});
-```
-
-**Returns**
-- [IReadOnlyList]&lt;[string]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-protocols-return"/><a href="#web-socket-route-protocols-return" class="list-anchor">#</a>
-
----
-
-### Send {/* #web-socket-route-send */}
+### Send {#web-socket-route-send}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.48</font><x-search>webSocketRoute.Send</x-search>
 
 Sends a message to the WebSocket. When called on the original WebSocket, sends the message to the page. When called on the result of [WebSocketRoute.ConnectToServer](/api/class-websocketroute.mdx#web-socket-route-connect-to-server), sends the message to the server. See examples at the top for more details.
 
-**Usage**
+**使用方式**
 
 ```csharp
 WebSocketRoute.Send(message);
 ```
 
-**Arguments**
+**參數**
 - `message` [string] | [byte]&#91;&#93;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-send-option-message"/><a href="#web-socket-route-send-option-message" class="list-anchor">#</a>
   
   Message to send.
 
 ---
 
-### Url {/* #web-socket-route-url */}
+### Url {#web-socket-route-url}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.48</font><x-search>webSocketRoute.Url</x-search>
 
 URL of the WebSocket created in the page.
 
-**Usage**
+**使用方式**
 
 ```csharp
 WebSocketRoute.Url
 ```
 
-**Returns**
+**傳回值**
 - [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-url-return"/><a href="#web-socket-route-url-return" class="list-anchor">#</a>
 
 
+[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -251,8 +229,6 @@ WebSocketRoute.Url
 [CDPSessionEvent]: /api/class-cdpsessionevent.mdx "CDPSessionEvent"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
-[Credentials]: /api/class-credentials.mdx "Credentials"
-[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -260,7 +236,6 @@ WebSocketRoute.Url
 [FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
-[FunctionAssertions]: /api/class-functionassertions.mdx "FunctionAssertions"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
 [Keyboard]: /api/class-keyboard.mdx "Keyboard"
 [Locator]: /api/class-locator.mdx "Locator"
@@ -269,24 +244,19 @@ WebSocketRoute.Url
 [Page]: /api/class-page.mdx "Page"
 [PageAssertions]: /api/class-pageassertions.mdx "PageAssertions"
 [Playwright]: /api/class-playwright.mdx "Playwright"
-[PlaywrightAssertionException]: /api/class-playwrightassertionexception.mdx "PlaywrightAssertionException"
 [PlaywrightAssertions]: /api/class-playwrightassertions.mdx "PlaywrightAssertions"
-[PlaywrightException]: /api/class-playwrightexception.mdx "PlaywrightException"
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
-[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
-[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
-[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

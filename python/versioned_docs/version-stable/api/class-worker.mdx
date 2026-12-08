@@ -5,6 +5,7 @@ title: "Worker"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
+import ProgressiveImage from '@theme/ProgressiveImage';
 
 
 The Worker class represents a [WebWorker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API). `worker` event is emitted on the page object to signal a worker creation. `close` event is emitted on the worker object when the worker is gone.
@@ -24,9 +25,9 @@ for worker in page.workers:
 
 ---
 
-## Methods
+## 方法 (Methods)
 
-### evaluate {/* #worker-evaluate */}
+### evaluate {#worker-evaluate}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>worker.evaluate</x-search>
 
@@ -36,14 +37,14 @@ If the function passed to the [worker.evaluate()](/api/class-worker.mdx#worker-e
 
 If the function passed to the [worker.evaluate()](/api/class-worker.mdx#worker-evaluate) returns a non-[Serializable] value, then [worker.evaluate()](/api/class-worker.mdx#worker-evaluate) returns `undefined`. Playwright also supports transferring some additional values that are not serializable by `JSON`: `-0`, `NaN`, `Infinity`, `-Infinity`.
 
-**Usage**
+**使用方式**
 
 ```python
 worker.evaluate(expression)
 worker.evaluate(expression, **kwargs)
 ```
 
-**Arguments**
+**參數**
 - `expression` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="worker-evaluate-option-expression"/><a href="#worker-evaluate-option-expression" class="list-anchor">#</a>
   
   JavaScript expression to be evaluated in the browser context. If the expression evaluates to a function, the function is automatically invoked.
@@ -51,12 +52,12 @@ worker.evaluate(expression, **kwargs)
   
   Optional argument to pass to [expression](/api/class-worker.mdx#worker-evaluate-option-expression).
 
-**Returns**
+**傳回值**
 - [Dict]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="worker-evaluate-return"/><a href="#worker-evaluate-return" class="list-anchor">#</a>
 
 ---
 
-### evaluate_handle {/* #worker-evaluate-handle */}
+### evaluate_handle {#worker-evaluate-handle}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>worker.evaluate_handle</x-search>
 
@@ -66,14 +67,14 @@ The only difference between [worker.evaluate()](/api/class-worker.mdx#worker-eva
 
 If the function passed to the [worker.evaluate_handle()](/api/class-worker.mdx#worker-evaluate-handle) returns a [Promise], then [worker.evaluate_handle()](/api/class-worker.mdx#worker-evaluate-handle) would wait for the promise to resolve and return its value.
 
-**Usage**
+**使用方式**
 
 ```python
 worker.evaluate_handle(expression)
 worker.evaluate_handle(expression, **kwargs)
 ```
 
-**Arguments**
+**參數**
 - `expression` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="worker-evaluate-handle-option-expression"/><a href="#worker-evaluate-handle-option-expression" class="list-anchor">#</a>
   
   JavaScript expression to be evaluated in the browser context. If the expression evaluates to a function, the function is automatically invoked.
@@ -81,115 +82,47 @@ worker.evaluate_handle(expression, **kwargs)
   
   Optional argument to pass to [expression](/api/class-worker.mdx#worker-evaluate-handle-option-expression).
 
-**Returns**
+**傳回值**
 - [JSHandle]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="worker-evaluate-handle-return"/><a href="#worker-evaluate-handle-return" class="list-anchor">#</a>
 
 ---
 
-### expect_event {/* #worker-wait-for-event */}
+## 屬性 (Properties)
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.57</font><x-search>worker.expect_event</x-search>
-
-Waits for event to fire and passes its value into the predicate function. Returns when the predicate returns truthy value. Will throw an error if the page is closed before the event is fired. Returns the event data value.
-
-**Usage**
-
-<Tabs
-  groupId="python-flavor"
-  defaultValue="sync"
-  values={[
-    {label: 'Sync', value: 'sync'},
-    {label: 'Async', value: 'async'}
-  ]
-}>
-<TabItem value="sync">
-
-```py
-with worker.expect_event("console") as event_info:
-    worker.evaluate("console.log(42)")
-message = event_info.value
-```
-
-</TabItem>
-<TabItem value="async">
-
-```py
-async with worker.expect_event("console") as event_info:
-    await worker.evaluate("console.log(42)")
-message = await event_info.value
-```
-
-</TabItem>
-</Tabs>
-
-**Arguments**
-- `event` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="worker-wait-for-event-option-event"/><a href="#worker-wait-for-event-option-event" class="list-anchor">#</a>
-  
-  Event name, same one typically passed into `*.on(event)`.
-- `predicate` [Callable] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="worker-wait-for-event-option-predicate"/><a href="#worker-wait-for-event-option-predicate" class="list-anchor">#</a>
-  
-  Receives the event data and resolves to truthy value when the waiting should resolve.
-- `timeout` [float] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="worker-wait-for-event-option-timeout"/><a href="#worker-wait-for-event-option-timeout" class="list-anchor">#</a>
-  
-  Maximum time to wait for in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout).
-
-**Returns**
-- [EventContextManager]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="worker-wait-for-event-return"/><a href="#worker-wait-for-event-return" class="list-anchor">#</a>
-
----
-
-## Properties
-
-### url {/* #worker-url */}
+### url {#worker-url}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>worker.url</x-search>
 
-**Usage**
+**使用方式**
 
 ```python
 worker.url
 ```
 
-**Returns**
+**傳回值**
 - [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="worker-url-return"/><a href="#worker-url-return" class="list-anchor">#</a>
 
 ---
 
-## Events
+## 事件 (Events)
 
-### on("close") {/* #worker-event-close */}
+### on("close") {#worker-event-close}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>worker.on("close")</x-search>
 
 Emitted when this dedicated [WebWorker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API) is terminated.
 
-**Usage**
+**使用方式**
 
 ```python
 worker.on("close", handler)
 ```
 
-**Event data**
+**事件資料**
 - [Worker]
 
----
 
-### on("console") {/* #worker-event-console */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.57</font><x-search>worker.on("console")</x-search>
-
-Emitted when JavaScript within the worker calls one of console API methods, e.g. `console.log` or `console.dir`.
-
-**Usage**
-
-```python
-worker.on("console", handler)
-```
-
-**Event data**
-- [ConsoleMessage]
-
-
+[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -200,15 +133,11 @@ worker.on("console", handler)
 [CDPSession]: /api/class-cdpsession.mdx "CDPSession"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
-[Credentials]: /api/class-credentials.mdx "Credentials"
-[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
-[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [Error]: /api/class-error.mdx "Error"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
-[FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
@@ -222,17 +151,14 @@ worker.on("console", handler)
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
-[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
-[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
-[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

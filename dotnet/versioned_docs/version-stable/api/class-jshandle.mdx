@@ -5,6 +5,7 @@ title: "JSHandle"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
+import ProgressiveImage from '@theme/ProgressiveImage';
 
 
 JSHandle represents an in-page JavaScript object. JSHandles can be created with the [Page.EvaluateHandleAsync()](/api/class-page.mdx#page-evaluate-handle) method.
@@ -20,43 +21,43 @@ JSHandle instances can be used as an argument in [Page.EvalOnSelectorAsync()](/a
 
 ---
 
-## Methods
+## 方法 (Methods)
 
-### AsElement {/* #js-handle-as-element */}
+### AsElement {#js-handle-as-element}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>jsHandle.AsElement</x-search>
 
 Returns either `null` or the object handle itself, if the object handle is an instance of [ElementHandle].
 
-**Usage**
+**使用方式**
 
 ```csharp
 JsHandle.AsElement();
 ```
 
-**Returns**
+**傳回值**
 - [ElementHandle]?<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-as-element-return"/><a href="#js-handle-as-element-return" class="list-anchor">#</a>
 
 ---
 
-### DisposeAsync {/* #js-handle-dispose */}
+### DisposeAsync {#js-handle-dispose}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>jsHandle.DisposeAsync</x-search>
 
 The `jsHandle.dispose` method stops referencing the element handle.
 
-**Usage**
+**使用方式**
 
 ```csharp
 await JsHandle.DisposeAsync();
 ```
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-dispose-return"/><a href="#js-handle-dispose-return" class="list-anchor">#</a>
 
 ---
 
-### EvaluateAsync {/* #js-handle-evaluate */}
+### EvaluateAsync {#js-handle-evaluate}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>jsHandle.EvaluateAsync</x-search>
 
@@ -66,14 +67,14 @@ This method passes this handle as the first argument to [expression](/api/class-
 
 If [expression](/api/class-jshandle.mdx#js-handle-evaluate-option-expression) returns a [Promise], then `handle.evaluate` would wait for the promise to resolve and return its value.
 
-**Usage**
+**使用方式**
 
 ```csharp
 var tweetHandle = await page.QuerySelectorAsync(".tweet .retweets");
 Assert.AreEqual("10 retweets", await tweetHandle.EvaluateAsync("node => node.innerText"));
 ```
 
-**Arguments**
+**參數**
 - `expression` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-evaluate-option-expression"/><a href="#js-handle-evaluate-option-expression" class="list-anchor">#</a>
   
   JavaScript expression to be evaluated in the browser context. If the expression evaluates to a function, the function is automatically invoked.
@@ -81,12 +82,12 @@ Assert.AreEqual("10 retweets", await tweetHandle.EvaluateAsync("node => node.inn
   
   Optional argument to pass to [expression](/api/class-jshandle.mdx#js-handle-evaluate-option-expression).
 
-**Returns**
+**傳回值**
 - [object]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-evaluate-return"/><a href="#js-handle-evaluate-return" class="list-anchor">#</a>
 
 ---
 
-### EvaluateHandleAsync {/* #js-handle-evaluate-handle */}
+### EvaluateHandleAsync {#js-handle-evaluate-handle}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>jsHandle.EvaluateHandleAsync</x-search>
 
@@ -100,13 +101,13 @@ If the function passed to the `jsHandle.evaluateHandle` returns a [Promise], the
 
 See [Page.EvaluateHandleAsync()](/api/class-page.mdx#page-evaluate-handle) for more details.
 
-**Usage**
+**使用方式**
 
 ```csharp
 await JsHandle.EvaluateHandleAsync(expression, arg);
 ```
 
-**Arguments**
+**參數**
 - `expression` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-evaluate-handle-option-expression"/><a href="#js-handle-evaluate-handle-option-expression" class="list-anchor">#</a>
   
   JavaScript expression to be evaluated in the browser context. If the expression evaluates to a function, the function is automatically invoked.
@@ -114,55 +115,55 @@ await JsHandle.EvaluateHandleAsync(expression, arg);
   
   Optional argument to pass to [expression](/api/class-jshandle.mdx#js-handle-evaluate-handle-option-expression).
 
-**Returns**
+**傳回值**
 - [JSHandle]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-evaluate-handle-return"/><a href="#js-handle-evaluate-handle-return" class="list-anchor">#</a>
 
 ---
 
-### GetPropertiesAsync {/* #js-handle-get-properties */}
+### GetPropertiesAsync {#js-handle-get-properties}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>jsHandle.GetPropertiesAsync</x-search>
 
 The method returns a map with **own property names** as keys and JSHandle instances for the property values.
 
-**Usage**
+**使用方式**
 
 ```csharp
-var handle = await page.EvaluateHandleAsync("() => ({ window, document })");
+var handle = await page.EvaluateHandleAsync("() => ({ window, document }");
 var properties = await handle.GetPropertiesAsync();
 var windowHandle = properties["window"];
 var documentHandle = properties["document"];
 await handle.DisposeAsync();
 ```
 
-**Returns**
+**傳回值**
 - [Map]&lt;[string], [JSHandle]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-get-properties-return"/><a href="#js-handle-get-properties-return" class="list-anchor">#</a>
 
 ---
 
-### GetPropertyAsync {/* #js-handle-get-property */}
+### GetPropertyAsync {#js-handle-get-property}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>jsHandle.GetPropertyAsync</x-search>
 
 Fetches a single property from the referenced object.
 
-**Usage**
+**使用方式**
 
 ```csharp
 await JsHandle.GetPropertyAsync(propertyName);
 ```
 
-**Arguments**
+**參數**
 - `propertyName` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-get-property-option-property-name"/><a href="#js-handle-get-property-option-property-name" class="list-anchor">#</a>
   
   property to get
 
-**Returns**
+**傳回值**
 - [JSHandle]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-get-property-return"/><a href="#js-handle-get-property-return" class="list-anchor">#</a>
 
 ---
 
-### JsonValueAsync {/* #js-handle-json-value */}
+### JsonValueAsync {#js-handle-json-value}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>jsHandle.JsonValueAsync</x-search>
 
@@ -173,16 +174,17 @@ Returns a JSON representation of the object. If the object has a `toJSON` functi
 The method will return an empty JSON object if the referenced object is not stringifiable. It will throw an error if the object has circular references.
 :::
 
-**Usage**
+**使用方式**
 
 ```csharp
 await JsHandle.JsonValueAsync();
 ```
 
-**Returns**
+**傳回值**
 - [object]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-json-value-return"/><a href="#js-handle-json-value-return" class="list-anchor">#</a>
 
 
+[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -194,8 +196,6 @@ await JsHandle.JsonValueAsync();
 [CDPSessionEvent]: /api/class-cdpsessionevent.mdx "CDPSessionEvent"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
-[Credentials]: /api/class-credentials.mdx "Credentials"
-[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -215,18 +215,15 @@ await JsHandle.JsonValueAsync();
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
-[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
-[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
-[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

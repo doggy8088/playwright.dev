@@ -5,6 +5,7 @@ title: "BrowserContext"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
+import ProgressiveImage from '@theme/ProgressiveImage';
 
 
 BrowserContexts provide a way to operate multiple independent browser sessions.
@@ -26,21 +27,21 @@ context.close();
 
 ---
 
-## Methods
+## 方法 (Methods)
 
-### addCookies {/* #browser-context-add-cookies */}
+### addCookies {#browser-context-add-cookies}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.addCookies</x-search>
 
 Adds cookies into this browser context. All pages within this context will have these cookies installed. Cookies can be obtained via [BrowserContext.cookies()](/api/class-browsercontext.mdx#browser-context-cookies).
 
-**Usage**
+**使用方式**
 
 ```java
 browserContext.addCookies(Arrays.asList(cookieObject1, cookieObject2));
 ```
 
-**Arguments**
+**參數**
 - `cookies` [List]&lt;`Cookie`&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-add-cookies-option-cookies"/><a href="#browser-context-add-cookies-option-cookies" class="list-anchor">#</a>
   - `setName` [String]
     
@@ -50,13 +51,13 @@ browserContext.addCookies(Arrays.asList(cookieObject1, cookieObject2));
     
   - `setUrl` [String] *(optional)*
     
-    Either `url` or both `domain` and `path` are required. Optional.
+    Either url or domain / path are required. Optional.
   - `setDomain` [String] *(optional)*
     
-    For the cookie to apply to all subdomains as well, prefix domain with a dot, like this: ".example.com". Either `url` or both `domain` and `path` are required. Optional.
+    For the cookie to apply to all subdomains as well, prefix domain with a dot, like this: ".example.com". Either url or domain / path are required. Optional.
   - `setPath` [String] *(optional)*
     
-    Either `url` or both `domain` and `path` are required. Optional.
+    Either url or domain / path are required Optional.
   - `setExpires` [double] *(optional)*
     
     Unix time in seconds. Optional.
@@ -73,12 +74,12 @@ browserContext.addCookies(Arrays.asList(cookieObject1, cookieObject2));
     
     For partitioned third-party cookies (aka [CHIPS](https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/Privacy_sandbox/Partitioned_cookies)), the partition key. Optional.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-add-cookies-return"/><a href="#browser-context-add-cookies-return" class="list-anchor">#</a>
 
 ---
 
-### addInitScript {/* #browser-context-add-init-script */}
+### addInitScript {#browser-context-add-init-script}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.addInitScript</x-search>
 
@@ -88,7 +89,7 @@ Adds a script which would be evaluated in one of the following scenarios:
 
 The script is evaluated after the document was created but before any of its scripts were run. This is useful to amend the JavaScript environment, e.g. to seed `Math.random`.
 
-**Usage**
+**使用方式**
 
 An example of overriding `Math.random` before the page loads:
 
@@ -106,40 +107,62 @@ browserContext.addInitScript(Paths.get("preload.js"));
 The order of evaluation of multiple scripts installed via [BrowserContext.addInitScript()](/api/class-browsercontext.mdx#browser-context-add-init-script) and [Page.addInitScript()](/api/class-page.mdx#page-add-init-script) is not defined.
 :::
 
-**Arguments**
+**參數**
 - `script` [String] | [Path]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-add-init-script-option-script"/><a href="#browser-context-add-init-script-option-script" class="list-anchor">#</a>
   
   Script to be evaluated in all pages in the browser context.
 
-**Returns**
-- [Disposable]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-add-init-script-return"/><a href="#browser-context-add-init-script-return" class="list-anchor">#</a>
+**傳回值**
+- [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-add-init-script-return"/><a href="#browser-context-add-init-script-return" class="list-anchor">#</a>
 
 ---
 
-### browser {/* #browser-context-browser */}
+### backgroundPages {#browser-context-background-pages}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.11</font><x-search>browserContext.backgroundPages</x-search>
+
+:::note
+
+Background pages are only supported on Chromium-based browsers.
+:::
+
+All existing background pages in the context.
+
+**使用方式**
+
+```java
+BrowserContext.backgroundPages();
+```
+
+**傳回值**
+- [List]&lt;[Page]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-background-pages-return"/><a href="#browser-context-background-pages-return" class="list-anchor">#</a>
+
+---
+
+### browser {#browser-context-browser}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.browser</x-search>
 
 Gets the browser instance that owns the context. Returns `null` if the context is created outside of normal browser, e.g. Android or Electron.
 
-**Usage**
+**使用方式**
 
 ```java
 BrowserContext.browser();
 ```
 
-**Returns**
+**傳回值**
 - [null] | [Browser]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-browser-return"/><a href="#browser-context-browser-return" class="list-anchor">#</a>
 
 ---
 
-### clearCookies {/* #browser-context-clear-cookies */}
+### clearCookies {#browser-context-clear-cookies}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.clearCookies</x-search>
 
 Removes cookies from context. Accepts optional filter.
 
-**Usage**
+**使用方式**
 
 ```java
 context.clearCookies();
@@ -151,7 +174,7 @@ context.clearCookies(new BrowserContext.ClearCookiesOptions()
                          .setDomain("my-origin.com"));
 ```
 
-**Arguments**
+**參數**
 - `options` `BrowserContext.ClearCookiesOptions` *(optional)*
   - `setDomain` [String] | [Pattern] *(optional)* <font size="2">Added in: v1.43</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-clear-cookies-option-domain"/><a href="#browser-context-clear-cookies-option-domain" class="list-anchor">#</a>
     
@@ -163,18 +186,18 @@ context.clearCookies(new BrowserContext.ClearCookiesOptions()
     
     Only removes cookies with the given path.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-clear-cookies-return"/><a href="#browser-context-clear-cookies-return" class="list-anchor">#</a>
 
 ---
 
-### clearPermissions {/* #browser-context-clear-permissions */}
+### clearPermissions {#browser-context-clear-permissions}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.clearPermissions</x-search>
 
 Clears all permission overrides for the browser context.
 
-**Usage**
+**使用方式**
 
 ```java
 BrowserContext context = browser.newContext();
@@ -183,12 +206,12 @@ context.grantPermissions(Arrays.asList("clipboard-read"));
 context.clearPermissions();
 ```
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-clear-permissions-return"/><a href="#browser-context-clear-permissions-return" class="list-anchor">#</a>
 
 ---
 
-### close {/* #browser-context-close */}
+### close {#browser-context-close}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.close</x-search>
 
@@ -199,43 +222,43 @@ Closes the browser context. All the pages that belong to the browser context wil
 The default browser context cannot be closed.
 :::
 
-**Usage**
+**使用方式**
 
 ```java
 BrowserContext.close();
 BrowserContext.close(options);
 ```
 
-**Arguments**
+**參數**
 - `options` `BrowserContext.CloseOptions` *(optional)*
   - `setReason` [String] *(optional)* <font size="2">Added in: v1.40</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-close-option-reason"/><a href="#browser-context-close-option-reason" class="list-anchor">#</a>
     
     The reason to be reported to the operations interrupted by the context closure.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-close-return"/><a href="#browser-context-close-return" class="list-anchor">#</a>
 
 ---
 
-### cookies {/* #browser-context-cookies */}
+### cookies {#browser-context-cookies}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.cookies</x-search>
 
 If no URLs are specified, this method returns all cookies. If URLs are specified, only cookies that affect those URLs are returned.
 
-**Usage**
+**使用方式**
 
 ```java
 BrowserContext.cookies();
 BrowserContext.cookies(urls);
 ```
 
-**Arguments**
+**參數**
 - `urls` [String] | [List]&lt;[String]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-cookies-option-urls"/><a href="#browser-context-cookies-option-urls" class="list-anchor">#</a>
   
   Optional list of URLs.
 
-**Returns**
+**傳回值**
 - [List]&lt;`Cookie`&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-cookies-return"/><a href="#browser-context-cookies-return" class="list-anchor">#</a>
   - `name` [String]
     
@@ -266,7 +289,7 @@ BrowserContext.cookies(urls);
     
 ---
 
-### exposeBinding {/* #browser-context-expose-binding */}
+### exposeBinding {#browser-context-expose-binding}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.exposeBinding</x-search>
 
@@ -276,7 +299,7 @@ The first argument of the [callback](/api/class-browsercontext.mdx#browser-conte
 
 See [Page.exposeBinding()](/api/class-page.mdx#page-expose-binding) for page-only version.
 
-**Usage**
+**使用方式**
 
 An example of exposing page URL to all frames in all pages in the context:
 
@@ -304,20 +327,29 @@ public class Example {
 }
 ```
 
-**Arguments**
+**參數**
 - `name` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-expose-binding-option-name"/><a href="#browser-context-expose-binding-option-name" class="list-anchor">#</a>
   
   Name of the function on the window object.
 - `callback` `BindingCallback`<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-expose-binding-option-callback"/><a href="#browser-context-expose-binding-option-callback" class="list-anchor">#</a>
   
   Callback function that will be called in the Playwright's context.
+- `options` `BrowserContext.ExposeBindingOptions` *(optional)*
+  - `setHandle` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-expose-binding-option-handle"/><a href="#browser-context-expose-binding-option-handle" class="list-anchor">#</a>
+    
+    :::warning[Deprecated]
+    This option will be removed in the future.
+    :::
+    
+    
+    Whether to pass the argument as a handle, instead of passing by value. When passing a handle, only one argument is supported. When passing by value, multiple arguments are supported.
 
-**Returns**
-- [Disposable]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-expose-binding-return"/><a href="#browser-context-expose-binding-return" class="list-anchor">#</a>
+**傳回值**
+- [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-expose-binding-return"/><a href="#browser-context-expose-binding-return" class="list-anchor">#</a>
 
 ---
 
-### exposeFunction {/* #browser-context-expose-function */}
+### exposeFunction {#browser-context-expose-function}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.exposeFunction</x-search>
 
@@ -327,7 +359,7 @@ If the [callback](/api/class-browsercontext.mdx#browser-context-expose-function-
 
 See [Page.exposeFunction()](/api/class-page.mdx#page-expose-function) for page-only version.
 
-**Usage**
+**使用方式**
 
 An example of adding a `sha256` function to all pages in the context:
 
@@ -370,7 +402,7 @@ public class Example {
 }
 ```
 
-**Arguments**
+**參數**
 - `name` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-expose-function-option-name"/><a href="#browser-context-expose-function-option-name" class="list-anchor">#</a>
   
   Name of the function on the window object.
@@ -378,25 +410,25 @@ public class Example {
   
   Callback function that will be called in the Playwright's context.
 
-**Returns**
-- [Disposable]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-expose-function-return"/><a href="#browser-context-expose-function-return" class="list-anchor">#</a>
+**傳回值**
+- [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-expose-function-return"/><a href="#browser-context-expose-function-return" class="list-anchor">#</a>
 
 ---
 
-### grantPermissions {/* #browser-context-grant-permissions */}
+### grantPermissions {#browser-context-grant-permissions}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.grantPermissions</x-search>
 
 Grants specified permissions to the browser context. Only grants corresponding permissions to the given origin if specified.
 
-**Usage**
+**使用方式**
 
 ```java
 BrowserContext.grantPermissions(permissions);
 BrowserContext.grantPermissions(permissions, options);
 ```
 
-**Arguments**
+**參數**
 - `permissions` [List]&lt;[String]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-grant-permissions-option-permissions"/><a href="#browser-context-grant-permissions-option-permissions" class="list-anchor">#</a>
   
   A list of permissions to grant.
@@ -415,8 +447,6 @@ BrowserContext.grantPermissions(permissions, options);
   * `'clipboard-write'`
   * `'geolocation'`
   * `'gyroscope'`
-  * `'local-fonts'`
-  * `'local-network-access'`
   * `'magnetometer'`
   * `'microphone'`
   * `'midi-sysex'` (system-exclusive midi)
@@ -424,35 +454,18 @@ BrowserContext.grantPermissions(permissions, options);
   * `'notifications'`
   * `'payment-handler'`
   * `'storage-access'`
-  * `'screen-wake-lock'`
+  * `'local-fonts'`
 - `options` `BrowserContext.GrantPermissionsOptions` *(optional)*
   - `setOrigin` [String] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-grant-permissions-option-origin"/><a href="#browser-context-grant-permissions-option-origin" class="list-anchor">#</a>
     
     The [origin] to grant permissions to, e.g. "https://example.com".
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-grant-permissions-return"/><a href="#browser-context-grant-permissions-return" class="list-anchor">#</a>
 
 ---
 
-### isClosed {/* #browser-context-is-closed */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.59</font><x-search>browserContext.isClosed</x-search>
-
-Indicates that the browser context is in the process of closing or has already been closed.
-
-**Usage**
-
-```java
-BrowserContext.isClosed();
-```
-
-**Returns**
-- [boolean]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-is-closed-return"/><a href="#browser-context-is-closed-return" class="list-anchor">#</a>
-
----
-
-### newCDPSession {/* #browser-context-new-cdp-session */}
+### newCDPSession {#browser-context-new-cdp-session}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.11</font><x-search>browserContext.newCDPSession</x-search>
 
@@ -463,64 +476,57 @@ CDP sessions are only supported on Chromium-based browsers.
 
 Returns the newly created session.
 
-**Usage**
+**使用方式**
 
 ```java
 BrowserContext.newCDPSession(page);
 ```
 
-**Arguments**
+**參數**
 - `page` [Page] | [Frame]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-new-cdp-session-option-page"/><a href="#browser-context-new-cdp-session-option-page" class="list-anchor">#</a>
   
   Target to create new session for. For backwards-compatibility, this parameter is named `page`, but it can be a `Page` or `Frame` type.
 
-**Returns**
+**傳回值**
 - [CDPSession]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-new-cdp-session-return"/><a href="#browser-context-new-cdp-session-return" class="list-anchor">#</a>
 
 ---
 
-### newPage {/* #browser-context-new-page */}
+### newPage {#browser-context-new-page}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.newPage</x-search>
 
 Creates a new page in the browser context.
 
-**Usage**
+**使用方式**
 
 ```java
 BrowserContext.newPage();
-BrowserContext.newPage(options);
 ```
 
-**Arguments**
-- `options` `BrowserContext.NewPageOptions` *(optional)*
-  - `setBackground` [boolean] *(optional)* <font size="2">Added in: v1.66</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-new-page-option-background"/><a href="#browser-context-new-page-option-background" class="list-anchor">#</a>
-    
-    Whether to open the page in the background, without selecting it and bringing it to front. Defaults to `false`.
-
-**Returns**
+**傳回值**
 - [Page]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-new-page-return"/><a href="#browser-context-new-page-return" class="list-anchor">#</a>
 
 ---
 
-### pages {/* #browser-context-pages */}
+### pages {#browser-context-pages}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.pages</x-search>
 
 Returns all open pages in the context.
 
-**Usage**
+**使用方式**
 
 ```java
 BrowserContext.pages();
 ```
 
-**Returns**
+**傳回值**
 - [List]&lt;[Page]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-pages-return"/><a href="#browser-context-pages-return" class="list-anchor">#</a>
 
 ---
 
-### route {/* #browser-context-route */}
+### route {#browser-context-route}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.route</x-search>
 
@@ -531,7 +537,7 @@ Routing provides the capability to modify network requests that are made by any 
 [BrowserContext.route()](/api/class-browsercontext.mdx#browser-context-route) will not intercept requests intercepted by Service Worker. See [this](https://github.com/microsoft/playwright/issues/1090) issue. We recommend disabling Service Workers when using request interception by setting [setServiceWorkers](/api/class-browser.mdx#browser-new-context-option-service-workers) to `'block'`.
 :::
 
-**Usage**
+**使用方式**
 
 An example of a naive handler that aborts all image requests:
 
@@ -573,11 +579,11 @@ To remove a route with its handler you can use [BrowserContext.unroute()](/api/c
 Enabling routing disables http cache.
 :::
 
-**Arguments**
+**參數**
 - `url` [String] | [Pattern] | [Predicate]&lt;[String]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-option-url"/><a href="#browser-context-route-option-url" class="list-anchor">#</a>
   
   A glob pattern, regex pattern, or predicate that receives a [URL] to match during routing. If [setBaseURL](/api/class-browser.mdx#browser-new-context-option-base-url) is set in the context options and the provided URL is a string that does not start with `*`, it is resolved using the [`new URL()`](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL) constructor.
-- `handler` [Consumer]&lt;Route&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-option-handler"/><a href="#browser-context-route-option-handler" class="list-anchor">#</a>
+- `handler` [Consumer]&lt;[Route]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-option-handler"/><a href="#browser-context-route-option-handler" class="list-anchor">#</a>
   
   handler function to route the request.
 - `options` `BrowserContext.RouteOptions` *(optional)*
@@ -585,12 +591,12 @@ Enabling routing disables http cache.
     
     How often a route should be used. By default it will be used every time.
 
-**Returns**
-- [Disposable]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-return"/><a href="#browser-context-route-return" class="list-anchor">#</a>
+**傳回值**
+- [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-return"/><a href="#browser-context-route-return" class="list-anchor">#</a>
 
 ---
 
-### routeFromHAR {/* #browser-context-route-from-har */}
+### routeFromHAR {#browser-context-route-from-har}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.23</font><x-search>browserContext.routeFromHAR</x-search>
 
@@ -598,14 +604,14 @@ If specified the network requests that are made in the context will be served fr
 
 Playwright will not serve requests intercepted by Service Worker from the HAR file. See [this](https://github.com/microsoft/playwright/issues/1090) issue. We recommend disabling Service Workers when using request interception by setting [setServiceWorkers](/api/class-browser.mdx#browser-new-context-option-service-workers) to `'block'`.
 
-**Usage**
+**使用方式**
 
 ```java
 BrowserContext.routeFromHAR(har);
 BrowserContext.routeFromHAR(har, options);
 ```
 
-**Arguments**
+**參數**
 - `har` [Path]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-from-har-option-har"/><a href="#browser-context-route-from-har-option-har" class="list-anchor">#</a>
   
   Path to a [HAR](http://www.softwareishard.com/blog/har-12-spec) file with prerecorded network data. If `path` is a relative path, then it is resolved relative to the current working directory.
@@ -628,12 +634,12 @@ BrowserContext.routeFromHAR(har, options);
     
     A glob pattern, regular expression or predicate to match the request URL. Only requests with URL matching the pattern will be served from the HAR file. If not specified, all requests are served from the HAR file.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-from-har-return"/><a href="#browser-context-route-from-har-return" class="list-anchor">#</a>
 
 ---
 
-### routeWebSocket {/* #browser-context-route-web-socket */}
+### routeWebSocket {#browser-context-route-web-socket}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.48</font><x-search>browserContext.routeWebSocket</x-search>
 
@@ -641,35 +647,35 @@ This method allows to modify websocket connections that are made by any page in 
 
 Note that only `WebSocket`s created after this method was called will be routed. It is recommended to call this method before creating any pages.
 
-**Usage**
+**使用方式**
 
 Below is an example of a simple handler that blocks some websocket messages. See [WebSocketRoute] for more details and examples.
 
 ```java
 context.routeWebSocket("/ws", ws -> {
-  WebSocketRoute server = ws.connectToServer();
-  ws.onMessage(frame -> {
-    if ("to-be-blocked".equals(frame.text()))
+  ws.routeSend(message -> {
+    if ("to-be-blocked".equals(message))
       return;
-    server.send(frame.text());
+    ws.send(message);
   });
+  ws.connect();
 });
 ```
 
-**Arguments**
+**參數**
 - `url` [String] | [Pattern] | [Predicate]&lt;[String]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-web-socket-option-url"/><a href="#browser-context-route-web-socket-option-url" class="list-anchor">#</a>
   
   Only WebSockets with the url matching this pattern will be routed. A string pattern can be relative to the [setBaseURL](/api/class-browser.mdx#browser-new-context-option-base-url) context option.
-- `handler` [Consumer]&lt;WebSocketRoute&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-web-socket-option-handler"/><a href="#browser-context-route-web-socket-option-handler" class="list-anchor">#</a>
+- `handler` [Consumer]&lt;[WebSocketRoute]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-web-socket-option-handler"/><a href="#browser-context-route-web-socket-option-handler" class="list-anchor">#</a>
   
   Handler function to route the WebSocket.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-web-socket-return"/><a href="#browser-context-route-web-socket-return" class="list-anchor">#</a>
 
 ---
 
-### setDefaultNavigationTimeout {/* #browser-context-set-default-navigation-timeout */}
+### setDefaultNavigationTimeout {#browser-context-set-default-navigation-timeout}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.setDefaultNavigationTimeout</x-search>
 
@@ -686,20 +692,20 @@ This setting will change the default maximum navigation time for the following m
 [Page.setDefaultNavigationTimeout()](/api/class-page.mdx#page-set-default-navigation-timeout) and [Page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) take priority over [BrowserContext.setDefaultNavigationTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-navigation-timeout).
 :::
 
-**Usage**
+**使用方式**
 
 ```java
 BrowserContext.setDefaultNavigationTimeout(timeout);
 ```
 
-**Arguments**
+**參數**
 - `timeout` [double]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-default-navigation-timeout-option-timeout"/><a href="#browser-context-set-default-navigation-timeout-option-timeout" class="list-anchor">#</a>
   
   Maximum navigation time in milliseconds
 
 ---
 
-### setDefaultTimeout {/* #browser-context-set-default-timeout */}
+### setDefaultTimeout {#browser-context-set-default-timeout}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.setDefaultTimeout</x-search>
 
@@ -710,20 +716,20 @@ This setting will change the default maximum time for all the methods accepting 
 [Page.setDefaultNavigationTimeout()](/api/class-page.mdx#page-set-default-navigation-timeout), [Page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) and [BrowserContext.setDefaultNavigationTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-navigation-timeout) take priority over [BrowserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout).
 :::
 
-**Usage**
+**使用方式**
 
 ```java
 BrowserContext.setDefaultTimeout(timeout);
 ```
 
-**Arguments**
+**參數**
 - `timeout` [double]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-default-timeout-option-timeout"/><a href="#browser-context-set-default-timeout-option-timeout" class="list-anchor">#</a>
   
   Maximum time in milliseconds. Pass `0` to disable timeout.
 
 ---
 
-### setExtraHTTPHeaders {/* #browser-context-set-extra-http-headers */}
+### setExtraHTTPHeaders {#browser-context-set-extra-http-headers}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.setExtraHTTPHeaders</x-search>
 
@@ -734,29 +740,29 @@ The extra HTTP headers will be sent with every request initiated by any page in 
 [BrowserContext.setExtraHTTPHeaders()](/api/class-browsercontext.mdx#browser-context-set-extra-http-headers) does not guarantee the order of headers in the outgoing requests.
 :::
 
-**Usage**
+**使用方式**
 
 ```java
 BrowserContext.setExtraHTTPHeaders(headers);
 ```
 
-**Arguments**
+**參數**
 - `headers` [Map]&lt;[String], [String]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-extra-http-headers-option-headers"/><a href="#browser-context-set-extra-http-headers-option-headers" class="list-anchor">#</a>
   
   An object containing additional HTTP headers to be sent with every request. All header values must be strings.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-extra-http-headers-return"/><a href="#browser-context-set-extra-http-headers-return" class="list-anchor">#</a>
 
 ---
 
-### setGeolocation {/* #browser-context-set-geolocation */}
+### setGeolocation {#browser-context-set-geolocation}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.setGeolocation</x-search>
 
 Sets the context's geolocation. Passing `null` or `undefined` emulates position unavailable.
 
-**Usage**
+**使用方式**
 
 ```java
 browserContext.setGeolocation(new Geolocation(59.95, 30.31667));
@@ -766,7 +772,7 @@ browserContext.setGeolocation(new Geolocation(59.95, 30.31667));
 Consider using [BrowserContext.grantPermissions()](/api/class-browsercontext.mdx#browser-context-grant-permissions) to grant permissions for the browser context pages to read its geolocation.
 :::
 
-**Arguments**
+**參數**
 - `geolocation` [null] | Geolocation<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-geolocation-option-geolocation"/><a href="#browser-context-set-geolocation-option-geolocation" class="list-anchor">#</a>
   - `setLatitude` [double]
     
@@ -778,193 +784,108 @@ Consider using [BrowserContext.grantPermissions()](/api/class-browsercontext.mdx
     
     Non-negative accuracy value. Defaults to `0`.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-geolocation-return"/><a href="#browser-context-set-geolocation-return" class="list-anchor">#</a>
 
 ---
 
-### setHTTPCredentials {/* #browser-context-set-http-credentials */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.setHTTPCredentials</x-search>
-
-Sets the credentials for HTTP authentication for this browser context.
-
-:::note
-
-Browsers may cache credentials per origin after a successful authentication, so changing credentials for an origin that has already been authenticated may have no effect.
-:::
-
-**Usage**
-
-```java
-BrowserContext.setHTTPCredentials(httpCredentials);
-```
-
-**Arguments**
-- `httpCredentials` HttpCredentials | [List]&lt;HttpCredentials&gt; <font size="2">Added in: v1.66</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-http-credentials-option-http-credentials"/><a href="#browser-context-set-http-credentials-option-http-credentials" class="list-anchor">#</a>
-  - `setUsername` [String]
-    
-    
-  - `setPassword` [String]
-    
-    
-  - `setOrigin` [String] *(optional)*
-    
-    Restrain sending http credentials on specific origin (scheme://host:port).
-  - `setSend` `enum HttpCredentialsSend { UNAUTHORIZED, ALWAYS }` *(optional)*
-    
-    This option only applies to the requests sent from corresponding [APIRequestContext] and does not affect requests sent from the browser. `'always'` - `Authorization` header with basic authentication credentials will be sent with the each API request. `'unauthorized` - the credentials are only sent when 401 (Unauthorized) response with `WWW-Authenticate` header is received. Defaults to `'unauthorized'`.
-  
-  Credentials for [HTTP authentication](https://developer.mozilla.org/en-US/docs/Web/HTTP/Authentication). If no origin is specified, the username and password are sent to any servers upon unauthorized responses.
-  
-  Pass an array to use different credentials for different origins. The first entry that matches the request origin is used, and entries with no origin match any request.
-
-**Returns**
-- [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-http-credentials-return"/><a href="#browser-context-set-http-credentials-return" class="list-anchor">#</a>
-
----
-
-### setOffline {/* #browser-context-set-offline */}
+### setOffline {#browser-context-set-offline}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.setOffline</x-search>
 
-**Usage**
+**使用方式**
 
 ```java
 BrowserContext.setOffline(offline);
 ```
 
-**Arguments**
+**參數**
 - `offline` [boolean]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-offline-option-offline"/><a href="#browser-context-set-offline-option-offline" class="list-anchor">#</a>
   
   Whether to emulate network being offline for the browser context.
-  
-  :::note
-  
-  Offline emulation affects HTTP requests, such as page navigations, `fetch()` and `XMLHttpRequest`.
-  
-  WebSocket behavior depends on the browser and whether the connection is already established. Chromium and Firefox fail new WebSocket connections while offline, but do not close already-open connections. Chromium can defer incoming messages until the context goes back online, rather than lose them; Firefox can continue delivering messages while offline. WebKit can allow both new WebSocket connections and traffic on established connections while offline. Do not rely on offline emulation to test WebSocket message loss or connection closure.
-  
-  Offline emulation does not affect WebRTC traffic: established `RTCPeerConnection`s keep sending and receiving media over UDP. To test WebRTC connection loss, interrupt the connection outside the browser, for example by stopping the TURN server or using an OS-level firewall.
-  :::
-  
-**Returns**
+
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-offline-return"/><a href="#browser-context-set-offline-return" class="list-anchor">#</a>
 
 ---
 
-### setStorageState {/* #browser-context-set-storage-state */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.59</font><x-search>browserContext.setStorageState</x-search>
-
-Clears the existing cookies, local storage, IndexedDB entries, origin private file system entries and virtual WebAuthn credentials, and sets the new storage state. When the storage state contains credentials, the virtual WebAuthn authenticator is installed (equivalent to [Credentials.install()](/api/class-credentials.mdx#credentials-install)), preventing all real authenticators from working in this context.
-
-**Usage**
-
-```java
-// Load storage state from a file and apply it to the context.
-context.setStorageState(Paths.get("state.json"));
-```
-
-**Arguments**
-- `storageStatePath` [Path]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-storage-state-option-storage-state"/><a href="#browser-context-set-storage-state-option-storage-state" class="list-anchor">#</a>
-  
-  Populates context with given storage state. This option can be used to initialize context with logged-in information obtained via [BrowserContext.storageState()](/api/class-browsercontext.mdx#browser-context-storage-state). Path to the file with saved storage state.
-
-**Returns**
-- [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-storage-state-return"/><a href="#browser-context-set-storage-state-return" class="list-anchor">#</a>
-
----
-
-### storageState {/* #browser-context-storage-state */}
+### storageState {#browser-context-storage-state}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.storageState</x-search>
 
-Returns storage state for this browser context, contains current cookies, local storage snapshot, IndexedDB snapshot, origin private file system snapshot and virtual WebAuthn credentials.
+Returns storage state for this browser context, contains current cookies, local storage snapshot and IndexedDB snapshot.
 
-**Usage**
+**使用方式**
 
 ```java
 BrowserContext.storageState();
 BrowserContext.storageState(options);
 ```
 
-**Arguments**
+**參數**
 - `options` `BrowserContext.StorageStateOptions` *(optional)*
-  - `setCredentials` [boolean] *(optional)* <font size="2">Added in: v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-storage-state-option-credentials"/><a href="#browser-context-storage-state-option-credentials" class="list-anchor">#</a>
-    
-    Set to `true` to include the context's virtual WebAuthn [BrowserContext.credentials()](/api/class-browsercontext.mdx#browser-context-credentials) (passkeys) in the storage state snapshot. The captured credentials carry their private keys and signature counters, so they can be re-seeded into a later context via the [setStorageState](/api/class-browser.mdx#browser-new-context-option-storage-state) option or [BrowserContext.setStorageState()](/api/class-browsercontext.mdx#browser-context-set-storage-state). Note that restoring the storage state that contains credentials will automatically install the virtual WebAuthn authenticator (see [Credentials.install()](/api/class-credentials.mdx#credentials-install)), and prevent all real authenticators from working in this context.
   - `setIndexedDB` [boolean] *(optional)* <font size="2">Added in: v1.51</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-storage-state-option-indexed-db"/><a href="#browser-context-storage-state-option-indexed-db" class="list-anchor">#</a>
     
     Set to `true` to include [IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API) in the storage state snapshot. If your application uses IndexedDB to store authentication tokens, like Firebase Authentication, enable this.
-  - `setOpfs` [boolean] *(optional)* <font size="2">Added in: v1.63</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-storage-state-option-opfs"/><a href="#browser-context-storage-state-option-opfs" class="list-anchor">#</a>
-    
-    Set to `true` to include the [origin private file system](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system) in the storage state snapshot.
-    
-    :::note
-    
-    OPFS is currently not supported in ephemeral WebKit contexts.
-    :::
-    
   - `setPath` [Path] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-storage-state-option-path"/><a href="#browser-context-storage-state-option-path" class="list-anchor">#</a>
     
     The file path to save the storage state to. If [setPath](/api/class-browsercontext.mdx#browser-context-storage-state-option-path) is a relative path, then it is resolved relative to current working directory. If no path is provided, storage state is still returned, but won't be saved to the disk.
 
-**Returns**
+**傳回值**
 - [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-storage-state-return"/><a href="#browser-context-storage-state-return" class="list-anchor">#</a>
 
 ---
 
-### unroute {/* #browser-context-unroute */}
+### unroute {#browser-context-unroute}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.unroute</x-search>
 
 Removes a route created with [BrowserContext.route()](/api/class-browsercontext.mdx#browser-context-route). When [handler](/api/class-browsercontext.mdx#browser-context-unroute-option-handler) is not specified, removes all routes for the [url](/api/class-browsercontext.mdx#browser-context-unroute-option-url).
 
-**Usage**
+**使用方式**
 
 ```java
 BrowserContext.unroute(url);
 BrowserContext.unroute(url, handler);
 ```
 
-**Arguments**
+**參數**
 - `url` [String] | [Pattern] | [Predicate]&lt;[String]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-unroute-option-url"/><a href="#browser-context-unroute-option-url" class="list-anchor">#</a>
   
-  A glob pattern, regex pattern, or predicate receiving [URL] used to register a routing with [BrowserContext.route()](/api/class-browsercontext.mdx#browser-context-route).
-- `handler` [Consumer]&lt;Route&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-unroute-option-handler"/><a href="#browser-context-unroute-option-handler" class="list-anchor">#</a>
+  A glob pattern, regex pattern or predicate receiving [URL] used to register a routing with [BrowserContext.route()](/api/class-browsercontext.mdx#browser-context-route).
+- `handler` [Consumer]&lt;[Route]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-unroute-option-handler"/><a href="#browser-context-unroute-option-handler" class="list-anchor">#</a>
   
   Optional handler function used to register a routing with [BrowserContext.route()](/api/class-browsercontext.mdx#browser-context-route).
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-unroute-return"/><a href="#browser-context-unroute-return" class="list-anchor">#</a>
 
 ---
 
-### unrouteAll {/* #browser-context-unroute-all */}
+### unrouteAll {#browser-context-unroute-all}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.41</font><x-search>browserContext.unrouteAll</x-search>
 
 Removes all routes created with [BrowserContext.route()](/api/class-browsercontext.mdx#browser-context-route) and [BrowserContext.routeFromHAR()](/api/class-browsercontext.mdx#browser-context-route-from-har).
 
-**Usage**
+**使用方式**
 
 ```java
 BrowserContext.unrouteAll();
 ```
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-unroute-all-return"/><a href="#browser-context-unroute-all-return" class="list-anchor">#</a>
 
 ---
 
-### waitForCondition {/* #browser-context-wait-for-condition */}
+### waitForCondition {#browser-context-wait-for-condition}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.32</font><x-search>browserContext.waitForCondition</x-search>
 
 The method will block until the condition returns true. All Playwright events will be dispatched while the method is waiting for the condition.
 
-**Usage**
+**使用方式**
 
 Use the method to wait for a condition that depends on page events:
 
@@ -980,7 +901,7 @@ page2.getByText("Submit button").click();
 context.waitForCondition(() -> failedUrls.size() > 3);
 ```
 
-**Arguments**
+**參數**
 - `condition` [BooleanSupplier]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-condition-option-condition"/><a href="#browser-context-wait-for-condition-option-condition" class="list-anchor">#</a>
   
   Condition to wait for.
@@ -989,25 +910,25 @@ context.waitForCondition(() -> failedUrls.size() > 3);
     
     Maximum time to wait for in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-condition-return"/><a href="#browser-context-wait-for-condition-return" class="list-anchor">#</a>
 
 ---
 
-### waitForConsoleMessage {/* #browser-context-wait-for-console-message */}
+### waitForConsoleMessage {#browser-context-wait-for-console-message}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.34</font><x-search>browserContext.waitForConsoleMessage</x-search>
 
 Performs action and waits for a [ConsoleMessage] to be logged by in the pages in the context. If predicate is provided, it passes [ConsoleMessage] value into the `predicate` function and waits for `predicate(message)` to return a truthy value. Will throw an error if the page is closed before the [BrowserContext.onConsoleMessage(handler)](/api/class-browsercontext.mdx#browser-context-event-console) event is fired.
 
-**Usage**
+**使用方式**
 
 ```java
 BrowserContext.waitForConsoleMessage(callback);
 BrowserContext.waitForConsoleMessage(callback, options);
 ```
 
-**Arguments**
+**參數**
 - `options` `BrowserContext.WaitForConsoleMessageOptions` *(optional)*
   - `setPredicate` [Predicate]&lt;[ConsoleMessage]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-console-message-option-predicate"/><a href="#browser-context-wait-for-console-message-option-predicate" class="list-anchor">#</a>
     
@@ -1019,25 +940,25 @@ BrowserContext.waitForConsoleMessage(callback, options);
   
   Callback that performs the action triggering the event.
 
-**Returns**
+**傳回值**
 - [ConsoleMessage]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-console-message-return"/><a href="#browser-context-wait-for-console-message-return" class="list-anchor">#</a>
 
 ---
 
-### waitForPage {/* #browser-context-wait-for-page */}
+### waitForPage {#browser-context-wait-for-page}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>browserContext.waitForPage</x-search>
 
 Performs action and waits for a new [Page] to be created in the context. If predicate is provided, it passes [Page] value into the `predicate` function and waits for `predicate(event)` to return a truthy value. Will throw an error if the context closes before new [Page] is created.
 
-**Usage**
+**使用方式**
 
 ```java
 BrowserContext.waitForPage(callback);
 BrowserContext.waitForPage(callback, options);
 ```
 
-**Arguments**
+**參數**
 - `options` `BrowserContext.WaitForPageOptions` *(optional)*
   - `setPredicate` [Predicate]&lt;[Page]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-page-option-predicate"/><a href="#browser-context-wait-for-page-option-predicate" class="list-anchor">#</a>
     
@@ -1049,99 +970,93 @@ BrowserContext.waitForPage(callback, options);
   
   Callback that performs the action triggering the event.
 
-**Returns**
+**傳回值**
 - [Page]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-page-return"/><a href="#browser-context-wait-for-page-return" class="list-anchor">#</a>
 
 ---
 
-## Properties
+## 屬性 (Properties)
 
-### clock() {/* #browser-context-clock */}
+### clock() {#browser-context-clock}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.45</font><x-search>browserContext.clock()</x-search>
 
 Playwright has ability to mock clock and passage of time.
 
-**Usage**
+**使用方式**
 
 ```java
 BrowserContext.clock()
 ```
 
-**Returns**
+**傳回值**
 - [Clock]
 
 ---
 
-### credentials() {/* #browser-context-credentials */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.61</font><x-search>browserContext.credentials()</x-search>
-
-Virtual WebAuthn authenticator for this context. Lets tests seed credentials and intercept `navigator.credentials.create()` / `navigator.credentials.get()` ceremonies.
-
-**Usage**
-
-```java
-BrowserContext.credentials()
-```
-
-**Returns**
-- [Credentials]
-
----
-
-### debugger() {/* #browser-context-debugger */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.59</font><x-search>browserContext.debugger()</x-search>
-
-Debugger allows to pause and resume the execution.
-
-**Usage**
-
-```java
-BrowserContext.debugger()
-```
-
-**Returns**
-- [Debugger]
-
----
-
-### request() {/* #browser-context-request */}
+### request() {#browser-context-request}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>browserContext.request()</x-search>
 
 API testing helper associated with this context. Requests made with this API will use context cookies.
 
-**Usage**
+**使用方式**
 
 ```java
 BrowserContext.request()
 ```
 
-**Returns**
+**傳回值**
 - [APIRequestContext]
 
 ---
 
-### tracing() {/* #browser-context-tracing */}
+### tracing() {#browser-context-tracing}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.12</font><x-search>browserContext.tracing()</x-search>
 
-**Usage**
+**使用方式**
 
 ```java
 BrowserContext.tracing()
 ```
 
-**Returns**
+**傳回值**
 - [Tracing]
 
 ---
 
-## Events
+## 事件 (Events)
 
-### onClose(handler) {/* #browser-context-event-close */}
+### onBackgroundPage(handler) {#browser-context-event-background-page}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.11</font><x-search>browserContext.onBackgroundPage(handler)</x-search>
+
+:::note
+
+Only works with Chromium browser's persistent context.
+:::
+
+Emitted when new background page is created in the context.
+
+```java
+context.onBackgroundPage(backgroundPage -> {
+  System.out.println(backgroundPage.url());
+});
+```
+
+**使用方式**
+
+```java
+BrowserContext.onBackgroundPage(handler)
+```
+
+**事件資料**
+- [Page]
+
+---
+
+### onClose(handler) {#browser-context-event-close}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.onClose(handler)</x-search>
 
@@ -1150,18 +1065,18 @@ Emitted when Browser context gets closed. This might happen because of one of th
 * Browser application is closed or crashed.
 * The [Browser.close()](/api/class-browser.mdx#browser-close) method was called.
 
-**Usage**
+**使用方式**
 
 ```java
 BrowserContext.onClose(handler)
 ```
 
-**Event data**
+**事件資料**
 - [BrowserContext]
 
 ---
 
-### onConsoleMessage(handler) {/* #browser-context-event-console */}
+### onConsoleMessage(handler) {#browser-context-event-console}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.34</font><x-search>browserContext.onConsoleMessage(handler)</x-search>
 
@@ -1169,7 +1084,7 @@ Emitted when JavaScript within the page calls one of console API methods, e.g. `
 
 The arguments passed into `console.log` and the page are available on the [ConsoleMessage] event handler argument.
 
-**Usage**
+**使用方式**
 
 ```java
 context.onConsoleMessage(msg -> {
@@ -1179,18 +1094,18 @@ context.onConsoleMessage(msg -> {
 page.evaluate("() => console.log('hello', 5, { foo: 'bar' })");
 ```
 
-**Event data**
+**事件資料**
 - [ConsoleMessage]
 
 ---
 
-### onDialog(handler) {/* #browser-context-event-dialog */}
+### onDialog(handler) {#browser-context-event-dialog}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.34</font><x-search>browserContext.onDialog(handler)</x-search>
 
 Emitted when a JavaScript dialog appears, such as `alert`, `prompt`, `confirm` or `beforeunload`. Listener **must** either [Dialog.accept()](/api/class-dialog.mdx#dialog-accept) or [Dialog.dismiss()](/api/class-dialog.mdx#dialog-dismiss) the dialog - otherwise the page will [freeze](https://developer.mozilla.org/en-US/docs/Web/JavaScript/EventLoop#never_blocking) waiting for the dialog, and actions like click will never finish.
 
-**Usage**
+**使用方式**
 
 ```java
 context.onDialog(dialog -> {
@@ -1202,97 +1117,12 @@ context.onDialog(dialog -> {
 When no [Page.onDialog(handler)](/api/class-page.mdx#page-event-dialog) or [BrowserContext.onDialog(handler)](/api/class-browsercontext.mdx#browser-context-event-dialog) listeners are present, all dialogs are automatically dismissed.
 :::
 
-**Event data**
+**事件資料**
 - [Dialog]
 
 ---
 
-### onDialogClosed(handler) {/* #browser-context-event-dialog-closed */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.63</font><x-search>browserContext.onDialogClosed(handler)</x-search>
-
-Emitted when a JavaScript dialog in any page belonging to this context has been closed, either by [Dialog.accept()](/api/class-dialog.mdx#dialog-accept), by [Dialog.dismiss()](/api/class-dialog.mdx#dialog-dismiss), or manually by the user in the headed browser.
-
-**Usage**
-
-```java
-BrowserContext.onDialogClosed(handler)
-```
-
-**Event data**
-- [Dialog]
-
----
-
-### onDownload(handler) {/* #browser-context-event-download */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.60</font><x-search>browserContext.onDownload(handler)</x-search>
-
-Emitted when attachment download started in any page belonging to this context. User can access basic file operations on downloaded content via the passed [Download] instance. See also [Page.onDownload(handler)](/api/class-page.mdx#page-event-download) to receive events about a specific page.
-
-**Usage**
-
-```java
-BrowserContext.onDownload(handler)
-```
-
-**Event data**
-- [Download]
-
----
-
-### onFrameAttached(handler) {/* #browser-context-event-frame-attached */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.60</font><x-search>browserContext.onFrameAttached(handler)</x-search>
-
-Emitted when a frame is attached in any page belonging to this context. See also [Page.onFrameAttached(handler)](/api/class-page.mdx#page-event-frame-attached) to receive events about a specific page.
-
-**Usage**
-
-```java
-BrowserContext.onFrameAttached(handler)
-```
-
-**Event data**
-- [Frame]
-
----
-
-### onFrameDetached(handler) {/* #browser-context-event-frame-detached */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.60</font><x-search>browserContext.onFrameDetached(handler)</x-search>
-
-Emitted when a frame is detached in any page belonging to this context. See also [Page.onFrameDetached(handler)](/api/class-page.mdx#page-event-frame-detached) to receive events about a specific page.
-
-**Usage**
-
-```java
-BrowserContext.onFrameDetached(handler)
-```
-
-**Event data**
-- [Frame]
-
----
-
-### onFrameNavigated(handler) {/* #browser-context-event-frame-navigated */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.60</font><x-search>browserContext.onFrameNavigated(handler)</x-search>
-
-Emitted when a frame is navigated to a new url in any page belonging to this context. See also [Page.onFrameNavigated(handler)](/api/class-page.mdx#page-event-frame-navigated) to receive events about navigations in a specific page.
-
-**Usage**
-
-```java
-BrowserContext.onFrameNavigated(handler)
-```
-
-**Event data**
-- [Frame]
-
----
-
-### onPage(handler) {/* #browser-context-event-page */}
+### onPage(handler) {#browser-context-event-page}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.onPage(handler)</x-search>
 
@@ -1311,52 +1141,18 @@ System.out.println(newPage.evaluate("location.href"));
 Use [Page.waitForLoadState()](/api/class-page.mdx#page-wait-for-load-state) to wait until the page gets to a particular state (you should not need it in most cases).
 :::
 
-**Usage**
+**使用方式**
 
 ```java
 BrowserContext.onPage(handler)
 ```
 
-**Event data**
+**事件資料**
 - [Page]
 
 ---
 
-### onPageClose(handler) {/* #browser-context-event-page-close */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.60</font><x-search>browserContext.onPageClose(handler)</x-search>
-
-Emitted when a page in this context is closed. See also [Page.onClose(handler)](/api/class-page.mdx#page-event-close) to receive events about a specific page.
-
-**Usage**
-
-```java
-BrowserContext.onPageClose(handler)
-```
-
-**Event data**
-- [Page]
-
----
-
-### onPageLoad(handler) {/* #browser-context-event-page-load */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.60</font><x-search>browserContext.onPageLoad(handler)</x-search>
-
-Emitted when the JavaScript [`load`](https://developer.mozilla.org/en-US/docs/Web/Events/load) event is dispatched in any page belonging to this context. See also [Page.onLoad(handler)](/api/class-page.mdx#page-event-load) to receive events about a specific page.
-
-**Usage**
-
-```java
-BrowserContext.onPageLoad(handler)
-```
-
-**Event data**
-- [Page]
-
----
-
-### onRequest(handler) {/* #browser-context-event-request */}
+### onRequest(handler) {#browser-context-event-request}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.12</font><x-search>browserContext.onRequest(handler)</x-search>
 
@@ -1364,18 +1160,18 @@ Emitted when a request is issued from any pages created through this context. Th
 
 In order to intercept and mutate requests, see [BrowserContext.route()](/api/class-browsercontext.mdx#browser-context-route) or [Page.route()](/api/class-page.mdx#page-route).
 
-**Usage**
+**使用方式**
 
 ```java
 BrowserContext.onRequest(handler)
 ```
 
-**Event data**
+**事件資料**
 - [Request]
 
 ---
 
-### onRequestFailed(handler) {/* #browser-context-event-request-failed */}
+### onRequestFailed(handler) {#browser-context-event-request-failed}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.12</font><x-search>browserContext.onRequestFailed(handler)</x-search>
 
@@ -1386,115 +1182,65 @@ Emitted when a request fails, for example by timing out. To only listen for fail
 HTTP Error responses, such as 404 or 503, are still successful responses from HTTP standpoint, so request will complete with [BrowserContext.onRequestFinished(handler)](/api/class-browsercontext.mdx#browser-context-event-request-finished) event and not with [BrowserContext.onRequestFailed(handler)](/api/class-browsercontext.mdx#browser-context-event-request-failed).
 :::
 
-**Usage**
+**使用方式**
 
 ```java
 BrowserContext.onRequestFailed(handler)
 ```
 
-**Event data**
+**事件資料**
 - [Request]
 
 ---
 
-### onRequestFinished(handler) {/* #browser-context-event-request-finished */}
+### onRequestFinished(handler) {#browser-context-event-request-finished}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.12</font><x-search>browserContext.onRequestFinished(handler)</x-search>
 
 Emitted when a request finishes successfully after downloading the response body. For a successful response, the sequence of events is `request`, `response` and `requestfinished`. To listen for successful requests from a particular page, use [Page.onRequestFinished(handler)](/api/class-page.mdx#page-event-request-finished).
 
-**Usage**
+**使用方式**
 
 ```java
 BrowserContext.onRequestFinished(handler)
 ```
 
-**Event data**
+**事件資料**
 - [Request]
 
 ---
 
-### onResponse(handler) {/* #browser-context-event-response */}
+### onResponse(handler) {#browser-context-event-response}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.12</font><x-search>browserContext.onResponse(handler)</x-search>
 
 Emitted when [response] status and headers are received for a request. For a successful response, the sequence of events is `request`, `response` and `requestfinished`. To listen for response events from a particular page, use [Page.onResponse(handler)](/api/class-page.mdx#page-event-response).
 
-**Usage**
+**使用方式**
 
 ```java
 BrowserContext.onResponse(handler)
 ```
 
-**Event data**
+**事件資料**
 - [Response]
 
 ---
 
-### onWebError(handler) {/* #browser-context-event-web-error */}
+### onWebError(handler) {#browser-context-event-web-error}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.38</font><x-search>browserContext.onWebError(handler)</x-search>
 
 Emitted when exception is unhandled in any of the pages in this context. To listen for errors from a particular page, use [Page.onPageError(handler)](/api/class-page.mdx#page-event-page-error) instead.
 
-**Usage**
+**使用方式**
 
 ```java
 BrowserContext.onWebError(handler)
 ```
 
-**Event data**
+**事件資料**
 - [WebError]
-
----
-
-## Deprecated
-
-### onBackgroundPage(handler) {/* #browser-context-event-background-page */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.11</font><x-search>browserContext.onBackgroundPage(handler)</x-search>
-
-:::warning[Deprecated]
-
-Background pages have been removed from Chromium together with Manifest V2 extensions.
-
-:::
-
-
-This event is not emitted.
-
-**Usage**
-
-```java
-BrowserContext.onBackgroundPage(handler)
-```
-
-**Event data**
-- [Page]
-
----
-
-### backgroundPages {/* #browser-context-background-pages */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.11</font><x-search>browserContext.backgroundPages</x-search>
-
-:::warning[Deprecated]
-
-Background pages have been removed from Chromium together with Manifest V2 extensions.
-
-:::
-
-
-Returns an empty list.
-
-**Usage**
-
-```java
-BrowserContext.backgroundPages();
-```
-
-**Returns**
-- [List]&lt;[Page]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-background-pages-return"/><a href="#browser-context-background-pages-return" class="list-anchor">#</a>
 
 
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
@@ -1507,8 +1253,6 @@ BrowserContext.backgroundPages();
 [CDPSession]: /api/class-cdpsession.mdx "CDPSession"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
-[Credentials]: /api/class-credentials.mdx "Credentials"
-[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -1530,18 +1274,15 @@ BrowserContext.backgroundPages();
 [RequestOptions]: /api/class-requestoptions.mdx "RequestOptions"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
-[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
-[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
-[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -1554,7 +1295,6 @@ BrowserContext.backgroundPages();
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
-[BiConsumer]: https://docs.oracle.com/javase/8/docs/api/java/util/function/BiConsumer.html "BiConsumer"
 [boolean]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "boolean"
 [byte&#91;&#93;]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "byte[]"
 [Consumer]: https://docs.oracle.com/javase/8/docs/api/java/util/function/Consumer.html "Consumer"
@@ -1562,7 +1302,6 @@ BrowserContext.backgroundPages();
 [double]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "double"
 [InputStream]: https://docs.oracle.com/javase/8/docs/api/java/io/InputStream.html "InputStream"
 [int]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "int"
-[Integer]: https://docs.oracle.com/javase/8/docs/api/java/lang/Integer.html "Integer"
 [long]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "long"
 [JsonObject]: https://www.javadoc.io/doc/com.google.code.gson/gson/latest/com.google.gson/com/google/gson/JsonObject.html "JsonObject"
 [List]: https://docs.oracle.com/javase/8/docs/api/java/util/List.html "List"

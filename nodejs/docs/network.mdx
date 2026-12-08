@@ -1,25 +1,26 @@
 ---
 id: network
-title: "Network"
+title: "網路"
 ---
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
+import ProgressiveImage from '@theme/ProgressiveImage';
 
-## Introduction
+## 簡介
 
-Playwright provides APIs to **monitor** and **modify** browser network traffic, both HTTP and HTTPS. Any requests that a page does, including [XHRs](https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest) and [fetch](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API) requests, can be tracked, modified and handled.
+Playwright 提供 API 來**監控**和**修改**瀏覽器網路流量，包括 HTTP 和 HTTPS。頁面所做的任何請求，包括 [XHRs](https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest) 和 [fetch](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API) 請求，都可以被追蹤、修改和處理。
 
-## Mock APIs
+## 模擬 API
 
-Check out our [API mocking guide](./mock.mdx) to learn more on how to
-- mock API requests and never hit the API
-- perform the API request and modify the response
-- use HAR files to mock network requests.
+查看我們的 [API mocking 指南](./mock.mdx) 以了解更多資訊。
+- 模擬 API 請求並且不會觸發 API
+- 執行 API 請求並修改回應
+- 使用 HAR 檔案來模擬網路請求。
 
-## Network mocking
+## 網路模擬
 
-You don't have to configure anything to mock network requests. Just define a custom [Route] that mocks network for a browser context.
+你不需要配置任何東西來模擬網路請求。只需定義一個自訂的 [Route]，為瀏覽器上下文模擬網路。
 
 ```js title="example.spec.ts"
 import { test, expect } from '@playwright/test';
@@ -35,7 +36,7 @@ test('loads page without css', async ({ page }) => {
 });
 ```
 
-Alternatively, you can use [page.route()](/api/class-page.mdx#page-route) to mock network in a single page.
+或者，你可以使用 [page.route()](/api/class-page.mdx#page-route) 來模擬單一頁面的網路。
 
 ```js title="example.spec.ts"
 import { test, expect } from '@playwright/test';
@@ -49,9 +50,9 @@ test('loads page without images', async ({ page }) => {
 });
 ```
 
-## HTTP Authentication
+## HTTP 認證
 
-Perform HTTP Authentication.
+執行 HTTP 認證。
 
 <Tabs
   groupId="js-flavor"
@@ -94,11 +95,11 @@ await page.goto('https://example.com');
 
 ## HTTP Proxy
 
-You can configure pages to load over the HTTP(S) proxy or SOCKSv5. Proxy can be either set globally for the entire browser, or for each browser context individually.
+您可以配置頁面通過 HTTP(S) 代理或 SOCKSv5 加載。代理可以為整個瀏覽器全域設置，也可以為每個瀏覽器上下文單獨設置。
 
-You can optionally specify username and password for HTTP(S) proxy, you can also specify hosts to bypass the [proxy](/api/class-browser.mdx#browser-new-context-option-proxy) for.
+您可以選擇性地指定 HTTP(S) 代理的使用者名稱和密碼，您也可以指定要繞過 [proxy](/api/class-browser.mdx#browser-new-context-option-proxy) 的主機。
 
-Here is an example of a global proxy:
+這裡是一個全域代理的範例：
 
 <Tabs
   groupId="js-flavor"
@@ -139,7 +140,7 @@ const browser = await chromium.launch({
 </TabItem>
 </Tabs>
 
-Its also possible to specify it per context:
+也可以根據上下文指定它：
 
 <Tabs
   groupId="js-flavor"
@@ -179,9 +180,9 @@ const context = await browser.newContext({
 </TabItem>
 </Tabs>
 
-## Network events
+## 網路事件
 
-You can monitor all the [Request]s and [Response]s:
+你可以監控所有的 [Request]s 和 [Response]s：
 
 ```js
 // Subscribe to 'request' and 'response' events.
@@ -191,7 +192,7 @@ page.on('response', response => console.log('<<', response.status(), response.ur
 await page.goto('https://example.com');
 ```
 
-Or wait for a network response after the button click with [page.waitForResponse()](/api/class-page.mdx#page-wait-for-response):
+或者在按鈕點擊後等待網路回應，使用 [page.waitForResponse()](/api/class-page.mdx#page-wait-for-response)：
 
 ```js
 // Use a glob URL pattern. Note no await.
@@ -200,9 +201,9 @@ await page.getByText('Update').click();
 const response = await responsePromise;
 ```
 
-#### Variations
+#### 變體
 
-Wait for [Response]s with [page.waitForResponse()](/api/class-page.mdx#page-wait-for-response)
+等待 [Response]s with [page.waitForResponse()](/api/class-page.mdx#page-wait-for-response)
 
 ```js
 // Use a RegExp. Note no await.
@@ -216,7 +217,7 @@ await page.getByText('Update').click();
 const response = await responsePromise;
 ```
 
-## Handle requests
+## 處理請求
 
 ```js
 await page.route('**/api/fetch_data', route => route.fulfill({
@@ -226,11 +227,11 @@ await page.route('**/api/fetch_data', route => route.fulfill({
 await page.goto('https://example.com');
 ```
 
-You can mock API endpoints via handling the network requests in your Playwright script.
+您可以通過在您的 Playwright 腳本中處理網路請求來模擬 API 端點。
 
-#### Variations
+#### 變體
 
-Set up route on the entire browser context with [browserContext.route()](/api/class-browsercontext.mdx#browser-context-route) or page with [page.route()](/api/class-page.mdx#page-route). It will apply to popup windows and opened links.
+設定整個瀏覽器上下文的路由，使用 [browserContext.route()](/api/class-browsercontext.mdx#browser-context-route) 或頁面使用 [page.route()](/api/class-page.mdx#page-route)。它將適用於彈出視窗和打開的連結。
 
 ```js
 await browserContext.route('**/api/login', route => route.fulfill({
@@ -240,13 +241,13 @@ await browserContext.route('**/api/login', route => route.fulfill({
 await page.goto('https://example.com');
 ```
 
-## Modify requests
+## 修改請求
 
 ```js
 // Delete header
 await page.route('**/*', async route => {
   const headers = route.request().headers();
-  delete headers['x-secret'];
+  delete headers['X-Secret'];
   await route.continue({ headers });
 });
 
@@ -254,11 +255,11 @@ await page.route('**/*', async route => {
 await page.route('**/*', route => route.continue({ method: 'POST' }));
 ```
 
-You can continue requests with modifications. Example above removes an HTTP header from the outgoing requests.
+你可以繼續請求並進行修改。上面的範例從傳出的請求中移除了 HTTP 標頭。
 
-## Abort requests
+## 中止請求
 
-You can abort requests using [page.route()](/api/class-page.mdx#page-route) and [route.abort()](/api/class-route.mdx#route-abort).
+你可以使用 [page.route()](/api/class-page.mdx#page-route) 和 [route.abort()](/api/class-route.mdx#route-abort) 來中止請求。
 
 ```js
 await page.route('**/*.{png,jpg,jpeg}', route => route.abort());
@@ -269,9 +270,9 @@ await page.route('**/*', route => {
 });
 ```
 
-## Modify responses
+## 修改回應
 
-To modify a response use [APIRequestContext] to get the original response and then pass the response to [route.fulfill()](/api/class-route.mdx#route-fulfill). You can override individual fields on the response via options:
+要修改回應，使用 [APIRequestContext] 取得原始回應，然後將回應傳遞給 [route.fulfill()](/api/class-route.mdx#route-fulfill)。你可以通過選項覆蓋回應的個別欄位：
 
 ```js
 await page.route('**/title.html', async route => {
@@ -294,66 +295,32 @@ await page.route('**/title.html', async route => {
 });
 ```
 
-## How request interception works
+## Glob URL 模式
 
-Routes sit between the page and the browser's network stack. The handler runs before the network stack has processed the request: [route.continue()](/api/class-route.mdx#route-continue) passes it on, [route.fulfill()](/api/class-route.mdx#route-fulfill) answers it without touching the network, and [route.abort()](/api/class-route.mdx#route-abort) fails it.
+Playwright 在網路攔截方法（如 [page.route()](/api/class-page.mdx#page-route) 或 [page.waitForResponse()](/api/class-page.mdx#page-wait-for-response)）中使用簡化的 glob 模式進行 URL 比對。這些模式支援基本的萬用字元：
+1. 星號：
+   - 單個 `*` 匹配除 `/` 以外的任何字元
+   - 雙重 `**` 匹配包括 `/` 在內的任何字元
+1. 問號 `?` 只匹配問號 `?`。如果你想匹配任何字元，請改用 `*`。
+1. 大括號 `{}` 可用來匹配以逗號 `,` 分隔的選項清單
+1. 反斜線 `\` 可用來跳脫任何特殊字元（注意將反斜線本身跳脫為 `\\`）
 
-```mermaid
-sequenceDiagram
-  participant Page
-  participant Playwright
-  participant Network as Network stack
-  participant Server
+範例：
+- `https://example.com/*.js` 匹配 `https://example.com/file.js` 但不匹配 `https://example.com/path/file.js`
+- `https://example.com/?page=1` 匹配 `https://example.com/?page=1` 但不匹配 `https://example.com`
+- `**/*.js` 同時匹配 `https://example.com/file.js` 和 `https://example.com/path/file.js`
+- `**/*.{png,jpg,jpeg}` 匹配所有圖片請求
 
-  Page->>Playwright: request
-  Note over Playwright: route handler runs
-  Playwright->>Network: route.continue()
-  Note over Network: adds Cookie, Host, Sec-Fetch-*, ...
-  Network->>Server: request
-  Server-->>Network: response
-  Note over Network: stores cookies
-  Network-->>Playwright: response headers as sent by the server
-  Network-->>Page: response
-```
-
-### Headers owned by the network stack
-
-Some headers are attached by the network stack right before the request is sent: `Cookie`, `Host`, `Accept-Encoding`, `Content-Length`, `Sec-Fetch-*` and a few others. This is a security boundary: an `HttpOnly` cookie, for example, is never exposed to the page. Since the route handler runs before that step, these headers are not reliably present in [request.headers()](/api/class-request.mdx#request-headers) or [request.allHeaders()](/api/class-request.mdx#request-all-headers), and they cannot be overridden. A `cookie` header passed to [route.continue()](/api/class-route.mdx#route-continue) is ignored in favor of the browser's cookie store.
-
-On the response side the network stack has already done its work, so [response.allHeaders()](/api/class-response.mdx#response-all-headers) returns the headers exactly as the server sent them, including `Set-Cookie` for `HttpOnly` cookies. To see the exact request headers that went over the wire, observe the request without routing it: with no routes installed, [request.allHeaders()](/api/class-request.mdx#request-all-headers) includes all of them.
-
-### Redirects
-
-Playwright treats a request and its redirects as a single unit. The handler is called once, for the original request, and the browser follows the redirect on its own. [response.request()](/api/class-response.mdx#response-request) returns the last request in the chain, and [request.redirectedFrom()](/api/class-request.mdx#request-redirected-from) walks it back to the one you intercepted. Headers passed to [route.continue()](/api/class-route.mdx#route-continue) apply to every hop of the chain, except `cookie`, which always comes from the cookie store.
-
-Fulfilling with a `3xx` status does not give you a second chance to intercept. Chromium and Firefox follow the redirect without calling your handler, and WebKit rejects the call. To serve different content, fulfill with that content. To send the request elsewhere, pass `url` to [route.continue()](/api/class-route.mdx#route-continue) or [route.fallback()](/api/class-route.mdx#route-fallback).
-
-## Glob URL patterns
-
-Playwright uses simplified glob patterns for URL matching in network interception methods like [page.route()](/api/class-page.mdx#page-route) or [page.waitForResponse()](/api/class-page.mdx#page-wait-for-response). These patterns support basic wildcards:
-1. Asterisks:
-   - A single `*` matches any characters except `/`
-   - A double `**` matches any characters including `/`
-1. Question mark `?` matches only question mark `?`. If you want to match any character, use `*` instead.
-1. Curly braces `{}` can be used to match a list of options separated by commas `,`
-1. Backslash `\` can be used to escape any of special characters (note to escape backslash itself as `\\`)
-
-Examples:
-- `https://example.com/*.js` matches `https://example.com/file.js` but not `https://example.com/path/file.js`
-- `https://example.com/?page=1` matches `https://example.com/?page=1` but not `https://example.com`
-- `**/*.js` matches both `https://example.com/file.js` and `https://example.com/path/file.js`
-- `**/*.{png,jpg,jpeg}` matches all image requests
-
-Important notes:
-- The glob pattern must match the entire URL, not just a part of it.
-- When using globs for URL matching, consider the full URL structure, including the protocol and path separators.
-- For more complex matching requirements, consider using [RegExp] instead of glob patterns.
+重要注意事項：
+- glob 模式必須匹配整個 URL，而不僅是其中一部分。
+- 使用 glob 進行 URL 匹配時，請考慮完整的 URL 結構，包括協定和路徑分隔符。
+- 對於更複雜的匹配需求，請考慮使用 [RegExp] 而不是 glob 模式。
 
 ## WebSockets
 
-Playwright supports [WebSockets](https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API) inspection, mocking and modifying out of the box. See our [API mocking guide](./mock.mdx#mock-websockets) to learn how to mock WebSockets.
+Playwright 支援 [WebSockets](https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API) 檢查、模擬和修改的開箱即用功能。查看我們的 [API mocking 指南](./mock.mdx#mock-websockets) 以了解如何模擬 WebSockets。
 
-Every time a WebSocket is created, the [page.on('websocket')](/api/class-page.mdx#page-event-web-socket) event is fired. This event contains the [WebSocket] instance for further web socket frames inspection:
+每次建立 WebSocket 時，會觸發 [page.on('websocket')](/api/class-page.mdx#page-event-web-socket) 事件。此事件包含 [WebSocket] 實例以進一步檢查 web socket 幀：
 
 ```js
 page.on('websocket', ws => {
@@ -364,18 +331,20 @@ page.on('websocket', ws => {
 });
 ```
 
-## Missing Network Events and Service Workers
+## 缺少網路事件和服務工作者
 
-Playwright's built-in [browserContext.route()](/api/class-browsercontext.mdx#browser-context-route) and [page.route()](/api/class-page.mdx#page-route) allow your tests to natively route requests and perform mocking and interception.
-
-If you're using Playwright's native [browserContext.route()](/api/class-browsercontext.mdx#browser-context-route) and [page.route()](/api/class-page.mdx#page-route), and it appears network events are missing, disable Service Workers by setting [serviceWorkers](/api/class-browser.mdx#browser-new-context-option-service-workers) to `'block'`.
-
-It might be that you are using a mock tool such as Mock Service Worker (MSW). While this tool works out of the box for mocking responses, it adds its own Service Worker that takes over the network requests, hence making them invisible to [browserContext.route()](/api/class-browsercontext.mdx#browser-context-route) and [page.route()](/api/class-page.mdx#page-route). If you are interested in both network testing and mocking, consider using built-in [browserContext.route()](/api/class-browsercontext.mdx#browser-context-route) and [page.route()](/api/class-page.mdx#page-route) for [response mocking](#handle-requests).
-
-###### 
-If you're interested in not solely using Service Workers for testing and network mocking, but in routing and listening for requests made by Service Workers themselves, please see [this guide](./service-workers.mdx).
+Playwright 的內建 [browserContext.route()](/api/class-browsercontext.mdx#browser-context-route) 和 [page.route()](/api/class-page.mdx#page-route) 允許你的測試原生地路由請求並執行模擬和攔截。
+1. 如果你正在使用 Playwright 的原生 [browserContext.route()](/api/class-browsercontext.mdx#browser-context-route) 和 [page.route()](/api/class-page.mdx#page-route)，並且出現網路事件遺失的情況，請通過將 [serviceWorkers](/api/class-browser.mdx#browser-new-context-option-service-workers) 設定為 `'block'` 來停用 Service Workers。
+1. 可能是因為你正在使用像 Mock Service Worker (MSW) 這樣的模擬工具。雖然這個工具可以開箱即用地模擬回應，但它會添加自己的 Service Worker 來接管網路請求，從而使它們對 [browserContext.route()](/api/class-browsercontext.mdx#browser-context-route) 和 [page.route()](/api/class-page.mdx#page-route) 不可見。如果你對網路測試和模擬都感興趣，請考慮使用內建的 [browserContext.route()](/api/class-browsercontext.mdx#browser-context-route) 和 [page.route()](/api/class-page.mdx#page-route) 來進行[回應模擬](#handle-requests)。
+1. 如果你不僅僅對使用 Service Workers 進行測試和網路模擬感興趣，還對路由和監聽由 Service Workers 自己發出的請求感興趣，請參閱[這個實驗性功能](https://github.com/microsoft/playwright/issues/15684)。
 
 
+[Accessibility]: /api/class-accessibility.mdx "Accessibility"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -388,11 +357,10 @@ If you're interested in not solely using Service Workers for testing and network
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
-[Credentials]: /api/class-credentials.mdx "Credentials"
-[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
-[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -411,7 +379,6 @@ If you're interested in not solely using Service Workers for testing and network
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
-[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -419,18 +386,9 @@ If you're interested in not solely using Service Workers for testing and network
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
-[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
-[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -448,7 +406,6 @@ If you're interested in not solely using Service Workers for testing and network
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
-[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -461,7 +418,6 @@ If you're interested in not solely using Service Workers for testing and network
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
-[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -483,7 +439,6 @@ If you're interested in not solely using Service Workers for testing and network
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
-[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

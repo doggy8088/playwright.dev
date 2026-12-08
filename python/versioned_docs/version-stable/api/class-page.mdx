@@ -5,6 +5,7 @@ title: "Page"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
+import ProgressiveImage from '@theme/ProgressiveImage';
 
 
 Page provides methods to interact with a single tab in a [Browser], or an [extension background page](https://developer.chrome.com/extensions/background_pages) in Chromium. One [Browser] instance might have multiple [Page] instances.
@@ -83,9 +84,9 @@ page.remove_listener("request", log_request)
 
 ---
 
-## Methods
+## 方法 (Methods)
 
-### add_init_script {/* #page-add-init-script */}
+### add_init_script {#page-add-init-script}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.add_init_script</x-search>
 
@@ -95,7 +96,7 @@ Adds a script which would be evaluated in one of the following scenarios:
 
 The script is evaluated after the document was created but before any of its scripts were run. This is useful to amend the JavaScript environment, e.g. to seed `Math.random`.
 
-**Usage**
+**使用方式**
 
 An example of overriding `Math.random` before the page loads:
 
@@ -135,7 +136,7 @@ await page.add_init_script(path="./preload.js")
 The order of evaluation of multiple scripts installed via [browser_context.add_init_script()](/api/class-browsercontext.mdx#browser-context-add-init-script) and [page.add_init_script()](/api/class-page.mdx#page-add-init-script) is not defined.
 :::
 
-**Arguments**
+**參數**
 - `path` [Union]\[[str], [pathlib.Path]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-add-init-script-option-path"/><a href="#page-add-init-script-option-path" class="list-anchor">#</a>
   
   Path to the JavaScript file. If `path` is a relative path, then it is resolved relative to the current working directory. Optional.
@@ -143,12 +144,12 @@ The order of evaluation of multiple scripts installed via [browser_context.add_i
   
   Script to be evaluated in all pages in the browser context. Optional.
 
-**Returns**
-- [Disposable]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-add-init-script-return"/><a href="#page-add-init-script-return" class="list-anchor">#</a>
+**傳回值**
+- [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-add-init-script-return"/><a href="#page-add-init-script-return" class="list-anchor">#</a>
 
 ---
 
-### add_locator_handler {/* #page-add-locator-handler */}
+### add_locator_handler {#page-add-locator-handler}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.42</font><x-search>page.add_locator_handler</x-search>
 
@@ -172,7 +173,7 @@ For example, consider a test that calls [locator.focus()](/api/class-locator.mdx
 Another example is a series of mouse actions, where [mouse.move()](/api/class-mouse.mdx#mouse-move) is followed by [mouse.down()](/api/class-mouse.mdx#mouse-down). Again, when the handler runs between these two actions, the mouse position will be wrong during the mouse down. Prefer self-contained actions like [locator.click()](/api/class-locator.mdx#locator-click) that do not rely on the state being unchanged by a handler.
 :::
 
-**Usage**
+**使用方式**
 
 An example that closes a "Sign up to the newsletter" dialog when it appears:
 
@@ -324,11 +325,11 @@ await page.add_locator_handler(page.get_by_label("Close"), handler, times=1)
 </TabItem>
 </Tabs>
 
-**Arguments**
+**參數**
 - `locator` [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-add-locator-handler-option-locator"/><a href="#page-add-locator-handler-option-locator" class="list-anchor">#</a>
   
   Locator that triggers the handler.
-- `handler` [Callable]\[[Locator]\] | [Callable]\[\]:[Promise]\[[Any]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-add-locator-handler-option-handler"/><a href="#page-add-locator-handler-option-handler" class="list-anchor">#</a>
+- `handler` [Callable]\[[Locator]\]:[Promise]\[[Any]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-add-locator-handler-option-handler"/><a href="#page-add-locator-handler-option-handler" class="list-anchor">#</a>
   
   Function that should be run once [locator](/api/class-page.mdx#page-add-locator-handler-option-locator) appears. This function should get rid of the element that blocks actions like click.
 - `no_wait_after` [bool] *(optional)* <font size="2">Added in: v1.44</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-add-locator-handler-option-no-wait-after"/><a href="#page-add-locator-handler-option-no-wait-after" class="list-anchor">#</a>
@@ -338,25 +339,25 @@ await page.add_locator_handler(page.get_by_label("Close"), handler, times=1)
   
   Specifies the maximum number of times this handler should be called. Unlimited by default.
 
-**Returns**
+**傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-add-locator-handler-return"/><a href="#page-add-locator-handler-return" class="list-anchor">#</a>
 
 ---
 
-### add_script_tag {/* #page-add-script-tag */}
+### add_script_tag {#page-add-script-tag}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.add_script_tag</x-search>
 
 Adds a `<script>` tag into the page with the desired url or content. Returns the added tag when the script's onload fires or when the script content was injected into frame.
 
-**Usage**
+**使用方式**
 
 ```python
 page.add_script_tag()
 page.add_script_tag(**kwargs)
 ```
 
-**Arguments**
+**參數**
 - `content` [str] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-add-script-tag-option-content"/><a href="#page-add-script-tag-option-content" class="list-anchor">#</a>
   
   Raw JavaScript content to be injected into frame.
@@ -370,25 +371,25 @@ page.add_script_tag(**kwargs)
   
   URL of a script to be added.
 
-**Returns**
+**傳回值**
 - [ElementHandle]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-add-script-tag-return"/><a href="#page-add-script-tag-return" class="list-anchor">#</a>
 
 ---
 
-### add_style_tag {/* #page-add-style-tag */}
+### add_style_tag {#page-add-style-tag}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.add_style_tag</x-search>
 
 Adds a `<link rel="stylesheet">` tag into the page with the desired url or a `<style type="text/css">` tag with the content. Returns the added tag when the stylesheet's onload fires or when the CSS content was injected into frame.
 
-**Usage**
+**使用方式**
 
 ```python
 page.add_style_tag()
 page.add_style_tag(**kwargs)
 ```
 
-**Arguments**
+**參數**
 - `content` [str] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-add-style-tag-option-content"/><a href="#page-add-style-tag-option-content" class="list-anchor">#</a>
   
   Raw CSS content to be injected into frame.
@@ -399,112 +400,29 @@ page.add_style_tag(**kwargs)
   
   URL of the `<link>` tag.
 
-**Returns**
+**傳回值**
 - [ElementHandle]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-add-style-tag-return"/><a href="#page-add-style-tag-return" class="list-anchor">#</a>
 
 ---
 
-### aria_snapshot {/* #page-aria-snapshot */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.59</font><x-search>page.aria_snapshot</x-search>
-
-Captures the aria snapshot of the page. Read more about [aria snapshots](../aria-snapshots.mdx).
-
-**Usage**
-
-```python
-page.aria_snapshot()
-page.aria_snapshot(**kwargs)
-```
-
-**Arguments**
-- `boxes` [bool] *(optional)* <font size="2">Added in: v1.60</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-aria-snapshot-option-boxes"/><a href="#page-aria-snapshot-option-boxes" class="list-anchor">#</a>
-  
-  When `true`, appends each element's bounding box as `[box=x,y,width,height]` to the snapshot. Coordinates are relative to the viewport, in CSS pixels, as returned by [`Element.getBoundingClientRect()`](https://developer.mozilla.org/en-US/docs/Web/API/Element/getBoundingClientRect). Defaults to `false`.
-- `depth` [int] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-aria-snapshot-option-depth"/><a href="#page-aria-snapshot-option-depth" class="list-anchor">#</a>
-  
-  When specified, limits the depth of the snapshot.
-- `mode` "ai" | "default" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-aria-snapshot-option-mode"/><a href="#page-aria-snapshot-option-mode" class="list-anchor">#</a>
-  
-  When set to `"ai"`, returns a snapshot optimized for AI consumption: including element references like `[ref=e2]` and snapshots of `<iframe>`s. Defaults to `"default"`.
-- `timeout` [float] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-aria-snapshot-option-timeout"/><a href="#page-aria-snapshot-option-timeout" class="list-anchor">#</a>
-  
-  Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [page.set_default_timeout()](/api/class-page.mdx#page-set-default-timeout) methods.
-
-**Returns**
-- [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-aria-snapshot-return"/><a href="#page-aria-snapshot-return" class="list-anchor">#</a>
-
----
-
-### bring_to_front {/* #page-bring-to-front */}
+### bring_to_front {#page-bring-to-front}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.bring_to_front</x-search>
 
 Brings page to front (activates tab).
 
-**Usage**
+**使用方式**
 
 ```python
 page.bring_to_front()
 ```
 
-**Returns**
+**傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-bring-to-front-return"/><a href="#page-bring-to-front-return" class="list-anchor">#</a>
 
 ---
 
-### cancel_pick_locator {/* #page-cancel-pick-locator */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.59</font><x-search>page.cancel_pick_locator</x-search>
-
-Cancels an ongoing [page.pick_locator()](/api/class-page.mdx#page-pick-locator) call by deactivating pick locator mode. If no pick locator mode is active, this method is a no-op.
-
-**Usage**
-
-```python
-page.cancel_pick_locator()
-```
-
-**Returns**
-- [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-cancel-pick-locator-return"/><a href="#page-cancel-pick-locator-return" class="list-anchor">#</a>
-
----
-
-### clear_console_messages {/* #page-clear-console-messages */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.59</font><x-search>page.clear_console_messages</x-search>
-
-Clears all stored console messages from this page. Subsequent calls to [page.console_messages()](/api/class-page.mdx#page-console-messages) will only return messages logged after the clear.
-
-**Usage**
-
-```python
-page.clear_console_messages()
-```
-
-**Returns**
-- [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-clear-console-messages-return"/><a href="#page-clear-console-messages-return" class="list-anchor">#</a>
-
----
-
-### clear_page_errors {/* #page-clear-page-errors */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.59</font><x-search>page.clear_page_errors</x-search>
-
-Clears all stored page errors from this page. Subsequent calls to [page.page_errors()](/api/class-page.mdx#page-page-errors) will only return errors thrown after the clear.
-
-**Usage**
-
-```python
-page.clear_page_errors()
-```
-
-**Returns**
-- [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-clear-page-errors-return"/><a href="#page-clear-page-errors-return" class="list-anchor">#</a>
-
----
-
-### close {/* #page-close */}
+### close {#page-close}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.close</x-search>
 
@@ -517,14 +435,14 @@ By default, `page.close()` **does not** run `beforeunload` handlers.
 if [run_before_unload](/api/class-page.mdx#page-close-option-run-before-unload) is passed as true, a `beforeunload` dialog might be summoned and should be handled manually via [page.on("dialog")](/api/class-page.mdx#page-event-dialog) event.
 :::
 
-**Usage**
+**使用方式**
 
 ```python
 page.close()
 page.close(**kwargs)
 ```
 
-**Arguments**
+**參數**
 - `reason` [str] *(optional)* <font size="2">Added in: v1.40</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-close-option-reason"/><a href="#page-close-option-reason" class="list-anchor">#</a>
   
   The reason to be reported to the operations interrupted by the page closure.
@@ -532,64 +450,35 @@ page.close(**kwargs)
   
   Defaults to `false`. Whether to run the [before unload](https://developer.mozilla.org/en-US/docs/Web/Events/beforeunload) page handlers.
 
-**Returns**
+**傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-close-return"/><a href="#page-close-return" class="list-anchor">#</a>
 
 ---
 
-### console_messages {/* #page-console-messages */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.56</font><x-search>page.console_messages</x-search>
-
-Returns up to (currently) 200 last console messages from this page. See [page.on("console")](/api/class-page.mdx#page-event-console) for more details.
-
-**Usage**
-
-```python
-page.console_messages()
-page.console_messages(**kwargs)
-```
-
-**Arguments**
-- `filter` "all" | "since-navigation" *(optional)* <font size="2">Added in: v1.59</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-console-messages-option-filter"/><a href="#page-console-messages-option-filter" class="list-anchor">#</a>
-  
-  Controls which messages are returned:
-
-**Returns**
-- [List]\[[ConsoleMessage]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-console-messages-return"/><a href="#page-console-messages-return" class="list-anchor">#</a>
-
----
-
-### content {/* #page-content */}
+### content {#page-content}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.content</x-search>
 
 Gets the full HTML contents of the page, including the doctype.
 
-**Usage**
+**使用方式**
 
 ```python
 page.content()
-page.content(**kwargs)
 ```
 
-**Arguments**
-- `include_shadow` [bool] *(optional)* <font size="2">Added in: v1.64</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-content-option-include-shadow"/><a href="#page-content-option-include-shadow" class="list-anchor">#</a>
-  
-  When true, contents of open shadow roots are included as [declarative shadow DOM](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_shadow_DOM#declaratively_with_html), i.e. `<template shadowrootmode="open">` elements nested inside their host elements. Closed shadow roots are never included. Defaults to `false`.
-
-**Returns**
+**傳回值**
 - [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-content-return"/><a href="#page-content-return" class="list-anchor">#</a>
 
 ---
 
-### drag_and_drop {/* #page-drag-and-drop */}
+### drag_and_drop {#page-drag-and-drop}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.13</font><x-search>page.drag_and_drop</x-search>
 
 This method drags the source element to the target element. It will first move to the source element, perform a `mousedown`, then move to the target element and perform a `mouseup`.
 
-**Usage**
+**使用方式**
 
 <Tabs
   groupId="python-flavor"
@@ -629,7 +518,7 @@ await page.drag_and_drop(
 </TabItem>
 </Tabs>
 
-**Arguments**
+**參數**
 - `source` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-drag-and-drop-option-source"/><a href="#page-drag-and-drop-option-source" class="list-anchor">#</a>
   
   A selector to search for an element to drag. If there are multiple elements satisfying the selector, the first will be used.
@@ -647,9 +536,6 @@ await page.drag_and_drop(
   
   
   This option has no effect.
-- `scroll` "auto" | "none" *(optional)* <font size="2">Added in: v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-drag-and-drop-option-scroll"/><a href="#page-drag-and-drop-option-scroll" class="list-anchor">#</a>
-  
-  Controls whether Playwright scrolls the element into view before performing the action. Defaults to `"auto"`, which scrolls the element into view when necessary, including scrolling nested scrollable containers. When set to `"none"`, Playwright does not scroll the element and the action fails if the element is not already in the viewport. This is useful to assert that an element is reachable by the user without additional scrolling.
 - `source_position` [Dict] *(optional)* <font size="2">Added in: v1.14</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-drag-and-drop-option-source-position"/><a href="#page-drag-and-drop-option-source-position" class="list-anchor">#</a>
   - `x` [float]
     
@@ -658,9 +544,6 @@ await page.drag_and_drop(
     
     
   Clicks on the source element at this point relative to the top-left corner of the element's padding box. If not specified, some visible point of the element is used.
-- `steps` [int] *(optional)* <font size="2">Added in: v1.57</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-drag-and-drop-option-steps"/><a href="#page-drag-and-drop-option-steps" class="list-anchor">#</a>
-  
-  Defaults to 1. Sends `n` interpolated `mousemove` events to represent travel between the `mousedown` and `mouseup` of the drag. When set to 1, emits a single `mousemove` event at the destination location.
 - `strict` [bool] *(optional)* <font size="2">Added in: v1.14</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-drag-and-drop-option-strict"/><a href="#page-drag-and-drop-option-strict" class="list-anchor">#</a>
   
   When true, the call requires selector to resolve to a single element. If given selector resolves to more than one element, the call throws an exception.
@@ -679,18 +562,18 @@ await page.drag_and_drop(
   
   When set, this method only performs the [actionability](../actionability.mdx) checks and skips the action. Defaults to `false`. Useful to wait until the element is ready for the action without performing it.
 
-**Returns**
+**傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-drag-and-drop-return"/><a href="#page-drag-and-drop-return" class="list-anchor">#</a>
 
 ---
 
-### emulate_media {/* #page-emulate-media */}
+### emulate_media {#page-emulate-media}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.emulate_media</x-search>
 
 This method changes the `CSS media type` through the `media` argument, and/or the `'prefers-colors-scheme'` media feature, using the `colorScheme` argument.
 
-**Usage**
+**使用方式**
 
 <Tabs
   groupId="python-flavor"
@@ -778,7 +661,7 @@ await page.evaluate("matchMedia('(prefers-color-scheme: light)').matches")
 </TabItem>
 </Tabs>
 
-**Arguments**
+**參數**
 - `color_scheme` "light" | "dark" | "no-preference" | "null" *(optional)* <font size="2">Added in: v1.9</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-emulate-media-option-color-scheme"/><a href="#page-emulate-media-option-color-scheme" class="list-anchor">#</a>
   
   Emulates [prefers-colors-scheme](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-color-scheme) media feature, supported values are `'light'` and `'dark'`. Passing `'Null'` disables color scheme emulation. `'no-preference'` is deprecated.
@@ -791,12 +674,12 @@ await page.evaluate("matchMedia('(prefers-color-scheme: light)').matches")
   
   Emulates `'prefers-reduced-motion'` media feature, supported values are `'reduce'`, `'no-preference'`. Passing `null` disables reduced motion emulation.
 
-**Returns**
+**傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-emulate-media-return"/><a href="#page-emulate-media-return" class="list-anchor">#</a>
 
 ---
 
-### evaluate {/* #page-evaluate */}
+### evaluate {#page-evaluate}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.evaluate</x-search>
 
@@ -806,7 +689,7 @@ If the function passed to the [page.evaluate()](/api/class-page.mdx#page-evaluat
 
 If the function passed to the [page.evaluate()](/api/class-page.mdx#page-evaluate) returns a non-[Serializable] value, then [page.evaluate()](/api/class-page.mdx#page-evaluate) resolves to `undefined`. Playwright also supports transferring some additional values that are not serializable by `JSON`: `-0`, `NaN`, `Infinity`, `-Infinity`.
 
-**Usage**
+**使用方式**
 
 Passing argument to [expression](/api/class-page.mdx#page-evaluate-option-expression):
 
@@ -879,7 +762,7 @@ print(await page.evaluate(f"1 + {x}")) # prints "11"
 <TabItem value="sync">
 
 ```py
-body_handle = page.evaluate_handle("document.body")
+body_handle = page.evaluate("document.body")
 html = page.evaluate("([body, suffix]) => body.innerHTML + suffix", [body_handle, "hello"])
 body_handle.dispose()
 ```
@@ -888,7 +771,7 @@ body_handle.dispose()
 <TabItem value="async">
 
 ```py
-body_handle = await page.evaluate_handle("document.body")
+body_handle = await page.evaluate("document.body")
 html = await page.evaluate("([body, suffix]) => body.innerHTML + suffix", [body_handle, "hello"])
 await body_handle.dispose()
 ```
@@ -896,7 +779,7 @@ await body_handle.dispose()
 </TabItem>
 </Tabs>
 
-**Arguments**
+**參數**
 - `expression` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-evaluate-option-expression"/><a href="#page-evaluate-option-expression" class="list-anchor">#</a>
   
   JavaScript expression to be evaluated in the browser context. If the expression evaluates to a function, the function is automatically invoked.
@@ -904,12 +787,12 @@ await body_handle.dispose()
   
   Optional argument to pass to [expression](/api/class-page.mdx#page-evaluate-option-expression).
 
-**Returns**
+**傳回值**
 - [Dict]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-evaluate-return"/><a href="#page-evaluate-return" class="list-anchor">#</a>
 
 ---
 
-### evaluate_handle {/* #page-evaluate-handle */}
+### evaluate_handle {#page-evaluate-handle}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.evaluate_handle</x-search>
 
@@ -919,7 +802,7 @@ The only difference between [page.evaluate()](/api/class-page.mdx#page-evaluate)
 
 If the function passed to the [page.evaluate_handle()](/api/class-page.mdx#page-evaluate-handle) returns a [Promise], then [page.evaluate_handle()](/api/class-page.mdx#page-evaluate-handle) would wait for the promise to resolve and return its value.
 
-**Usage**
+**使用方式**
 
 <Tabs
   groupId="python-flavor"
@@ -1005,7 +888,7 @@ await result_handle.dispose()
 </TabItem>
 </Tabs>
 
-**Arguments**
+**參數**
 - `expression` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-evaluate-handle-option-expression"/><a href="#page-evaluate-handle-option-expression" class="list-anchor">#</a>
   
   JavaScript expression to be evaluated in the browser context. If the expression evaluates to a function, the function is automatically invoked.
@@ -1013,25 +896,25 @@ await result_handle.dispose()
   
   Optional argument to pass to [expression](/api/class-page.mdx#page-evaluate-handle-option-expression).
 
-**Returns**
+**傳回值**
 - [JSHandle]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-evaluate-handle-return"/><a href="#page-evaluate-handle-return" class="list-anchor">#</a>
 
 ---
 
-### expect_console_message {/* #page-wait-for-console-message */}
+### expect_console_message {#page-wait-for-console-message}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.expect_console_message</x-search>
 
 Performs action and waits for a [ConsoleMessage] to be logged by in the page. If predicate is provided, it passes [ConsoleMessage] value into the `predicate` function and waits for `predicate(message)` to return a truthy value. Will throw an error if the page is closed before the [page.on("console")](/api/class-page.mdx#page-event-console) event is fired.
 
-**Usage**
+**使用方式**
 
 ```python
 page.expect_console_message()
 page.expect_console_message(**kwargs)
 ```
 
-**Arguments**
+**參數**
 - `predicate` [Callable]\[[ConsoleMessage]\]:[bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-console-message-option-predicate"/><a href="#page-wait-for-console-message-option-predicate" class="list-anchor">#</a>
   
   Receives the [ConsoleMessage] object and resolves to truthy value when the waiting should resolve.
@@ -1039,25 +922,25 @@ page.expect_console_message(**kwargs)
   
   Maximum time to wait for in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout).
 
-**Returns**
+**傳回值**
 - [EventContextManager]\[[ConsoleMessage]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-console-message-return"/><a href="#page-wait-for-console-message-return" class="list-anchor">#</a>
 
 ---
 
-### expect_download {/* #page-wait-for-download */}
+### expect_download {#page-wait-for-download}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.expect_download</x-search>
 
 Performs action and waits for a new [Download]. If predicate is provided, it passes [Download] value into the `predicate` function and waits for `predicate(download)` to return a truthy value. Will throw an error if the page is closed before the download event is fired.
 
-**Usage**
+**使用方式**
 
 ```python
 page.expect_download()
 page.expect_download(**kwargs)
 ```
 
-**Arguments**
+**參數**
 - `predicate` [Callable]\[[Download]\]:[bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-download-option-predicate"/><a href="#page-wait-for-download-option-predicate" class="list-anchor">#</a>
   
   Receives the [Download] object and resolves to truthy value when the waiting should resolve.
@@ -1065,18 +948,18 @@ page.expect_download(**kwargs)
   
   Maximum time to wait for in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout).
 
-**Returns**
+**傳回值**
 - [EventContextManager]\[[Download]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-download-return"/><a href="#page-wait-for-download-return" class="list-anchor">#</a>
 
 ---
 
-### expect_event {/* #page-wait-for-event */}
+### expect_event {#page-wait-for-event}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.expect_event</x-search>
 
 Waits for event to fire and passes its value into the predicate function. Returns when the predicate returns truthy value. Will throw an error if the page is closed before the event is fired. Returns the event data value.
 
-**Usage**
+**使用方式**
 
 <Tabs
   groupId="python-flavor"
@@ -1106,7 +989,7 @@ frame = await event_info.value
 </TabItem>
 </Tabs>
 
-**Arguments**
+**參數**
 - `event` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-event-option-event"/><a href="#page-wait-for-event-option-event" class="list-anchor">#</a>
   
   Event name, same one typically passed into `*.on(event)`.
@@ -1117,25 +1000,25 @@ frame = await event_info.value
   
   Maximum time to wait for in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout).
 
-**Returns**
+**傳回值**
 - [EventContextManager]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-event-return"/><a href="#page-wait-for-event-return" class="list-anchor">#</a>
 
 ---
 
-### expect_file_chooser {/* #page-wait-for-file-chooser */}
+### expect_file_chooser {#page-wait-for-file-chooser}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.expect_file_chooser</x-search>
 
 Performs action and waits for a new [FileChooser] to be created. If predicate is provided, it passes [FileChooser] value into the `predicate` function and waits for `predicate(fileChooser)` to return a truthy value. Will throw an error if the page is closed before the file chooser is opened.
 
-**Usage**
+**使用方式**
 
 ```python
 page.expect_file_chooser()
 page.expect_file_chooser(**kwargs)
 ```
 
-**Arguments**
+**參數**
 - `predicate` [Callable]\[[FileChooser]\]:[bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-file-chooser-option-predicate"/><a href="#page-wait-for-file-chooser-option-predicate" class="list-anchor">#</a>
   
   Receives the [FileChooser] object and resolves to truthy value when the waiting should resolve.
@@ -1143,25 +1026,25 @@ page.expect_file_chooser(**kwargs)
   
   Maximum time to wait for in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout).
 
-**Returns**
+**傳回值**
 - [EventContextManager]\[[FileChooser]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-file-chooser-return"/><a href="#page-wait-for-file-chooser-return" class="list-anchor">#</a>
 
 ---
 
-### expect_popup {/* #page-wait-for-popup */}
+### expect_popup {#page-wait-for-popup}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.expect_popup</x-search>
 
 Performs action and waits for a popup [Page]. If predicate is provided, it passes [Popup] value into the `predicate` function and waits for `predicate(page)` to return a truthy value. Will throw an error if the page is closed before the popup event is fired.
 
-**Usage**
+**使用方式**
 
 ```python
 page.expect_popup()
 page.expect_popup(**kwargs)
 ```
 
-**Arguments**
+**參數**
 - `predicate` [Callable]\[[Page]\]:[bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-popup-option-predicate"/><a href="#page-wait-for-popup-option-predicate" class="list-anchor">#</a>
   
   Receives the [Page] object and resolves to truthy value when the waiting should resolve.
@@ -1169,18 +1052,18 @@ page.expect_popup(**kwargs)
   
   Maximum time to wait for in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout).
 
-**Returns**
+**傳回值**
 - [EventContextManager]\[[Page]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-popup-return"/><a href="#page-wait-for-popup-return" class="list-anchor">#</a>
 
 ---
 
-### expect_request {/* #page-wait-for-request */}
+### expect_request {#page-wait-for-request}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.expect_request</x-search>
 
 Waits for the matching request and returns it. See [waiting for event](../events.mdx#waiting-for-event) for more details about events.
 
-**Usage**
+**使用方式**
 
 <Tabs
   groupId="python-flavor"
@@ -1220,33 +1103,33 @@ second_request = await second.value
 </TabItem>
 </Tabs>
 
-**Arguments**
-- `url_or_predicate` [str] | [Pattern] | [Callable]\[[Request]\]:[bool] | [Promise]\[[bool]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-request-option-url-or-predicate"/><a href="#page-wait-for-request-option-url-or-predicate" class="list-anchor">#</a>
+**參數**
+- `url_or_predicate` [str] | [Pattern] | [Callable]\[[Request]\]:[bool]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-request-option-url-or-predicate"/><a href="#page-wait-for-request-option-url-or-predicate" class="list-anchor">#</a>
   
   Request URL string, regex or predicate receiving [Request] object. When a [base_url](/api/class-browser.mdx#browser-new-context-option-base-url) via the context options was provided and the passed URL is a path, it gets merged via the [`new URL()`](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL) constructor.
 - `timeout` [float] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-request-option-timeout"/><a href="#page-wait-for-request-option-timeout" class="list-anchor">#</a>
   
   Maximum wait time in milliseconds, defaults to 30 seconds, pass `0` to disable the timeout. The default value can be changed by using the [page.set_default_timeout()](/api/class-page.mdx#page-set-default-timeout) method.
 
-**Returns**
+**傳回值**
 - [EventContextManager]\[[Request]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-request-return"/><a href="#page-wait-for-request-return" class="list-anchor">#</a>
 
 ---
 
-### expect_request_finished {/* #page-wait-for-request-finished */}
+### expect_request_finished {#page-wait-for-request-finished}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.12</font><x-search>page.expect_request_finished</x-search>
 
 Performs action and waits for a [Request] to finish loading. If predicate is provided, it passes [Request] value into the `predicate` function and waits for `predicate(request)` to return a truthy value. Will throw an error if the page is closed before the [page.on("requestfinished")](/api/class-page.mdx#page-event-request-finished) event is fired.
 
-**Usage**
+**使用方式**
 
 ```python
 page.expect_request_finished()
 page.expect_request_finished(**kwargs)
 ```
 
-**Arguments**
+**參數**
 - `predicate` [Callable]\[[Request]\]:[bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-request-finished-option-predicate"/><a href="#page-wait-for-request-finished-option-predicate" class="list-anchor">#</a>
   
   Receives the [Request] object and resolves to truthy value when the waiting should resolve.
@@ -1254,18 +1137,18 @@ page.expect_request_finished(**kwargs)
   
   Maximum time to wait for in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout).
 
-**Returns**
+**傳回值**
 - [EventContextManager]\[[Request]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-request-finished-return"/><a href="#page-wait-for-request-finished-return" class="list-anchor">#</a>
 
 ---
 
-### expect_response {/* #page-wait-for-response */}
+### expect_response {#page-wait-for-response}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.expect_response</x-search>
 
 Returns the matched response. See [waiting for event](../events.mdx#waiting-for-event) for more details about events.
 
-**Usage**
+**使用方式**
 
 <Tabs
   groupId="python-flavor"
@@ -1309,33 +1192,33 @@ return response.ok
 </TabItem>
 </Tabs>
 
-**Arguments**
-- `url_or_predicate` [str] | [Pattern] | [Callable]\[[Response]\]:[bool] | [Promise]\[[bool]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-response-option-url-or-predicate"/><a href="#page-wait-for-response-option-url-or-predicate" class="list-anchor">#</a>
+**參數**
+- `url_or_predicate` [str] | [Pattern] | [Callable]\[[Response]\]:[bool]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-response-option-url-or-predicate"/><a href="#page-wait-for-response-option-url-or-predicate" class="list-anchor">#</a>
   
   Request URL string, regex or predicate receiving [Response] object. When a [base_url](/api/class-browser.mdx#browser-new-context-option-base-url) via the context options was provided and the passed URL is a path, it gets merged via the [`new URL()`](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL) constructor.
 - `timeout` [float] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-response-option-timeout"/><a href="#page-wait-for-response-option-timeout" class="list-anchor">#</a>
   
   Maximum wait time in milliseconds, defaults to 30 seconds, pass `0` to disable the timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [page.set_default_timeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [EventContextManager]\[[Response]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-response-return"/><a href="#page-wait-for-response-return" class="list-anchor">#</a>
 
 ---
 
-### expect_websocket {/* #page-wait-for-web-socket */}
+### expect_websocket {#page-wait-for-web-socket}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.expect_websocket</x-search>
 
 Performs action and waits for a new [WebSocket]. If predicate is provided, it passes [WebSocket] value into the `predicate` function and waits for `predicate(webSocket)` to return a truthy value. Will throw an error if the page is closed before the WebSocket event is fired.
 
-**Usage**
+**使用方式**
 
 ```python
 page.expect_websocket()
 page.expect_websocket(**kwargs)
 ```
 
-**Arguments**
+**參數**
 - `predicate` [Callable]\[[WebSocket]\]:[bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-web-socket-option-predicate"/><a href="#page-wait-for-web-socket-option-predicate" class="list-anchor">#</a>
   
   Receives the [WebSocket] object and resolves to truthy value when the waiting should resolve.
@@ -1343,25 +1226,25 @@ page.expect_websocket(**kwargs)
   
   Maximum time to wait for in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout).
 
-**Returns**
+**傳回值**
 - [EventContextManager]\[[WebSocket]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-web-socket-return"/><a href="#page-wait-for-web-socket-return" class="list-anchor">#</a>
 
 ---
 
-### expect_worker {/* #page-wait-for-worker */}
+### expect_worker {#page-wait-for-worker}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.expect_worker</x-search>
 
 Performs action and waits for a new [Worker]. If predicate is provided, it passes [Worker] value into the `predicate` function and waits for `predicate(worker)` to return a truthy value. Will throw an error if the page is closed before the worker event is fired.
 
-**Usage**
+**使用方式**
 
 ```python
 page.expect_worker()
 page.expect_worker(**kwargs)
 ```
 
-**Arguments**
+**參數**
 - `predicate` [Callable]\[[Worker]\]:[bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-worker-option-predicate"/><a href="#page-wait-for-worker-option-predicate" class="list-anchor">#</a>
   
   Receives the [Worker] object and resolves to truthy value when the waiting should resolve.
@@ -1369,12 +1252,12 @@ page.expect_worker(**kwargs)
   
   Maximum time to wait for in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout).
 
-**Returns**
+**傳回值**
 - [EventContextManager]\[[Worker]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-worker-return"/><a href="#page-wait-for-worker-return" class="list-anchor">#</a>
 
 ---
 
-### expose_binding {/* #page-expose-binding */}
+### expose_binding {#page-expose-binding}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.expose_binding</x-search>
 
@@ -1389,7 +1272,7 @@ See [browser_context.expose_binding()](/api/class-browsercontext.mdx#browser-con
 Functions installed via [page.expose_binding()](/api/class-page.mdx#page-expose-binding) survive navigations.
 :::
 
-**Usage**
+**使用方式**
 
 An example of exposing page URL to all frames in a page:
 
@@ -1460,20 +1343,28 @@ asyncio.run(main())
 </TabItem>
 </Tabs>
 
-**Arguments**
+**參數**
 - `name` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-expose-binding-option-name"/><a href="#page-expose-binding-option-name" class="list-anchor">#</a>
   
   Name of the function on the window object.
 - `callback` [Callable]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-expose-binding-option-callback"/><a href="#page-expose-binding-option-callback" class="list-anchor">#</a>
   
   Callback function that will be called in the Playwright's context.
+- `handle` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-expose-binding-option-handle"/><a href="#page-expose-binding-option-handle" class="list-anchor">#</a>
+  
+  :::warning[Deprecated]
+  This option will be removed in the future.
+  :::
+  
+  
+  Whether to pass the argument as a handle, instead of passing by value. When passing a handle, only one argument is supported. When passing by value, multiple arguments are supported.
 
-**Returns**
-- [Disposable]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-expose-binding-return"/><a href="#page-expose-binding-return" class="list-anchor">#</a>
+**傳回值**
+- [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-expose-binding-return"/><a href="#page-expose-binding-return" class="list-anchor">#</a>
 
 ---
 
-### expose_function {/* #page-expose-function */}
+### expose_function {#page-expose-function}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.expose_function</x-search>
 
@@ -1488,7 +1379,7 @@ See [browser_context.expose_function()](/api/class-browsercontext.mdx#browser-co
 Functions installed via [page.expose_function()](/api/class-page.mdx#page-expose-function) survive navigations.
 :::
 
-**Usage**
+**使用方式**
 
 An example of adding a `sha256` function to the page:
 
@@ -1571,7 +1462,7 @@ asyncio.run(main())
 </TabItem>
 </Tabs>
 
-**Arguments**
+**參數**
 - `name` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-expose-function-option-name"/><a href="#page-expose-function-option-name" class="list-anchor">#</a>
   
   Name of the function on the window object
@@ -1579,18 +1470,18 @@ asyncio.run(main())
   
   Callback function which will be called in Playwright's context.
 
-**Returns**
-- [Disposable]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-expose-function-return"/><a href="#page-expose-function-return" class="list-anchor">#</a>
+**傳回值**
+- [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-expose-function-return"/><a href="#page-expose-function-return" class="list-anchor">#</a>
 
 ---
 
-### frame {/* #page-frame */}
+### frame {#page-frame}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.frame</x-search>
 
 Returns frame matching the specified criteria. Either `name` or `url` must be specified.
 
-**Usage**
+**使用方式**
 
 ```py
 frame = page.frame(name="frame-name")
@@ -1600,7 +1491,7 @@ frame = page.frame(name="frame-name")
 frame = page.frame(url=r".*domain.*")
 ```
 
-**Arguments**
+**參數**
 - `name` [str] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-frame-option-name"/><a href="#page-frame-option-name" class="list-anchor">#</a>
   
   Frame name specified in the `iframe`'s `name` attribute. Optional.
@@ -1608,20 +1499,18 @@ frame = page.frame(url=r".*domain.*")
   
   A glob pattern, regex pattern or predicate receiving frame's `url` as a [URL] object. Optional.
 
-**Returns**
+**傳回值**
 - [NoneType] | [Frame]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-frame-return"/><a href="#page-frame-return" class="list-anchor">#</a>
 
 ---
 
-### frame_locator {/* #page-frame-locator */}
+### frame_locator {#page-frame-locator}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.17</font><x-search>page.frame_locator</x-search>
 
 When working with iframes, you can create a frame locator that will enter the iframe and allow selecting elements in that iframe.
 
-When called without [selector](/api/class-page.mdx#page-frame-locator-option-selector), the search starts in any frame on the page - the main frame or any of the iframes - so that you don't need to locate each iframe first. Note that the rest of the locator is resolved inside a single frame, just like any other locator. If it matches elements inside multiple frames, an error is thrown.
-
-**Usage**
+**使用方式**
 
 Following snippet locates element with text "Submit" in the iframe with id `my-frame`, like `<iframe id="my-frame">`:
 
@@ -1651,51 +1540,23 @@ await locator.click()
 </TabItem>
 </Tabs>
 
-Following snippet locates a button, either in the main frame or in one of the iframes:
-
-<Tabs
-  groupId="python-flavor"
-  defaultValue="sync"
-  values={[
-    {label: 'Sync', value: 'sync'},
-    {label: 'Async', value: 'async'}
-  ]
-}>
-<TabItem value="sync">
-
-```py
-locator = page.frame_locator().get_by_role("button")
-locator.click()
-```
-
-</TabItem>
-<TabItem value="async">
-
-```py
-locator = page.frame_locator().get_by_role("button")
-await locator.click()
-```
-
-</TabItem>
-</Tabs>
-
-**Arguments**
-- `selector` [str] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-frame-locator-option-selector"/><a href="#page-frame-locator-option-selector" class="list-anchor">#</a>
+**參數**
+- `selector` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-frame-locator-option-selector"/><a href="#page-frame-locator-option-selector" class="list-anchor">#</a>
   
-  A selector that matches the frame element. When not specified, locator is matched in any frame on the page.
+  A selector to use when resolving DOM element.
 
-**Returns**
+**傳回值**
 - [FrameLocator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-frame-locator-return"/><a href="#page-frame-locator-return" class="list-anchor">#</a>
 
 ---
 
-### get_by_alt_text {/* #page-get-by-alt-text */}
+### get_by_alt_text {#page-get-by-alt-text}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.27</font><x-search>page.get_by_alt_text</x-search>
 
 Allows locating elements by their alt text.
 
-**Usage**
+**使用方式**
 
 For example, this method will find the image by alt text "Playwright logo":
 
@@ -1727,7 +1588,7 @@ await page.get_by_alt_text("Playwright logo").click()
 </TabItem>
 </Tabs>
 
-**Arguments**
+**參數**
 - `text` [str] | [Pattern]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-alt-text-option-text"/><a href="#page-get-by-alt-text-option-text" class="list-anchor">#</a>
   
   Text to locate the element for.
@@ -1735,18 +1596,18 @@ await page.get_by_alt_text("Playwright logo").click()
   
   Whether to find an exact match: case-sensitive and whole-string. Default to false. Ignored when locating by a regular expression. Note that exact match still trims whitespace.
 
-**Returns**
+**傳回值**
 - [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-alt-text-return"/><a href="#page-get-by-alt-text-return" class="list-anchor">#</a>
 
 ---
 
-### get_by_label {/* #page-get-by-label */}
+### get_by_label {#page-get-by-label}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.27</font><x-search>page.get_by_label</x-search>
 
 Allows locating input elements by the text of the associated `<label>` or `aria-labelledby` element, or by the `aria-label` attribute.
 
-**Usage**
+**使用方式**
 
 For example, this method will find inputs by label "Username" and "Password" in the following DOM:
 
@@ -1782,7 +1643,7 @@ await page.get_by_label("Password").fill("secret")
 </TabItem>
 </Tabs>
 
-**Arguments**
+**參數**
 - `text` [str] | [Pattern]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-label-option-text"/><a href="#page-get-by-label-option-text" class="list-anchor">#</a>
   
   Text to locate the element for.
@@ -1790,18 +1651,18 @@ await page.get_by_label("Password").fill("secret")
   
   Whether to find an exact match: case-sensitive and whole-string. Default to false. Ignored when locating by a regular expression. Note that exact match still trims whitespace.
 
-**Returns**
+**傳回值**
 - [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-label-return"/><a href="#page-get-by-label-return" class="list-anchor">#</a>
 
 ---
 
-### get_by_placeholder {/* #page-get-by-placeholder */}
+### get_by_placeholder {#page-get-by-placeholder}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.27</font><x-search>page.get_by_placeholder</x-search>
 
 Allows locating input elements by the placeholder text.
 
-**Usage**
+**使用方式**
 
 For example, consider the following DOM structure.
 
@@ -1835,7 +1696,7 @@ await page.get_by_placeholder("name@example.com").fill("playwright@microsoft.com
 </TabItem>
 </Tabs>
 
-**Arguments**
+**參數**
 - `text` [str] | [Pattern]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-placeholder-option-text"/><a href="#page-get-by-placeholder-option-text" class="list-anchor">#</a>
   
   Text to locate the element for.
@@ -1843,68 +1704,18 @@ await page.get_by_placeholder("name@example.com").fill("playwright@microsoft.com
   
   Whether to find an exact match: case-sensitive and whole-string. Default to false. Ignored when locating by a regular expression. Note that exact match still trims whitespace.
 
-**Returns**
+**傳回值**
 - [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-placeholder-return"/><a href="#page-get-by-placeholder-return" class="list-anchor">#</a>
 
 ---
 
-### get_by_ref {/* #page-get-by-ref */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.64</font><x-search>page.get_by_ref</x-search>
-
-Locate element by its aria ref. Refs like `[ref=e2]` are reported by [page.aria_snapshot()](/api/class-page.mdx#page-aria-snapshot) when called with the `"ai"` mode, and resolve against the latest snapshot taken in the element's frame.
-
-**Usage**
-
-Consider the following aria snapshot.
-
-```yaml
-- button "Submit" [ref=e2]
-```
-
-You can locate the button by its ref:
-
-<Tabs
-  groupId="python-flavor"
-  defaultValue="sync"
-  values={[
-    {label: 'Sync', value: 'sync'},
-    {label: 'Async', value: 'async'}
-  ]
-}>
-<TabItem value="sync">
-
-```py
-page.get_by_ref("e2").click()
-```
-
-</TabItem>
-<TabItem value="async">
-
-```py
-await page.get_by_ref("e2").click()
-```
-
-</TabItem>
-</Tabs>
-
-**Arguments**
-- `ref` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-ref-option-ref"/><a href="#page-get-by-ref-option-ref" class="list-anchor">#</a>
-  
-  Aria ref of the element, for example `e2` or `f1e3`.
-
-**Returns**
-- [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-ref-return"/><a href="#page-get-by-ref-return" class="list-anchor">#</a>
-
----
-
-### get_by_role {/* #page-get-by-role */}
+### get_by_role {#page-get-by-role}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.27</font><x-search>page.get_by_role</x-search>
 
 Allows locating elements by their [ARIA role](https://www.w3.org/TR/wai-aria-1.2/#roles), [ARIA attributes](https://www.w3.org/TR/wai-aria-1.2/#aria-attributes) and [accessible name](https://w3c.github.io/accname/#dfn-accessible-name).
 
-**Usage**
+**使用方式**
 
 Consider the following DOM structure.
 
@@ -1917,7 +1728,7 @@ Consider the following DOM structure.
 <button>Submit</button>
 ```
 
-You can locate each element by its implicit role:
+You can locate each element by it's implicit role:
 
 <Tabs
   groupId="python-flavor"
@@ -1951,7 +1762,7 @@ await page.get_by_role("button", name=re.compile("submit", re.IGNORECASE)).click
 </TabItem>
 </Tabs>
 
-**Arguments**
+**參數**
 - `role` "alert" | "alertdialog" | "application" | "article" | "banner" | "blockquote" | "button" | "caption" | "cell" | "checkbox" | "code" | "columnheader" | "combobox" | "complementary" | "contentinfo" | "definition" | "deletion" | "dialog" | "directory" | "document" | "emphasis" | "feed" | "figure" | "form" | "generic" | "grid" | "gridcell" | "group" | "heading" | "img" | "insertion" | "link" | "list" | "listbox" | "listitem" | "log" | "main" | "marquee" | "math" | "meter" | "menu" | "menubar" | "menuitem" | "menuitemcheckbox" | "menuitemradio" | "navigation" | "none" | "note" | "option" | "paragraph" | "presentation" | "progressbar" | "radio" | "radiogroup" | "region" | "row" | "rowgroup" | "rowheader" | "scrollbar" | "search" | "searchbox" | "separator" | "slider" | "spinbutton" | "status" | "strong" | "subscript" | "superscript" | "switch" | "tab" | "table" | "tablist" | "tabpanel" | "term" | "textbox" | "time" | "timer" | "toolbar" | "tooltip" | "tree" | "treegrid" | "treeitem"<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-role-option-role"/><a href="#page-get-by-role-option-role" class="list-anchor">#</a>
   
   Required aria role.
@@ -1960,11 +1771,6 @@ await page.get_by_role("button", name=re.compile("submit", re.IGNORECASE)).click
   An attribute that is usually set by `aria-checked` or native `<input type=checkbox>` controls.
   
   Learn more about [`aria-checked`](https://www.w3.org/TR/wai-aria-1.2/#aria-checked).
-- `description` [str] | [Pattern] *(optional)* <font size="2">Added in: v1.60</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-role-option-description"/><a href="#page-get-by-role-option-description" class="list-anchor">#</a>
-  
-  Option to match the [accessible description](https://w3c.github.io/accname/#dfn-accessible-description). By default, matching is case-insensitive and searches for a substring, use [exact](/api/class-page.mdx#page-get-by-role-option-exact) to control this behavior.
-  
-  Learn more about [accessible description](https://w3c.github.io/accname/#dfn-accessible-description).
 - `disabled` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-role-option-disabled"/><a href="#page-get-by-role-option-disabled" class="list-anchor">#</a>
   
   An attribute that is usually set by `aria-disabled` or `disabled`.
@@ -1976,7 +1782,7 @@ await page.get_by_role("button", name=re.compile("submit", re.IGNORECASE)).click
   
 - `exact` [bool] *(optional)* <font size="2">Added in: v1.28</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-role-option-exact"/><a href="#page-get-by-role-option-exact" class="list-anchor">#</a>
   
-  Whether [name](/api/class-page.mdx#page-get-by-role-option-name) and [description](/api/class-page.mdx#page-get-by-role-option-description) are matched exactly: case-sensitive and whole-string. Defaults to false. Ignored when the value is a regular expression. Note that exact match still trims whitespace.
+  Whether [name](/api/class-page.mdx#page-get-by-role-option-name) is matched exactly: case-sensitive and whole-string. Defaults to false. Ignored when [name](/api/class-page.mdx#page-get-by-role-option-name) is a regular expression. Note that exact match still trims whitespace.
 - `expanded` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-role-option-expanded"/><a href="#page-get-by-role-option-expanded" class="list-anchor">#</a>
   
   An attribute that is usually set by `aria-expanded`.
@@ -2008,7 +1814,7 @@ await page.get_by_role("button", name=re.compile("submit", re.IGNORECASE)).click
   
   Learn more about [`aria-selected`](https://www.w3.org/TR/wai-aria-1.2/#aria-selected).
 
-**Returns**
+**傳回值**
 - [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-role-return"/><a href="#page-get-by-role-return" class="list-anchor">#</a>
 
 **Details**
@@ -2019,13 +1825,13 @@ Many html elements have an implicitly [defined role](https://w3c.github.io/html-
 
 ---
 
-### get_by_test_id {/* #page-get-by-test-id */}
+### get_by_test_id {#page-get-by-test-id}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.27</font><x-search>page.get_by_test_id</x-search>
 
 Locate element by the test id.
 
-**Usage**
+**使用方式**
 
 Consider the following DOM structure.
 
@@ -2033,7 +1839,7 @@ Consider the following DOM structure.
 <button data-testid="directions">Itinéraire</button>
 ```
 
-You can locate the element by its test id:
+You can locate the element by it's test id:
 
 <Tabs
   groupId="python-flavor"
@@ -2059,12 +1865,12 @@ await page.get_by_test_id("directions").click()
 </TabItem>
 </Tabs>
 
-**Arguments**
+**參數**
 - `test_id` [str] | [Pattern]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-test-id-option-test-id"/><a href="#page-get-by-test-id-option-test-id" class="list-anchor">#</a>
   
   Id to locate the element by.
 
-**Returns**
+**傳回值**
 - [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-test-id-return"/><a href="#page-get-by-test-id-return" class="list-anchor">#</a>
 
 **Details**
@@ -2073,7 +1879,7 @@ By default, the `data-testid` attribute is used as a test id. Use [selectors.set
 
 ---
 
-### get_by_text {/* #page-get-by-text */}
+### get_by_text {#page-get-by-text}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.27</font><x-search>page.get_by_text</x-search>
 
@@ -2081,7 +1887,7 @@ Allows locating elements that contain given text.
 
 See also [locator.filter()](/api/class-locator.mdx#locator-filter) that allows to match by another criteria, like an accessible role, and then filter by the text content.
 
-**Usage**
+**使用方式**
 
 Consider the following DOM structure:
 
@@ -2142,7 +1948,7 @@ page.get_by_text(re.compile("^hello$", re.IGNORECASE))
 </TabItem>
 </Tabs>
 
-**Arguments**
+**參數**
 - `text` [str] | [Pattern]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-text-option-text"/><a href="#page-get-by-text-option-text" class="list-anchor">#</a>
   
   Text to locate the element for.
@@ -2150,7 +1956,7 @@ page.get_by_text(re.compile("^hello$", re.IGNORECASE))
   
   Whether to find an exact match: case-sensitive and whole-string. Default to false. Ignored when locating by a regular expression. Note that exact match still trims whitespace.
 
-**Returns**
+**傳回值**
 - [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-text-return"/><a href="#page-get-by-text-return" class="list-anchor">#</a>
 
 **Details**
@@ -2161,13 +1967,13 @@ Input elements of the type `button` and `submit` are matched by their `value` in
 
 ---
 
-### get_by_title {/* #page-get-by-title */}
+### get_by_title {#page-get-by-title}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.27</font><x-search>page.get_by_title</x-search>
 
 Allows locating elements by their title attribute.
 
-**Usage**
+**使用方式**
 
 Consider the following DOM structure.
 
@@ -2201,7 +2007,7 @@ await expect(page.get_by_title("Issues count")).to_have_text("25 issues")
 </TabItem>
 </Tabs>
 
-**Arguments**
+**參數**
 - `text` [str] | [Pattern]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-title-option-text"/><a href="#page-get-by-title-option-text" class="list-anchor">#</a>
   
   Text to locate the element for.
@@ -2209,12 +2015,12 @@ await expect(page.get_by_title("Issues count")).to_have_text("25 issues")
   
   Whether to find an exact match: case-sensitive and whole-string. Default to false. Ignored when locating by a regular expression. Note that exact match still trims whitespace.
 
-**Returns**
+**傳回值**
 - [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-by-title-return"/><a href="#page-get-by-title-return" class="list-anchor">#</a>
 
 ---
 
-### go_back {/* #page-go-back */}
+### go_back {#page-go-back}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.go_back</x-search>
 
@@ -2222,19 +2028,14 @@ Returns the main resource response. In case of multiple redirects, the navigatio
 
 Navigate to the previous page in history.
 
-:::warning
-
-**Testing Back/Forward Cache (BFCache) is not supported.** By default, Playwright disables the Back/Forward Cache across all browsers. Even if explicitly enabled, Playwright's internal state relies on network-level navigation events. Because BFCache restores unfreeze the DOM without firing these events, using `page.goBack()` or `page.goForward()` to trigger a BFCache restore will result in timeouts and a desynchronized `Page` state.
-:::
-
-**Usage**
+**使用方式**
 
 ```python
 page.go_back()
 page.go_back(**kwargs)
 ```
 
-**Arguments**
+**參數**
 - `timeout` [float] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-go-back-option-timeout"/><a href="#page-go-back-option-timeout" class="list-anchor">#</a>
   
   Maximum operation time in milliseconds, defaults to 30 seconds, pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_navigation_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-navigation-timeout), [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout), [page.set_default_navigation_timeout()](/api/class-page.mdx#page-set-default-navigation-timeout) or [page.set_default_timeout()](/api/class-page.mdx#page-set-default-timeout) methods.
@@ -2246,12 +2047,12 @@ page.go_back(**kwargs)
   * `'networkidle'` - **DISCOURAGED** consider operation to be finished when there are no network connections for at least `500` ms. Don't use this method for testing, rely on web assertions to assess readiness instead.
   * `'commit'` - consider operation to be finished when network response is received and the document started loading.
 
-**Returns**
+**傳回值**
 - [NoneType] | [Response]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-go-back-return"/><a href="#page-go-back-return" class="list-anchor">#</a>
 
 ---
 
-### go_forward {/* #page-go-forward */}
+### go_forward {#page-go-forward}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.go_forward</x-search>
 
@@ -2259,19 +2060,14 @@ Returns the main resource response. In case of multiple redirects, the navigatio
 
 Navigate to the next page in history.
 
-:::warning
-
-**Testing Back/Forward Cache (BFCache) is not supported.** By default, Playwright disables the Back/Forward Cache across all browsers. Even if explicitly enabled, Playwright's internal state relies on network-level navigation events. Because BFCache restores unfreeze the DOM without firing these events, using `page.goBack()` or `page.goForward()` to trigger a BFCache restore will result in timeouts and a desynchronized `Page` state.
-:::
-
-**Usage**
+**使用方式**
 
 ```python
 page.go_forward()
 page.go_forward(**kwargs)
 ```
 
-**Arguments**
+**參數**
 - `timeout` [float] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-go-forward-option-timeout"/><a href="#page-go-forward-option-timeout" class="list-anchor">#</a>
   
   Maximum operation time in milliseconds, defaults to 30 seconds, pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_navigation_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-navigation-timeout), [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout), [page.set_default_navigation_timeout()](/api/class-page.mdx#page-set-default-navigation-timeout) or [page.set_default_timeout()](/api/class-page.mdx#page-set-default-timeout) methods.
@@ -2283,12 +2079,12 @@ page.go_forward(**kwargs)
   * `'networkidle'` - **DISCOURAGED** consider operation to be finished when there are no network connections for at least `500` ms. Don't use this method for testing, rely on web assertions to assess readiness instead.
   * `'commit'` - consider operation to be finished when network response is received and the document started loading.
 
-**Returns**
+**傳回值**
 - [NoneType] | [Response]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-go-forward-return"/><a href="#page-go-forward-return" class="list-anchor">#</a>
 
 ---
 
-### goto {/* #page-goto */}
+### goto {#page-goto}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.goto</x-search>
 
@@ -2312,14 +2108,14 @@ The method either throws an error or returns a main resource response. The only 
 Headless mode doesn't support navigation to a PDF document. See the [upstream issue](https://bugs.chromium.org/p/chromium/issues/detail?id=761295).
 :::
 
-**Usage**
+**使用方式**
 
 ```python
 page.goto(url)
 page.goto(url, **kwargs)
 ```
 
-**Arguments**
+**參數**
 - `url` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-goto-option-url"/><a href="#page-goto-option-url" class="list-anchor">#</a>
   
   URL to navigate page to. The url should include scheme, e.g. `https://`. When a [base_url](/api/class-browser.mdx#browser-new-context-option-base-url) via the context options was provided and the passed URL is a path, it gets merged via the [`new URL()`](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL) constructor.
@@ -2337,29 +2133,12 @@ page.goto(url, **kwargs)
   * `'networkidle'` - **DISCOURAGED** consider operation to be finished when there are no network connections for at least `500` ms. Don't use this method for testing, rely on web assertions to assess readiness instead.
   * `'commit'` - consider operation to be finished when network response is received and the document started loading.
 
-**Returns**
+**傳回值**
 - [NoneType] | [Response]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-goto-return"/><a href="#page-goto-return" class="list-anchor">#</a>
 
 ---
 
-### hide_highlight {/* #page-hide-highlight */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.60</font><x-search>page.hide_highlight</x-search>
-
-Hide all locator highlight overlays previously added by [locator.highlight()](/api/class-locator.mdx#locator-highlight) on this page.
-
-**Usage**
-
-```python
-page.hide_highlight()
-```
-
-**Returns**
-- [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-hide-highlight-return"/><a href="#page-hide-highlight-return" class="list-anchor">#</a>
-
----
-
-### locator {/* #page-locator */}
+### locator {#page-locator}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.14</font><x-search>page.locator</x-search>
 
@@ -2367,14 +2146,14 @@ The method returns an element locator that can be used to perform actions on thi
 
 [Learn more about locators](../locators.mdx).
 
-**Usage**
+**使用方式**
 
 ```python
 page.locator(selector)
 page.locator(selector, **kwargs)
 ```
 
-**Arguments**
+**參數**
 - `selector` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-locator-option-selector"/><a href="#page-locator-option-selector" class="list-anchor">#</a>
   
   A selector to use when resolving DOM element.
@@ -2397,52 +2176,29 @@ page.locator(selector, **kwargs)
   
   Matches elements containing specified text somewhere inside, possibly in a child or a descendant element. When passed a [string], matching is case-insensitive and searches for a substring. For example, `"Playwright"` matches `<article><div>Playwright</div></article>`.
 
-**Returns**
+**傳回值**
 - [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-locator-return"/><a href="#page-locator-return" class="list-anchor">#</a>
 
 ---
 
-### opener {/* #page-opener */}
+### opener {#page-opener}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.opener</x-search>
 
 Returns the opener for popup pages and `null` for others. If the opener has been closed already the returns `null`.
 
-**Usage**
+**使用方式**
 
 ```python
 page.opener()
 ```
 
-**Returns**
+**傳回值**
 - [NoneType] | [Page]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-opener-return"/><a href="#page-opener-return" class="list-anchor">#</a>
 
 ---
 
-### page_errors {/* #page-page-errors */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.56</font><x-search>page.page_errors</x-search>
-
-Returns up to (currently) 200 last page errors from this page. See [page.on("pageerror")](/api/class-page.mdx#page-event-page-error) for more details.
-
-**Usage**
-
-```python
-page.page_errors()
-page.page_errors(**kwargs)
-```
-
-**Arguments**
-- `filter` "all" | "since-navigation" *(optional)* <font size="2">Added in: v1.59</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-page-errors-option-filter"/><a href="#page-page-errors-option-filter" class="list-anchor">#</a>
-  
-  Controls which errors are returned:
-
-**Returns**
-- [List]\[[Error]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-page-errors-return"/><a href="#page-page-errors-return" class="list-anchor">#</a>
-
----
-
-### pause {/* #page-pause */}
+### pause {#page-pause}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.pause</x-search>
 
@@ -2455,18 +2211,18 @@ User can inspect selectors or perform manual steps while paused. Resume will con
 This method requires Playwright to be started in a headed mode, with a falsy [headless](/api/class-browsertype.mdx#browser-type-launch-option-headless) option.
 :::
 
-**Usage**
+**使用方式**
 
 ```python
 page.pause()
 ```
 
-**Returns**
+**傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-pause-return"/><a href="#page-pause-return" class="list-anchor">#</a>
 
 ---
 
-### pdf {/* #page-pdf */}
+### pdf {#page-pdf}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.pdf</x-search>
 
@@ -2479,7 +2235,7 @@ Returns the PDF buffer.
 By default, `page.pdf()` generates a pdf with modified colors for printing. Use the [`-webkit-print-color-adjust`](https://developer.mozilla.org/en-US/docs/Web/CSS/-webkit-print-color-adjust) property to force rendering of exact colors.
 :::
 
-**Usage**
+**使用方式**
 
 <Tabs
   groupId="python-flavor"
@@ -2540,7 +2296,7 @@ The [format](/api/class-page.mdx#page-pdf-option-format) options are:
 [header_template](/api/class-page.mdx#page-pdf-option-header-template) and [footer_template](/api/class-page.mdx#page-pdf-option-footer-template) markup have the following limitations: > 1. Script tags inside templates are not evaluated. > 2. Page styles are not visible inside templates.
 :::
 
-**Arguments**
+**參數**
 - `display_header_footer` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-pdf-option-display-header-footer"/><a href="#page-pdf-option-display-header-footer" class="list-anchor">#</a>
   
   Display header and footer. Defaults to `false`.
@@ -2604,64 +2360,25 @@ The [format](/api/class-page.mdx#page-pdf-option-format) options are:
   
   Paper width, accepts values labeled with units.
 
-**Returns**
+**傳回值**
 - [bytes]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-pdf-return"/><a href="#page-pdf-return" class="list-anchor">#</a>
 
 ---
 
-### pick_locator {/* #page-pick-locator */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.59</font><x-search>page.pick_locator</x-search>
-
-Enters pick locator mode where hovering over page elements highlights them and shows the corresponding locator. Once the user clicks an element, the mode is deactivated and the [Locator] for the picked element is returned.
-
-**Usage**
-
-<Tabs
-  groupId="python-flavor"
-  defaultValue="sync"
-  values={[
-    {label: 'Sync', value: 'sync'},
-    {label: 'Async', value: 'async'}
-  ]
-}>
-<TabItem value="sync">
-
-```py
-locator = page.pick_locator()
-print(locator)
-```
-
-</TabItem>
-<TabItem value="async">
-
-```py
-locator = await page.pick_locator()
-print(locator)
-```
-
-</TabItem>
-</Tabs>
-
-**Returns**
-- [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-pick-locator-return"/><a href="#page-pick-locator-return" class="list-anchor">#</a>
-
----
-
-### reload {/* #page-reload */}
+### reload {#page-reload}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.reload</x-search>
 
 This method reloads the current page, in the same way as if the user had triggered a browser refresh. Returns the main resource response. In case of multiple redirects, the navigation will resolve with the response of the last redirect.
 
-**Usage**
+**使用方式**
 
 ```python
 page.reload()
 page.reload(**kwargs)
 ```
 
-**Arguments**
+**參數**
 - `timeout` [float] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-reload-option-timeout"/><a href="#page-reload-option-timeout" class="list-anchor">#</a>
   
   Maximum operation time in milliseconds, defaults to 30 seconds, pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_navigation_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-navigation-timeout), [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout), [page.set_default_navigation_timeout()](/api/class-page.mdx#page-set-default-navigation-timeout) or [page.set_default_timeout()](/api/class-page.mdx#page-set-default-timeout) methods.
@@ -2673,34 +2390,34 @@ page.reload(**kwargs)
   * `'networkidle'` - **DISCOURAGED** consider operation to be finished when there are no network connections for at least `500` ms. Don't use this method for testing, rely on web assertions to assess readiness instead.
   * `'commit'` - consider operation to be finished when network response is received and the document started loading.
 
-**Returns**
+**傳回值**
 - [NoneType] | [Response]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-reload-return"/><a href="#page-reload-return" class="list-anchor">#</a>
 
 ---
 
-### remove_locator_handler {/* #page-remove-locator-handler */}
+### remove_locator_handler {#page-remove-locator-handler}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.44</font><x-search>page.remove_locator_handler</x-search>
 
 Removes all locator handlers added by [page.add_locator_handler()](/api/class-page.mdx#page-add-locator-handler) for a specific locator.
 
-**Usage**
+**使用方式**
 
 ```python
 page.remove_locator_handler(locator)
 ```
 
-**Arguments**
+**參數**
 - `locator` [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-remove-locator-handler-option-locator"/><a href="#page-remove-locator-handler-option-locator" class="list-anchor">#</a>
   
   Locator passed to [page.add_locator_handler()](/api/class-page.mdx#page-add-locator-handler).
 
-**Returns**
+**傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-remove-locator-handler-return"/><a href="#page-remove-locator-handler-return" class="list-anchor">#</a>
 
 ---
 
-### request_gc {/* #page-request-gc */}
+### request_gc {#page-request-gc}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.48</font><x-search>page.request_gc</x-search>
 
@@ -2742,39 +2459,18 @@ assert await page.evaluate("!globalThis.suspectWeakRef.deref()")
 </TabItem>
 </Tabs>
 
-**Usage**
+**使用方式**
 
 ```python
 page.request_gc()
 ```
 
-**Returns**
+**傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-request-gc-return"/><a href="#page-request-gc-return" class="list-anchor">#</a>
 
 ---
 
-### requests {/* #page-requests */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.56</font><x-search>page.requests</x-search>
-
-Returns up to (currently) 100 last network request from this page. See [page.on("request")](/api/class-page.mdx#page-event-request) for more details.
-
-Returned requests should be accessed immediately, otherwise they might be collected to prevent unbounded memory growth as new requests come in. Once collected, retrieving most information about the request is impossible.
-
-Note that requests reported through the [page.on("request")](/api/class-page.mdx#page-event-request) request are not collected, so there is a trade off between efficient memory usage with [page.requests()](/api/class-page.mdx#page-requests) and the amount of available information reported through [page.on("request")](/api/class-page.mdx#page-event-request).
-
-**Usage**
-
-```python
-page.requests()
-```
-
-**Returns**
-- [List]\[[Request]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-requests-return"/><a href="#page-requests-return" class="list-anchor">#</a>
-
----
-
-### route {/* #page-route */}
+### route {#page-route}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.route</x-search>
 
@@ -2795,7 +2491,7 @@ The handler will only be called for the first url if the response is a redirect.
 [page.route()](/api/class-page.mdx#page-route) will not intercept the first request of a popup page. Use [browser_context.route()](/api/class-browsercontext.mdx#browser-context-route) instead.
 :::
 
-**Usage**
+**使用方式**
 
 An example of a naive handler that aborts all image requests:
 
@@ -2897,8 +2593,6 @@ await page.route("/api/**", handle_route)
 </TabItem>
 </Tabs>
 
-If a request matches multiple registered routes, the most recently registered route takes precedence.
-
 Page routes take precedence over browser context routes (set up with [browser_context.route()](/api/class-browsercontext.mdx#browser-context-route)) when request matches both handlers.
 
 To remove a route with its handler you can use [page.unroute()](/api/class-page.mdx#page-unroute).
@@ -2908,23 +2602,23 @@ To remove a route with its handler you can use [page.unroute()](/api/class-page.
 Enabling routing disables http cache.
 :::
 
-**Arguments**
+**參數**
 - `url` [str] | [Pattern] | [Callable]\[[URL]\]:[bool]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-route-option-url"/><a href="#page-route-option-url" class="list-anchor">#</a>
   
   A glob pattern, regex pattern, or predicate that receives a [URL] to match during routing. If [base_url](/api/class-browser.mdx#browser-new-context-option-base-url) is set in the context options and the provided URL is a string that does not start with `*`, it is resolved using the [`new URL()`](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL) constructor.
-- `handler` [Callable]\[[Route]\] | [Callable]\[[Route], [Request]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-route-option-handler"/><a href="#page-route-option-handler" class="list-anchor">#</a>
+- `handler` [Callable]\[[Route], [Request]\]:[Promise]\[[Any]\] | [Any]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-route-option-handler"/><a href="#page-route-option-handler" class="list-anchor">#</a>
   
   handler function to route the request.
 - `times` [int] *(optional)* <font size="2">Added in: v1.15</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-route-option-times"/><a href="#page-route-option-times" class="list-anchor">#</a>
   
   How often a route should be used. By default it will be used every time.
 
-**Returns**
-- [Disposable]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-route-return"/><a href="#page-route-return" class="list-anchor">#</a>
+**傳回值**
+- [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-route-return"/><a href="#page-route-return" class="list-anchor">#</a>
 
 ---
 
-### route_from_har {/* #page-route-from-har */}
+### route_from_har {#page-route-from-har}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.23</font><x-search>page.route_from_har</x-search>
 
@@ -2932,14 +2626,14 @@ If specified the network requests that are made in the page will be served from 
 
 Playwright will not serve requests intercepted by Service Worker from the HAR file. See [this](https://github.com/microsoft/playwright/issues/1090) issue. We recommend disabling Service Workers when using request interception by setting [service_workers](/api/class-browser.mdx#browser-new-context-option-service-workers) to `'block'`.
 
-**Usage**
+**使用方式**
 
 ```python
 page.route_from_har(har)
 page.route_from_har(har, **kwargs)
 ```
 
-**Arguments**
+**參數**
 - `har` [Union]\[[str], [pathlib.Path]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-route-from-har-option-har"/><a href="#page-route-from-har-option-har" class="list-anchor">#</a>
   
   Path to a [HAR](http://www.softwareishard.com/blog/har-12-spec) file with prerecorded network data. If `path` is a relative path, then it is resolved relative to the current working directory.
@@ -2961,12 +2655,12 @@ page.route_from_har(har, **kwargs)
   
   A glob pattern, regular expression or predicate to match the request URL. Only requests with URL matching the pattern will be served from the HAR file. If not specified, all requests are served from the HAR file.
 
-**Returns**
+**傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-route-from-har-return"/><a href="#page-route-from-har-return" class="list-anchor">#</a>
 
 ---
 
-### route_web_socket {/* #page-route-web-socket */}
+### route_web_socket {#page-route-web-socket}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.48</font><x-search>page.route_web_socket</x-search>
 
@@ -2974,7 +2668,7 @@ This method allows to modify websocket connections that are made by the page.
 
 Note that only `WebSocket`s created after this method was called will be routed. It is recommended to call this method before navigating the page.
 
-**Usage**
+**使用方式**
 
 Below is an example of a simple mock that responds to a single message. See [WebSocketRoute] for more details and examples.
 
@@ -3016,7 +2710,7 @@ await page.route_web_socket("/ws", handler)
 </TabItem>
 </Tabs>
 
-**Arguments**
+**參數**
 - `url` [str] | [Pattern] | [Callable]\[[URL]\]:[bool]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-route-web-socket-option-url"/><a href="#page-route-web-socket-option-url" class="list-anchor">#</a>
   
   Only WebSockets with the url matching this pattern will be routed. A string pattern can be relative to the [base_url](/api/class-browser.mdx#browser-new-context-option-base-url) context option.
@@ -3024,25 +2718,25 @@ await page.route_web_socket("/ws", handler)
   
   Handler function to route the WebSocket.
 
-**Returns**
+**傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-route-web-socket-return"/><a href="#page-route-web-socket-return" class="list-anchor">#</a>
 
 ---
 
-### screenshot {/* #page-screenshot */}
+### screenshot {#page-screenshot}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.screenshot</x-search>
 
 Returns the buffer with the captured screenshot.
 
-**Usage**
+**使用方式**
 
 ```python
 page.screenshot()
 page.screenshot(**kwargs)
 ```
 
-**Arguments**
+**參數**
 - `animations` "disabled" | "allow" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-screenshot-option-animations"/><a href="#page-screenshot-option-animations" class="list-anchor">#</a>
   
   When set to `"disabled"`, stops CSS animations, CSS transitions and Web Animations. Animations get different treatment depending on their duration:
@@ -3085,7 +2779,7 @@ page.screenshot(**kwargs)
   The file path to save the image to. The screenshot type will be inferred from file extension. If [path](/api/class-page.mdx#page-screenshot-option-path) is a relative path, then it is resolved relative to the current working directory. If no path is provided, the image won't be saved to the disk.
 - `quality` [int] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-screenshot-option-quality"/><a href="#page-screenshot-option-quality" class="list-anchor">#</a>
   
-  The quality of the image, between 0-100. Not applicable to `png` images. For `jpeg` the default is `80`. For `webp`, a quality of `100` (the default) produces a lossless image, while lower values use lossy compression.
+  The quality of the image, between 0-100. Not applicable to `png` images.
 - `scale` "css" | "device" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-screenshot-option-scale"/><a href="#page-screenshot-option-scale" class="list-anchor">#</a>
   
   When set to `"css"`, screenshot will have a single pixel per each css pixel on the page. For high-dpi devices, this will keep screenshots small. Using `"device"` option will produce a single pixel per each device pixel, so screenshots of high-dpi devices will be twice as large or even larger.
@@ -3097,29 +2791,29 @@ page.screenshot(**kwargs)
 - `timeout` [float] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-screenshot-option-timeout"/><a href="#page-screenshot-option-timeout" class="list-anchor">#</a>
   
   Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [page.set_default_timeout()](/api/class-page.mdx#page-set-default-timeout) methods.
-- `type` "png" | "jpeg" | "webp" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-screenshot-option-type"/><a href="#page-screenshot-option-type" class="list-anchor">#</a>
+- `type` "png" | "jpeg" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-screenshot-option-type"/><a href="#page-screenshot-option-type" class="list-anchor">#</a>
   
   Specify screenshot type, defaults to `png`.
 
-**Returns**
+**傳回值**
 - [bytes]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-screenshot-return"/><a href="#page-screenshot-return" class="list-anchor">#</a>
 
 ---
 
-### set_content {/* #page-set-content */}
+### set_content {#page-set-content}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.set_content</x-search>
 
 This method internally calls [document.write()](https://developer.mozilla.org/en-US/docs/Web/API/Document/write), inheriting all its specific characteristics and behaviors.
 
-**Usage**
+**使用方式**
 
 ```python
 page.set_content(html)
 page.set_content(html, **kwargs)
 ```
 
-**Arguments**
+**參數**
 - `html` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-set-content-option-html"/><a href="#page-set-content-option-html" class="list-anchor">#</a>
   
   HTML markup to assign to the page.
@@ -3134,12 +2828,12 @@ page.set_content(html, **kwargs)
   * `'networkidle'` - **DISCOURAGED** consider operation to be finished when there are no network connections for at least `500` ms. Don't use this method for testing, rely on web assertions to assess readiness instead.
   * `'commit'` - consider operation to be finished when network response is received and the document started loading.
 
-**Returns**
+**傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-set-content-return"/><a href="#page-set-content-return" class="list-anchor">#</a>
 
 ---
 
-### set_default_navigation_timeout {/* #page-set-default-navigation-timeout */}
+### set_default_navigation_timeout {#page-set-default-navigation-timeout}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.set_default_navigation_timeout</x-search>
 
@@ -3157,20 +2851,20 @@ This setting will change the default maximum navigation time for the following m
 [page.set_default_navigation_timeout()](/api/class-page.mdx#page-set-default-navigation-timeout) takes priority over [page.set_default_timeout()](/api/class-page.mdx#page-set-default-timeout), [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) and [browser_context.set_default_navigation_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-navigation-timeout).
 :::
 
-**Usage**
+**使用方式**
 
 ```python
 page.set_default_navigation_timeout(timeout)
 ```
 
-**Arguments**
+**參數**
 - `timeout` [float]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-set-default-navigation-timeout-option-timeout"/><a href="#page-set-default-navigation-timeout-option-timeout" class="list-anchor">#</a>
   
   Maximum navigation time in milliseconds
 
 ---
 
-### set_default_timeout {/* #page-set-default-timeout */}
+### set_default_timeout {#page-set-default-timeout}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.set_default_timeout</x-search>
 
@@ -3181,20 +2875,20 @@ This setting will change the default maximum time for all the methods accepting 
 [page.set_default_navigation_timeout()](/api/class-page.mdx#page-set-default-navigation-timeout) takes priority over [page.set_default_timeout()](/api/class-page.mdx#page-set-default-timeout).
 :::
 
-**Usage**
+**使用方式**
 
 ```python
 page.set_default_timeout(timeout)
 ```
 
-**Arguments**
+**參數**
 - `timeout` [float]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-set-default-timeout-option-timeout"/><a href="#page-set-default-timeout-option-timeout" class="list-anchor">#</a>
   
   Maximum time in milliseconds. Pass `0` to disable timeout.
 
 ---
 
-### set_extra_http_headers {/* #page-set-extra-http-headers */}
+### set_extra_http_headers {#page-set-extra-http-headers}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.set_extra_http_headers</x-search>
 
@@ -3205,23 +2899,23 @@ The extra HTTP headers will be sent with every request the page initiates.
 [page.set_extra_http_headers()](/api/class-page.mdx#page-set-extra-http-headers) does not guarantee the order of headers in the outgoing requests.
 :::
 
-**Usage**
+**使用方式**
 
 ```python
 page.set_extra_http_headers(headers)
 ```
 
-**Arguments**
+**參數**
 - `headers` [Dict]\[[str], [str]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-set-extra-http-headers-option-headers"/><a href="#page-set-extra-http-headers-option-headers" class="list-anchor">#</a>
   
   An object containing additional HTTP headers to be sent with every request. All header values must be strings.
 
-**Returns**
+**傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-set-extra-http-headers-return"/><a href="#page-set-extra-http-headers-return" class="list-anchor">#</a>
 
 ---
 
-### set_viewport_size {/* #page-set-viewport-size */}
+### set_viewport_size {#page-set-viewport-size}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.set_viewport_size</x-search>
 
@@ -3229,7 +2923,7 @@ In the case of multiple pages in a single browser, each page can have its own vi
 
 [page.set_viewport_size()](/api/class-page.mdx#page-set-viewport-size) will resize the page. A lot of websites don't expect phones to change size, so you should set the viewport size before navigating to the page. [page.set_viewport_size()](/api/class-page.mdx#page-set-viewport-size) will also reset `screen` size, use [browser.new_context()](/api/class-browser.mdx#browser-new-context) with `screen` and `viewport` parameters if you need better control of these properties.
 
-**Usage**
+**使用方式**
 
 <Tabs
   groupId="python-flavor"
@@ -3259,7 +2953,7 @@ await page.goto("https://example.com")
 </TabItem>
 </Tabs>
 
-**Arguments**
+**參數**
 - `viewport_size` [Dict]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-set-viewport-size-option-viewport-size"/><a href="#page-set-viewport-size-option-viewport-size" class="list-anchor">#</a>
   - `width` [int]
     
@@ -3268,68 +2962,68 @@ await page.goto("https://example.com")
     
     page height in pixels.
 
-**Returns**
+**傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-set-viewport-size-return"/><a href="#page-set-viewport-size-return" class="list-anchor">#</a>
 
 ---
 
-### title {/* #page-title */}
+### title {#page-title}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.title</x-search>
 
 Returns the page's title.
 
-**Usage**
+**使用方式**
 
 ```python
 page.title()
 ```
 
-**Returns**
+**傳回值**
 - [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-title-return"/><a href="#page-title-return" class="list-anchor">#</a>
 
 ---
 
-### unroute {/* #page-unroute */}
+### unroute {#page-unroute}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.unroute</x-search>
 
 Removes a route created with [page.route()](/api/class-page.mdx#page-route). When [handler](/api/class-page.mdx#page-unroute-option-handler) is not specified, removes all routes for the [url](/api/class-page.mdx#page-unroute-option-url).
 
-**Usage**
+**使用方式**
 
 ```python
 page.unroute(url)
 page.unroute(url, **kwargs)
 ```
 
-**Arguments**
+**參數**
 - `url` [str] | [Pattern] | [Callable]\[[URL]\]:[bool]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-unroute-option-url"/><a href="#page-unroute-option-url" class="list-anchor">#</a>
   
-  A glob pattern, regex pattern, or predicate receiving [URL] to match while routing.
-- `handler` [Callable]\[[Route]\] | [Callable]\[[Route], [Request]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-unroute-option-handler"/><a href="#page-unroute-option-handler" class="list-anchor">#</a>
+  A glob pattern, regex pattern or predicate receiving [URL] to match while routing.
+- `handler` [Callable]\[[Route], [Request]\]:[Promise]\[[Any]\] | [Any] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-unroute-option-handler"/><a href="#page-unroute-option-handler" class="list-anchor">#</a>
   
   Optional handler function to route the request.
 
-**Returns**
+**傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-unroute-return"/><a href="#page-unroute-return" class="list-anchor">#</a>
 
 ---
 
-### unroute_all {/* #page-unroute-all */}
+### unroute_all {#page-unroute-all}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.41</font><x-search>page.unroute_all</x-search>
 
 Removes all routes created with [page.route()](/api/class-page.mdx#page-route) and [page.route_from_har()](/api/class-page.mdx#page-route-from-har).
 
-**Usage**
+**使用方式**
 
 ```python
 page.unroute_all()
 page.unroute_all(**kwargs)
 ```
 
-**Arguments**
+**參數**
 - `behavior` "wait" | "ignoreErrors" | "default" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-unroute-all-option-behavior"/><a href="#page-unroute-all-option-behavior" class="list-anchor">#</a>
   
   Specifies whether to wait for already running handlers and what to do if they throw errors:
@@ -3337,12 +3031,12 @@ page.unroute_all(**kwargs)
   * `'wait'` - wait for current handler calls (if any) to finish
   * `'ignoreErrors'` - do not wait for current handler calls (if any) to finish, all errors thrown by the handlers after unrouting are silently caught
 
-**Returns**
+**傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-unroute-all-return"/><a href="#page-unroute-all-return" class="list-anchor">#</a>
 
 ---
 
-### wait_for_event {/* #page-wait-for-event-2 */}
+### wait_for_event {#page-wait-for-event-2}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.wait_for_event</x-search>
 
@@ -3353,14 +3047,14 @@ In most cases, you should use [page.expect_event()](/api/class-page.mdx#page-wai
 
 Waits for given `event` to fire. If predicate is provided, it passes event's value into the `predicate` function and waits for `predicate(event)` to return a truthy value. Will throw an error if the page is closed before the `event` is fired.
 
-**Usage**
+**使用方式**
 
 ```python
 page.wait_for_event(event)
 page.wait_for_event(event, **kwargs)
 ```
 
-**Arguments**
+**參數**
 - `event` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-event-2-option-event"/><a href="#page-wait-for-event-2-option-event" class="list-anchor">#</a>
   
   Event name, same one typically passed into `*.on(event)`.
@@ -3371,18 +3065,18 @@ page.wait_for_event(event, **kwargs)
   
   Maximum time to wait for in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout).
 
-**Returns**
+**傳回值**
 - [Any]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-event-2-return"/><a href="#page-wait-for-event-2-return" class="list-anchor">#</a>
 
 ---
 
-### wait_for_function {/* #page-wait-for-function */}
+### wait_for_function {#page-wait-for-function}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.wait_for_function</x-search>
 
 Returns when the [expression](/api/class-page.mdx#page-wait-for-function-option-expression) returns a truthy value. It resolves to a JSHandle of the truthy value.
 
-**Usage**
+**使用方式**
 
 The [page.wait_for_function()](/api/class-page.mdx#page-wait-for-function) can be used to observe viewport size change:
 
@@ -3463,7 +3157,7 @@ await page.wait_for_function("selector => !!document.querySelector(selector)", s
 </TabItem>
 </Tabs>
 
-**Arguments**
+**參數**
 - `expression` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-function-option-expression"/><a href="#page-wait-for-function-option-expression" class="list-anchor">#</a>
   
   JavaScript expression to be evaluated in the browser context. If the expression evaluates to a function, the function is automatically invoked.
@@ -3477,12 +3171,12 @@ await page.wait_for_function("selector => !!document.querySelector(selector)", s
   
   Maximum time to wait for in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [page.set_default_timeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [JSHandle]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-function-return"/><a href="#page-wait-for-function-return" class="list-anchor">#</a>
 
 ---
 
-### wait_for_load_state {/* #page-wait-for-load-state */}
+### wait_for_load_state {#page-wait-for-load-state}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.wait_for_load_state</x-search>
 
@@ -3495,7 +3189,7 @@ This resolves when the page reaches a required load state, `load` by default. Th
 Most of the time, this method is not needed because Playwright [auto-waits before every action](../actionability.mdx).
 :::
 
-**Usage**
+**使用方式**
 
 <Tabs
   groupId="python-flavor"
@@ -3557,7 +3251,7 @@ print(await popup.title()) # popup is ready to use.
 </TabItem>
 </Tabs>
 
-**Arguments**
+**參數**
 - `state` "load" | "domcontentloaded" | "networkidle" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-load-state-option-state"/><a href="#page-wait-for-load-state-option-state" class="list-anchor">#</a>
   
   Optional load state to wait for, defaults to `load`. If the state has been already reached while loading current document, the method resolves immediately. Can be one of:
@@ -3568,18 +3262,18 @@ print(await popup.title()) # popup is ready to use.
   
   Maximum operation time in milliseconds, defaults to 30 seconds, pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_navigation_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-navigation-timeout), [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout), [page.set_default_navigation_timeout()](/api/class-page.mdx#page-set-default-navigation-timeout) or [page.set_default_timeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-load-state-return"/><a href="#page-wait-for-load-state-return" class="list-anchor">#</a>
 
 ---
 
-### wait_for_url {/* #page-wait-for-url */}
+### wait_for_url {#page-wait-for-url}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.11</font><x-search>page.wait_for_url</x-search>
 
 Waits for the main frame to navigate to the given URL.
 
-**Usage**
+**使用方式**
 
 <Tabs
   groupId="python-flavor"
@@ -3607,10 +3301,10 @@ await page.wait_for_url("**/target.html")
 </TabItem>
 </Tabs>
 
-**Arguments**
+**參數**
 - `url` [str] | [Pattern] | [Callable]\[[URL]\]:[bool]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-url-option-url"/><a href="#page-wait-for-url-option-url" class="list-anchor">#</a>
   
-  A glob pattern, regex pattern, or predicate receiving [URL] to match while waiting for the navigation. Note that if the parameter is a string without wildcard characters, the method will wait for navigation to URL that is exactly equal to the string.
+  A glob pattern, regex pattern or predicate receiving [URL] to match while waiting for the navigation. Note that if the parameter is a string without wildcard characters, the method will wait for navigation to URL that is exactly equal to the string.
 - `timeout` [float] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-url-option-timeout"/><a href="#page-wait-for-url-option-timeout" class="list-anchor">#</a>
   
   Maximum operation time in milliseconds, defaults to 30 seconds, pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_navigation_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-navigation-timeout), [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout), [page.set_default_navigation_timeout()](/api/class-page.mdx#page-set-default-navigation-timeout) or [page.set_default_timeout()](/api/class-page.mdx#page-set-default-timeout) methods.
@@ -3622,250 +3316,203 @@ await page.wait_for_url("**/target.html")
   * `'networkidle'` - **DISCOURAGED** consider operation to be finished when there are no network connections for at least `500` ms. Don't use this method for testing, rely on web assertions to assess readiness instead.
   * `'commit'` - consider operation to be finished when network response is received and the document started loading.
 
-**Returns**
+**傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-url-return"/><a href="#page-wait-for-url-return" class="list-anchor">#</a>
 
 ---
 
-## Properties
+## 屬性 (Properties)
 
-### clock {/* #page-clock */}
+### clock {#page-clock}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.45</font><x-search>page.clock</x-search>
 
 Playwright has ability to mock clock and passage of time.
 
-**Usage**
+**使用方式**
 
 ```python
 page.clock
 ```
 
-**Type**
+**型別 (Type)**
 - [Clock]
 
 ---
 
-### context {/* #page-context */}
+### context {#page-context}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.context</x-search>
 
 Get the browser context that the page belongs to.
 
-**Usage**
+**使用方式**
 
 ```python
 page.context
 ```
 
-**Returns**
+**傳回值**
 - [BrowserContext]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-context-return"/><a href="#page-context-return" class="list-anchor">#</a>
 
 ---
 
-### frames {/* #page-frames */}
+### frames {#page-frames}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.frames</x-search>
 
 An array of all frames attached to the page.
 
-**Usage**
+**使用方式**
 
 ```python
 page.frames
 ```
 
-**Returns**
+**傳回值**
 - [List]\[[Frame]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-frames-return"/><a href="#page-frames-return" class="list-anchor">#</a>
 
 ---
 
-### is_closed {/* #page-is-closed */}
+### is_closed {#page-is-closed}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.is_closed</x-search>
 
 Indicates that the page has been closed.
 
-**Usage**
+**使用方式**
 
 ```python
 page.is_closed()
 ```
 
-**Returns**
+**傳回值**
 - [bool]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-is-closed-return"/><a href="#page-is-closed-return" class="list-anchor">#</a>
 
 ---
 
-### keyboard {/* #page-keyboard */}
+### keyboard {#page-keyboard}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.keyboard</x-search>
 
-**Usage**
+**使用方式**
 
 ```python
 page.keyboard
 ```
 
-**Type**
+**型別 (Type)**
 - [Keyboard]
 
 ---
 
-### local_storage {/* #page-local-storage */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.61</font><x-search>page.local_storage</x-search>
-
-Provides access to the page's `localStorage` for the current origin. See [WebStorage].
-
-**Usage**
-
-```python
-page.local_storage
-```
-
-**Type**
-- [WebStorage]
-
----
-
-### main_frame {/* #page-main-frame */}
+### main_frame {#page-main-frame}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.main_frame</x-search>
 
 The page's main frame. Page is guaranteed to have a main frame which persists during navigations.
 
-**Usage**
+**使用方式**
 
 ```python
 page.main_frame
 ```
 
-**Returns**
+**傳回值**
 - [Frame]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-main-frame-return"/><a href="#page-main-frame-return" class="list-anchor">#</a>
 
 ---
 
-### mouse {/* #page-mouse */}
+### mouse {#page-mouse}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.mouse</x-search>
 
-**Usage**
+**使用方式**
 
 ```python
 page.mouse
 ```
 
-**Type**
+**型別 (Type)**
 - [Mouse]
 
 ---
 
-### request {/* #page-request */}
+### request {#page-request}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>page.request</x-search>
 
 API testing helper associated with this page. This method returns the same instance as [browser_context.request](/api/class-browsercontext.mdx#browser-context-request) on the page's context. See [browser_context.request](/api/class-browsercontext.mdx#browser-context-request) for more details.
 
-**Usage**
+**使用方式**
 
 ```python
 page.request
 ```
 
-**Type**
+**型別 (Type)**
 - [APIRequestContext]
 
 ---
 
-### screencast {/* #page-screencast */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.59</font><x-search>page.screencast</x-search>
-
-[Screencast] object associated with this page.
-
-**Usage**
-
-**Type**
-- [Screencast]
-
----
-
-### session_storage {/* #page-session-storage */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.61</font><x-search>page.session_storage</x-search>
-
-Provides access to the page's `sessionStorage` for the current origin. See [WebStorage].
-
-**Usage**
-
-```python
-page.session_storage
-```
-
-**Type**
-- [WebStorage]
-
----
-
-### touchscreen {/* #page-touchscreen */}
+### touchscreen {#page-touchscreen}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.touchscreen</x-search>
 
-**Usage**
+**使用方式**
 
 ```python
 page.touchscreen
 ```
 
-**Type**
+**型別 (Type)**
 - [Touchscreen]
 
 ---
 
-### url {/* #page-url */}
+### url {#page-url}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.url</x-search>
 
-**Usage**
+**使用方式**
 
 ```python
 page.url
 ```
 
-**Returns**
+**傳回值**
 - [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-url-return"/><a href="#page-url-return" class="list-anchor">#</a>
 
 ---
 
-### video {/* #page-video */}
+### video {#page-video}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.video</x-search>
 
-Video object associated with this page. Can be used to access the video file when using the `recordVideo` context option.
+Video object associated with this page.
 
-**Usage**
+**使用方式**
 
 ```python
 page.video
 ```
 
-**Returns**
+**傳回值**
 - [NoneType] | [Video]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-video-return"/><a href="#page-video-return" class="list-anchor">#</a>
 
 ---
 
-### viewport_size {/* #page-viewport-size */}
+### viewport_size {#page-viewport-size}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.viewport_size</x-search>
 
-**Usage**
+**使用方式**
 
 ```python
 page.viewport_size
 ```
 
-**Returns**
+**傳回值**
 - [NoneType] | [Dict]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-viewport-size-return"/><a href="#page-viewport-size-return" class="list-anchor">#</a>
   - `width` [int]
     
@@ -3876,20 +3523,7 @@ page.viewport_size
 
 ---
 
-### webmcp {/* #page-webmcp */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.64</font><x-search>page.webmcp</x-search>
-
-Tools that the main frame registers through the experimental [WebMCP](https://webmachinelearning.github.io/webmcp/) browser API. Shortcut for [frame.webmcp](/api/class-frame.mdx#frame-webmcp) of [page.main_frame](/api/class-page.mdx#page-main-frame), see [WebMCP] for details.
-
-**Usage**
-
-**Type**
-- [WebMCP]
-
----
-
-### workers {/* #page-workers */}
+### workers {#page-workers}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.workers</x-search>
 
@@ -3900,37 +3534,37 @@ This method returns all of the dedicated [WebWorkers](https://developer.mozilla.
 This does not contain ServiceWorkers
 :::
 
-**Usage**
+**使用方式**
 
 ```python
 page.workers
 ```
 
-**Returns**
+**傳回值**
 - [List]\[[Worker]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-workers-return"/><a href="#page-workers-return" class="list-anchor">#</a>
 
 ---
 
-## Events
+## 事件 (Events)
 
-### on("close") {/* #page-event-close */}
+### on("close") {#page-event-close}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.on("close")</x-search>
 
 Emitted when the page closes.
 
-**Usage**
+**使用方式**
 
 ```python
 page.on("close", handler)
 ```
 
-**Event data**
+**事件資料**
 - [Page]
 
 ---
 
-### on("console") {/* #page-event-console */}
+### on("console") {#page-event-console}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.on("console")</x-search>
 
@@ -3938,7 +3572,7 @@ Emitted when JavaScript within the page calls one of console API methods, e.g. `
 
 The arguments passed into `console.log` are available on the [ConsoleMessage] event handler argument.
 
-**Usage**
+**使用方式**
 
 <Tabs
   groupId="python-flavor"
@@ -3976,12 +3610,12 @@ await page.evaluate("console.log('hello', 5, { foo: 'bar' })")
 </TabItem>
 </Tabs>
 
-**Event data**
+**事件資料**
 - [ConsoleMessage]
 
 ---
 
-### on("crash") {/* #page-event-crash */}
+### on("crash") {#page-event-crash}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.on("crash")</x-search>
 
@@ -4027,24 +3661,24 @@ except Error as e:
 </TabItem>
 </Tabs>
 
-**Usage**
+**使用方式**
 
 ```python
 page.on("crash", handler)
 ```
 
-**Event data**
+**事件資料**
 - [Page]
 
 ---
 
-### on("dialog") {/* #page-event-dialog */}
+### on("dialog") {#page-event-dialog}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.on("dialog")</x-search>
 
 Emitted when a JavaScript dialog appears, such as `alert`, `prompt`, `confirm` or `beforeunload`. Listener **must** either [dialog.accept()](/api/class-dialog.mdx#dialog-accept) or [dialog.dismiss()](/api/class-dialog.mdx#dialog-dismiss) the dialog - otherwise the page will [freeze](https://developer.mozilla.org/en-US/docs/Web/JavaScript/EventLoop#never_blocking) waiting for the dialog, and actions like click will never finish.
 
-**Usage**
+**使用方式**
 
 ```python
 page.on("dialog", lambda dialog: dialog.accept())
@@ -4054,63 +3688,46 @@ page.on("dialog", lambda dialog: dialog.accept())
 When no [page.on("dialog")](/api/class-page.mdx#page-event-dialog) or [browser_context.on("dialog")](/api/class-browsercontext.mdx#browser-context-event-dialog) listeners are present, all dialogs are automatically dismissed.
 :::
 
-**Event data**
+**事件資料**
 - [Dialog]
 
 ---
 
-### on("dialogclosed") {/* #page-event-dialog-closed */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.63</font><x-search>page.on("dialogclosed")</x-search>
-
-Emitted when a JavaScript dialog has been closed, either by [dialog.accept()](/api/class-dialog.mdx#dialog-accept), by [dialog.dismiss()](/api/class-dialog.mdx#dialog-dismiss), or manually by the user in the headed browser.
-
-**Usage**
-
-```python
-page.on("dialogclosed", handler)
-```
-
-**Event data**
-- [Dialog]
-
----
-
-### on("domcontentloaded") {/* #page-event-dom-content-loaded */}
+### on("domcontentloaded") {#page-event-dom-content-loaded}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.on("domcontentloaded")</x-search>
 
 Emitted when the JavaScript [`DOMContentLoaded`](https://developer.mozilla.org/en-US/docs/Web/Events/DOMContentLoaded) event is dispatched.
 
-**Usage**
+**使用方式**
 
 ```python
 page.on("domcontentloaded", handler)
 ```
 
-**Event data**
+**事件資料**
 - [Page]
 
 ---
 
-### on("download") {/* #page-event-download */}
+### on("download") {#page-event-download}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.on("download")</x-search>
 
 Emitted when attachment download started. User can access basic file operations on downloaded content via the passed [Download] instance.
 
-**Usage**
+**使用方式**
 
 ```python
 page.on("download", handler)
 ```
 
-**Event data**
+**事件資料**
 - [Download]
 
 ---
 
-### on("filechooser") {/* #page-event-file-chooser */}
+### on("filechooser") {#page-event-file-chooser}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.on("filechooser")</x-search>
 
@@ -4120,86 +3737,86 @@ Emitted when a file chooser is supposed to appear, such as after clicking the  `
 page.on("filechooser", lambda file_chooser: file_chooser.set_files("/tmp/myfile.pdf"))
 ```
 
-**Usage**
+**使用方式**
 
 ```python
 page.on("filechooser", handler)
 ```
 
-**Event data**
+**事件資料**
 - [FileChooser]
 
 ---
 
-### on("frameattached") {/* #page-event-frame-attached */}
+### on("frameattached") {#page-event-frame-attached}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.on("frameattached")</x-search>
 
 Emitted when a frame is attached.
 
-**Usage**
+**使用方式**
 
 ```python
 page.on("frameattached", handler)
 ```
 
-**Event data**
+**事件資料**
 - [Frame]
 
 ---
 
-### on("framedetached") {/* #page-event-frame-detached */}
+### on("framedetached") {#page-event-frame-detached}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.on("framedetached")</x-search>
 
 Emitted when a frame is detached.
 
-**Usage**
+**使用方式**
 
 ```python
 page.on("framedetached", handler)
 ```
 
-**Event data**
+**事件資料**
 - [Frame]
 
 ---
 
-### on("framenavigated") {/* #page-event-frame-navigated */}
+### on("framenavigated") {#page-event-frame-navigated}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.on("framenavigated")</x-search>
 
 Emitted when a frame is navigated to a new url.
 
-**Usage**
+**使用方式**
 
 ```python
 page.on("framenavigated", handler)
 ```
 
-**Event data**
+**事件資料**
 - [Frame]
 
 ---
 
-### on("load") {/* #page-event-load */}
+### on("load") {#page-event-load}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.on("load")</x-search>
 
 Emitted when the JavaScript [`load`](https://developer.mozilla.org/en-US/docs/Web/Events/load) event is dispatched.
 
-**Usage**
+**使用方式**
 
 ```python
 page.on("load", handler)
 ```
 
-**Event data**
+**事件資料**
 - [Page]
 
 ---
 
-### on("pageerror") {/* #page-event-page-error */}
+### on("pageerror") {#page-event-page-error}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.on("pageerror")</x-search>
 
@@ -4237,18 +3854,18 @@ await page.goto("data:text/html,<script>throw new Error('test')</script>")
 </TabItem>
 </Tabs>
 
-**Usage**
+**使用方式**
 
 ```python
 page.on("pageerror", handler)
 ```
 
-**Event data**
+**事件資料**
 - [Error]
 
 ---
 
-### on("popup") {/* #page-event-popup */}
+### on("popup") {#page-event-popup}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.on("popup")</x-search>
 
@@ -4291,35 +3908,35 @@ print(await popup.evaluate("location.href"))
 Use [page.wait_for_load_state()](/api/class-page.mdx#page-wait-for-load-state) to wait until the page gets to a particular state (you should not need it in most cases).
 :::
 
-**Usage**
+**使用方式**
 
 ```python
 page.on("popup", handler)
 ```
 
-**Event data**
+**事件資料**
 - [Page]
 
 ---
 
-### on("request") {/* #page-event-request */}
+### on("request") {#page-event-request}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.on("request")</x-search>
 
 Emitted when a page issues a request. The [request] object is read-only. In order to intercept and mutate requests, see [page.route()](/api/class-page.mdx#page-route) or [browser_context.route()](/api/class-browsercontext.mdx#browser-context-route).
 
-**Usage**
+**使用方式**
 
 ```python
 page.on("request", handler)
 ```
 
-**Event data**
+**事件資料**
 - [Request]
 
 ---
 
-### on("requestfailed") {/* #page-event-request-failed */}
+### on("requestfailed") {#page-event-request-failed}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.on("requestfailed")</x-search>
 
@@ -4333,88 +3950,110 @@ page.on("requestfailed", lambda request: print(request.url + " " + request.failu
 HTTP Error responses, such as 404 or 503, are still successful responses from HTTP standpoint, so request will complete with [page.on("requestfinished")](/api/class-page.mdx#page-event-request-finished) event and not with [page.on("requestfailed")](/api/class-page.mdx#page-event-request-failed). A request will only be considered failed when the client cannot get an HTTP response from the server, e.g. due to network error net::ERR_FAILED.
 :::
 
-**Usage**
+**使用方式**
 
 ```python
 page.on("requestfailed", handler)
 ```
 
-**Event data**
+**事件資料**
 - [Request]
 
 ---
 
-### on("requestfinished") {/* #page-event-request-finished */}
+### on("requestfinished") {#page-event-request-finished}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.on("requestfinished")</x-search>
 
 Emitted when a request finishes successfully after downloading the response body. For a successful response, the sequence of events is `request`, `response` and `requestfinished`.
 
-**Usage**
+**使用方式**
 
 ```python
 page.on("requestfinished", handler)
 ```
 
-**Event data**
+**事件資料**
 - [Request]
 
 ---
 
-### on("response") {/* #page-event-response */}
+### on("response") {#page-event-response}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.on("response")</x-search>
 
 Emitted when [response] status and headers are received for a request. For a successful response, the sequence of events is `request`, `response` and `requestfinished`.
 
-**Usage**
+**使用方式**
 
 ```python
 page.on("response", handler)
 ```
 
-**Event data**
+**事件資料**
 - [Response]
 
 ---
 
-### on("websocket") {/* #page-event-web-socket */}
+### on("websocket") {#page-event-web-socket}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.on("websocket")</x-search>
 
 Emitted when [WebSocket] request is sent.
 
-**Usage**
+**使用方式**
 
 ```python
 page.on("websocket", handler)
 ```
 
-**Event data**
+**事件資料**
 - [WebSocket]
 
 ---
 
-### on("worker") {/* #page-event-worker */}
+### on("worker") {#page-event-worker}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.on("worker")</x-search>
 
 Emitted when a dedicated [WebWorker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API) is spawned by the page.
 
-**Usage**
+**使用方式**
 
 ```python
 page.on("worker", handler)
 ```
 
-**Event data**
+**事件資料**
 - [Worker]
 
 ---
 
-## Deprecated
+## 已棄用 (Deprecated)
 
-### check {/* #page-check */}
+### accessibility {#page-accessibility}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.accessibility</x-search>
+
+:::warning Deprecated
+
+This property is discouraged. Please use other libraries such as [Axe](https://www.deque.com/axe/) if you need to test page accessibility. See our Node.js [guide](https://playwright.tw/docs/accessibility-testing) for integration with Axe.
+
+:::
+
+
+**使用方式**
+
+```python
+page.accessibility
+```
+
+**型別 (Type)**
+- [Accessibility]
+
+---
+
+### check {#page-check}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.check</x-search>
 
@@ -4435,14 +4074,14 @@ This method checks an element matching [selector](/api/class-page.mdx#page-check
 
 When all steps combined have not finished during the specified [timeout](/api/class-page.mdx#page-check-option-timeout), this method throws a [TimeoutError]. Passing zero timeout disables this.
 
-**Usage**
+**使用方式**
 
 ```python
 page.check(selector)
 page.check(selector, **kwargs)
 ```
 
-**Arguments**
+**參數**
 - `selector` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-check-option-selector"/><a href="#page-check-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -4465,9 +4104,6 @@ page.check(selector, **kwargs)
     
     
   A point to use relative to the top-left corner of element padding box. If not specified, uses some visible point of the element.
-- `scroll` "auto" | "none" *(optional)* <font size="2">Added in: v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-check-option-scroll"/><a href="#page-check-option-scroll" class="list-anchor">#</a>
-  
-  Controls whether Playwright scrolls the element into view before performing the action. Defaults to `"auto"`, which scrolls the element into view when necessary, including scrolling nested scrollable containers. When set to `"none"`, Playwright does not scroll the element and the action fails if the element is not already in the viewport. This is useful to assert that an element is reachable by the user without additional scrolling.
 - `strict` [bool] *(optional)* <font size="2">Added in: v1.14</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-check-option-strict"/><a href="#page-check-option-strict" class="list-anchor">#</a>
   
   When true, the call requires selector to resolve to a single element. If given selector resolves to more than one element, the call throws an exception.
@@ -4478,12 +4114,12 @@ page.check(selector, **kwargs)
   
   When set, this method only performs the [actionability](../actionability.mdx) checks and skips the action. Defaults to `false`. Useful to wait until the element is ready for the action without performing it.
 
-**Returns**
+**傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-check-return"/><a href="#page-check-return" class="list-anchor">#</a>
 
 ---
 
-### click {/* #page-click */}
+### click {#page-click}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.click</x-search>
 
@@ -4503,14 +4139,14 @@ This method clicks an element matching [selector](/api/class-page.mdx#page-click
 
 When all steps combined have not finished during the specified [timeout](/api/class-page.mdx#page-click-option-timeout), this method throws a [TimeoutError]. Passing zero timeout disables this.
 
-**Usage**
+**使用方式**
 
 ```python
 page.click(selector)
 page.click(selector, **kwargs)
 ```
 
-**Arguments**
+**參數**
 - `selector` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-click-option-selector"/><a href="#page-click-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -4545,9 +4181,6 @@ page.click(selector, **kwargs)
     
     
   A point to use relative to the top-left corner of element padding box. If not specified, uses some visible point of the element.
-- `scroll` "auto" | "none" *(optional)* <font size="2">Added in: v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-click-option-scroll"/><a href="#page-click-option-scroll" class="list-anchor">#</a>
-  
-  Controls whether Playwright scrolls the element into view before performing the action. Defaults to `"auto"`, which scrolls the element into view when necessary, including scrolling nested scrollable containers. When set to `"none"`, Playwright does not scroll the element and the action fails if the element is not already in the viewport. This is useful to assert that an element is reachable by the user without additional scrolling.
 - `strict` [bool] *(optional)* <font size="2">Added in: v1.14</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-click-option-strict"/><a href="#page-click-option-strict" class="list-anchor">#</a>
   
   When true, the call requires selector to resolve to a single element. If given selector resolves to more than one element, the call throws an exception.
@@ -4558,12 +4191,12 @@ page.click(selector, **kwargs)
   
   When set, this method only performs the [actionability](../actionability.mdx) checks and skips the action. Defaults to `false`. Useful to wait until the element is ready for the action without performing it. Note that keyboard `modifiers` will be pressed regardless of `trial` to allow testing elements which are only visible when those keys are pressed.
 
-**Returns**
+**傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-click-return"/><a href="#page-click-return" class="list-anchor">#</a>
 
 ---
 
-### dblclick {/* #page-dblclick */}
+### dblclick {#page-dblclick}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.dblclick</x-search>
 
@@ -4587,14 +4220,14 @@ When all steps combined have not finished during the specified [timeout](/api/cl
 `page.dblclick()` dispatches two `click` events and a single `dblclick` event.
 :::
 
-**Usage**
+**使用方式**
 
 ```python
 page.dblclick(selector)
 page.dblclick(selector, **kwargs)
 ```
 
-**Arguments**
+**參數**
 - `selector` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-dblclick-option-selector"/><a href="#page-dblclick-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -4626,9 +4259,6 @@ page.dblclick(selector, **kwargs)
     
     
   A point to use relative to the top-left corner of element padding box. If not specified, uses some visible point of the element.
-- `scroll` "auto" | "none" *(optional)* <font size="2">Added in: v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-dblclick-option-scroll"/><a href="#page-dblclick-option-scroll" class="list-anchor">#</a>
-  
-  Controls whether Playwright scrolls the element into view before performing the action. Defaults to `"auto"`, which scrolls the element into view when necessary, including scrolling nested scrollable containers. When set to `"none"`, Playwright does not scroll the element and the action fails if the element is not already in the viewport. This is useful to assert that an element is reachable by the user without additional scrolling.
 - `strict` [bool] *(optional)* <font size="2">Added in: v1.14</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-dblclick-option-strict"/><a href="#page-dblclick-option-strict" class="list-anchor">#</a>
   
   When true, the call requires selector to resolve to a single element. If given selector resolves to more than one element, the call throws an exception.
@@ -4639,12 +4269,12 @@ page.dblclick(selector, **kwargs)
   
   When set, this method only performs the [actionability](../actionability.mdx) checks and skips the action. Defaults to `false`. Useful to wait until the element is ready for the action without performing it. Note that keyboard `modifiers` will be pressed regardless of `trial` to allow testing elements which are only visible when those keys are pressed.
 
-**Returns**
+**傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-dblclick-return"/><a href="#page-dblclick-return" class="list-anchor">#</a>
 
 ---
 
-### dispatch_event {/* #page-dispatch-event */}
+### dispatch_event {#page-dispatch-event}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.dispatch_event</x-search>
 
@@ -4657,7 +4287,7 @@ Use locator-based [locator.dispatch_event()](/api/class-locator.mdx#locator-disp
 
 The snippet below dispatches the `click` event on the element. Regardless of the visibility state of the element, `click` is dispatched. This is equivalent to calling [element.click()](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/click).
 
-**Usage**
+**使用方式**
 
 <Tabs
   groupId="python-flavor"
@@ -4727,7 +4357,7 @@ await page.dispatch_event("#source", "dragstart", { "dataTransfer": data_transfe
 </TabItem>
 </Tabs>
 
-**Arguments**
+**參數**
 - `selector` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-dispatch-event-option-selector"/><a href="#page-dispatch-event-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -4744,12 +4374,12 @@ await page.dispatch_event("#source", "dragstart", { "dataTransfer": data_transfe
   
   Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [page.set_default_timeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-dispatch-event-return"/><a href="#page-dispatch-event-return" class="list-anchor">#</a>
 
 ---
 
-### eval_on_selector {/* #page-eval-on-selector */}
+### eval_on_selector {#page-eval-on-selector}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.eval_on_selector</x-search>
 
@@ -4764,7 +4394,7 @@ The method finds an element matching the specified selector within the page and 
 
 If [expression](/api/class-page.mdx#page-eval-on-selector-option-expression) returns a [Promise], then [page.eval_on_selector()](/api/class-page.mdx#page-eval-on-selector) would wait for the promise to resolve and return its value.
 
-**Usage**
+**使用方式**
 
 <Tabs
   groupId="python-flavor"
@@ -4794,7 +4424,7 @@ html = await page.eval_on_selector(".main-container", "(e, suffix) => e.outer_ht
 </TabItem>
 </Tabs>
 
-**Arguments**
+**參數**
 - `selector` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-eval-on-selector-option-selector"/><a href="#page-eval-on-selector-option-selector" class="list-anchor">#</a>
   
   A selector to query for.
@@ -4808,12 +4438,12 @@ html = await page.eval_on_selector(".main-container", "(e, suffix) => e.outer_ht
   
   When true, the call requires selector to resolve to a single element. If given selector resolves to more than one element, the call throws an exception.
 
-**Returns**
+**傳回值**
 - [Dict]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-eval-on-selector-return"/><a href="#page-eval-on-selector-return" class="list-anchor">#</a>
 
 ---
 
-### eval_on_selector_all {/* #page-eval-on-selector-all */}
+### eval_on_selector_all {#page-eval-on-selector-all}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.eval_on_selector_all</x-search>
 
@@ -4828,7 +4458,7 @@ The method finds all elements matching the specified selector within the page an
 
 If [expression](/api/class-page.mdx#page-eval-on-selector-all-option-expression) returns a [Promise], then [page.eval_on_selector_all()](/api/class-page.mdx#page-eval-on-selector-all) would wait for the promise to resolve and return its value.
 
-**Usage**
+**使用方式**
 
 <Tabs
   groupId="python-flavor"
@@ -4854,7 +4484,7 @@ div_counts = await page.eval_on_selector_all("div", "(divs, min) => divs.length 
 </TabItem>
 </Tabs>
 
-**Arguments**
+**參數**
 - `selector` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-eval-on-selector-all-option-selector"/><a href="#page-eval-on-selector-all-option-selector" class="list-anchor">#</a>
   
   A selector to query for.
@@ -4865,16 +4495,16 @@ div_counts = await page.eval_on_selector_all("div", "(divs, min) => divs.length 
   
   Optional argument to pass to [expression](/api/class-page.mdx#page-eval-on-selector-all-option-expression).
 
-**Returns**
+**傳回值**
 - [Dict]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-eval-on-selector-all-return"/><a href="#page-eval-on-selector-all-return" class="list-anchor">#</a>
 
 ---
 
-### expect_navigation {/* #page-wait-for-navigation */}
+### expect_navigation {#page-wait-for-navigation}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.expect_navigation</x-search>
 
-:::warning[Deprecated]
+:::warning Deprecated
 
 This method is inherently racy, please use [page.wait_for_url()](/api/class-page.mdx#page-wait-for-url) instead.
 
@@ -4883,7 +4513,7 @@ This method is inherently racy, please use [page.wait_for_url()](/api/class-page
 
 Waits for the main frame navigation and returns the main resource response. In case of multiple redirects, the navigation will resolve with the response of the last redirect. In case of navigation to a different anchor or navigation due to History API usage, the navigation will resolve with `null`.
 
-**Usage**
+**使用方式**
 
 This resolves when the page navigates to a new URL or reloads. It is useful for when you run code which will indirectly cause the page to navigate. e.g. The click target has an `onclick` handler that triggers navigation from a `setTimeout`. Consider this example:
 
@@ -4922,13 +4552,13 @@ async with page.expect_navigation():
 Usage of the [History API](https://developer.mozilla.org/en-US/docs/Web/API/History_API) to change the URL is considered a navigation.
 :::
 
-**Arguments**
+**參數**
 - `timeout` [float] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-navigation-option-timeout"/><a href="#page-wait-for-navigation-option-timeout" class="list-anchor">#</a>
   
   Maximum operation time in milliseconds, defaults to 30 seconds, pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_navigation_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-navigation-timeout), [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout), [page.set_default_navigation_timeout()](/api/class-page.mdx#page-set-default-navigation-timeout) or [page.set_default_timeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 - `url` [str] | [Pattern] | [Callable]\[[URL]\]:[bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-navigation-option-url"/><a href="#page-wait-for-navigation-option-url" class="list-anchor">#</a>
   
-  A glob pattern, regex pattern, or predicate receiving [URL] to match while waiting for the navigation. Note that if the parameter is a string without wildcard characters, the method will wait for navigation to URL that is exactly equal to the string.
+  A glob pattern, regex pattern or predicate receiving [URL] to match while waiting for the navigation. Note that if the parameter is a string without wildcard characters, the method will wait for navigation to URL that is exactly equal to the string.
 - `wait_until` "load" | "domcontentloaded" | "networkidle" | "commit" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-navigation-option-wait-until"/><a href="#page-wait-for-navigation-option-wait-until" class="list-anchor">#</a>
   
   When to consider operation succeeded, defaults to `load`. Events can be either:
@@ -4937,12 +4567,12 @@ Usage of the [History API](https://developer.mozilla.org/en-US/docs/Web/API/Hist
   * `'networkidle'` - **DISCOURAGED** consider operation to be finished when there are no network connections for at least `500` ms. Don't use this method for testing, rely on web assertions to assess readiness instead.
   * `'commit'` - consider operation to be finished when network response is received and the document started loading.
 
-**Returns**
+**傳回值**
 - [EventContextManager]\[[Response]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-navigation-return"/><a href="#page-wait-for-navigation-return" class="list-anchor">#</a>
 
 ---
 
-### fill {/* #page-fill */}
+### fill {#page-fill}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.fill</x-search>
 
@@ -4959,14 +4589,14 @@ If the target element is not an `<input>`, `<textarea>` or `[contenteditable]` e
 
 To send fine-grained keyboard events, use [locator.press_sequentially()](/api/class-locator.mdx#locator-press-sequentially).
 
-**Usage**
+**使用方式**
 
 ```python
 page.fill(selector, value)
 page.fill(selector, value, **kwargs)
 ```
 
-**Arguments**
+**參數**
 - `selector` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-fill-option-selector"/><a href="#page-fill-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -4991,12 +4621,12 @@ page.fill(selector, value, **kwargs)
   
   Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [page.set_default_timeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-fill-return"/><a href="#page-fill-return" class="list-anchor">#</a>
 
 ---
 
-### focus {/* #page-focus */}
+### focus {#page-focus}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.focus</x-search>
 
@@ -5009,14 +4639,14 @@ Use locator-based [locator.focus()](/api/class-locator.mdx#locator-focus) instea
 
 This method fetches an element with [selector](/api/class-page.mdx#page-focus-option-selector) and focuses it. If there's no element matching [selector](/api/class-page.mdx#page-focus-option-selector), the method waits until a matching element appears in the DOM.
 
-**Usage**
+**使用方式**
 
 ```python
 page.focus(selector)
 page.focus(selector, **kwargs)
 ```
 
-**Arguments**
+**參數**
 - `selector` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-focus-option-selector"/><a href="#page-focus-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -5027,12 +4657,12 @@ page.focus(selector, **kwargs)
   
   Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [page.set_default_timeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-focus-return"/><a href="#page-focus-return" class="list-anchor">#</a>
 
 ---
 
-### get_attribute {/* #page-get-attribute */}
+### get_attribute {#page-get-attribute}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.get_attribute</x-search>
 
@@ -5045,14 +4675,14 @@ Use locator-based [locator.get_attribute()](/api/class-locator.mdx#locator-get-a
 
 Returns element attribute value.
 
-**Usage**
+**使用方式**
 
 ```python
 page.get_attribute(selector, name)
 page.get_attribute(selector, name, **kwargs)
 ```
 
-**Arguments**
+**參數**
 - `selector` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-attribute-option-selector"/><a href="#page-get-attribute-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -5066,12 +4696,12 @@ page.get_attribute(selector, name, **kwargs)
   
   Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [page.set_default_timeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [NoneType] | [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-get-attribute-return"/><a href="#page-get-attribute-return" class="list-anchor">#</a>
 
 ---
 
-### hover {/* #page-hover */}
+### hover {#page-hover}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.hover</x-search>
 
@@ -5090,14 +4720,14 @@ This method hovers over an element matching [selector](/api/class-page.mdx#page-
 
 When all steps combined have not finished during the specified [timeout](/api/class-page.mdx#page-hover-option-timeout), this method throws a [TimeoutError]. Passing zero timeout disables this.
 
-**Usage**
+**使用方式**
 
 ```python
 page.hover(selector)
 page.hover(selector, **kwargs)
 ```
 
-**Arguments**
+**參數**
 - `selector` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-hover-option-selector"/><a href="#page-hover-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -5123,9 +4753,6 @@ page.hover(selector, **kwargs)
     
     
   A point to use relative to the top-left corner of element padding box. If not specified, uses some visible point of the element.
-- `scroll` "auto" | "none" *(optional)* <font size="2">Added in: v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-hover-option-scroll"/><a href="#page-hover-option-scroll" class="list-anchor">#</a>
-  
-  Controls whether Playwright scrolls the element into view before performing the action. Defaults to `"auto"`, which scrolls the element into view when necessary, including scrolling nested scrollable containers. When set to `"none"`, Playwright does not scroll the element and the action fails if the element is not already in the viewport. This is useful to assert that an element is reachable by the user without additional scrolling.
 - `strict` [bool] *(optional)* <font size="2">Added in: v1.14</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-hover-option-strict"/><a href="#page-hover-option-strict" class="list-anchor">#</a>
   
   When true, the call requires selector to resolve to a single element. If given selector resolves to more than one element, the call throws an exception.
@@ -5136,12 +4763,12 @@ page.hover(selector, **kwargs)
   
   When set, this method only performs the [actionability](../actionability.mdx) checks and skips the action. Defaults to `false`. Useful to wait until the element is ready for the action without performing it. Note that keyboard `modifiers` will be pressed regardless of `trial` to allow testing elements which are only visible when those keys are pressed.
 
-**Returns**
+**傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-hover-return"/><a href="#page-hover-return" class="list-anchor">#</a>
 
 ---
 
-### inner_html {/* #page-inner-html */}
+### inner_html {#page-inner-html}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.inner_html</x-search>
 
@@ -5154,14 +4781,14 @@ Use locator-based [locator.inner_html()](/api/class-locator.mdx#locator-inner-ht
 
 Returns `element.innerHTML`.
 
-**Usage**
+**使用方式**
 
 ```python
 page.inner_html(selector)
 page.inner_html(selector, **kwargs)
 ```
 
-**Arguments**
+**參數**
 - `selector` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-inner-html-option-selector"/><a href="#page-inner-html-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -5172,12 +4799,12 @@ page.inner_html(selector, **kwargs)
   
   Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [page.set_default_timeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-inner-html-return"/><a href="#page-inner-html-return" class="list-anchor">#</a>
 
 ---
 
-### inner_text {/* #page-inner-text */}
+### inner_text {#page-inner-text}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.inner_text</x-search>
 
@@ -5190,14 +4817,14 @@ Use locator-based [locator.inner_text()](/api/class-locator.mdx#locator-inner-te
 
 Returns `element.innerText`.
 
-**Usage**
+**使用方式**
 
 ```python
 page.inner_text(selector)
 page.inner_text(selector, **kwargs)
 ```
 
-**Arguments**
+**參數**
 - `selector` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-inner-text-option-selector"/><a href="#page-inner-text-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -5208,12 +4835,12 @@ page.inner_text(selector, **kwargs)
   
   Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [page.set_default_timeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-inner-text-return"/><a href="#page-inner-text-return" class="list-anchor">#</a>
 
 ---
 
-### input_value {/* #page-input-value */}
+### input_value {#page-input-value}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.13</font><x-search>page.input_value</x-search>
 
@@ -5228,14 +4855,14 @@ Returns `input.value` for the selected `<input>` or `<textarea>` or `<select>` e
 
 Throws for non-input elements. However, if the element is inside the `<label>` element that has an associated [control](https://developer.mozilla.org/en-US/docs/Web/API/HTMLLabelElement/control), returns the value of the control.
 
-**Usage**
+**使用方式**
 
 ```python
 page.input_value(selector)
 page.input_value(selector, **kwargs)
 ```
 
-**Arguments**
+**參數**
 - `selector` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-input-value-option-selector"/><a href="#page-input-value-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -5246,12 +4873,12 @@ page.input_value(selector, **kwargs)
   
   Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [page.set_default_timeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-input-value-return"/><a href="#page-input-value-return" class="list-anchor">#</a>
 
 ---
 
-### is_checked {/* #page-is-checked */}
+### is_checked {#page-is-checked}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.is_checked</x-search>
 
@@ -5264,14 +4891,14 @@ Use locator-based [locator.is_checked()](/api/class-locator.mdx#locator-is-check
 
 Returns whether the element is checked. Throws if the element is not a checkbox or radio input.
 
-**Usage**
+**使用方式**
 
 ```python
 page.is_checked(selector)
 page.is_checked(selector, **kwargs)
 ```
 
-**Arguments**
+**參數**
 - `selector` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-is-checked-option-selector"/><a href="#page-is-checked-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -5282,12 +4909,12 @@ page.is_checked(selector, **kwargs)
   
   Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [page.set_default_timeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [bool]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-is-checked-return"/><a href="#page-is-checked-return" class="list-anchor">#</a>
 
 ---
 
-### is_disabled {/* #page-is-disabled */}
+### is_disabled {#page-is-disabled}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.is_disabled</x-search>
 
@@ -5300,14 +4927,14 @@ Use locator-based [locator.is_disabled()](/api/class-locator.mdx#locator-is-disa
 
 Returns whether the element is disabled, the opposite of [enabled](../actionability.mdx#enabled).
 
-**Usage**
+**使用方式**
 
 ```python
 page.is_disabled(selector)
 page.is_disabled(selector, **kwargs)
 ```
 
-**Arguments**
+**參數**
 - `selector` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-is-disabled-option-selector"/><a href="#page-is-disabled-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -5318,12 +4945,12 @@ page.is_disabled(selector, **kwargs)
   
   Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [page.set_default_timeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [bool]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-is-disabled-return"/><a href="#page-is-disabled-return" class="list-anchor">#</a>
 
 ---
 
-### is_editable {/* #page-is-editable */}
+### is_editable {#page-is-editable}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.is_editable</x-search>
 
@@ -5336,14 +4963,14 @@ Use locator-based [locator.is_editable()](/api/class-locator.mdx#locator-is-edit
 
 Returns whether the element is [editable](../actionability.mdx#editable).
 
-**Usage**
+**使用方式**
 
 ```python
 page.is_editable(selector)
 page.is_editable(selector, **kwargs)
 ```
 
-**Arguments**
+**參數**
 - `selector` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-is-editable-option-selector"/><a href="#page-is-editable-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -5354,12 +4981,12 @@ page.is_editable(selector, **kwargs)
   
   Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [page.set_default_timeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [bool]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-is-editable-return"/><a href="#page-is-editable-return" class="list-anchor">#</a>
 
 ---
 
-### is_enabled {/* #page-is-enabled */}
+### is_enabled {#page-is-enabled}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.is_enabled</x-search>
 
@@ -5372,14 +4999,14 @@ Use locator-based [locator.is_enabled()](/api/class-locator.mdx#locator-is-enabl
 
 Returns whether the element is [enabled](../actionability.mdx#enabled).
 
-**Usage**
+**使用方式**
 
 ```python
 page.is_enabled(selector)
 page.is_enabled(selector, **kwargs)
 ```
 
-**Arguments**
+**參數**
 - `selector` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-is-enabled-option-selector"/><a href="#page-is-enabled-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -5390,12 +5017,12 @@ page.is_enabled(selector, **kwargs)
   
   Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [page.set_default_timeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [bool]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-is-enabled-return"/><a href="#page-is-enabled-return" class="list-anchor">#</a>
 
 ---
 
-### is_hidden {/* #page-is-hidden */}
+### is_hidden {#page-is-hidden}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.is_hidden</x-search>
 
@@ -5408,14 +5035,14 @@ Use locator-based [locator.is_hidden()](/api/class-locator.mdx#locator-is-hidden
 
 Returns whether the element is hidden, the opposite of [visible](../actionability.mdx#visible).  [selector](/api/class-page.mdx#page-is-hidden-option-selector) that does not match any elements is considered hidden.
 
-**Usage**
+**使用方式**
 
 ```python
 page.is_hidden(selector)
 page.is_hidden(selector, **kwargs)
 ```
 
-**Arguments**
+**參數**
 - `selector` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-is-hidden-option-selector"/><a href="#page-is-hidden-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -5429,12 +5056,12 @@ page.is_hidden(selector, **kwargs)
   :::
   
 
-**Returns**
+**傳回值**
 - [bool]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-is-hidden-return"/><a href="#page-is-hidden-return" class="list-anchor">#</a>
 
 ---
 
-### is_visible {/* #page-is-visible */}
+### is_visible {#page-is-visible}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.is_visible</x-search>
 
@@ -5447,14 +5074,14 @@ Use locator-based [locator.is_visible()](/api/class-locator.mdx#locator-is-visib
 
 Returns whether the element is [visible](../actionability.mdx#visible). [selector](/api/class-page.mdx#page-is-visible-option-selector) that does not match any elements is considered not visible.
 
-**Usage**
+**使用方式**
 
 ```python
 page.is_visible(selector)
 page.is_visible(selector, **kwargs)
 ```
 
-**Arguments**
+**參數**
 - `selector` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-is-visible-option-selector"/><a href="#page-is-visible-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -5468,12 +5095,12 @@ page.is_visible(selector, **kwargs)
   :::
   
 
-**Returns**
+**傳回值**
 - [bool]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-is-visible-return"/><a href="#page-is-visible-return" class="list-anchor">#</a>
 
 ---
 
-### press {/* #page-press */}
+### press {#page-press}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.press</x-search>
 
@@ -5498,7 +5125,7 @@ If [key](/api/class-page.mdx#page-press-option-key) is a single character, it is
 
 Shortcuts such as `key: "Control+o"`, `key: "Control++` or `key: "Control+Shift+T"` are supported as well. When specified with the modifier, modifier is pressed and being held while the subsequent key is being pressed.
 
-**Usage**
+**使用方式**
 
 <Tabs
   groupId="python-flavor"
@@ -5540,7 +5167,7 @@ await browser.close()
 </TabItem>
 </Tabs>
 
-**Arguments**
+**參數**
 - `selector` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-press-option-selector"/><a href="#page-press-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -5565,12 +5192,12 @@ await browser.close()
   
   Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [page.set_default_timeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-press-return"/><a href="#page-press-return" class="list-anchor">#</a>
 
 ---
 
-### query_selector {/* #page-query-selector */}
+### query_selector {#page-query-selector}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.query_selector</x-search>
 
@@ -5583,14 +5210,14 @@ Use locator-based [page.locator()](/api/class-page.mdx#page-locator) instead. Re
 
 The method finds an element matching the specified selector within the page. If no elements match the selector, the return value resolves to `null`. To wait for an element on the page, use [locator.wait_for()](/api/class-locator.mdx#locator-wait-for).
 
-**Usage**
+**使用方式**
 
 ```python
 page.query_selector(selector)
 page.query_selector(selector, **kwargs)
 ```
 
-**Arguments**
+**參數**
 - `selector` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-query-selector-option-selector"/><a href="#page-query-selector-option-selector" class="list-anchor">#</a>
   
   A selector to query for.
@@ -5598,12 +5225,12 @@ page.query_selector(selector, **kwargs)
   
   When true, the call requires selector to resolve to a single element. If given selector resolves to more than one element, the call throws an exception.
 
-**Returns**
+**傳回值**
 - [NoneType] | [ElementHandle]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-query-selector-return"/><a href="#page-query-selector-return" class="list-anchor">#</a>
 
 ---
 
-### query_selector_all {/* #page-query-selector-all */}
+### query_selector_all {#page-query-selector-all}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>page.query_selector_all</x-search>
 
@@ -5616,23 +5243,23 @@ Use locator-based [page.locator()](/api/class-page.mdx#page-locator) instead. Re
 
 The method finds all elements matching the specified selector within the page. If no elements match the selector, the return value resolves to `[]`.
 
-**Usage**
+**使用方式**
 
 ```python
 page.query_selector_all(selector)
 ```
 
-**Arguments**
+**參數**
 - `selector` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-query-selector-all-option-selector"/><a href="#page-query-selector-all-option-selector" class="list-anchor">#</a>
   
   A selector to query for.
 
-**Returns**
+**傳回值**
 - [List]\[[ElementHandle]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-query-selector-all-return"/><a href="#page-query-selector-all-return" class="list-anchor">#</a>
 
 ---
 
-### select_option {/* #page-select-option */}
+### select_option {#page-select-option}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.select_option</x-search>
 
@@ -5651,7 +5278,7 @@ Returns the array of option values that have been successfully selected.
 
 Triggers a `change` and `input` event once all the provided options have been selected.
 
-**Usage**
+**使用方式**
 
 <Tabs
   groupId="python-flavor"
@@ -5687,22 +5314,13 @@ await page.select_option("select#colors", value=["red", "green", "blue"])
 </TabItem>
 </Tabs>
 
-**Arguments**
+**參數**
 - `selector` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-select-option-option-selector"/><a href="#page-select-option-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
-- `element` [ElementHandle] | [List]\[[ElementHandle]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-select-option-option-element"/><a href="#page-select-option-option-element" class="list-anchor">#</a>
-  
-  Option elements to select. Optional.
 - `force` [bool] *(optional)* <font size="2">Added in: v1.13</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-select-option-option-force"/><a href="#page-select-option-option-force" class="list-anchor">#</a>
   
   Whether to bypass the [actionability](../actionability.mdx) checks. Defaults to `false`.
-- `index` [int] | [List]\[[int]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-select-option-option-index"/><a href="#page-select-option-option-index" class="list-anchor">#</a>
-  
-  Options to select by index. Optional.
-- `label` [str] | [List]\[[str]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-select-option-option-label"/><a href="#page-select-option-option-label" class="list-anchor">#</a>
-  
-  Options to select by label. If the `<select>` has the `multiple` attribute, all given options are selected, otherwise only the first option matching one of the passed options is selected. Optional.
 - `no_wait_after` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-select-option-option-no-wait-after"/><a href="#page-select-option-option-no-wait-after" class="list-anchor">#</a>
   
   :::warning[Deprecated]
@@ -5717,16 +5335,25 @@ await page.select_option("select#colors", value=["red", "green", "blue"])
 - `timeout` [float] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-select-option-option-timeout"/><a href="#page-select-option-option-timeout" class="list-anchor">#</a>
   
   Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [page.set_default_timeout()](/api/class-page.mdx#page-set-default-timeout) methods.
+- `element` [ElementHandle] | [List]\[[ElementHandle]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-select-option-option-element"/><a href="#page-select-option-option-element" class="list-anchor">#</a>
+  
+  Option elements to select. Optional.
+- `index` [int] | [List]\[[int]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-select-option-option-index"/><a href="#page-select-option-option-index" class="list-anchor">#</a>
+  
+  Options to select by index. Optional.
 - `value` [str] | [List]\[[str]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-select-option-option-value"/><a href="#page-select-option-option-value" class="list-anchor">#</a>
   
   Options to select by value. If the `<select>` has the `multiple` attribute, all given options are selected, otherwise only the first option matching one of the passed options is selected. Optional.
+- `label` [str] | [List]\[[str]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-select-option-option-label"/><a href="#page-select-option-option-label" class="list-anchor">#</a>
+  
+  Options to select by label. If the `<select>` has the `multiple` attribute, all given options are selected, otherwise only the first option matching one of the passed options is selected. Optional.
 
-**Returns**
+**傳回值**
 - [List]\[[str]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-select-option-return"/><a href="#page-select-option-return" class="list-anchor">#</a>
 
 ---
 
-### set_checked {/* #page-set-checked */}
+### set_checked {#page-set-checked}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.15</font><x-search>page.set_checked</x-search>
 
@@ -5748,14 +5375,14 @@ This method checks or unchecks an element matching [selector](/api/class-page.md
 
 When all steps combined have not finished during the specified [timeout](/api/class-page.mdx#page-set-checked-option-timeout), this method throws a [TimeoutError]. Passing zero timeout disables this.
 
-**Usage**
+**使用方式**
 
 ```python
 page.set_checked(selector, checked)
 page.set_checked(selector, checked, **kwargs)
 ```
 
-**Arguments**
+**參數**
 - `selector` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-set-checked-option-selector"/><a href="#page-set-checked-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -5781,9 +5408,6 @@ page.set_checked(selector, checked, **kwargs)
     
     
   A point to use relative to the top-left corner of element padding box. If not specified, uses some visible point of the element.
-- `scroll` "auto" | "none" *(optional)* <font size="2">Added in: v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-set-checked-option-scroll"/><a href="#page-set-checked-option-scroll" class="list-anchor">#</a>
-  
-  Controls whether Playwright scrolls the element into view before performing the action. Defaults to `"auto"`, which scrolls the element into view when necessary, including scrolling nested scrollable containers. When set to `"none"`, Playwright does not scroll the element and the action fails if the element is not already in the viewport. This is useful to assert that an element is reachable by the user without additional scrolling.
 - `strict` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-set-checked-option-strict"/><a href="#page-set-checked-option-strict" class="list-anchor">#</a>
   
   When true, the call requires selector to resolve to a single element. If given selector resolves to more than one element, the call throws an exception.
@@ -5794,12 +5418,12 @@ page.set_checked(selector, checked, **kwargs)
   
   When set, this method only performs the [actionability](../actionability.mdx) checks and skips the action. Defaults to `false`. Useful to wait until the element is ready for the action without performing it.
 
-**Returns**
+**傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-set-checked-return"/><a href="#page-set-checked-return" class="list-anchor">#</a>
 
 ---
 
-### set_input_files {/* #page-set-input-files */}
+### set_input_files {#page-set-input-files}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.set_input_files</x-search>
 
@@ -5814,14 +5438,14 @@ Sets the value of the file input to these file paths or files. If some of the `f
 
 This method expects [selector](/api/class-page.mdx#page-set-input-files-option-selector) to point to an [input element](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input). However, if the element is inside the `<label>` element that has an associated [control](https://developer.mozilla.org/en-US/docs/Web/API/HTMLLabelElement/control), targets the control instead.
 
-**Usage**
+**使用方式**
 
 ```python
 page.set_input_files(selector, files)
 page.set_input_files(selector, files, **kwargs)
 ```
 
-**Arguments**
+**參數**
 - `selector` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-set-input-files-option-selector"/><a href="#page-set-input-files-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -5850,12 +5474,12 @@ page.set_input_files(selector, files, **kwargs)
   
   Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [page.set_default_timeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-set-input-files-return"/><a href="#page-set-input-files-return" class="list-anchor">#</a>
 
 ---
 
-### tap {/* #page-tap */}
+### tap {#page-tap}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.tap</x-search>
 
@@ -5876,17 +5500,17 @@ When all steps combined have not finished during the specified [timeout](/api/cl
 
 :::note
 
-[page.tap()](/api/class-page.mdx#page-tap) will throw if the [has_touch](/api/class-browser.mdx#browser-new-context-option-has-touch) option of the browser context is false.
+[page.tap()](/api/class-page.mdx#page-tap) the method will throw if [has_touch](/api/class-browser.mdx#browser-new-context-option-has-touch) option of the browser context is false.
 :::
 
-**Usage**
+**使用方式**
 
 ```python
 page.tap(selector)
 page.tap(selector, **kwargs)
 ```
 
-**Arguments**
+**參數**
 - `selector` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-tap-option-selector"/><a href="#page-tap-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -5912,9 +5536,6 @@ page.tap(selector, **kwargs)
     
     
   A point to use relative to the top-left corner of element padding box. If not specified, uses some visible point of the element.
-- `scroll` "auto" | "none" *(optional)* <font size="2">Added in: v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-tap-option-scroll"/><a href="#page-tap-option-scroll" class="list-anchor">#</a>
-  
-  Controls whether Playwright scrolls the element into view before performing the action. Defaults to `"auto"`, which scrolls the element into view when necessary, including scrolling nested scrollable containers. When set to `"none"`, Playwright does not scroll the element and the action fails if the element is not already in the viewport. This is useful to assert that an element is reachable by the user without additional scrolling.
 - `strict` [bool] *(optional)* <font size="2">Added in: v1.14</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-tap-option-strict"/><a href="#page-tap-option-strict" class="list-anchor">#</a>
   
   When true, the call requires selector to resolve to a single element. If given selector resolves to more than one element, the call throws an exception.
@@ -5925,12 +5546,12 @@ page.tap(selector, **kwargs)
   
   When set, this method only performs the [actionability](../actionability.mdx) checks and skips the action. Defaults to `false`. Useful to wait until the element is ready for the action without performing it. Note that keyboard `modifiers` will be pressed regardless of `trial` to allow testing elements which are only visible when those keys are pressed.
 
-**Returns**
+**傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-tap-return"/><a href="#page-tap-return" class="list-anchor">#</a>
 
 ---
 
-### text_content {/* #page-text-content */}
+### text_content {#page-text-content}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.text_content</x-search>
 
@@ -5943,14 +5564,14 @@ Use locator-based [locator.text_content()](/api/class-locator.mdx#locator-text-c
 
 Returns `element.textContent`.
 
-**Usage**
+**使用方式**
 
 ```python
 page.text_content(selector)
 page.text_content(selector, **kwargs)
 ```
 
-**Arguments**
+**參數**
 - `selector` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-text-content-option-selector"/><a href="#page-text-content-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -5961,16 +5582,16 @@ page.text_content(selector, **kwargs)
   
   Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [page.set_default_timeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [NoneType] | [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-text-content-return"/><a href="#page-text-content-return" class="list-anchor">#</a>
 
 ---
 
-### type {/* #page-type */}
+### type {#page-type}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.type</x-search>
 
-:::warning[Deprecated]
+:::warning Deprecated
 
 In most cases, you should use [locator.fill()](/api/class-locator.mdx#locator-fill) instead. You only need to press keys one by one if there is special keyboard handling on the page - in this case use [locator.press_sequentially()](/api/class-locator.mdx#locator-press-sequentially).
 
@@ -5981,9 +5602,9 @@ Sends a `keydown`, `keypress`/`input`, and `keyup` event for each character in t
 
 To press a special key, like `Control` or `ArrowDown`, use [keyboard.press()](/api/class-keyboard.mdx#keyboard-press).
 
-**Usage**
+**使用方式**
 
-**Arguments**
+**參數**
 - `selector` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-type-option-selector"/><a href="#page-type-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -6008,12 +5629,12 @@ To press a special key, like `Control` or `ArrowDown`, use [keyboard.press()](/a
   
   Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [page.set_default_timeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-type-return"/><a href="#page-type-return" class="list-anchor">#</a>
 
 ---
 
-### uncheck {/* #page-uncheck */}
+### uncheck {#page-uncheck}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.uncheck</x-search>
 
@@ -6034,14 +5655,14 @@ This method unchecks an element matching [selector](/api/class-page.mdx#page-unc
 
 When all steps combined have not finished during the specified [timeout](/api/class-page.mdx#page-uncheck-option-timeout), this method throws a [TimeoutError]. Passing zero timeout disables this.
 
-**Usage**
+**使用方式**
 
 ```python
 page.uncheck(selector)
 page.uncheck(selector, **kwargs)
 ```
 
-**Arguments**
+**參數**
 - `selector` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-uncheck-option-selector"/><a href="#page-uncheck-option-selector" class="list-anchor">#</a>
   
   A selector to search for an element. If there are multiple elements satisfying the selector, the first will be used.
@@ -6064,9 +5685,6 @@ page.uncheck(selector, **kwargs)
     
     
   A point to use relative to the top-left corner of element padding box. If not specified, uses some visible point of the element.
-- `scroll` "auto" | "none" *(optional)* <font size="2">Added in: v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-uncheck-option-scroll"/><a href="#page-uncheck-option-scroll" class="list-anchor">#</a>
-  
-  Controls whether Playwright scrolls the element into view before performing the action. Defaults to `"auto"`, which scrolls the element into view when necessary, including scrolling nested scrollable containers. When set to `"none"`, Playwright does not scroll the element and the action fails if the element is not already in the viewport. This is useful to assert that an element is reachable by the user without additional scrolling.
 - `strict` [bool] *(optional)* <font size="2">Added in: v1.14</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-uncheck-option-strict"/><a href="#page-uncheck-option-strict" class="list-anchor">#</a>
   
   When true, the call requires selector to resolve to a single element. If given selector resolves to more than one element, the call throws an exception.
@@ -6077,12 +5695,12 @@ page.uncheck(selector, **kwargs)
   
   When set, this method only performs the [actionability](../actionability.mdx) checks and skips the action. Defaults to `false`. Useful to wait until the element is ready for the action without performing it.
 
-**Returns**
+**傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-uncheck-return"/><a href="#page-uncheck-return" class="list-anchor">#</a>
 
 ---
 
-### wait_for_selector {/* #page-wait-for-selector */}
+### wait_for_selector {#page-wait-for-selector}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.wait_for_selector</x-search>
 
@@ -6102,7 +5720,7 @@ Playwright automatically waits for element to be ready before performing an acti
 
 Wait for the [selector](/api/class-page.mdx#page-wait-for-selector-option-selector) to satisfy [state](/api/class-page.mdx#page-wait-for-selector-option-state) option (either appear/disappear from dom, or become visible/hidden). If at the moment of calling the method [selector](/api/class-page.mdx#page-wait-for-selector-option-selector) already satisfies the condition, the method will return immediately. If the selector doesn't satisfy the condition for the [timeout](/api/class-page.mdx#page-wait-for-selector-option-timeout) milliseconds, the function will throw.
 
-**Usage**
+**使用方式**
 
 This method works across navigations:
 
@@ -6159,7 +5777,7 @@ asyncio.run(main())
 </TabItem>
 </Tabs>
 
-**Arguments**
+**參數**
 - `selector` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-selector-option-selector"/><a href="#page-wait-for-selector-option-selector" class="list-anchor">#</a>
   
   A selector to query for.
@@ -6177,12 +5795,12 @@ asyncio.run(main())
   
   Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [page.set_default_timeout()](/api/class-page.mdx#page-set-default-timeout) methods.
 
-**Returns**
+**傳回值**
 - [NoneType] | [ElementHandle]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-selector-return"/><a href="#page-wait-for-selector-return" class="list-anchor">#</a>
 
 ---
 
-### wait_for_timeout {/* #page-wait-for-timeout */}
+### wait_for_timeout {#page-wait-for-timeout}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>page.wait_for_timeout</x-search>
 
@@ -6197,7 +5815,7 @@ Waits for the given [timeout](/api/class-page.mdx#page-wait-for-timeout-option-t
 
 Note that `page.waitForTimeout()` should only be used for debugging. Tests using the timer in production are going to be flaky. Use signals such as network events, selectors becoming visible and others instead.
 
-**Usage**
+**使用方式**
 
 <Tabs
   groupId="python-flavor"
@@ -6225,15 +5843,16 @@ await page.wait_for_timeout(1000)
 </TabItem>
 </Tabs>
 
-**Arguments**
+**參數**
 - `timeout` [float]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-timeout-option-timeout"/><a href="#page-wait-for-timeout-option-timeout" class="list-anchor">#</a>
   
   A timeout to wait for
 
-**Returns**
+**傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-wait-for-timeout-return"/><a href="#page-wait-for-timeout-return" class="list-anchor">#</a>
 
 
+[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -6244,15 +5863,11 @@ await page.wait_for_timeout(1000)
 [CDPSession]: /api/class-cdpsession.mdx "CDPSession"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
-[Credentials]: /api/class-credentials.mdx "Credentials"
-[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
-[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [Error]: /api/class-error.mdx "Error"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
-[FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
@@ -6266,17 +5881,14 @@ await page.wait_for_timeout(1000)
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
-[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
-[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
-[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
