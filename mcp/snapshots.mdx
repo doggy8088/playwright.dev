@@ -2,11 +2,11 @@
 title: "Snapshots"
 ---
 
-# Snapshots
+# 快照
 
-Playwright MCP uses accessibility snapshots instead of screenshots. Every tool that interacts with the page returns a structured tree of accessible elements with refs for interaction.
+Playwright MCP 使用無障礙快照，而不是螢幕截圖。每個與頁面互動的工具，都會回傳一棵結構化的無障礙元素樹，並附上供互動使用的 ref。
 
-## Snapshot format
+## 快照格式
 
 ```txt
 - heading "todos" [level=1] [ref=e3]
@@ -25,7 +25,7 @@ Playwright MCP uses accessibility snapshots instead of screenshots. Every tool t
   - link "Completed" [ref=e22]
 ```
 
-Each element gets a unique **ref** (e.g., `ref=e5`). Tools that act on an element take that ref as their `target`:
+每個元素都會取得一個唯一的 **ref**（例如 `ref=e5`）。對元素進行操作的工具，會將該 ref 作為其 `target`：
 
 ```txt
 browser_type  { target: "e5", text: "headphones" }
@@ -33,32 +33,32 @@ browser_click { target: "e10" }
 browser_click { target: "e20" }
 ```
 
-## Targeting elements
+## 指定元素
 
-Tools that act on an element take a `target`, which accepts either form:
+對元素進行操作的工具會接受一個 `target`，可使用下列任一種形式：
 
-- **A ref** — `e12`, or `f1e12` for an element inside the first iframe. This is what the snapshot prints, and what you should normally pass.
-- **A selector** — any Playwright selector or locator string, for example `getByRole('button', { name: 'Submit' })`, `#submit`, or `text=Sign in`. Useful when you already know the element and want to skip a snapshot round-trip.
+- **ref** — `e12`，或是代表第一個 iframe 內元素的 `f1e12`。這是快照所輸出的形式，也是您通常應該傳入的形式。
+- **選擇器** — 任何 Playwright 選擇器或定位器字串，例如 `getByRole('button', { name: 'Submit' })`、`#submit` 或 `text=Sign in`。當您已經知道目標元素、想略過取得快照的往返過程時，這種方式很方便。
 
-If a ref is stale, the tool fails with `Ref <ref> not found in the current page snapshot. Try capturing new snapshot.`
+如果 ref 已失效，工具會以 `Ref <ref> not found in the current page snapshot. Try capturing new snapshot.` 失敗。
 
-| Property | Detail |
+| 屬性 | 詳細說明 |
 |----------|--------|
-| Format | `e` followed by a number, optionally prefixed by a frame id (`e1`, `e15`, `f2e7`) |
-| Scope | Unique within a single snapshot |
-| Lifetime | Valid until the page changes |
-| Assignment | Assigned to every node the accessibility tree exposes, not just interactive ones |
+| 格式 | `e` 後面接一個數字，可選擇在前面加上框架 id（`e1`、`e15`、`f2e7`） |
+| 範圍 | 在單一快照內唯一 |
+| 有效期間 | 在頁面變更之前有效 |
+| 指派方式 | 指派給無障礙樹公開的每一個節點，不只是可互動的節點 |
 
-## On-demand snapshots
+## 隨需快照
 
-Most tools return a fresh snapshot automatically after each action, so the LLM always has up-to-date page state. Use `browser_snapshot` to capture it explicitly.
+大多數工具會在每個動作之後自動回傳一份新的快照，讓 LLM 隨時掌握最新的頁面狀態。您可以使用 `browser_snapshot` 明確擷取快照。
 
-| Parameter | Type | Required | Description |
+| 參數 | 型別 | 必填 | 說明 |
 |-----------|------|----------|-------------|
-| `target` | string | no | Snapshot only this element's subtree |
-| `depth` | number | no | Limit the depth of the snapshot tree |
-| `boxes` | boolean | no | Include each element's bounding box as `[box=x,y,width,height]`, viewport-relative in CSS pixels |
-| `filename` | string | no | Save the snapshot to a file instead of returning it in the response |
+| `target` | string | no | 只取得這個元素的子樹快照 |
+| `depth` | number | no | 限制快照樹的深度 |
+| `boxes` | boolean | no | 將每個元素的邊界框以 `[box=x,y,width,height]` 形式包含進來，相對於檢視區，單位為 CSS 像素 |
+| `filename` | string | no | 將快照儲存到檔案，而不是在回應中回傳 |
 
 ```txt
 → browser_snapshot { depth: 2 }
@@ -66,18 +66,18 @@ Most tools return a fresh snapshot automatically after each action, so the LLM a
 → browser_snapshot { boxes: true }         // add bounding boxes
 ```
 
-Snapshot mode can also be set globally with `--snapshot-mode=none` to stop tools from attaching snapshots to responses, and `--snapshot-boxes` to always include bounding boxes.
+您也可以用 `--snapshot-mode=none` 在全域設定快照模式，讓工具不再將快照附加到回應中；或用 `--snapshot-boxes` 讓回應一律包含邊界框。
 
-## Searching a snapshot
+## 搜尋快照
 
-`browser_find` searches the current page's snapshot and returns only the matching nodes plus a few lines of surrounding context, each shown under its path from the root of the tree. On a large page this is far cheaper than capturing the whole snapshot when you only need to locate one element and its ref.
+`browser_find` 會搜尋目前頁面的快照，只回傳符合的節點以及其周圍的幾行上下文，每個節點都會顯示在其從樹根開始的路徑之下。在大型頁面上，如果您只需要找出一個元素及其 ref，這種方式遠比擷取整份快照便宜。
 
-| Parameter | Type | Required | Description |
+| 參數 | 型別 | 必填 | 說明 |
 |-----------|------|----------|-------------|
-| `text` | string | no | Plain text to search for (case-insensitive substring match) |
-| `regex` | string | no | Regular expression. Case-sensitive by default; wrap in slashes to add flags, e.g. `/error/i` |
+| `text` | string | no | 要搜尋的純文字（不區分大小寫的子字串比對） |
+| `regex` | string | no | 正規表示式。預設區分大小寫；若要加上旗標，請用斜線包起來，例如 `/error/i` |
 
-Provide exactly one of `text` or `regex`.
+`text` 與 `regex` 兩者必須恰好提供其中一個。
 
 ```txt
 → browser_find { text: "Deep Target Link" }
@@ -95,32 +95,32 @@ Provide exactly one of `text` or `regex`.
 → browser_click { target: "e17" }
 ```
 
-Gaps in the surrounding context are marked with `...`.
+周圍上下文中的缺口會以 `...` 標示。
 
-## Snapshots with screenshots
+## 快照搭配螢幕截圖
 
-For pages where visual context matters (canvas apps, charts, image-heavy layouts), combine snapshots with screenshots:
+對於視覺上下文很重要的頁面（canvas 應用程式、圖表、以圖片為主的版面），請將快照與螢幕截圖搭配使用：
 
 ```txt
 Take a snapshot and a screenshot of the current page.
 ```
 
-The LLM gets both the structured accessibility tree for interaction and the visual screenshot for understanding layout. See [Vision Mode](./vision-mode.mdx) for coordinate-based interaction using screenshots.
+如此一來，LLM 同時能取得供互動使用的結構化無障礙樹，以及供理解版面使用的視覺螢幕截圖。若要使用螢幕截圖進行以座標為基礎的互動，請參閱[視覺模式](./vision-mode.mdx)。
 
-## Why snapshots over screenshots
+## 為何選擇快照而非螢幕截圖
 
-| | Snapshots | Screenshots |
+| | 快照 | 螢幕截圖 |
 |---|-----------|-------------|
-| **Token cost** | Low — text only | High — image tokens |
-| **Precision** | Exact — refs point to specific elements | Approximate — requires coordinate guessing |
-| **Speed** | Instant — text parsing | Slower — vision model inference |
-| **Reliability** | Deterministic — same structure = same interaction | Variable — layout changes break coordinates |
-| **Vision model** | Not required | Required |
+| **Token 成本** | 低 — 只有文字 | 高 — 圖片 token |
+| **精確度** | 精確 — ref 指向特定元素 | 近似 — 需要猜測座標 |
+| **速度** | 即時 — 文字解析 | 較慢 — 視覺模型推論 |
+| **可靠性** | 確定性 — 相同結構 = 相同互動 | 易變 — 版面變更會使座標失效 |
+| **視覺模型** | 不需要 | 需要 |
 
-## Best practices
+## 最佳實務
 
-1. **Use refs, not selectors** — refs from snapshots are more reliable than CSS selectors because they point to the exact element the LLM just saw
-2. **Re-snapshot after navigation** — refs are invalidated when the page changes
-3. **Use `browser_find` on large pages** — it returns only the matching subtree instead of the entire snapshot
-4. **Combine with screenshots** — when visual context is needed alongside structured data
-5. **Check for dialogs** — if a tool reports a dialog is open, handle it before proceeding with other actions
+1. **使用 ref，不要使用選擇器** — 快照中的 ref 比 CSS 選擇器更可靠，因為它們指向 LLM 剛才看到的那個確切元素
+2. **導航後重新取得快照** — 頁面變更時，ref 就會失效
+3. **在大型頁面上使用 `browser_find`** — 它只回傳符合的子樹，而不是整份快照
+4. **搭配螢幕截圖** — 當結構化資料之外還需要視覺上下文時
+5. **檢查對話框** — 如果工具回報有對話框開啟，請先處理它，再進行其他動作

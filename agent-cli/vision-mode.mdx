@@ -2,29 +2,26 @@
 title: "Vision Mode"
 ---
 
-# Vision Mode
+# 視覺模式
 
-By default, you interact with page elements using refs from accessibility snapshots. For elements not exposed in the accessibility tree — canvas apps, maps, custom widgets — use coordinate-based mouse commands with screenshots as your visual reference.
+預設情況下，你會使用無障礙快照中的 ref 與頁面元素互動。對於未出現在無障礙樹中的元素 — canvas 應用程式、地圖、自訂元件 — 請使用座標式滑鼠指令，並以螢幕截圖作為視覺參考。
 
-## Commands
+## 指令
 
-| Command | Description |
+| 指令 | 說明 |
 |---------|-------------|
-| `mousemove <x> <y>` | Move mouse to pixel coordinates |
-| `mousedown [button]` | Press mouse button (left, right, middle) |
-| `mouseup [button]` | Release mouse button |
-| `mousewheel <dx> <dy>` | Scroll (dx=horizontal, dy=vertical) |
-| `screenshot` | Capture viewport for coordinate reference |
-| `snapshot --boxes` | Snapshot with each element's bounding box |
+| `mousemove <x> <y>` | 將滑鼠移到像素座標位置 |
+| `mousedown [button]` | 按下滑鼠按鈕（left、right、middle） |
+| `mouseup [button]` | 放開滑鼠按鈕 |
+| `mousewheel <dx> <dy>` | 捲動（dx=水平、dy=垂直） |
+| `screenshot` | 擷取檢視區作為座標參考 |
+| `snapshot --boxes` | 擷取附帶每個元素邊界框的快照 |
 
-Coordinates are viewport-relative CSS pixels. `screenshot --hires` captures device pixels instead,
-which accounts for the device pixel ratio — remember that its pixel coordinates are then *not* the
-ones the mouse commands expect.
+座標是相對於檢視區的 CSS 像素。`screenshot --hires` 則擷取裝置像素，會把裝置像素比算進去 — 請記得，它的像素座標*不是*滑鼠指令預期的座標。
 
-## Getting coordinates without guessing
+## 不靠猜測取得座標
 
-When an element *is* in the accessibility tree but you need its position — to drag it, or to draw a
-callout over it — `snapshot --boxes` is more reliable than reading a screenshot:
+當元素*確實*在無障礙樹中，但你需要它的位置時 — 例如要拖曳它，或在它上方畫標註框 — `snapshot --boxes` 比讀螢幕截圖可靠：
 
 ```bash
 $ playwright-cli snapshot --boxes
@@ -33,7 +30,7 @@ $ playwright-cli snapshot --boxes
 $ playwright-cli mousemove 1196 80
 ```
 
-## Workflow: interacting with a canvas app
+## 工作流程：與 canvas 應用程式互動
 
 ```bash
 # Take a screenshot to see the canvas
@@ -55,7 +52,7 @@ playwright-cli mouseup
 playwright-cli screenshot --filename=after-drag.png
 ```
 
-## Workflow: clicking an icon without accessible name
+## 工作流程：點擊沒有無障礙名稱的圖示
 
 ```bash
 # Snapshot doesn't show the gear icon
@@ -79,15 +76,15 @@ playwright-cli snapshot
 playwright-cli fill e12 "New Name"
 ```
 
-## When to use vision mode
+## 何時使用視覺模式
 
-| Scenario | Approach |
+| 情境 | 做法 |
 |----------|----------|
-| Standard web pages | Use refs from snapshots (default) |
-| Canvas / WebGL apps | Vision mode with screenshots |
-| Map interactions | Vision mode for pan/zoom |
-| Image editors | Vision mode for drawing |
-| Charts / graphs | Vision mode to click data points |
-| Custom widgets without ARIA | Vision mode as fallback |
+| 標準網頁 | 使用快照中的 ref（預設） |
+| Canvas / WebGL 應用程式 | 以螢幕截圖使用視覺模式 |
+| 地圖互動 | 以視覺模式平移/縮放 |
+| 影像編輯器 | 以視覺模式繪圖 |
+| 圖表 | 以視覺模式點擊資料點 |
+| 沒有 ARIA 的自訂元件 | 以視覺模式作為備案 |
 
-For most web applications, **the default snapshot-based approach is more reliable and token-efficient**. Use vision mode only when the accessibility tree doesn't cover your use case.
+對於大多數網頁應用程式，**預設的快照式做法更可靠、也更省 token**。只有在無障礙樹無法涵蓋你的使用情境時，才使用視覺模式。

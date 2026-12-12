@@ -2,9 +2,9 @@
 title: "Debugging Tools"
 ---
 
-# Debugging Tools
+# 除錯工具
 
-Highlighting, action recording, user annotations, and debugger control. All of these require the **devtools** [capability](../capabilities.mdx).
+標示元素、錄製動作、收集使用者註記，以及控制除錯器。這些都需要 **devtools** [功能](../capabilities.mdx)。
 
 ```json
 {
@@ -17,20 +17,20 @@ Highlighting, action recording, user annotations, and debugger control. All of t
 }
 ```
 
-Tracing and video recording are also part of this capability — see [Tracing](./tracing.mdx) and
-[Video Recording](./video.mdx).
+追蹤與影片錄製也是這項功能的一部分 — 請參閱[追蹤](./tracing.mdx)與
+[影片錄製](./video.mdx)。
 
-## Highlighting elements
+## 標示元素
 
 ### browser_highlight
 
-Show a persistent highlight overlay around an element on the page. Useful when you want a human
-watching the headed browser to see which element the agent is talking about.
+在頁面上的元素周圍顯示持續存在的標示覆蓋層。當您希望正在觀看有頭瀏覽器的人類看到
+代理正在談論哪個元素時，這會很有用。
 
-| Parameter | Type | Required | Description |
+| 參數 | 型別 | 必填 | 說明 |
 |-----------|------|----------|-------------|
-| `target` | string | yes | Element ref or selector |
-| `style` | string | no | Additional inline CSS applied to the overlay, e.g. `outline: 2px dashed red` |
+| `target` | string | 是 | 元素參照或選擇器 |
+| `style` | string | 否 | 套用到覆蓋層的額外內嵌 CSS，例如 `outline: 2px dashed red` |
 
 ```txt
 → browser_highlight { target: "e12", style: "outline: 2px dashed red" }
@@ -38,31 +38,31 @@ watching the headed browser to see which element the agent is talking about.
 
 ### browser_hide_highlight
 
-Remove a highlight overlay. Pass the same `target` used to add it, or omit `target` to clear the
-page's highlights.
+移除標示覆蓋層。傳入新增標示時使用的同一個 `target`，或省略 `target` 以清除
+頁面上的所有標示。
 
-| Parameter | Type | Required | Description |
+| 參數 | 型別 | 必填 | 說明 |
 |-----------|------|----------|-------------|
-| `target` | string | no | Element ref or selector. Omit to clear all highlights on the page |
+| `target` | string | 否 | 元素參照或選擇器。省略即可清除頁面上的所有標示 |
 
 ```txt
 → browser_hide_highlight { target: "e12" }
 → browser_hide_highlight     // clear everything
 ```
 
-## Recording user actions
+## 錄製使用者動作
 
-Ask the user to demonstrate a flow in the browser, then turn what they did into Playwright code.
+請使用者在瀏覽器中示範一個流程，再把他們所做的事轉換成 Playwright 程式碼。
 
 ### browser_start_recording
 
-Start recording actions the user performs in the browser. Takes no parameters. The page is brought to
-the front so the user can interact with it.
+開始錄製使用者在瀏覽器中執行的動作。不接受任何參數。頁面會被帶到
+前景，讓使用者可以與它互動。
 
 ### browser_stop_recording
 
-Stop the recording and return the recorded actions as Playwright code, in the language set by
-`--codegen`. Takes no parameters.
+停止錄製，並把錄製到的動作以 Playwright 程式碼回傳，語言由
+`--codegen` 設定。不接受任何參數。
 
 ```txt
 You: Let me show you how the discount code is applied.
@@ -82,13 +82,12 @@ You: Done.
   await page.getByRole('button', { name: 'Apply' }).click();
 ```
 
-## Collecting user annotations
+## 收集使用者註記
 
 ### browser_annotate
 
-Open the Playwright Dashboard in annotation mode for the current page and wait for the user to draw
-annotations on it. Returns the annotated screenshot, the ARIA snapshot, and the list of annotation
-rectangles with their text. Takes no parameters.
+為目前頁面以註記模式開啟 Playwright Dashboard，並等待使用者在上面畫
+註記。回傳附註記的螢幕截圖、ARIA 快照，以及註記矩形清單與其文字。不接受任何參數。
 
 ```txt
 You: Circle the parts of this page that look wrong.
@@ -102,19 +101,18 @@ You: Circle the parts of this page that look wrong.
   - [Annotation snapshot](annotations-2026-09-04T10-15-00-000Z.yaml)
 ```
 
-If the user closes the dashboard without submitting, the tool returns `No annotations were submitted.`
+如果使用者未提交就關閉 dashboard，這個工具會回傳 `No annotations were submitted.`。
 
-## Debugger control
+## 除錯器控制
 
 ### browser_resume
 
-Resume script execution after it was paused — for example by a `page.pause()` in a test being
-debugged.
+在指令碼執行被暫停後繼續執行 — 例如被正在除錯的測試中的 `page.pause()` 暫停。
 
-| Parameter | Type | Required | Description |
+| 參數 | 型別 | 必填 | 說明 |
 |-----------|------|----------|-------------|
-| `step` | boolean | no | When true, execution pauses again before the next action, allowing step-by-step debugging |
-| `location` | string | no | Run to a specific `<file>:<line>`, e.g. `example.spec.ts:42` |
+| `step` | boolean | 否 | 為 true 時，執行會在下一個動作之前再次暫停，讓您可以逐步除錯 |
+| `location` | string | 否 | 執行到指定的 `<file>:<line>`，例如 `example.spec.ts:42` |
 
 ```txt
 → browser_resume                                     // run to completion

@@ -2,13 +2,13 @@
 title: "Storage & Authentication"
 ---
 
-# Storage & Authentication
+# 儲存與身份驗證
 
-Manage cookies, localStorage, sessionStorage, and save/restore full browser state for authentication persistence.
+管理 Cookie、localStorage 與 sessionStorage，並儲存／還原完整的瀏覽器狀態，讓身份驗證得以持續。
 
-## Storage state (cookies + localStorage)
+## 儲存狀態（Cookie + localStorage）
 
-Save and restore the full browser state (cookies + localStorage) in a single file. This is the primary way to persist authentication across sessions.
+將完整的瀏覽器狀態（Cookie + localStorage）儲存到單一檔案中，之後再還原。這是讓身份驗證跨工作階段持續的主要方式。
 
 ```bash
 playwright-cli state-save               # save to storage-state-{timestamp}.json
@@ -16,9 +16,9 @@ playwright-cli state-save auth.json     # save to a named file
 playwright-cli state-load auth.json     # restore from file
 ```
 
-The file holds the cookies plus the localStorage of every origin the browser visited. **Never commit these files** — they carry live authentication tokens.
+這個檔案保存了 Cookie，以及瀏覽器造訪過的每個來源的 localStorage。**切勿提交這些檔案** — 它們帶有仍有效的身份驗證權杖。
 
-### Workflow: save login, skip it next time
+### 工作流程：儲存登入狀態，下次直接跳過
 
 ```bash
 # Login once
@@ -36,26 +36,26 @@ playwright-cli goto https://app.example.com/dashboard
 # Already logged in!
 ```
 
-## Cookies
+## Cookie
 
-| Command | Description |
+| 指令 | 說明 |
 |---------|-------------|
-| `cookie-list [--domain] [--path]` | List cookies (optionally filtered by domain or path) |
-| `cookie-get <name>` | Get a specific cookie |
-| `cookie-set <name> <value> [options]` | Set a cookie |
-| `cookie-delete <name>` | Delete a cookie |
-| `cookie-clear` | Clear all cookies |
+| `cookie-list [--domain] [--path]` | 列出 Cookie（可依網域或路徑篩選） |
+| `cookie-get <name>` | 取得特定 Cookie |
+| `cookie-set <name> <value> [options]` | 設定 Cookie |
+| `cookie-delete <name>` | 刪除 Cookie |
+| `cookie-clear` | 清除所有 Cookie |
 
-### cookie-set options
+### cookie-set 選項
 
-| Option | Description |
+| 選項 | 說明 |
 |--------|-------------|
-| `--domain=<domain>` | Cookie domain |
-| `--path=<path>` | Cookie path (default: `/`) |
-| `--expires=<timestamp>` | Expiration as Unix timestamp |
-| `--httpOnly` | HTTP-only flag |
-| `--secure` | Secure flag |
-| `--sameSite=<value>` | `Strict`, `Lax`, or `None` |
+| `--domain=<domain>` | Cookie 網域 |
+| `--path=<path>` | Cookie 路徑（預設：`/`） |
+| `--expires=<timestamp>` | 到期時間，以 Unix 時間戳表示 |
+| `--httpOnly` | HTTP-only 旗標 |
+| `--secure` | Secure 旗標 |
+| `--sameSite=<value>` | `Strict`、`Lax` 或 `None` |
 
 ```bash
 $ playwright-cli cookie-list
@@ -72,7 +72,7 @@ $ playwright-cli cookie-delete session_id
 $ playwright-cli cookie-clear
 ```
 
-### Workflow: test logout by clearing cookies
+### 工作流程：清除 Cookie 來測試登出
 
 ```bash
 playwright-cli cookie-clear
@@ -84,13 +84,13 @@ playwright-cli snapshot
 
 ## localStorage
 
-| Command | Description |
+| 指令 | 說明 |
 |---------|-------------|
-| `localstorage-list` | List all key-value pairs |
-| `localstorage-get <key>` | Get a value by key |
-| `localstorage-set <key> <value>` | Set a value |
-| `localstorage-delete <key>` | Delete a key |
-| `localstorage-clear` | Clear all |
+| `localstorage-list` | 列出所有鍵值對 |
+| `localstorage-get <key>` | 依鍵取得值 |
+| `localstorage-set <key> <value>` | 設定值 |
+| `localstorage-delete <key>` | 刪除鍵 |
+| `localstorage-clear` | 清除全部 |
 
 ```bash
 $ playwright-cli localstorage-list
@@ -108,7 +108,7 @@ $ playwright-cli reload
 
 ## sessionStorage
 
-Same commands with `sessionstorage-` prefix. Data is cleared when the tab closes.
+指令相同，只是前綴改為 `sessionstorage-`。分頁關閉時，資料就會被清除。
 
 ```bash
 playwright-cli sessionstorage-list
@@ -118,10 +118,9 @@ playwright-cli sessionstorage-delete <key>
 playwright-cli sessionstorage-clear
 ```
 
-## Bulk operations
+## 批次操作
 
-The single-key commands cover the common cases. For anything bulkier — adding several cookies at
-once, or writing a batch of localStorage keys — use `run-code`:
+單一鍵的指令已涵蓋常見情境。若需要處理更大量的資料 — 例如一次加入多個 Cookie，或批次寫入多個 localStorage 鍵 — 請使用 `run-code`：
 
 ```bash
 playwright-cli run-code "async page => {
@@ -132,7 +131,7 @@ playwright-cli run-code "async page => {
 }"
 ```
 
-IndexedDB has no dedicated commands; reach for `run-code` there too:
+IndexedDB 沒有專用指令；同樣請使用 `run-code`：
 
 ```bash
 playwright-cli run-code "async page => page.evaluate(() => indexedDB.databases())"

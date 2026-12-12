@@ -2,26 +2,26 @@
 title: "Code Execution"
 ---
 
-# Code Execution
+# 程式碼執行
 
-Run Playwright code and evaluate JavaScript for interactions that go beyond individual tool calls.
+執行 Playwright 程式碼並求值 JavaScript，處理超出單一工具呼叫範圍的互動。
 
 ## browser_run_code_unsafe
 
-Run a Playwright code snippet. The code is a JavaScript function invoked with a single `page`
-argument, giving access to the full [Playwright API](/docs/api/class-page). Its return value is
-serialized back into the tool response.
+執行一段 Playwright 程式碼片段。這段程式碼是一個 JavaScript 函式，呼叫時傳入單一 `page`
+引數，讓您可以存取完整的 [Playwright API](/docs/api/class-page)。它的回傳值會序列化後
+放回工具回應中。
 
-| Parameter | Type | Required | Description |
+| 參數 | 型別 | 必填 | 說明 |
 |-----------|------|----------|-------------|
-| `code` | string | no | A JavaScript function containing Playwright code to execute |
-| `filename` | string | no | Load the code from this file instead. Relative names resolve against the workspace root. If both are provided, `code` is ignored |
+| `code` | string | 否 | 一個包含要執行的 Playwright 程式碼的 JavaScript 函式 |
+| `filename` | string | 否 | 改從這個檔案載入程式碼。相對名稱會以工作區根目錄為基準解析。若兩者都提供，會忽略 `code` |
 
 :::warning
-This tool executes arbitrary JavaScript in the Playwright server process and is RCE-equivalent.
+這個工具會在 Playwright 伺服器程序中執行任意 JavaScript，等同於遠端程式碼執行（RCE）。
 :::
 
-### Verify element content
+### 驗證元素內容
 
 ```txt
 → browser_run_code_unsafe {
@@ -30,7 +30,7 @@ This tool executes arbitrary JavaScript in the Playwright server process and is 
   "3 items left"
 ```
 
-### Set geolocation
+### 設定地理位置
 
 ```txt
 → browser_run_code_unsafe {
@@ -38,7 +38,7 @@ This tool executes arbitrary JavaScript in the Playwright server process and is 
   }
 ```
 
-### Wait for a specific condition
+### 等待特定條件
 
 ```txt
 → browser_run_code_unsafe {
@@ -47,7 +47,7 @@ This tool executes arbitrary JavaScript in the Playwright server process and is 
   "Loading complete"
 ```
 
-### Handle iframes
+### 處理 iframe
 
 ```txt
 → browser_run_code_unsafe {
@@ -56,7 +56,7 @@ This tool executes arbitrary JavaScript in the Playwright server process and is 
   "$49.99"
 ```
 
-### Clipboard operations
+### 剪貼簿操作
 
 ```txt
 → browser_run_code_unsafe {
@@ -64,7 +64,7 @@ This tool executes arbitrary JavaScript in the Playwright server process and is 
   }
 ```
 
-### Run a snippet from a file
+### 從檔案執行片段
 
 ```txt
 → browser_run_code_unsafe { filename: "scripts/seed-cart.js" }
@@ -72,14 +72,14 @@ This tool executes arbitrary JavaScript in the Playwright server process and is 
 
 ## browser_evaluate
 
-Evaluate a JavaScript expression on the page, or on a specific element. Unlike
-`browser_run_code_unsafe`, the code runs inside the page, not in the server process.
+在頁面上，或在特定元素上，求值一個 JavaScript 運算式。與
+`browser_run_code_unsafe` 不同，這段程式碼是在頁面內執行，不是在伺服器程序中。
 
-| Parameter | Type | Required | Description |
+| 參數 | 型別 | 必填 | 說明 |
 |-----------|------|----------|-------------|
-| `function` | string | yes | `() => { /* code */ }`, or `(element) => { /* code */ }` when `target` is provided |
-| `target` | string | no | Element ref or selector to evaluate on |
-| `filename` | string | no | Save the result to a file instead of returning it as text |
+| `function` | string | 是 | `() => { /* code */ }`，或在提供 `target` 時使用 `(element) => { /* code */ }` |
+| `target` | string | 否 | 要在其上求值的元素參照或選擇器 |
+| `filename` | string | 否 | 把結果儲存到檔案，而不是以文字回傳 |
 
 ```txt
 → browser_evaluate { function: "() => document.title" }
@@ -92,15 +92,15 @@ Evaluate a JavaScript expression on the page, or on a specific element. Unlike
   "1280x720"
 ```
 
-## When to use code execution
+## 何時使用程式碼執行
 
-| Scenario | Use |
+| 情境 | 使用 |
 |----------|-----|
-| Click a button | `browser_click` |
-| Fill a form field | `browser_type` or `browser_fill_form` |
-| Read element text | `browser_snapshot` or `browser_find` |
-| Check computed styles | `browser_evaluate` |
-| Complex multi-step logic | `browser_run_code_unsafe` |
-| Geolocation/permissions | `browser_run_code_unsafe` |
-| Custom wait conditions | `browser_run_code_unsafe` |
-| Iframe interactions | `browser_run_code_unsafe` |
+| 按一下按鈕 | `browser_click` |
+| 填寫表單欄位 | `browser_type` 或 `browser_fill_form` |
+| 讀取元素文字 | `browser_snapshot` 或 `browser_find` |
+| 檢查計算後的樣式 | `browser_evaluate` |
+| 複雜的多步驟邏輯 | `browser_run_code_unsafe` |
+| 地理位置／權限 | `browser_run_code_unsafe` |
+| 自訂等待條件 | `browser_run_code_unsafe` |
+| iframe 互動 | `browser_run_code_unsafe` |

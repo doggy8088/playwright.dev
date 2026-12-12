@@ -2,9 +2,9 @@
 title: "Console & Eval"
 ---
 
-# Console & Eval
+# 主控台與 Eval（Console & Eval）
 
-## Console messages
+## 主控台訊息
 
 ```bash
 playwright-cli console                  # all messages (info and above)
@@ -14,8 +14,8 @@ playwright-cli console debug            # everything
 playwright-cli console --clear          # clear the message buffer
 ```
 
-Each level includes the messages of more severe levels; the default is `info`. The output starts
-with a count line, so you can tell at a glance whether a page is clean:
+每個層級都包含更嚴重層級的訊息；預設為 `info`。輸出以
+計數行開頭，讓您可以一眼看出頁面是否乾淨：
 
 ```bash
 $ playwright-cli console error
@@ -26,7 +26,7 @@ $ playwright-cli console error
 # [ERROR] Failed to load resource: 404 (Not Found) @ /api/users
 ```
 
-### Workflow: debugging a broken page
+### 工作流程：除錯損壞的頁面
 
 ```bash
 # Check the console for errors
@@ -40,16 +40,16 @@ playwright-cli route "**/api/data" \
 playwright-cli reload
 ```
 
-## JavaScript evaluation
+## JavaScript 求值
 
 ```bash
 playwright-cli eval <func> [target]
 ```
 
-The argument is a function — `() => { ... }` for the page, `element => { ... }` when a target is
-given. Pass `--filename` to write the result to a file instead of returning it inline.
+引數是一個函式——頁面使用 `() => { ... }`，提供目標時則使用 `element => { ... }`。
+傳入 `--filename` 可將結果寫入檔案，而不是以內嵌方式傳回。
 
-### Page-level evaluation
+### 頁面層級求值
 
 ```bash
 $ playwright-cli eval "() => document.title"
@@ -62,10 +62,10 @@ $ playwright-cli eval "() => JSON.stringify([...document.querySelectorAll('a')].
     --filename=links.json
 ```
 
-### Element evaluation
+### 元素求值
 
-`eval` is the way to read the attributes a snapshot doesn't show — `id`, `class`, `data-*`,
-computed styles:
+`eval` 是讀取快照未顯示屬性的方法——例如 `id`、`class`、`data-*`、
+計算後樣式：
 
 ```bash
 $ playwright-cli eval "el => el.id" e15
@@ -78,28 +78,28 @@ $ playwright-cli eval "el => getComputedStyle(el).color" e5
 # rgb(255, 0, 0)
 ```
 
-### Piping results
+### 以管道傳送結果
 
-`--raw` strips the page status and snapshot, leaving only the value:
+`--raw` 會移除頁面狀態與快照，只保留值：
 
 ```bash
 playwright-cli --raw eval "JSON.stringify(performance.timing)" | jq '.loadEventEnd - .navigationStart'
 ```
 
-## Running Playwright code
+## 執行 Playwright 程式碼
 
-Execute arbitrary Playwright scripts with full API access:
+以完整的 API 存取權限執行任意 Playwright 指令碼：
 
 ```bash
 playwright-cli run-code <code>
 playwright-cli run-code --filename=script.js
 ```
 
-The code must be a single function expression — it is wrapped in `(...)` and evaluated, so
-`import` / `require` are not available. It receives the current `page`, and whatever it returns is
-printed.
+程式碼必須是單一函式運算式——它會被包裝在 `(...)` 中並求值，因此
+`import`／`require` 不可用。它會接收目前的 `page`，其傳回值會被
+印出。
 
-### Set geolocation
+### 設定地理位置
 
 ```bash
 playwright-cli run-code "async (page) => {
@@ -108,7 +108,7 @@ playwright-cli run-code "async (page) => {
 }"
 ```
 
-### Wait for a specific condition
+### 等待特定條件
 
 ```bash
 playwright-cli run-code "async (page) => {
@@ -117,13 +117,13 @@ playwright-cli run-code "async (page) => {
 }"
 ```
 
-### Emulate media
+### 模擬媒體
 
 ```bash
 playwright-cli run-code "async (page) => page.emulateMedia({ colorScheme: 'dark' })"
 ```
 
-### Work inside an iframe
+### 在 iframe 內操作
 
 ```bash
 playwright-cli run-code "async (page) => {
@@ -132,7 +132,7 @@ playwright-cli run-code "async (page) => {
 }"
 ```
 
-### Scrape structured data
+### 擷取結構化資料
 
 ```bash
 playwright-cli run-code "async (page) => {

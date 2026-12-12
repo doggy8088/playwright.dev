@@ -2,14 +2,13 @@
 title: "Network & Mocking"
 ---
 
-# Network & Mocking
+# 網路與模擬
 
-Inspect network traffic, mock API responses, and test offline behavior.
+檢視網路流量、模擬 API 回應，並測試離線行為。
 
-## Inspect network requests
+## 檢視網路請求
 
-`requests` prints a numbered list of the requests made since the page loaded. Static resources that
-succeeded (images, fonts, stylesheets, scripts) are hidden by default to keep the list short.
+`requests` 會列出自頁面載入以來發出的請求，並加以編號。成功載入的靜態資源（圖片、字型、樣式表、指令碼）預設會隱藏，讓清單保持簡短。
 
 ```bash
 playwright-cli requests                      # fetch/XHR and anything that failed
@@ -27,17 +26,17 @@ $ playwright-cli requests --filter="/api/"
 # Note: 14 static requests not shown, run with --static option to see them.
 ```
 
-## Inspect a single request
+## 檢視單一請求
 
-Use the number from `requests`:
+使用 `requests` 列出的編號：
 
-| Command | Description |
+| 指令 | 說明 |
 |---------|-------------|
-| `request <index>` | Full details — request headers and body, response headers and body |
-| `request-headers <index>` | Request headers only |
-| `request-body <index>` | Request body only |
-| `response-headers <index>` | Response headers only |
-| `response-body <index>` | Response body only |
+| `request <index>` | 完整詳細資訊 — 請求標頭與請求主體、回應標頭與回應主體 |
+| `request-headers <index>` | 僅請求標頭 |
+| `request-body <index>` | 僅請求主體 |
+| `response-headers <index>` | 僅回應標頭 |
+| `response-body <index>` | 僅回應主體 |
 
 ```bash
 playwright-cli request 2
@@ -45,28 +44,25 @@ playwright-cli response-body 2
 playwright-cli response-body 2 --filename=users.json
 ```
 
-All five accept `--filename` to write the result to a file instead of returning it as text.
-`response-body` inlines textual bodies and saves binary ones to a file, printing the path.
+這五個指令都接受 `--filename`，可將結果寫入檔案，而不是以文字形式傳回。`response-body` 會直接內嵌文字主體；若是二進位主體，則存成檔案並印出路徑。
 
-## Mock API responses
+## 模擬 API 回應
 
 ```bash
 playwright-cli route <pattern> [options]
 ```
 
-| Option | Description |
+| 選項 | 說明 |
 |--------|-------------|
-| `--status=<code>` | HTTP status code (default: 200) |
-| `--body=<text>` | Response body (text or JSON string) |
-| `--content-type=<type>` | Content-Type header of the mocked response |
-| `--header="<name>: <value>"` | Header to add to the outgoing request (repeatable) |
-| `--remove-header=<names>` | Comma-separated header names to strip from the request |
+| `--status=<code>` | HTTP 狀態碼（預設：200） |
+| `--body=<text>` | 回應主體（文字或 JSON 字串） |
+| `--content-type=<type>` | 模擬回應的 Content-Type 標頭 |
+| `--header="<name>: <value>"` | 要加入送出請求的標頭（可重複使用） |
+| `--remove-header=<names>` | 要從請求中移除的標頭名稱，以逗號分隔 |
 
-A route either **fulfills** or **rewrites**. Passing `--body` or `--status` fulfills the request
-with a mock response and the page never reaches the network. Passing only `--header` /
-`--remove-header` lets the request continue to the real server with modified headers.
+路由的作用不是**直接回應**，就是**改寫**。傳入 `--body` 或 `--status` 時，會以模擬回應直接回應請求，頁面完全不會連上網路。只傳入 `--header` / `--remove-header` 時，請求會帶著修改過的標頭，繼續送往真正的伺服器。
 
-### Mock an API endpoint
+### 模擬 API 端點
 
 ```bash
 playwright-cli route "**/api/users" \
@@ -74,21 +70,21 @@ playwright-cli route "**/api/users" \
   --content-type=application/json
 ```
 
-### Test error handling
+### 測試錯誤處理
 
 ```bash
 playwright-cli route "**/api/data" --status=500
 playwright-cli route "**/api/data" --status=503
 ```
 
-### Block resources
+### 封鎖資源
 
 ```bash
 playwright-cli route "**/*.jpg" --status=404
 playwright-cli route "**/analytics/**" --status=204
 ```
 
-### Rewrite request headers
+### 改寫請求標頭
 
 ```bash
 # strip credentials from every request
@@ -98,7 +94,7 @@ playwright-cli route "**/*" --remove-header=cookie,authorization
 playwright-cli route "**/api/**" --header="X-Debug: 1"
 ```
 
-## Manage routes
+## 管理路由
 
 ```bash
 playwright-cli route-list               # list active routes
@@ -106,7 +102,7 @@ playwright-cli unroute "**/api/users"   # remove specific route
 playwright-cli unroute                  # remove all routes
 ```
 
-## URL patterns
+## URL 模式
 
 ```txt
 **/api/users           - match this path on any origin
@@ -115,9 +111,9 @@ playwright-cli unroute                  # remove all routes
 **/search?q=*          - match query parameters
 ```
 
-## Conditional mocking with code
+## 用程式碼進行條件式模擬
 
-For complex scenarios -- delays, conditional responses, or request body inspection -- use `run-code`:
+遇到複雜情境 — 例如延遲、依條件回應，或檢視請求主體 — 請使用 `run-code`：
 
 ```bash
 playwright-cli run-code "async (page) => {
@@ -136,7 +132,7 @@ playwright-cli run-code "async (page) => {
 }"
 ```
 
-## Workflow: testing error handling
+## 工作流程：測試錯誤處理
 
 ```bash
 # 1. Mock the API to return 503
@@ -160,7 +156,7 @@ playwright-cli snapshot
 # - heading "Users" [level=1]
 ```
 
-## Test offline mode
+## 測試離線模式
 
 ```bash
 playwright-cli network-state-set offline   # go offline

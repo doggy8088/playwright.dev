@@ -2,24 +2,24 @@
 title: "Keyboard & Mouse"
 ---
 
-# Keyboard & Mouse
+# 鍵盤與滑鼠
 
-## Keyboard
+## 鍵盤
 
-| Command | Description |
+| 指令 | 說明 |
 |---------|-------------|
-| `press <key>` | Press a key (e.g., `Enter`, `ArrowLeft`, `a`) |
-| `keydown <key>` | Press key down |
-| `keyup <key>` | Release key |
-| `type <text>` | Type text key by key into the focused element |
+| `press <key>` | 按下按鍵（例如 `Enter`、`ArrowLeft`、`a`） |
+| `keydown <key>` | 按住按鍵 |
+| `keyup <key>` | 放開按鍵 |
+| `type <text>` | 逐鍵將文字輸入目前取得焦點的元素 |
 
-### Common keys
+### 常用按鍵
 
-`Enter`, `Tab`, `Escape`, `Backspace`, `Delete`, `Space`,
-`ArrowUp`, `ArrowDown`, `ArrowLeft`, `ArrowRight`,
-`Home`, `End`, `PageUp`, `PageDown`
+`Enter`、`Tab`、`Escape`、`Backspace`、`Delete`、`Space`、
+`ArrowUp`、`ArrowDown`、`ArrowLeft`、`ArrowRight`、
+`Home`、`End`、`PageUp`、`PageDown`
 
-### Key combinations
+### 按鍵組合
 
 ```bash
 playwright-cli press Control+a          # select all
@@ -29,7 +29,7 @@ playwright-cli press Shift+Tab          # focus previous
 playwright-cli press Alt+Enter          # alt+enter
 ```
 
-`keydown` / `keyup` hold a modifier across several commands, which `press` cannot do:
+`keydown` / `keyup` 可以在多道指令之間持續按住修飾鍵，這是 `press` 做不到的：
 
 ```bash
 playwright-cli keydown Shift
@@ -38,10 +38,9 @@ playwright-cli click e9                 # extends the selection
 playwright-cli keyup Shift
 ```
 
-To hold modifiers for a single click, `click --modifiers` is simpler — see
-[Interaction](./interaction.mdx).
+若只要在單次點擊時按住修飾鍵，用 `click --modifiers` 比較簡單——請參閱[互動](./interaction.mdx)。
 
-### Keyboard navigation
+### 鍵盤導航
 
 ```bash
 playwright-cli press Tab                # next field
@@ -51,17 +50,16 @@ playwright-cli press ArrowDown
 playwright-cli press Enter              # select option
 ```
 
-## Mouse
+## 滑鼠
 
-| Command | Description |
+| 指令 | 說明 |
 |---------|-------------|
-| `mousemove <x> <y>` | Move mouse to coordinates |
-| `mousedown [button]` | Press mouse button (left, right, middle) |
-| `mouseup [button]` | Release mouse button |
-| `mousewheel <dx> <dy>` | Scroll (dx=horizontal, dy=vertical) |
+| `mousemove <x> <y>` | 將滑鼠移到指定座標 |
+| `mousedown [button]` | 按下滑鼠按鈕（左鍵、右鍵、中鍵） |
+| `mouseup [button]` | 放開滑鼠按鈕 |
+| `mousewheel <dx> <dy>` | 捲動（`dx` 為水平方向，`dy` 為垂直方向） |
 
-Coordinates are viewport-relative CSS pixels. `snapshot --boxes` reports each element's box in the
-same coordinate space, which beats reading positions off a screenshot.
+座標以檢視區為基準，單位為 CSS 像素。`snapshot --boxes` 會以相同的座標空間回報每個元素的方框，比從螢幕截圖判讀位置可靠得多。
 
 ```bash
 # Click at coordinates
@@ -81,13 +79,13 @@ playwright-cli mousewheel 0 500
 playwright-cli mousewheel 200 0
 ```
 
-### When to use mouse commands
+### 何時使用滑鼠指令
 
-| Scenario | Recommended approach |
+| 情境 | 建議做法 |
 |----------|---------------------|
-| Clicking a button, link, or form element | `click`, `fill`, and other ref-based commands |
-| Canvas-based apps (drawing, maps) | Mouse commands with coordinates |
-| Custom UI controls without accessibility | Mouse commands with coordinates |
-| Drag interactions on pixel-precise targets | Mouse commands with coordinates |
+| 點擊按鈕、連結或表單元素 | `click`、`fill` 等以 ref 為基礎的指令 |
+| 以 Canvas 為基礎的應用程式（繪圖、地圖） | 使用座標的滑鼠指令 |
+| 沒有無障礙支援的自訂 UI 控制項 | 使用座標的滑鼠指令 |
+| 需要像素級精確目標的拖曳互動 | 使用座標的滑鼠指令 |
 
-For most web applications, **refs from accessibility snapshots are more reliable** than coordinates. Use mouse commands only when the accessibility tree doesn't expose the elements you need.
+對大多數網頁應用程式來說，**無障礙快照中的 ref 比座標可靠**。只有當無障礙樹沒有公開您需要的元素時，才使用滑鼠指令。

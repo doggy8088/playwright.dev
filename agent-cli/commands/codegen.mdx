@@ -2,13 +2,13 @@
 title: "Codegen & Highlighting"
 ---
 
-# Codegen & Highlighting
+# 程式碼產生與醒目提示（Codegen & Highlighting）
 
-Every `playwright-cli` action prints the Playwright code it just ran. That generated code is the raw
-material for tests — this page covers it, plus the commands that support authoring: recording a
-flow the user performs by hand, turning a ref into a locator, and highlighting elements on the page.
+每個 `playwright-cli` 動作都會印出它剛執行的 Playwright 程式碼。產生的程式碼是
+測試的原始素材——本頁將介紹這一點，以及支援撰寫測試的指令：錄製使用者
+手動執行的流程、將參照（ref）轉換為定位器，以及在頁面上醒目提示元素。
 
-## Generated code
+## 產生的程式碼
 
 ```bash
 $ playwright-cli fill e1 "user@example.com"
@@ -23,7 +23,7 @@ $ playwright-cli click e3
 await page.getByRole('button', { name: 'Sign In' }).click();
 ```
 
-Collect those lines into a test and add the assertions:
+將這些行收集到測試中，並加上斷言：
 
 ```typescript
 import { test, expect } from '@playwright/test';
@@ -38,14 +38,14 @@ test('login flow', async ({ page }) => {
 });
 ```
 
-The generated code prefers role-based locators, which survive markup changes far better than CSS
-selectors. Set `codegen` in the [config file](../configuration.mdx) to emit `python`, `java` or
-`csharp` instead of TypeScript, or `none` to suppress the code section entirely.
+產生的程式碼偏好以角色為基礎的定位器，相較於 CSS
+選擇器，更能承受標記變更。在[組態設定檔](../configuration.mdx)中設定 `codegen`，即可改為輸出 `python`、`java` 或
+`csharp`，而不是 TypeScript；或設定為 `none`，完全不顯示程式碼區段。
 
-## Recording user actions
+## 錄製使用者動作
 
-When the flow is easier to demonstrate than to describe — a drag interaction, a canvas gesture, a
-login with a hardware key — hand the browser to the user and record what they do.
+當流程更容易示範而不是描述時——例如拖曳互動、畫布手勢、使用
+硬體金鑰登入——請將瀏覽器交給使用者，並錄製他們的操作。
 
 ```bash
 playwright-cli open https://example.com --headed
@@ -54,7 +54,7 @@ playwright-cli recording-start
 playwright-cli recording-stop
 ```
 
-`recording-stop` prints everything the user did as Playwright code:
+`recording-stop` 會將使用者所做的所有操作印出為 Playwright 程式碼：
 
 ```txt
 Recording stopped. Recorded actions:
@@ -64,11 +64,11 @@ await page.getByRole('textbox', { name: 'Search' }).fill('laptop');
 await page.getByRole('textbox', { name: 'Search' }).press('Enter');
 ```
 
-`recording-start` brings the browser window to the front, so run it against a headed session.
+`recording-start` 會將瀏覽器視窗帶到最前面，因此請在有頭（headed）工作階段中執行。
 
-## Generating a locator
+## 產生定位器
 
-`generate-locator` turns a ref or a selector into the locator you would write in a test:
+`generate-locator` 會將參照（ref）或選擇器轉換為您會在測試中撰寫的定位器：
 
 ```bash
 $ playwright-cli generate-locator e5
@@ -78,18 +78,18 @@ $ playwright-cli --raw generate-locator "#checkout button.primary"
 # getByRole('button', { name: 'Checkout' })
 ```
 
-Pair it with [`eval`](./console-eval.mdx) when you need the underlying attributes — an `id`,
-a `data-testid`, a class — that the snapshot does not show:
+當您需要快照未顯示的底層屬性——例如 `id`、
+`data-testid` 或 class——時，請搭配 [`eval`](./console-eval.mdx) 使用：
 
 ```bash
 playwright-cli eval "el => el.getAttribute('data-testid')" e5
 ```
 
-## Highlighting elements
+## 醒目提示元素
 
-`highlight` draws a persistent overlay around an element. It is useful for showing the user which
-element you mean, and for making a target obvious in a screenshot or a
-[recorded video](./video-recording.mdx).
+`highlight` 會在元素周圍繪製持久的覆蓋層。它可用於向使用者指出您指的是哪個
+元素，也能讓目標在螢幕截圖或
+[錄製的影片](./video-recording.mdx)中一目瞭然。
 
 ```bash
 playwright-cli highlight e5
@@ -99,15 +99,15 @@ playwright-cli highlight e5 --hide     # hide one element's highlight
 playwright-cli highlight --hide        # hide every highlight on the page
 ```
 
-Highlights are overlays, not page changes: they do not intercept clicks, so you can leave them up
-while interacting with the page.
+醒目提示是覆蓋層，不是頁面變更：它們不會攔截點擊，因此您可以在與頁面互動時
+保留它們。
 
-## Test generation workflow
+## 測試產生工作流程
 
-The installed [skill](../skills.mdx) documents a fuller plan → generate → heal loop, which builds
-on the same mechanic:
+已安裝的 [skill](../skills.mdx) 記錄了更完整的 plan → generate → heal 迴圈，它建立在
+相同的機制之上：
 
-1. **Plan** — explore the app with the CLI and write a spec file describing what to test.
-2. **Generate** — replay the spec step by step, collecting the generated code into test files.
-3. **Heal** — run the failing test with `--debug=cli`, [attach](./test-debugging.mdx) to the paused
-   page, and use the freshly generated code to repair the stale locator or expectation.
+1. **Plan（規劃）**——使用 CLI 探索應用程式，並撰寫描述要測試內容的規格檔案。
+2. **Generate（產生）**——逐步重播規格，將產生的程式碼收集到測試檔案中。
+3. **Heal（修復）**——使用 `--debug=cli` 執行失敗的測試，[附加](./test-debugging.mdx)到已暫停的
+   頁面，並使用新產生的程式碼修復過時的定位器或預期結果。

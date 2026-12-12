@@ -2,21 +2,21 @@
 title: "Navigation"
 ---
 
-# Navigation
+# 導航
 
-| Tool | Description |
+| 工具 | 說明 |
 |------|-------------|
-| `browser_navigate` | Navigate to a URL |
-| `browser_navigate_back` | Go back to the previous page |
-| `browser_close` | Close the page |
+| `browser_navigate` | 導航到指定的 URL |
+| `browser_navigate_back` | 回到上一頁 |
+| `browser_close` | 關閉頁面 |
 
 ## browser_navigate
 
-Navigate to a URL in the current tab. If no tab is open yet, one is created.
+在目前的分頁中導航到指定的 URL。如果還沒有開啟任何分頁，會自動建立一個。
 
-| Parameter | Type | Required | Description |
+| 參數 | 型別 | 必填 | 說明 |
 |-----------|------|----------|-------------|
-| `url` | string | yes | The URL to navigate to |
+| `url` | string | 是 | 要導航到的 URL |
 
 ```txt
 You: Go to https://demo.playwright.dev/todomvc
@@ -30,13 +30,13 @@ You: Go to https://demo.playwright.dev/todomvc
   - textbox "What needs to be done?" [ref=e5]
 ```
 
-Non-2xx responses are surfaced in the response as `- HTTP status: 402 Payment Required`.
+非 2xx 的回應會在結果中以 `- HTTP status: 402 Payment Required` 的形式呈現。
 
-`about:`, `data:` and `javascript:` URLs are allowed. Navigation to `file://` URLs is blocked unless the server is started with `--allow-unrestricted-file-access`, and origins can be restricted further with `--allowed-origins` / `--blocked-origins`.
+`about:`、`data:` 與 `javascript:` 的 URL 都允許使用。導航到 `file://` URL 會被封鎖，除非伺服器以 `--allow-unrestricted-file-access` 啟動；此外，也可以用 `--allowed-origins`／`--blocked-origins` 進一步限制可存取的來源（origin）。
 
 ## browser_navigate_back
 
-Go back to the previous page in the browser history.
+回到瀏覽器歷程記錄中的上一頁。
 
 ```txt
 You: Go back to the previous page.
@@ -47,22 +47,22 @@ You: Go back to the previous page.
 
 ## browser_close
 
-Close the page. Fails when the browser context is shared between clients (`--shared-browser-context`).
+關閉頁面。當瀏覽器情境在多個用戶端之間共用時（`--shared-browser-context`），此操作會失敗。
 
 ```txt
 → browser_close
 ```
 
-## Reloading and going forward
+## 重新載入與前往下一頁
 
-To reload, navigate to the same URL again. To go forward, or to reload without re-resolving the URL, use `browser_run_code_unsafe`:
+要重新載入頁面，再次導航到同一個 URL 即可。要前往下一頁，或不重新解析 URL 就重新載入，請使用 `browser_run_code_unsafe`：
 
 ```txt
 → browser_run_code_unsafe { code: "async (page) => { await page.reload(); }" }
 → browser_run_code_unsafe { code: "async (page) => { await page.goForward(); }" }
 ```
 
-## Workflow example
+## 工作流程範例
 
 ```txt
 You: Open the TodoMVC app, add an item, then go back to see

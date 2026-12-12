@@ -21,7 +21,7 @@
 - codegen → 錄製測試（codegen 工具保留原文作為功能名）
 - console message → 主控台訊息
 - coverage → 覆蓋率
-- debug → 偵錯
+- debug → 除錯（台灣標準用詞；舊版字典作「偵錯」，2026-12-13 起統一為「除錯」）
 - device → 裝置
 - emulation → 模擬
 - evaluation → 求值／執行評估（視語境）
@@ -222,3 +222,49 @@
 說明：
 - 側邊欄屬於導覽 UI，偏向中文在地化顯示；文件內文若指涉產品或官方名詞，依「常用對照」保留原文或照既定譯法。
 - 若未來 upstream 側邊欄新增新節點，請參照本節新增或沿用用詞，避免中英混雜。
+
+## 新增術語（agent-cli／MCP 相關，2026-12-13）
+- capability / capabilities → 功能（`--caps` 的值 core/network/storage/testing/vision/pdf/devtools/config 保留英文）
+- coding agent → 程式開發代理；agent → 代理程式（Agent 作為產品稱呼保留原文）
+- skill → 技能（skill 作為功能名保留原文）
+- session → 工作階段；persistent session → 持久工作階段
+- daemon → 常駐程序
+- dashboard → 儀表板（Playwright Dashboard 保留原文）
+- vision mode → 視覺模式；headed mode → 有頭模式（對應 headless → 無頭模式）
+- accessibility snapshot → 無障礙快照；snapshot-based → 以快照為基礎；coordinate-based → 以座標為基礎
+- bounding box → 邊界框；subtree → 子樹；stale (ref) → 失效的（ref）
+- element ref → 元素 ref（ref 為快照中的參照識別字，保留原文）；element reference → 元素參照
+- context window → 上下文視窗；token-efficient → 省 token（token 保留英文）
+- workspace → 工作區；workspace root → 工作區根目錄；output directory → 輸出目錄
+- annotate / annotation → 標註；action callout / annotation → 動作標註；callout → 標註框
+- chapter card → 章節卡片；chapter marker → 章節標記
+- screencast → 即時畫面（工作階段預覽）／螢幕廣播（screencasting 動作）
+- origin → 來源（allowed/blocked origins → 允許／封鎖的來源）
+- sandbox → 沙箱；bind → 繫結；port → 連接埠；flag → 旗標
+- secrets → 機密資訊；placeholder → 預留位置；redacted → 遮蔽
+- settle timeout → 穩定等待逾時
+- heal (tests) → 修復；scrape → 擷取；data extraction → 資料擷取
+- attach → 附加；detach → 分離／解除附加；channel（瀏覽器）→ 頻道
+- remote debugging → 遠端除錯；browser extension → 瀏覽器擴充功能；extension → 擴充功能
+- dialog → 對話框；file chooser → 檔案選擇器；dropdown → 下拉選單
+- checkbox → 核取方塊；radio button → 單選按鈕；combobox → 組合方塊；textbox → 文字方塊
+- tooltip → 工具提示；modifier key → 修飾鍵；drag and drop → 拖放；coordinate → 座標
+- navigation → 導航；command → 指令；workflow → 工作流程
+- network traffic → 網路流量；header → 標頭；request/response body → 請求／回應主體
+- status code → 狀態碼；blocklist → 封鎖清單；guardrail → 防護措施
+- network mocking → 網路模擬；mocked route → 模擬路由；fulfill（route）→ 直接回應；rewrite（request）→ 改寫
+- authentication → 身份驗證（沿用站內既有譯法）；storage state → 儲存狀態；state persistence → 狀態持久化
+- token（驗證）→ 權杖；key-value pair → 鍵值對；domain → 網域
+- device pixel ratio → 裝置像素比；full-page screenshot → 整頁截圖；pixel → 像素
+- client → 用戶端；agentic loop → 代理迴圈；schema → 結構描述
+- best practices → 最佳實務；prerequisites → 前置需求；getting started → 開始使用
+- one-click install → 一鍵安裝；manual setup → 手動設定；prompt → 提示
+- hallucinated tool call → 幻覺工具呼叫；codebase → 程式碼庫
+- modal state → 模式狀態；overlay → 覆蓋層；highlight → 醒目提示
+- debugger → 除錯器；geolocation → 地理位置；clipboard → 剪貼簿；serialize → 序列化
+- exploratory testing → 探索式測試；form validation → 表單驗證；computed styles → 計算後的樣式
+- expectation → 預期；step over → 單步執行（跳過呼叫）；walkthrough → 示範流程
+- replay → 重播；stylesheet → 樣式表；use case → 使用情境；issue（GitHub）→ 議題
+- video recording → 影片錄製；tab（瀏覽器）→ 分頁；expiration → 到期時間；Unix timestamp → Unix 時間戳記
+- predicate → 述詞（predicate）；bug reproduction → 錯誤重現；fallback（名詞）→ 備援
+- Parameter/Type/Required/Description（表格表頭）→ 參數／型別／必填／說明；Required 的 yes/no → 是／否

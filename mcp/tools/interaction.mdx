@@ -2,23 +2,22 @@
 title: "Interaction"
 ---
 
-# Interaction
+# 互動
 
-Click, hover, drag, and select elements using refs from accessibility snapshots.
+使用無障礙快照中的參照，按一下、懸停、拖曳與選取元素。
 
-| Tool | Description |
+| 工具 | 說明 |
 |------|-------------|
-| `browser_click` | Click an element |
-| `browser_hover` | Hover over an element |
-| `browser_drag` | Drag and drop between two elements |
-| `browser_select_option` | Select a dropdown option |
-| `browser_resize` | Resize the browser window |
+| `browser_click` | 按一下元素 |
+| `browser_hover` | 懸停在元素上 |
+| `browser_drag` | 在兩個元素之間拖放 |
+| `browser_select_option` | 選取下拉選單選項 |
+| `browser_resize` | 調整瀏覽器視窗大小 |
 
-## Targeting elements
+## 指定元素
 
-Every interaction tool takes a `target` that identifies the element. Targets come from accessibility
-snapshots returned by `browser_snapshot`, `browser_find`, or automatically after each action. Find
-the element's `[ref=...]` tag and pass that ref as `target`.
+每個互動工具都接受一個識別元素的 `target`。目標來自 `browser_snapshot`、`browser_find` 回傳的無障礙
+快照，或每次動作後自動回傳的快照。找出元素的 `[ref=...]` 標籤，並把該參照作為 `target` 傳入。
 
 ```txt
 → browser_snapshot
@@ -28,26 +27,26 @@ the element's `[ref=...]` tag and pass that ref as `target`.
 → browser_click { target: "e12" }
 ```
 
-`target` also accepts a unique selector or locator string instead of a ref, which is handy when you
-already know the element:
+`target` 也可以接受唯一選擇器或定位器字串，而不是參照；當您已經知道
+該元素時，這會很方便：
 
 ```txt
 → browser_click { target: "getByRole('button', { name: 'Submit' })" }
 → browser_click { target: "#submit" }
 ```
 
-See [Snapshots](../snapshots.mdx) for details on refs.
+參照的詳細資訊請參閱[快照](../snapshots.mdx)。
 
 ## browser_click
 
-Click an element on the page.
+按一下頁面上的元素。
 
-| Parameter | Type | Required | Description |
+| 參數 | 型別 | 必填 | 說明 |
 |-----------|------|----------|-------------|
-| `target` | string | yes | Element ref from the snapshot, or a unique selector |
-| `doubleClick` | boolean | no | Perform a double click instead of a single click |
-| `button` | string | no | `left` (default), `right`, or `middle` |
-| `modifiers` | string[] | no | `Alt`, `Control`, `ControlOrMeta`, `Meta`, `Shift` |
+| `target` | string | 是 | 來自快照的元素參照，或唯一選擇器 |
+| `doubleClick` | boolean | 否 | 執行按兩下，而不是按一下 |
+| `button` | string | 否 | `left`（預設）、`right` 或 `middle` |
+| `modifiers` | string[] | 否 | `Alt`、`Control`、`ControlOrMeta`、`Meta`、`Shift` |
 
 ```txt
 → browser_click { target: "e12" }
@@ -58,11 +57,11 @@ Click an element on the page.
 
 ## browser_hover
 
-Hover over an element to trigger tooltips, dropdowns, or hover states.
+懸停在元素上，以觸發工具提示、下拉選單或懸停狀態。
 
-| Parameter | Type | Required | Description |
+| 參數 | 型別 | 必填 | 說明 |
 |-----------|------|----------|-------------|
-| `target` | string | yes | Element ref or selector |
+| `target` | string | 是 | 元素參照或選擇器 |
 
 ```txt
 → browser_hover { target: "e3" }
@@ -74,27 +73,27 @@ Hover over an element to trigger tooltips, dropdowns, or hover states.
 
 ## browser_drag
 
-Drag one element and drop it onto another.
+拖曳一個元素，並把它放到另一個元素上。
 
-| Parameter | Type | Required | Description |
+| 參數 | 型別 | 必填 | 說明 |
 |-----------|------|----------|-------------|
-| `startTarget` | string | yes | Element to drag |
-| `endTarget` | string | yes | Element to drop onto |
+| `startTarget` | string | 是 | 要拖曳的元素 |
+| `endTarget` | string | 是 | 要放下的元素 |
 
 ```txt
 → browser_drag { startTarget: "e5", endTarget: "e10" }
 ```
 
-To drag files or data in from outside the page, use [`browser_drop`](./file-upload.mdx#browser_drop).
+要把檔案或資料從頁面外拖進來，請改用 [`browser_drop`](./file-upload.mdx#browser_drop)。
 
 ## browser_select_option
 
-Select one or more options in a `<select>` dropdown.
+在 `<select>` 下拉選單中選取一個或多個選項。
 
-| Parameter | Type | Required | Description |
+| 參數 | 型別 | 必填 | 說明 |
 |-----------|------|----------|-------------|
-| `target` | string | yes | The select element ref or selector |
-| `values` | string[] | yes | Values to select — a single value or multiple values |
+| `target` | string | 是 | select 元素參照或選擇器 |
+| `values` | string[] | 是 | 要選取的值 — 單一值或多個值 |
 
 ```txt
 → browser_snapshot
@@ -105,19 +104,19 @@ Select one or more options in a `<select>` dropdown.
 
 ## browser_resize
 
-Resize the browser window.
+調整瀏覽器視窗大小。
 
-| Parameter | Type | Required | Description |
+| 參數 | 型別 | 必填 | 說明 |
 |-----------|------|----------|-------------|
-| `width` | number | yes | Width in pixels |
-| `height` | number | yes | Height in pixels |
+| `width` | number | 是 | 寬度，單位為像素 |
+| `height` | number | 是 | 高度，單位為像素 |
 
 ```txt
 → browser_resize { width: 375, height: 812 }    // mobile viewport
 → browser_resize { width: 1920, height: 1080 }  // desktop
 ```
 
-## Workflow: filling a form and submitting
+## 工作流程：填寫表單並送出
 
 ```txt
 → browser_snapshot

@@ -2,20 +2,20 @@
 title: "Test Debugging"
 ---
 
-# Test Debugging
+# 測試除錯
 
-Use the CLI to debug Playwright test failures interactively.
+使用 CLI 以互動方式除錯 Playwright 測試失敗。
 
-## Connecting to a paused test
+## 連接至暫停中的測試
 
-Run the test with `--debug=cli`. Do it in the background — the test stays paused and holds the
-browser open while you work.
+以 `--debug=cli` 執行測試，並讓它在背景執行——測試會保持暫停，瀏覽器也會一直開著，
+讓您能同時進行除錯。
 
 ```bash
 PLAYWRIGHT_HTML_OPEN=never npx playwright test tests/checkout.spec.ts --debug=cli
 ```
 
-The test pauses at the start and prints the session name to attach to:
+測試會在開始時暫停，並印出要連接的工作階段名稱：
 
 ```txt
 ### The test is currently paused at the start
@@ -28,9 +28,9 @@ The test pauses at the start and prints the session name to attach to:
 playwright-cli attach tw-a3f19c
 ```
 
-`PLAYWRIGHT_HTML_OPEN=never` keeps the HTML report from popping open when the run finishes.
+`PLAYWRIGHT_HTML_OPEN=never` 可避免 HTML 報告在執行結束時自動彈出。
 
-## Exploring the page
+## 探索頁面
 
 ```bash
 playwright-cli snapshot                 # see current state
@@ -41,13 +41,13 @@ playwright-cli eval "() => document.title"
 playwright-cli screenshot --filename=debug-state.png
 ```
 
-## Controlling execution
+## 控制執行
 
-| Command | Description |
+| 指令 | 說明 |
 |---------|-------------|
-| `resume` | Continue running |
-| `step-over` | Step over the next call in the test |
-| `pause-at <file>:<line>` | Run up to a location and pause there |
+| `resume` | 繼續執行 |
+| `step-over` | 單步執行，跳過測試中的下一個呼叫 |
+| `pause-at <file>:<line>` | 執行到指定位置，並在該處暫停 |
 
 ```bash
 playwright-cli pause-at checkout.spec.ts:42
@@ -55,16 +55,15 @@ playwright-cli step-over
 playwright-cli resume
 ```
 
-Because the test is paused at the very start, `pause-at` is usually the fastest way in: jump
-straight to the line where the problem is most likely to be.
+由於測試在最一開始就暫停，`pause-at` 通常是最快的切入方式：直接跳到最可能出問題的那一行。
 
-## Reading the generated code
+## 閱讀產生的程式碼
 
-Every `playwright-cli` action prints the equivalent Playwright TypeScript. That is the fix you paste
-back into the test — most of the time a locator or an expectation needs updating, but it can also be
-a genuine bug in the app. See [Codegen & Highlighting](./codegen.mdx).
+每個 `playwright-cli` 動作都會印出對等的 Playwright TypeScript 程式碼，那就是要貼回測試的修正。
+多數情況下，需要更新的是定位器或預期，但也可能是應用程式本身真的有 bug。
+請參閱[程式碼產生與醒目提示](./codegen.mdx)。
 
-## Workflow: investigating a flaky test
+## 工作流程：調查不穩定的測試
 
 ```bash
 # 1. Run the failing test in the background
@@ -90,4 +89,4 @@ playwright-cli eval "() => document.querySelector('.spinner')?.style.display"
 playwright-cli tracing-stop
 ```
 
-Stop the background test run once you are done, then re-run the test to confirm the fix.
+完成後請停止背景執行的測試，再重新執行一次，確認修正有效。

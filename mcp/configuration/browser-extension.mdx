@@ -2,13 +2,13 @@
 title: "Connecting to Browsers"
 ---
 
-# Connecting to Browsers
+# 連線到瀏覽器
 
-Instead of launching a new browser, connect to one that's already running.
+您可以不啟動新的瀏覽器，直接連線到已經在執行中的瀏覽器。
 
-## Connect by channel name
+## 依頻道名稱連線
 
-Connect to a running Chrome or Edge by its channel name. Navigate to `chrome://inspect/#remote-debugging` in the target browser and enable "Allow remote debugging for this browser instance".
+依頻道（channel）名稱連線到執行中的 Chrome 或 Edge。請在目標瀏覽器前往 `chrome://inspect/#remote-debugging`，並啟用「Allow remote debugging for this browser instance」。
 
 <img src="/img/mcp/chrome-remote-debugging.png" width="752" height="426" alt="Chrome remote debugging settings at chrome://inspect/#remote-debugging" />
 
@@ -23,13 +23,13 @@ Connect to a running Chrome or Edge by its channel name. Navigate to `chrome://i
 }
 ```
 
-Supported channels: `chrome`, `chrome-beta`, `chrome-dev`, `chrome-canary`, `msedge`, `msedge-beta`, `msedge-dev`, `msedge-canary`.
+支援的頻道：`chrome`、`chrome-beta`、`chrome-dev`、`chrome-canary`、`msedge`、`msedge-beta`、`msedge-dev`、`msedge-canary`。
 
-This is the simplest way to connect — no need to start Chrome with special flags or know the debugging port.
+這是最簡單的連線方式，您不需要以特殊旗標啟動 Chrome，也不需要知道除錯連接埠。
 
-## Connect via CDP endpoint
+## 透過 CDP 端點連線
 
-Connect to any browser that supports the Chrome DevTools Protocol (CDP) through its endpoint:
+透過端點連線到任何支援 Chrome DevTools Protocol（CDP）的瀏覽器：
 
 ```json
 {
@@ -42,7 +42,7 @@ Connect to any browser that supports the Chrome DevTools Protocol (CDP) through 
 }
 ```
 
-Or in the [config file](./options.mdx):
+或在[設定檔](./options.mdx)中設定：
 
 ```json
 {
@@ -52,11 +52,11 @@ Or in the [config file](./options.mdx):
 }
 ```
 
-Works with Chrome/Chromium started with `--remote-debugging-port`, Edge, Electron apps, and cloud browser services.
+適用於以 `--remote-debugging-port` 啟動的 Chrome/Chromium、Edge、Electron 應用程式，以及雲端瀏覽器服務。
 
-## Connect to a Playwright server
+## 連線到 Playwright 伺服器
 
-To attach to a browser already running behind a Playwright server, use `--endpoint`:
+若要連接到 Playwright 伺服器後方已經在執行的瀏覽器，請使用 `--endpoint`：
 
 ```json
 {
@@ -69,16 +69,16 @@ To attach to a browser already running behind a Playwright server, use `--endpoi
 }
 ```
 
-In the [config file](./options.mdx) this is `browser.remoteEndpoint`.
+在[設定檔](./options.mdx)中，這個選項是 `browser.remoteEndpoint`。
 
-## Connect via browser extension
+## 透過瀏覽器擴充功能連線
 
-The [Playwright Extension](https://chromewebstore.google.com/detail/playwright-extension/mmlmfjhmonkocbjadbfplnigmagldckm) connects to your existing browser tabs, reusing your logged-in sessions, cookies, and installed extensions.
+[Playwright 擴充功能](https://chromewebstore.google.com/detail/playwright-extension/mmlmfjhmonkocbjadbfplnigmagldckm)會連線到您現有的瀏覽器分頁，重複使用您已登入的工作階段、cookie 與已安裝的擴充功能。
 
 <img src="/img/mcp/playwright-extension.png" width="662" height="427" alt="Playwright Extension in Chrome Web Store" />
 
-1. Install the extension in Chrome or Edge
-2. Configure the MCP server:
+1. 在 Chrome 或 Edge 安裝擴充功能
+2. 設定 MCP 伺服器：
 
 ```json
 {
@@ -91,14 +91,14 @@ The [Playwright Extension](https://chromewebstore.google.com/detail/playwright-e
 }
 ```
 
-By default the extension attaches to the last used browser profile that has the extension installed. Use `--profile-dir-name` to pick a specific one:
+預設情況下，擴充功能會連接到最近使用、且已安裝擴充功能的瀏覽器設定檔。您可以使用 `--profile-dir-name` 選擇特定的設定檔：
 
 ```json
 ["@playwright/mcp@latest", "--extension", "--profile-dir-name=Profile 1"]
 ```
 
-### When to use extension mode
+### 何時使用擴充功能模式
 
-- **SSO / 2FA** — skip complex login flows by reusing your authenticated session
-- **Browser extensions** — interact with pages that depend on installed extensions
-- **Existing tabs** — automate pages you already have open
+- **SSO / 2FA** — 重複使用您已通過驗證的工作階段，略過複雜的登入流程
+- **瀏覽器擴充功能** — 與依賴已安裝擴充功能的頁面互動
+- **現有分頁** — 自動化您已經開啟的頁面

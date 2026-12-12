@@ -2,13 +2,13 @@
 title: "Sessions & Dashboard"
 ---
 
-# Sessions & Dashboard
+# 工作階段與儀表板
 
-The CLI keeps the browser profile in memory by default — cookies and storage state are preserved between CLI calls within a session but lost when the browser closes.
+CLI 預設將瀏覽器設定檔保存在記憶體中 — cookies 與儲存狀態在同一工作階段的 CLI 呼叫之間會保留，但瀏覽器關閉後就會遺失。
 
-## Named sessions
+## 具名工作階段
 
-Run multiple isolated browser instances:
+執行多個隔離的瀏覽器實例：
 
 ```bash
 playwright-cli open https://playwright.dev
@@ -30,53 +30,51 @@ playwright-cli list
   - headed: false
 ```
 
-Each session has its own browser instance, cookies, localStorage, IndexedDB, cache, navigation history, open tabs, and console log.
+每個工作階段都有自己的瀏覽器實例、cookies、localStorage、IndexedDB、快取、導航歷程、開啟的分頁標籤與主控台記錄。
 
-`playwright-cli list --all` widens the listing to every workspace, and adds the Playwright browser
-servers and the local Chrome/Edge profiles that are available to [attach](./commands/attach.mdx) to.
+`playwright-cli list --all` 會將清單擴大到每個工作區，並加上 Playwright 瀏覽器伺服器，以及可供[連接](./commands/attach.mdx)的本機 Chrome/Edge 設定檔。
 
-## Environment variable
+## 環境變數
 
 ```bash
 PLAYWRIGHT_CLI_SESSION=todo-app claude .
 ```
 
-All `playwright-cli` commands in that agent session use the `todo-app` browser instance.
+該代理工作階段中的所有 `playwright-cli` 指令都會使用 `todo-app` 瀏覽器實例。
 
-## Profile persistence
+## 設定檔保存方式
 
-### In-memory (default)
+### 記憶體內（預設）
 
-Cookies and storage persist between commands within a session but are lost when the browser closes:
+Cookies 與儲存空間在同一工作階段的指令之間會保留，但瀏覽器關閉後就會遺失：
 
 ```bash
 playwright-cli open https://example.com
 ```
 
-### Persistent to disk
+### 保存到磁碟
 
-Profile is saved to disk and survives browser restarts. This is equivalent to the default persistent mode in [Playwright MCP](/mcp/configuration/user-profile).
+設定檔儲存到磁碟，瀏覽器重新啟動後仍保留。這等同於 [Playwright MCP](/mcp/configuration/user-profile) 的預設保存模式。
 
 ```bash
 playwright-cli open https://example.com --persistent
 ```
 
-The profile directory is derived from the workspace and the session name — `ud-<session>-<browser>`
-under a per-workspace directory:
+設定檔目錄由工作區與工作階段名稱推導 — 位於各工作區專屬目錄下的 `ud-<session>-<browser>`：
 
-| Platform | Default location |
+| 平台 | 預設位置 |
 |----------|-----------------|
 | macOS | `~/Library/Caches/ms-playwright/daemon/<workspace-hash>/` |
-| Linux | `$XDG_CACHE_HOME/ms-playwright/daemon/<workspace-hash>/` (defaults to `~/.cache`) |
+| Linux | `$XDG_CACHE_HOME/ms-playwright/daemon/<workspace-hash>/`（預設為 `~/.cache`） |
 | Windows | `%LOCALAPPDATA%\ms-playwright\daemon\<workspace-hash>\` |
 
-### Custom directory
+### 自訂目錄
 
 ```bash
 playwright-cli open https://example.com --profile=./my-profile
 ```
 
-## Session management
+## 工作階段管理
 
 ```bash
 playwright-cli list                     # list sessions in this workspace
@@ -88,30 +86,29 @@ playwright-cli kill-all                 # force kill (for unresponsive browsers)
 playwright-cli -s=name delete-data      # delete stored profile data
 ```
 
-`close` stops the browser the CLI launched. For sessions created with `attach`, use `detach` — it
-tears down the session and leaves the external browser running. See [Attach](./commands/attach.mdx).
+`close` 會停止 CLI 啟動的瀏覽器。以 `attach` 建立的工作階段請使用 `detach` — 它會拆除工作階段，並讓外部瀏覽器繼續執行。請見[連接](./commands/attach.mdx)。
 
-## Dashboard
+## 儀表板
 
-Open a visual dashboard to observe and control all running sessions:
+開啟視覺化儀表板，觀察與控制所有執行中的工作階段：
 
 ```bash
 playwright-cli show
 ```
 
-The dashboard provides:
+儀表板提供：
 
-| View | Description |
+| 檢視 | 說明 |
 |------|-------------|
-| **Session grid** | All active sessions with live screencast, name, URL, and title. Click to zoom in. |
-| **Session detail** | Live viewport with tab bar, navigation controls, and full remote mouse/keyboard input. Press Escape to release. |
+| **工作階段格線** | 所有作用中的工作階段，附即時畫面、名稱、URL 與標題。點擊即可放大。 |
+| **工作階段詳細資料** | 即時檢視區，附分頁列、導航控制，以及完整的遠端滑鼠/鍵盤輸入。按 Escape 放開。 |
 
-Use cases:
-- Watch coding agents automate browsers in the background
-- Take over when an agent gets stuck on a CAPTCHA or 2FA
-- Close stale sessions or delete data from the UI
+使用情境：
+- 觀看程式開發代理在背景自動化瀏覽器
+- 當代理卡在 CAPTCHA 或 2FA 時接手操作
+- 從 UI 關閉閒置的工作階段或刪除資料
 
-### Options
+### 選項
 
 ```bash
 playwright-cli show                     # launch the dashboard in the background
@@ -121,21 +118,18 @@ playwright-cli show --port=8080 --host=0.0.0.0
 playwright-cli show --kill              # stop the dashboard daemon
 ```
 
-### Annotation mode
+### 標註模式
 
-`show --annotate` turns the dashboard into a feedback tool: the user draws boxes on the live page
-and types comments, and the command returns the annotated screenshot, the snapshot of the marked
-region, and the notes. It blocks until the user is done, which makes it the way to ask for a UI
-review or design feedback mid-automation.
+`show --annotate` 將儀表板變成回饋工具：使用者在即時頁面上畫框並輸入留言，指令會回傳標註後的螢幕截圖、標記區域的快照，以及筆記。它會封鎖等待直到使用者完成，因此適合在自動化進行到一半時，要求 UI 檢視或設計回饋。
 
 ```bash
 playwright-cli open https://example.com
 playwright-cli show --annotate
 ```
 
-## Saving and restoring state
+## 儲存與還原狀態
 
-Save authenticated state for reuse across sessions:
+儲存已驗證的狀態，供跨工作階段重複使用：
 
 ```bash
 # Login, then save state
@@ -145,7 +139,7 @@ playwright-cli state-save auth-state.json
 playwright-cli state-load auth-state.json
 ```
 
-## Workflow: isolated testing
+## 工作流程：隔離測試
 
 ```bash
 # Admin session

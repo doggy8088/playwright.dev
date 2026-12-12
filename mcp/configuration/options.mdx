@@ -2,13 +2,13 @@
 title: "Configuration"
 ---
 
-# Configuration
+# 組態設定
 
-Options can be supplied three ways, in increasing order of precedence: a config file, environment variables, and command-line arguments.
+選項有三種提供方式，優先順序由低至高依序為：設定檔、環境變數、命令列引數。
 
-## Headed and headless mode
+## 有頭與無頭模式
 
-By default, Playwright MCP runs the browser in **headed mode** so you can see what's happening. To run headless:
+預設情況下，Playwright MCP 會以**有頭模式**執行瀏覽器，讓您能看見正在發生的事。若要以無頭模式執行：
 
 ```json
 {
@@ -21,48 +21,48 @@ By default, Playwright MCP runs the browser in **headed mode** so you can see wh
 }
 ```
 
-## Browser selection
+## 選擇瀏覽器
 
 ```json
 ["@playwright/mcp@latest", "--browser=firefox"]
 ```
 
-| Value | Browser |
+| 值 | 瀏覽器 |
 |-------|---------|
-| `chrome` | Google Chrome (default) |
+| `chrome` | Google Chrome（預設） |
 | `firefox` | Mozilla Firefox |
-| `webkit` | WebKit (Safari engine) |
+| `webkit` | WebKit（Safari 引擎） |
 | `msedge` | Microsoft Edge |
 
-## Device emulation
+## 裝置模擬
 
 ```json
 ["@playwright/mcp@latest", "--device=iPhone 15"]
 ```
 
-`--mobile` emulates a generic mobile device — Pixel 10 on Chromium, iPhone 17 on WebKit.
+`--mobile` 會模擬通用的行動裝置：在 Chromium 上為 Pixel 10，在 WebKit 上為 iPhone 17。
 
-## Viewport size
+## 檢視區大小
 
 ```json
 ["@playwright/mcp@latest", "--viewport-size=1280x720"]
 ```
 
-## Proxy
+## 代理伺服器
 
 ```json
 ["@playwright/mcp@latest", "--proxy-server=http://myproxy:3128", "--proxy-bypass=localhost,*.internal.com"]
 ```
 
-## Standalone HTTP server
+## 獨立的 HTTP 伺服器
 
-When running a headed browser on a system without a display or from IDE worker processes, start the MCP server separately with HTTP transport:
+若您要在沒有顯示器的系統上執行有頭瀏覽器，或從 IDE 工作程序中執行，請以 HTTP 傳輸方式另外啟動 MCP 伺服器：
 
 ```bash
 npx @playwright/mcp@latest --port 8931
 ```
 
-Then point your MCP client to the HTTP endpoint:
+接著將您的 MCP 用戶端指向該 HTTP 端點：
 
 ```json
 {
@@ -74,27 +74,27 @@ Then point your MCP client to the HTTP endpoint:
 }
 ```
 
-Use `--host 0.0.0.0` to bind to all interfaces (useful in containers). Use `--shared-browser-context` to share a single browser context between multiple connected clients.
+使用 `--host 0.0.0.0` 可繫結至所有介面（在容器中很有用）。使用 `--shared-browser-context` 可在多個已連線的用戶端之間共用單一瀏覽器情境。
 
-## Secrets
+## 機密資訊
 
-Values the LLM should never see in tool responses can be kept in a dotenv file:
+您不希望 LLM 在工具回應中看到的值，可以存放在 dotenv 檔案中：
 
 ```bash
 npx @playwright/mcp@latest --secrets ./.secrets
 ```
 
-Matching plain text in tool responses is redacted, and typing a placeholder substitutes the real value in the page. This is a convenience, not a security boundary.
+工具回應中相符的明文會被遮蔽；輸入預留位置時，頁面中會代入實際的值。這只是便利措施，並非安全邊界。
 
-## Configuration file
+## 設定檔
 
-For advanced settings, use a JSON config file:
+若需要進階設定，請使用 JSON 設定檔：
 
 ```bash
 npx @playwright/mcp@latest --config path/to/config.json
 ```
 
-### Schema
+### 結構描述
 
 ```typescript
 {
@@ -145,11 +145,11 @@ npx @playwright/mcp@latest --config path/to/config.json
 }
 ```
 
-The authoritative schema lives in [`config.d.ts`](https://github.com/microsoft/playwright/blob/main/packages/playwright-core/src/tools/mcp/config.d.ts).
+權威的結構描述位於 [`config.d.ts`](https://github.com/microsoft/playwright/blob/main/packages/playwright-core/src/tools/mcp/config.d.ts)。
 
-### Init scripts
+### 初始化腳本
 
-Run code on every page before the page's own scripts:
+在每個頁面自身的腳本執行之前，先執行您的程式碼：
 
 ```json
 {
@@ -164,9 +164,9 @@ Run code on every page before the page's own scripts:
 window.isPlaywrightMCP = true;
 ```
 
-### Init page
+### 初始化頁面
 
-Run Playwright code on the page object at startup:
+在啟動時，對頁面物件執行 Playwright 程式碼：
 
 ```json
 {
@@ -184,84 +184,84 @@ export default async ({ page }) => {
 };
 ```
 
-## All command-line options
+## 所有命令列選項
 
-### Browser
+### 瀏覽器
 
-| Option | Description | Env Variable |
+| 選項 | 說明 | 環境變數 |
 |--------|-------------|--------------|
-| `--browser <browser>` | Browser or Chrome channel: `chrome`, `firefox`, `webkit`, `msedge` | `PLAYWRIGHT_MCP_BROWSER` |
-| `--headless` | Run headless (headed by default) | `PLAYWRIGHT_MCP_HEADLESS` |
-| `--executable-path <path>` | Path to the browser executable | `PLAYWRIGHT_MCP_EXECUTABLE_PATH` |
-| `--device <device>` | Device to emulate, e.g. `"iPhone 15"` | `PLAYWRIGHT_MCP_DEVICE` |
-| `--mobile` | Emulate a generic mobile device | `PLAYWRIGHT_MCP_MOBILE` |
-| `--viewport-size <size>` | Viewport in pixels, e.g. `"1280x720"` | `PLAYWRIGHT_MCP_VIEWPORT_SIZE` |
-| `--user-agent <ua>` | Custom user agent string | `PLAYWRIGHT_MCP_USER_AGENT` |
-| `--ignore-https-errors` | Ignore HTTPS errors | `PLAYWRIGHT_MCP_IGNORE_HTTPS_ERRORS` |
-| `--proxy-server <url>` | Proxy server, e.g. `http://myproxy:3128` | `PLAYWRIGHT_MCP_PROXY_SERVER` |
-| `--proxy-bypass <hosts>` | Comma-separated domains to bypass the proxy | `PLAYWRIGHT_MCP_PROXY_BYPASS` |
-| `--grant-permissions <perms>` | Permissions to grant, e.g. `geolocation` | `PLAYWRIGHT_MCP_GRANT_PERMISSIONS` |
-| `--block-service-workers` | Block service workers | `PLAYWRIGHT_MCP_BLOCK_SERVICE_WORKERS` |
-| `--sandbox` / `--no-sandbox` | Enable or disable the browser sandbox | `PLAYWRIGHT_MCP_SANDBOX` |
-| `--init-page <path...>` | TypeScript files evaluated on the Playwright page object | `PLAYWRIGHT_MCP_INIT_PAGE` |
-| `--init-script <path...>` | JavaScript files added as page init scripts | `PLAYWRIGHT_MCP_INIT_SCRIPT` |
+| `--browser <browser>` | 瀏覽器或 Chrome 頻道：`chrome`、`firefox`、`webkit`、`msedge` | `PLAYWRIGHT_MCP_BROWSER` |
+| `--headless` | 以無頭模式執行（預設為有頭模式） | `PLAYWRIGHT_MCP_HEADLESS` |
+| `--executable-path <path>` | 瀏覽器執行檔的路徑 | `PLAYWRIGHT_MCP_EXECUTABLE_PATH` |
+| `--device <device>` | 要模擬的裝置，例如 `"iPhone 15"` | `PLAYWRIGHT_MCP_DEVICE` |
+| `--mobile` | 模擬通用的行動裝置 | `PLAYWRIGHT_MCP_MOBILE` |
+| `--viewport-size <size>` | 以像素為單位的檢視區，例如 `"1280x720"` | `PLAYWRIGHT_MCP_VIEWPORT_SIZE` |
+| `--user-agent <ua>` | 自訂的 user agent 字串 | `PLAYWRIGHT_MCP_USER_AGENT` |
+| `--ignore-https-errors` | 忽略 HTTPS 錯誤 | `PLAYWRIGHT_MCP_IGNORE_HTTPS_ERRORS` |
+| `--proxy-server <url>` | 代理伺服器，例如 `http://myproxy:3128` | `PLAYWRIGHT_MCP_PROXY_SERVER` |
+| `--proxy-bypass <hosts>` | 要略過代理伺服器的網域，以逗號分隔 | `PLAYWRIGHT_MCP_PROXY_BYPASS` |
+| `--grant-permissions <perms>` | 要授予的權限，例如 `geolocation` | `PLAYWRIGHT_MCP_GRANT_PERMISSIONS` |
+| `--block-service-workers` | 封鎖 Service Worker | `PLAYWRIGHT_MCP_BLOCK_SERVICE_WORKERS` |
+| `--sandbox` / `--no-sandbox` | 啟用或停用瀏覽器沙箱 | `PLAYWRIGHT_MCP_SANDBOX` |
+| `--init-page <path...>` | 在 Playwright 頁面物件上求值的 TypeScript 檔案 | `PLAYWRIGHT_MCP_INIT_PAGE` |
+| `--init-script <path...>` | 加入為頁面初始化腳本的 JavaScript 檔案 | `PLAYWRIGHT_MCP_INIT_SCRIPT` |
 
-### Profile and session
+### 設定檔與工作階段
 
-| Option | Description | Env Variable |
+| 選項 | 說明 | 環境變數 |
 |--------|-------------|--------------|
-| `--isolated` | Keep the browser profile in memory, do not save it to disk | `PLAYWRIGHT_MCP_ISOLATED` |
-| `--user-data-dir <path>` | Custom profile directory | `PLAYWRIGHT_MCP_USER_DATA_DIR` |
-| `--storage-state <path>` | Initial storage state for isolated sessions | `PLAYWRIGHT_MCP_STORAGE_STATE` |
-| `--extension` | Connect through the Playwright browser extension | `PLAYWRIGHT_MCP_EXTENSION` |
-| `--profile-dir-name <name>` | Browser profile directory to attach to with `--extension`, e.g. `"Profile 1"` | `PLAYWRIGHT_MCP_PROFILE_DIR_NAME` |
-| `--cdp-endpoint <endpoint>` | CDP endpoint or channel name to connect to | `PLAYWRIGHT_MCP_CDP_ENDPOINT` |
-| `--cdp-header <headers...>` | Headers for the CDP connect request | `PLAYWRIGHT_MCP_CDP_HEADERS` |
-| `--cdp-timeout <ms>` | CDP connect timeout, defaults to 30000 | `PLAYWRIGHT_MCP_CDP_TIMEOUT` |
-| `--endpoint <endpoint>` | Bound browser endpoint to connect to | — |
-| `--save-session` | Save the MCP session into the output directory | — |
+| `--isolated` | 將瀏覽器設定檔保留在記憶體中，不儲存至磁碟 | `PLAYWRIGHT_MCP_ISOLATED` |
+| `--user-data-dir <path>` | 自訂的設定檔目錄 | `PLAYWRIGHT_MCP_USER_DATA_DIR` |
+| `--storage-state <path>` | 隔離工作階段的初始儲存狀態 | `PLAYWRIGHT_MCP_STORAGE_STATE` |
+| `--extension` | 透過 Playwright 瀏覽器擴充功能連線 | `PLAYWRIGHT_MCP_EXTENSION` |
+| `--profile-dir-name <name>` | 使用 `--extension` 時要連接的瀏覽器設定檔目錄，例如 `"Profile 1"` | `PLAYWRIGHT_MCP_PROFILE_DIR_NAME` |
+| `--cdp-endpoint <endpoint>` | 要連線的 CDP 端點或頻道名稱 | `PLAYWRIGHT_MCP_CDP_ENDPOINT` |
+| `--cdp-header <headers...>` | CDP 連線請求的標頭 | `PLAYWRIGHT_MCP_CDP_HEADERS` |
+| `--cdp-timeout <ms>` | CDP 連線逾時，預設為 30000 | `PLAYWRIGHT_MCP_CDP_TIMEOUT` |
+| `--endpoint <endpoint>` | 要連線的已繫結瀏覽器端點 | — |
+| `--save-session` | 將 MCP 工作階段儲存至輸出目錄 | — |
 
-### Server
+### 伺服器
 
-| Option | Description | Env Variable |
+| 選項 | 說明 | 環境變數 |
 |--------|-------------|--------------|
-| `--port <port>` | Port to listen on for HTTP transport | `PLAYWRIGHT_MCP_PORT` |
-| `--host <host>` | Host to bind to, defaults to localhost | `PLAYWRIGHT_MCP_HOST` |
-| `--allowed-hosts <hosts...>` | Hosts the server may serve from; `*` disables the check | `PLAYWRIGHT_MCP_ALLOWED_HOSTS` |
-| `--shared-browser-context` | Reuse one browser context across HTTP clients | — |
-| `--config <path>` | Config file path | `PLAYWRIGHT_MCP_CONFIG` |
+| `--port <port>` | HTTP 傳輸要監聽的連接埠 | `PLAYWRIGHT_MCP_PORT` |
+| `--host <host>` | 要繫結的主機，預設為 localhost | `PLAYWRIGHT_MCP_HOST` |
+| `--allowed-hosts <hosts...>` | 伺服器可提供服務的主機；`*` 會停用此檢查 | `PLAYWRIGHT_MCP_ALLOWED_HOSTS` |
+| `--shared-browser-context` | 在 HTTP 用戶端之間重複使用同一個瀏覽器情境 | — |
+| `--config <path>` | 設定檔路徑 | `PLAYWRIGHT_MCP_CONFIG` |
 
-### Tools and output
+### 工具與輸出
 
-| Option | Description | Env Variable |
+| 選項 | 說明 | 環境變數 |
 |--------|-------------|--------------|
-| `--caps <caps>` | Comma-separated capabilities to enable | `PLAYWRIGHT_MCP_CAPS` |
-| `--console-level <level>` | Console level: `error`, `warning`, `info`, `debug` | `PLAYWRIGHT_MCP_CONSOLE_LEVEL` |
-| `--codegen <lang>` | Code generation language: `typescript`, `python`, `java`, `csharp`, `none` | `PLAYWRIGHT_MCP_CODEGEN` |
-| `--test-id-attribute <attr>` | Attribute used for test ids, defaults to `data-testid` | `PLAYWRIGHT_MCP_TEST_ID_ATTRIBUTE` |
-| `--snapshot-mode <mode>` | `full` (default) or `none` | — |
-| `--snapshot-boxes` | Include `[box=x,y,width,height]` in snapshots | — |
-| `--image-responses <mode>` | `allow` (default) or `omit` | `PLAYWRIGHT_MCP_IMAGE_RESPONSES` |
-| `--output-dir <path>` | Directory for automatically named output files | `PLAYWRIGHT_MCP_OUTPUT_DIR` |
-| `--output-max-size <bytes>` | Threshold for evicting old output files | `PLAYWRIGHT_MCP_OUTPUT_MAX_SIZE` |
-| `--secrets <path>` | Secrets file in dotenv format | `PLAYWRIGHT_MCP_SECRETS_FILE` |
+| `--caps <caps>` | 要啟用的功能，以逗號分隔 | `PLAYWRIGHT_MCP_CAPS` |
+| `--console-level <level>` | 主控台層級：`error`、`warning`、`info`、`debug` | `PLAYWRIGHT_MCP_CONSOLE_LEVEL` |
+| `--codegen <lang>` | 程式碼產生語言：`typescript`、`python`、`java`、`csharp`、`none` | `PLAYWRIGHT_MCP_CODEGEN` |
+| `--test-id-attribute <attr>` | 用於測試 ID 的屬性，預設為 `data-testid` | `PLAYWRIGHT_MCP_TEST_ID_ATTRIBUTE` |
+| `--snapshot-mode <mode>` | `full`（預設）或 `none` | — |
+| `--snapshot-boxes` | 在快照中包含 `[box=x,y,width,height]` | — |
+| `--image-responses <mode>` | `allow`（預設）或 `omit` | `PLAYWRIGHT_MCP_IMAGE_RESPONSES` |
+| `--output-dir <path>` | 自動命名輸出檔案的目錄 | `PLAYWRIGHT_MCP_OUTPUT_DIR` |
+| `--output-max-size <bytes>` | 清除舊輸出檔案的門檻 | `PLAYWRIGHT_MCP_OUTPUT_MAX_SIZE` |
+| `--secrets <path>` | dotenv 格式的機密資訊檔案 | `PLAYWRIGHT_MCP_SECRETS_FILE` |
 
-### Timeouts
+### 逾時
 
-| Option | Description | Env Variable |
+| 選項 | 說明 | 環境變數 |
 |--------|-------------|--------------|
-| `--timeout-action <ms>` | Action timeout, defaults to 5000 | `PLAYWRIGHT_MCP_TIMEOUT_ACTION` |
-| `--timeout-navigation <ms>` | Navigation timeout, defaults to 60000 | `PLAYWRIGHT_MCP_TIMEOUT_NAVIGATION` |
-| `--timeout-settle <ms>` | How long to wait after each action for triggered work to settle, defaults to 500 | `PLAYWRIGHT_MCP_TIMEOUT_SETTLE` |
+| `--timeout-action <ms>` | 動作逾時，預設為 5000 | `PLAYWRIGHT_MCP_TIMEOUT_ACTION` |
+| `--timeout-navigation <ms>` | 導航逾時，預設為 60000 | `PLAYWRIGHT_MCP_TIMEOUT_NAVIGATION` |
+| `--timeout-settle <ms>` | 每個動作後等待所觸發工作安定下來的時間，預設為 500 | `PLAYWRIGHT_MCP_TIMEOUT_SETTLE` |
 
-### Access control
+### 存取控制
 
-| Option | Description | Env Variable |
+| 選項 | 說明 | 環境變數 |
 |--------|-------------|--------------|
-| `--allowed-origins <origins>` | Semicolon-separated origins the browser may request | `PLAYWRIGHT_MCP_ALLOWED_ORIGINS` |
-| `--blocked-origins <origins>` | Semicolon-separated origins to block; evaluated first | `PLAYWRIGHT_MCP_BLOCKED_ORIGINS` |
-| `--allow-unrestricted-file-access` | Allow files outside the workspace roots and `file://` navigation | `PLAYWRIGHT_MCP_ALLOW_UNRESTRICTED_FILE_ACCESS` |
+| `--allowed-origins <origins>` | 瀏覽器可請求的來源，以分號分隔 | `PLAYWRIGHT_MCP_ALLOWED_ORIGINS` |
+| `--blocked-origins <origins>` | 要封鎖的來源，以分號分隔；會優先評估 | `PLAYWRIGHT_MCP_BLOCKED_ORIGINS` |
+| `--allow-unrestricted-file-access` | 允許存取工作區根目錄以外的檔案，以及 `file://` 導航 | `PLAYWRIGHT_MCP_ALLOW_UNRESTRICTED_FILE_ACCESS` |
 
 :::note
-Origin lists and the file-access guardrail are convenience defenses to catch unintended access, not a security boundary — they do not affect redirects and can be worked around deliberately. Rely on client-level permissions for real isolation.
+來源清單與檔案存取防護只是用來攔截非預期存取的便利防禦，並非安全邊界——它們不影響重新導向，也可以被刻意繞過。若需要真正的隔離，請依賴用戶端層級的權限。
 :::

@@ -4,9 +4,9 @@ title: "Introduction"
 
 # Playwright CLI
 
-A command-line interface for browser automation designed for coding agents. Token-efficient commands and installable skills let agents balance browser automation with large codebases and reasoning within limited context windows.
+這是一套為程式開發代理（coding agent）設計的瀏覽器自動化命令列介面。精簡省 token 的指令加上可安裝的技能，讓代理能在有限的上下文視窗內，同時兼顧瀏覽器自動化、大型程式碼庫與推理。
 
-## Example
+## 範例
 
 ```bash
 $ playwright-cli open https://demo.playwright.dev/todomvc --headed
@@ -18,7 +18,7 @@ $ playwright-cli check e21
 $ playwright-cli screenshot
 ```
 
-After each command, the CLI outputs the current page state:
+每道指令執行後，CLI 會輸出目前的頁面狀態：
 
 ```txt
 ### Page
@@ -28,33 +28,32 @@ After each command, the CLI outputs the current page state:
 - [Snapshot](.playwright-cli/page-2026-02-14T19-22-42-679Z.yml)
 ```
 
-The snapshot file contains the accessibility tree with element refs for the next command.
+快照檔案包含無障礙樹，以及供下一道指令使用的元素 ref。
 
-## Key Features
+## 主要特色
 
-- **Token-efficient** — concise CLI output avoids loading large tool schemas into the model context
-- **Skill-based** — agents discover capabilities through installable skills rather than verbose help text
-- **Daemon architecture** — persistent browser process means no startup cost per command
-- **Ref-based** — accessibility snapshots with element refs for deterministic interaction
-- **Cross-browser** — Chrome, Firefox, WebKit, and Edge support
-- **Sessions** — multiple isolated browser instances with separate state
+- **省 token** — CLI 輸出精簡，不必把龐大的工具結構描述載入模型上下文
+- **以技能為基礎** — 代理透過可安裝的技能探索功能，不必閱讀冗長的說明文字
+- **常駐程序架構** — 瀏覽器程序常駐執行，每道指令都免去啟動成本
+- **以 ref 為基礎** — 無障礙快照附帶元素 ref，互動結果確定可預期
+- **跨瀏覽器** — 支援 Chrome、Firefox、WebKit 與 Edge
+- **工作階段** — 多個隔離的瀏覽器實例，各自保有獨立狀態
 
-## Playwright CLI vs MCP
+## Playwright CLI 與 MCP 的比較
 
 | | **Playwright CLI** | **[MCP](/mcp/introduction)** |
 |---|---------------|------|
-| **Best for** | Coding agents (Claude Code, Copilot) working with large codebases | Specialized agentic loops, exploratory automation |
-| **How it works** | Agent runs shell commands | LLM calls MCP tools with structured parameters |
-| **Token cost** | Lower — concise CLI output, skills loaded on demand | Higher — tool schemas + snapshots in context |
-| **Default mode** | Headless | Headed |
-| **Setup** | `npm install -g @playwright/cli` | JSON config in MCP client |
+| **最適合** | 處理大型程式碼庫的程式開發代理（Claude Code、Copilot） | 專門的代理迴圈、探索式自動化 |
+| **運作方式** | 代理執行 shell 指令 | LLM 以結構化參數呼叫 MCP 工具 |
+| **token 成本** | 較低 — CLI 輸出精簡，技能按需載入 | 較高 — 工具結構描述與快照都佔上下文 |
+| **預設模式** | 無頭 | 有頭 |
+| **安裝方式** | `npm install -g @playwright/cli` | 在 MCP 用戶端寫 JSON 組態設定 |
 
-## All Commands
+## 所有指令
 
-Run `playwright-cli --help` for the built-in listing, or `playwright-cli --help <command>` for a
-single command's arguments and options.
+執行 `playwright-cli --help` 可看內建清單，或用 `playwright-cli --help <command>` 查看單一指令的引數與選項。
 
-### Core
+### 核心指令
 ```bash
 open [url]                  attach [name]               close
 detach                      goto <url>                  type <text>
@@ -66,34 +65,34 @@ eval <func> [target]        dialog-accept [prompt]      dialog-dismiss
 resize <w> <h>              delete-data
 ```
 
-### Navigation
+### 導航
 ```bash
 go-back                     go-forward                  reload
 ```
 
-### Keyboard
+### 鍵盤
 ```bash
 press <key>                 keydown <key>               keyup <key>
 ```
 
-### Mouse
+### 滑鼠
 ```bash
 mousemove <x> <y>           mousedown [button]          mouseup [button]
 mousewheel <dx> <dy>
 ```
 
-### Save as
+### 另存為
 ```bash
 screenshot [target]         pdf
 ```
 
-### Tabs
+### 分頁標籤
 ```bash
 tab-list                    tab-new [url]               tab-close [index]
 tab-select <index>
 ```
 
-### Storage
+### 儲存空間
 ```bash
 state-load <file>           state-save [file]
 cookie-list                 cookie-get <name>           cookie-set <name> <val>
@@ -104,7 +103,7 @@ sessionstorage-list         sessionstorage-get <key>    sessionstorage-set <k> <
 sessionstorage-delete <k>   sessionstorage-clear
 ```
 
-### Network
+### 網路
 ```bash
 requests                    request <index>             request-headers <index>
 request-body <index>        response-headers <index>    response-body <index>
@@ -122,18 +121,18 @@ pause-at <location>         resume                      step-over
 generate-locator <target>   highlight [target]
 ```
 
-### Install
+### 安裝
 ```bash
 install                     install-browser [browser]
 ```
 
-### Browser sessions
+### 瀏覽器工作階段
 ```bash
 -s=<name> <cmd>             list                        close-all
 kill-all
 ```
 
-### Global options
+### 全域選項
 ```bash
 --help [command]            --json                      --raw
 --version

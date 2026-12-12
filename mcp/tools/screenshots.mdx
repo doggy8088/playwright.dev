@@ -2,25 +2,23 @@
 title: "Screenshots"
 ---
 
-# Screenshots
+# 螢幕截圖
 
 ## browser_take_screenshot
 
-Capture the viewport, a specific element, or the full scrollable page. Screenshots are for looking at,
-not for acting on — use `browser_snapshot` to get refs to interact with.
+擷取檢視區、特定元素，或整個可捲動頁面。螢幕截圖是用來看的，不是用來操作的；要取得可互動的 ref，請使用 `browser_snapshot`。
 
-| Parameter | Type | Required | Description |
+| 參數 | 型別 | 必填 | 說明 |
 |-----------|------|----------|-------------|
-| `target` | string | no | Element ref or selector, to screenshot a single element |
-| `type` | string | no | `png`, `jpeg`, or `webp`. If unset, inferred from the filename extension, otherwise `png` |
-| `filename` | string | no | File to save to. Relative names resolve against the workspace root. Defaults to `page-{timestamp}.{ext}` in the output directory |
-| `fullPage` | boolean | no | Capture the full scrollable page instead of the viewport. Cannot be combined with `target` |
-| `scale` | string | no | `css` (default) for CSS-pixel sizing, or `device` for a high-resolution image using the device pixel ratio |
+| `target` | string | 否 | 元素 ref 或選擇器，用來只擷取單一元素 |
+| `type` | string | 否 | `png`、`jpeg` 或 `webp`。未設定時會從檔名副檔名推斷，否則使用 `png` |
+| `filename` | string | 否 | 要儲存到的檔案。相對名稱會以工作區根目錄為基準解析。預設為輸出目錄中的 `page-{timestamp}.{ext}` |
+| `fullPage` | boolean | 否 | 擷取整個可捲動頁面，而非檢視區。不能與 `target` 同時使用 |
+| `scale` | string | 否 | `css`（預設）以 CSS 像素為尺寸單位；`device` 則依裝置像素比產生高解析度圖片 |
 
-When `filename` is omitted the image is also returned inline in the tool response, so the LLM can see
-it. Pass `--image-responses=omit` to keep images out of the response.
+省略 `filename` 時，圖片也會直接附在工具回應中回傳，讓 LLM 能看到它。若不想讓圖片出現在回應中，請傳入 `--image-responses=omit`。
 
-### Page screenshot
+### 頁面截圖
 
 ```txt
 You: Take a screenshot of the current page.
@@ -29,7 +27,7 @@ You: Take a screenshot of the current page.
   - [Screenshot of viewport](page-2026-09-04T10-15-00-000Z.png)
 ```
 
-### Element screenshot
+### 元素截圖
 
 ```txt
 You: Take a screenshot of just the login form.
@@ -38,7 +36,7 @@ You: Take a screenshot of just the login form.
   - [Screenshot of Login form](element-2026-09-04T10-15-04-000Z.png)
 ```
 
-### Full-page screenshot
+### 整頁截圖
 
 ```txt
 You: Take a full-page screenshot including content below the fold.
@@ -47,21 +45,21 @@ You: Take a full-page screenshot including content below the fold.
   - [Screenshot of full page](homepage.png)
 ```
 
-### High-resolution screenshot
+### 高解析度截圖
 
 ```txt
 → browser_take_screenshot { scale: "device", type: "webp" }
 ```
 
-## When to use screenshots
+## 何時使用螢幕截圖
 
-Screenshots complement accessibility snapshots:
+螢幕截圖與無障礙快照可以互補：
 
-| Use case | Best tool |
+| 使用情境 | 最佳工具 |
 |----------|-----------|
-| Interacting with elements | Accessibility snapshot (refs) |
-| Verifying visual layout | Screenshot |
-| Canvas/chart content | Screenshot |
-| Documenting a bug | Screenshot |
-| Understanding page structure | Accessibility snapshot |
-| Reading text content | Accessibility snapshot |
+| 與元素互動 | 無障礙快照（ref） |
+| 驗證視覺版面 | 螢幕截圖 |
+| Canvas／圖表內容 | 螢幕截圖 |
+| 記錄錯誤（bug） | 螢幕截圖 |
+| 理解頁面結構 | 無障礙快照 |
+| 讀取文字內容 | 無障礙快照 |

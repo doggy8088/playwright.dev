@@ -2,27 +2,27 @@
 title: "Dialogs"
 ---
 
-# Dialogs
+# 對話框
 
-Handle browser dialogs (alert, confirm, prompt, beforeunload) that block page interaction.
+處理會阻擋頁面互動的瀏覽器對話框（alert、confirm、prompt、beforeunload）。
 
 ## browser_handle_dialog
 
-| Parameter | Type | Required | Description |
+| 參數 | 型別 | 必填 | 說明 |
 |-----------|------|----------|-------------|
-| `accept` | boolean | yes | `true` to accept, `false` to dismiss |
-| `promptText` | string | no | The text of the prompt in case of a prompt dialog |
+| `accept` | boolean | 是 | `true` 表示接受，`false` 表示關閉 |
+| `promptText` | string | 否 | prompt 對話框的文字（若為 prompt 對話框） |
 
-While a dialog is open, every other tool refuses to run and reports the modal state instead:
+對話框開啟期間，其他每個工具都會拒絕執行，並改為回報模式狀態：
 
 ```txt
 ### Modal state
 - ["alert" dialog with message "Alert"]: can be handled by browser_handle_dialog
 ```
 
-Handle the dialog before continuing.
+繼續之前請先處理對話框。
 
-### Alert dialog
+### Alert 對話框
 
 ```txt
 → browser_click { target: "e5" }
@@ -33,7 +33,7 @@ Handle the dialog before continuing.
 → browser_handle_dialog { accept: true }
 ```
 
-### Confirm dialog
+### Confirm 對話框
 
 ```txt
 → browser_click { target: "e10" }
@@ -45,7 +45,7 @@ Handle the dialog before continuing.
 → browser_handle_dialog { accept: false }    // click Cancel
 ```
 
-### Prompt dialog
+### Prompt 對話框
 
 ```txt
 → browser_click { target: "e8" }
@@ -56,7 +56,7 @@ Handle the dialog before continuing.
 → browser_handle_dialog { accept: true, promptText: "My new name" }
 ```
 
-## Workflow
+## 工作流程
 
 ```txt
 → browser_click { target: "e12" }
@@ -71,6 +71,6 @@ Handle the dialog before continuing.
 ```
 
 :::note
-File choosers are reported the same way, and are cleared with `browser_file_upload` rather than
-`browser_handle_dialog`. See [File Upload](./file-upload.mdx).
+檔案選擇器也會以相同方式回報，並以 `browser_file_upload` 清除，而不是
+`browser_handle_dialog`。請參閱[檔案上傳](./file-upload.mdx)。
 :::

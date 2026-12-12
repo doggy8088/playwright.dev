@@ -2,9 +2,9 @@
 title: "Network & Mocking"
 ---
 
-# Network & Mocking
+# 網路與模擬
 
-Inspect network traffic, mock API responses, and test offline behavior. Inspecting requests is part of **core** and always available. Mocking and network state control require the **network** [capability](../capabilities.mdx).
+檢視網路流量、模擬 API 回應，並測試離線行為。檢視請求屬於 **core** 功能，一律可用。模擬與網路狀態控制則需要 **network** [功能](../capabilities.mdx)。
 
 ```json
 {
@@ -17,17 +17,17 @@ Inspect network traffic, mock API responses, and test offline behavior. Inspecti
 }
 ```
 
-## Inspect network requests
+## 檢視網路請求
 
 ### browser_network_requests
 
-Returns a numbered list of network requests since loading the page. Part of **core** — no extra capability needed.
+回傳自頁面載入以來網路請求的編號清單。屬於 **core** 功能，不需要額外功能。
 
-| Parameter | Type | Required | Description |
+| 參數 | 型別 | 必填 | 說明 |
 |-----------|------|----------|-------------|
-| `static` | boolean | no | Include successful static resources like images, fonts and scripts. Defaults to false |
-| `filter` | string | no | Only return requests whose URL matches this regexp, e.g. `/api/.*user` |
-| `filename` | string | no | Save the list to a file instead of returning it as text |
+| `static` | boolean | 否 | 包含成功的靜態資源，例如圖片、字型與指令碼。預設為 false |
+| `filter` | string | 否 | 只回傳 URL 符合此正規表示式的請求，例如 `/api/.*user` |
+| `filename` | string | 否 | 將清單儲存到檔案，而非以文字回傳 |
 
 ```txt
 → browser_network_requests { filter: "api" }
@@ -41,14 +41,13 @@ Returns a numbered list of network requests since loading the page. Part of **co
 
 ### browser_network_request
 
-Returns full details — general info, headers and bodies — of a single request, using the number
-printed by `browser_network_requests`.
+回傳單一請求的完整詳細資訊，包括一般資訊、標頭與主體，編號使用 `browser_network_requests` 列出的數字。
 
-| Parameter | Type | Required | Description |
+| 參數 | 型別 | 必填 | 說明 |
 |-----------|------|----------|-------------|
-| `index` | number | yes | 1-based index of the request |
-| `part` | string | no | Return only this part: `request-headers`, `request-body`, `response-headers`, `response-body` |
-| `filename` | string | no | Save the output to a file instead of returning it as text |
+| `index` | number | 是 | 請求的索引，從 1 開始 |
+| `part` | string | 否 | 只回傳這個部分：`request-headers`、`request-body`、`response-headers`、`response-body` |
+| `filename` | string | 否 | 將輸出儲存到檔案，而非以文字回傳 |
 
 ```txt
 → browser_network_request { index: 2 }
@@ -77,26 +76,24 @@ printed by `browser_network_requests`.
   {"id":42,"name":"Alice"}
 ```
 
-Binary response bodies are written to the output directory and the tool returns the file path.
+二進位回應主體會寫入輸出目錄，工具則回傳檔案路徑。
 
-## Mock API responses
+## 模擬 API 回應
 
 ### browser_route
 
-Set up a route to mock network requests matching a URL pattern. When `status` or `body` is given the
-request is fulfilled with that response; otherwise the request continues with the header
-modifications applied.
+設定一條路由，模擬符合 URL 模式的網路請求。當有提供 `status` 或 `body` 時，請求會以該回應完成；否則請求會在套用標頭修改後繼續送出。
 
-| Parameter | Type | Required | Description |
+| 參數 | 型別 | 必填 | 說明 |
 |-----------|------|----------|-------------|
-| `pattern` | string | yes | URL pattern to match, e.g. `**/api/users`, `**/*.{png,jpg}` |
-| `status` | number | no | HTTP status code to return (default 200) |
-| `body` | string | no | Response body (text or JSON string) |
-| `contentType` | string | no | Content-Type header, e.g. `application/json` |
-| `headers` | string[] | no | Headers to add to the request, in `"Name: Value"` format |
-| `removeHeaders` | string | no | Comma-separated list of header names to remove from the request |
+| `pattern` | string | 是 | 要比對的 URL 模式，例如 `**/api/users`、`**/*.{png,jpg}` |
+| `status` | number | 否 | 要回傳的 HTTP 狀態碼（預設 200） |
+| `body` | string | 否 | 回應主體（文字或 JSON 字串） |
+| `contentType` | string | 否 | Content-Type 標頭，例如 `application/json` |
+| `headers` | string[] | 否 | 要加入請求的標頭，格式為 `"Name: Value"` |
+| `removeHeaders` | string | 否 | 要從請求中移除的標頭名稱清單，以逗號分隔 |
 
-### Mock an API endpoint
+### 模擬 API 端點
 
 ```txt
 You: Mock the /api/users endpoint to return two test users.
@@ -115,7 +112,7 @@ You: Mock the /api/users endpoint to return two test users.
     - listitem [ref=e6]: Bob
 ```
 
-### Test error handling
+### 測試錯誤處理
 
 ```txt
 You: Test what happens when the API returns a 503 error.
@@ -129,7 +126,7 @@ You: Test what happens when the API returns a 503 error.
 → browser_take_screenshot
 ```
 
-Remove the mock and verify recovery:
+移除模擬並驗證是否恢復正常：
 
 ```txt
 → browser_unroute
@@ -138,23 +135,23 @@ Remove the mock and verify recovery:
   - heading "Users" [level=1] [ref=e2]
 ```
 
-### Block resources
+### 封鎖資源
 
 ```txt
 → browser_route { pattern: "**/*.jpg", status: 404 }
 → browser_route { pattern: "**/analytics/**", status: 204 }
 ```
 
-### Add or strip request headers
+### 加入或移除請求標頭
 
 ```txt
 → browser_route { pattern: "**/api/**", headers: ["X-Debug: 1"] }
 → browser_route { pattern: "**/api/**", removeHeaders: "cookie,authorization" }
 ```
 
-### Conditional mocking with code
+### 用程式碼進行條件式模擬
 
-For complex scenarios — delays, conditional responses, request body inspection — use `browser_run_code_unsafe`:
+對於複雜情境，例如延遲、條件式回應、檢視請求主體，請使用 `browser_run_code_unsafe`：
 
 ```txt
 → browser_run_code_unsafe {
@@ -170,11 +167,11 @@ For complex scenarios — delays, conditional responses, request body inspection
   }
 ```
 
-## Manage routes
+## 管理路由
 
 ### browser_route_list
 
-Lists all active routes. Takes no parameters.
+列出所有使用中的路由。不需要任何參數。
 
 ```txt
 → browser_route_list
@@ -186,19 +183,19 @@ Lists all active routes. Takes no parameters.
 
 ### browser_unroute
 
-| Parameter | Type | Required | Description |
+| 參數 | 型別 | 必填 | 說明 |
 |-----------|------|----------|-------------|
-| `pattern` | string | no | URL pattern to unroute. Omit to remove all routes |
+| `pattern` | string | 否 | 要移除路由的 URL 模式。省略時移除所有路由 |
 
-## Test offline mode
+## 測試離線模式
 
 ### browser_network_state_set
 
-Sets the browser network state. When offline, all network requests fail.
+設定瀏覽器的網路狀態。離線時，所有網路請求都會失敗。
 
-| Parameter | Type | Required | Description |
+| 參數 | 型別 | 必填 | 說明 |
 |-----------|------|----------|-------------|
-| `state` | string | yes | `online` or `offline` |
+| `state` | string | 是 | `online` 或 `offline` |
 
 ```txt
 → browser_network_state_set { state: "offline" }
@@ -209,14 +206,13 @@ Sets the browser network state. When offline, all network requests fail.
 → browser_network_state_set { state: "online" }
 ```
 
-## Restricting origins
+## 限制來源
 
-Independently of mocking, the server can be told which origins the browser may reach at all:
+除了模擬之外，也可以告訴伺服器瀏覽器可以存取哪些來源：
 
 ```json
 ["@playwright/mcp@latest", "--allowed-origins=https://example.com;http://localhost:*"]
 ["@playwright/mcp@latest", "--blocked-origins=https://ads.example.com"]
 ```
 
-Both take semicolon-separated lists, and the blocklist is evaluated first. These are convenience
-guardrails, not a security boundary — they do not affect redirects.
+兩者都接受以分號分隔的清單，且封鎖清單會優先評估。這些只是方便的防護措施，不是安全邊界，不會影響重新導向。

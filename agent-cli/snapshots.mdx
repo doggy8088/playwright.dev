@@ -2,13 +2,13 @@
 title: "Snapshots"
 ---
 
-# Snapshots
+# 快照
 
-After each command, `playwright-cli` outputs a snapshot of the current browser state — an accessibility tree with element refs for interaction.
+每道指令執行後，`playwright-cli` 都會輸出目前瀏覽器狀態的快照 — 一棵附帶元素 ref、可供互動的無障礙樹。
 
-## Automatic snapshots
+## 自動快照
 
-Every command returns page info and a link to the snapshot file:
+每道指令都會回傳頁面資訊，以及快照檔案的連結：
 
 ```txt
 ### Page
@@ -18,7 +18,7 @@ Every command returns page info and a link to the snapshot file:
 - [Snapshot](.playwright-cli/page-2026-02-14T19-22-42-679Z.yml)
 ```
 
-The snapshot file contains the accessibility tree:
+快照檔案包含無障礙樹：
 
 ```yaml
 - heading "todos" [level=1]
@@ -36,20 +36,20 @@ The snapshot file contains the accessibility tree:
   - link "Completed" [ref=e22]
 ```
 
-## Element refs
+## 元素 ref
 
-Each interactive element gets a unique ref (e.g., `e5`, `e10`). Refs are **stable within a single snapshot** but invalidated when the page changes — always re-snapshot after navigation.
+每個可互動元素都會取得唯一的 ref（例如 `e5`、`e10`）。Ref 在**單一快照內穩定不變**，但頁面變更後就會失效 — 導航後務必重新擷取快照。
 
-| Property | Detail |
+| 屬性 | 詳細資料 |
 |----------|--------|
-| Format | `e` followed by a number (e.g., `e1`, `e15`, `e203`) |
-| Scope | Unique within a single snapshot |
-| Lifetime | Valid until the next page change |
-| Assignment | Only interactive elements get refs (buttons, links, inputs, etc.) |
+| 格式 | `e` 後接數字（例如 `e1`、`e15`、`e203`） |
+| 範圍 | 在單一快照內唯一 |
+| 生命週期 | 有效直到下一次頁面變更 |
+| 指派方式 | 只有可互動元素會取得 ref（按鈕、連結、輸入欄位等） |
 
-## On-demand snapshots
+## 按需擷取快照
 
-All of these options can be combined.
+以下選項都可以組合使用。
 
 ```bash
 playwright-cli snapshot                        # full page, timestamped filename
@@ -60,23 +60,18 @@ playwright-cli snapshot --depth=4              # limit tree depth
 playwright-cli snapshot --boxes                # include bounding boxes
 ```
 
-`--boxes` appends `[box=x,y,width,height]` to each element. Coordinates are viewport-relative CSS
-pixels, as returned by `Element.getBoundingClientRect()` — useful as input for
-[coordinate-based interaction](./vision-mode.mdx).
+`--boxes` 會在每個元素後加上 `[box=x,y,width,height]`。座標是相對於檢視區的 CSS 像素，與 `Element.getBoundingClientRect()` 回傳的相同 — 可作為[座標式互動](./vision-mode.mdx)的輸入。
 
-A common pattern on a deep page is to take a shallow snapshot first, then a partial one of the
-interesting subtree:
+在深層頁面上，常見做法是先擷取淺層快照，再擷取感興趣子樹的部分快照：
 
 ```bash
 playwright-cli snapshot --depth=4
 playwright-cli snapshot e34
 ```
 
-## Searching a snapshot
+## 搜尋快照
 
-On a large page, `find` is much cheaper than capturing the whole tree. It returns the matching
-nodes with three lines of context around each match — like `grep -C` — under their path from the
-root of the tree.
+在大型頁面上，`find` 比擷取整棵樹便宜得多。它會回傳相符的節點，每個相符結果附帶前後三行上下文 — 就像 `grep -C` — 並列在該節點從根部算起的路徑之下。
 
 ```bash
 # case-insensitive substring match
@@ -89,9 +84,9 @@ playwright-cli find --regex "\\$[0-9]+\\.[0-9]{2}"
 playwright-cli find --regex "/sign (in|up)/i"
 ```
 
-Pass either a text argument or `--regex`, not both.
+文字引數與 `--regex` 只能擇一傳入，不能同時使用。
 
-## Using refs
+## 使用 ref
 
 ```bash
 playwright-cli click e10                   # check the checkbox
@@ -99,9 +94,9 @@ playwright-cli fill e5 "Walk the dog"      # type into textbox
 playwright-cli hover e20                   # hover over "All" link
 ```
 
-## Using selectors
+## 使用選擇器
 
-CSS selectors and Playwright locators work as alternatives to refs:
+CSS 選擇器與 Playwright 定位器都可以作為 ref 的替代方案：
 
 ```bash
 # CSS selectors
@@ -114,10 +109,9 @@ playwright-cli click "getByTestId('submit-button')"
 playwright-cli click "getByText('Login')"
 ```
 
-## Raw output
+## 原始輸出
 
-`--raw` is a global option that strips the page status, generated code, and snapshot sections,
-leaving only the result value. It is what makes the output pipeable:
+`--raw` 是全域選項，會去除頁面狀態、產生的程式碼與快照區段，只留下結果值。這讓輸出可以透過管線傳遞：
 
 ```bash
 playwright-cli --raw snapshot > before.yml
@@ -126,12 +120,12 @@ playwright-cli --raw snapshot > after.yml
 diff before.yml after.yml
 ```
 
-## Best practices
+## 最佳實務
 
-1. **Use refs, not selectors** — refs from snapshots are more reliable than CSS selectors because they point to the exact element the agent just saw
-2. **Re-snapshot after navigation** — refs are invalidated when the page changes
-3. **Search instead of capturing** — use `find` when you only need to locate one element
-4. **Limit depth** — use `--depth` on complex pages to reduce output size
-5. **Scope to elements** — snapshot a specific section instead of the whole page
-6. **Name snapshot files** — use `--filename` when the snapshot is part of a workflow result
-7. **Check for dialogs** — if a command reports a dialog is open, handle it before proceeding with other actions
+1. **使用 ref，不要用選擇器** — 快照中的 ref 比 CSS 選擇器可靠，因為它們指向代理剛看到的那個確切元素
+2. **導航後重新擷取快照** — 頁面變更後 ref 就會失效
+3. **用搜尋取代擷取** — 只需要找到一個元素時，使用 `find`
+4. **限制深度** — 在複雜頁面上使用 `--depth` 減少輸出大小
+5. **限定元素範圍** — 擷取特定區段的快照，而非整頁
+6. **為快照檔案命名** — 當快照是工作流程結果的一部分時，使用 `--filename`
+7. **檢查對話框** — 如果指令回報有對話框開啟，先處理它再繼續其他動作

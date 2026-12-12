@@ -2,9 +2,9 @@
 title: "Testing & Assertions"
 ---
 
-# Testing & Assertions
+# 測試與斷言
 
-Verify page state and generate Playwright locators. Requires the **testing** [capability](../capabilities.mdx).
+驗證頁面狀態，並產生 Playwright 定位器。需要 **testing** [功能](../capabilities.mdx)。
 
 ```json
 {
@@ -17,19 +17,19 @@ Verify page state and generate Playwright locators. Requires the **testing** [ca
 }
 ```
 
-Every verify tool returns `Done` on success and an error message on failure, and records the matching
-`expect(...)` line in the generated code so a passing sequence can be assembled into a test.
+每個驗證工具成功時回傳 `Done`，失敗時回傳錯誤訊息，並在產生的程式碼中記錄對應的
+`expect(...)` 那一行，讓一連串通過的步驟可以組裝成一個測試。
 
-## Verify elements
+## 驗證元素
 
 ### browser_verify_element_visible
 
-Verify an element is visible on the page, matched by role and accessible name across all frames.
+驗證某個元素在頁面上可見。比對方式是依角色與無障礙名稱，範圍涵蓋所有框架。
 
-| Parameter | Type | Required | Description |
+| 參數 | 型別 | 必填 | 說明 |
 |-----------|------|----------|-------------|
-| `role` | string | yes | ROLE of the element, as printed in the snapshot: `- {ROLE} "Accessible Name":` |
-| `accessibleName` | string | yes | ACCESSIBLE_NAME of the element, as printed in the snapshot: `- role "{ACCESSIBLE_NAME}"` |
+| `role` | string | 是 | 元素的 ROLE，如快照中印出的格式：`- {ROLE} "Accessible Name":` |
+| `accessibleName` | string | 是 | 元素的 ACCESSIBLE_NAME，如快照中印出的格式：`- role "{ACCESSIBLE_NAME}"` |
 
 ```txt
 → browser_verify_element_visible { role: "heading", accessibleName: "Dashboard" }
@@ -42,11 +42,11 @@ Verify an element is visible on the page, matched by role and accessible name ac
 
 ### browser_verify_text_visible
 
-Verify text is visible on the page. Prefer `browser_verify_element_visible` when the element has a role and name.
+驗證文字在頁面上可見。如果元素有角色與名稱，優先使用 `browser_verify_element_visible`。
 
-| Parameter | Type | Required | Description |
+| 參數 | 型別 | 必填 | 說明 |
 |-----------|------|----------|-------------|
-| `text` | string | yes | TEXT to verify, as printed in the snapshot: `- role "Accessible Name": {TEXT}` or `- text: {TEXT}` |
+| `text` | string | 是 | 要驗證的 TEXT，如快照中印出的格式：`- role "Accessible Name": {TEXT}` 或 `- text: {TEXT}` |
 
 ```txt
 → browser_verify_text_visible { text: "3 items left" }
@@ -55,13 +55,13 @@ Verify text is visible on the page. Prefer `browser_verify_element_visible` when
 
 ### browser_verify_list_visible
 
-Verify a list contains the expected items.
+驗證清單包含預期的項目。
 
-| Parameter | Type | Required | Description |
+| 參數 | 型別 | 必填 | 說明 |
 |-----------|------|----------|-------------|
-| `target` | string | yes | Exact element reference that points to the list |
-| `element` | string | yes | Human-readable list description |
-| `items` | string[] | yes | Items to verify |
+| `target` | string | 是 | 指向該清單的確切元素參照 |
+| `element` | string | 是 | 人類可讀的清單說明 |
+| `items` | string[] | 是 | 要驗證的項目 |
 
 ```txt
 → browser_verify_list_visible {
@@ -73,14 +73,14 @@ Verify a list contains the expected items.
 
 ### browser_verify_value
 
-Verify the value of a form element.
+驗證表單元素的值。
 
-| Parameter | Type | Required | Description |
+| 參數 | 型別 | 必填 | 說明 |
 |-----------|------|----------|-------------|
-| `type` | string | yes | `textbox`, `checkbox`, `radio`, `combobox`, or `slider` |
-| `target` | string | yes | Exact element reference from the page snapshot |
-| `element` | string | yes | Human-readable element description |
-| `value` | string | yes | Value to verify. For a checkbox or radio use `"true"` / `"false"` |
+| `type` | string | 是 | `textbox`、`checkbox`、`radio`、`combobox` 或 `slider` |
+| `target` | string | 是 | 來自頁面快照的確切元素參照 |
+| `element` | string | 是 | 人類可讀的元素說明 |
+| `value` | string | 是 | 要驗證的值。核取方塊或單選按鈕請使用 `"true"` / `"false"` |
 
 ```txt
 → browser_verify_value { type: "textbox", element: "Email", target: "e3", value: "alice@example.com" }
@@ -90,15 +90,15 @@ Verify the value of a form element.
   Done
 ```
 
-## Generate test code
+## 產生測試程式碼
 
 ### browser_generate_locator
 
-Generate a Playwright locator for an element, useful when converting exploratory automation into test files.
+為元素產生 Playwright 定位器。把探索式自動化轉換成測試檔案時很有用。
 
-| Parameter | Type | Required | Description |
+| 參數 | 型別 | 必填 | 說明 |
 |-----------|------|----------|-------------|
-| `target` | string | yes | Element ref or selector |
+| `target` | string | 是 | 元素參照或選擇器 |
 
 ```txt
 → browser_generate_locator { target: "e15" }
@@ -108,10 +108,10 @@ Generate a Playwright locator for an element, useful when converting exploratory
   getByLabel('Email')
 ```
 
-## Workflow: exploratory testing to test code
+## 工作流程：從探索式測試到測試程式碼
 
-Each tool response includes the Playwright code for the action it performed, in the language set by
-`--codegen` (`typescript` by default; also `python`, `java`, `csharp`, or `none`).
+每個工具回應都包含它所執行動作的 Playwright 程式碼，語言由
+`--codegen` 設定（預設為 `typescript`；也可以是 `python`、`java`、`csharp` 或 `none`）。
 
 ```txt
 → browser_navigate { url: "https://demo.playwright.dev/todomvc" }
@@ -129,7 +129,7 @@ Each tool response includes the Playwright code for the action it performed, in 
   // Generated: await expect(page.getByText('0 items left')).toBeVisible();
 ```
 
-The generated code can be assembled into a Playwright test:
+產生的程式碼可以組裝成一個 Playwright 測試：
 
 ```typescript
 test('add and complete todo', async ({ page }) => {
@@ -142,7 +142,7 @@ test('add and complete todo', async ({ page }) => {
 });
 ```
 
-## Workflow: testing form validation
+## 工作流程：測試表單驗證
 
 ```txt
 → browser_navigate { url: "https://app.example.com/register" }

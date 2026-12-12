@@ -2,9 +2,9 @@
 title: "Storage & Authentication"
 ---
 
-# Storage & Authentication
+# 儲存與驗證
 
-Manage cookies, localStorage, sessionStorage, and save/restore full browser state for authentication persistence. Requires the **storage** [capability](../capabilities.mdx).
+管理 cookie、localStorage、sessionStorage，並儲存／還原完整的瀏覽器狀態，讓驗證狀態能持續保留。需要 **storage** [功能](../capabilities.mdx)。
 
 ```json
 {
@@ -17,17 +17,17 @@ Manage cookies, localStorage, sessionStorage, and save/restore full browser stat
 }
 ```
 
-## Storage state
+## 儲存狀態
 
-Save and restore the full browser state (cookies + local storage) in a single file. This is the primary way to persist authentication across sessions.
+將完整的瀏覽器狀態（cookie＋本機儲存）儲存到單一檔案。這是在不同工作階段之間保留驗證狀態的主要方式。
 
 ### browser_storage_state
 
-Save the current state to a JSON file.
+將目前的狀態儲存到 JSON 檔案。
 
-| Parameter | Type | Required | Description |
+| 參數 | 型別 | 必填 | 說明 |
 |-----------|------|----------|-------------|
-| `filename` | string | no | File to save to. Relative names resolve against the workspace root. Defaults to `storage-state-{timestamp}.json` in the output directory |
+| `filename` | string | 否 | 要儲存到的檔案。相對名稱會以工作區根目錄為基準解析。預設為輸出目錄中的 `storage-state-{timestamp}.json` |
 
 ```txt
 → browser_storage_state { filename: "auth-state.json" }
@@ -36,11 +36,11 @@ Save the current state to a JSON file.
 
 ### browser_set_storage_state
 
-Restore a previously saved state. Existing cookies and local storage are cleared first.
+還原先前儲存的狀態。還原前會先清除現有的 cookie 與本機儲存。
 
-| Parameter | Type | Required | Description |
+| 參數 | 型別 | 必填 | 說明 |
 |-----------|------|----------|-------------|
-| `filename` | string | yes | Path to the storage state file. Relative names resolve against the workspace root |
+| `filename` | string | 是 | 儲存狀態檔案的路徑。相對名稱會以工作區根目錄為基準解析 |
 
 ```txt
 → browser_set_storage_state { filename: "auth-state.json" }
@@ -51,7 +51,7 @@ Restore a previously saved state. Existing cookies and local storage are cleared
   - heading "Dashboard" [level=1] [ref=e2]
 ```
 
-### Workflow: save login, skip it next time
+### 工作流程：儲存登入狀態，下次直接略過登入
 
 ```txt
 // Login once
@@ -70,20 +70,20 @@ Restore a previously saved state. Existing cookies and local storage are cleared
 → browser_navigate { url: "https://app.example.com/dashboard" }
 ```
 
-Or load state automatically on server startup:
+也可以在伺服器啟動時自動載入狀態：
 
 ```json
 ["@playwright/mcp@latest", "--caps=storage", "--isolated", "--storage-state=./auth-state.json"]
 ```
 
-## Cookies
+## Cookie
 
 ### browser_cookie_list
 
-| Parameter | Type | Required | Description |
+| 參數 | 型別 | 必填 | 說明 |
 |-----------|------|----------|-------------|
-| `domain` | string | no | Filter cookies by domain |
-| `path` | string | no | Filter cookies by path |
+| `domain` | string | 否 | 依網域篩選 cookie |
+| `path` | string | 否 | 依路徑篩選 cookie |
 
 ```txt
 → browser_cookie_list
@@ -94,9 +94,9 @@ Or load state automatically on server startup:
 
 ### browser_cookie_get
 
-| Parameter | Type | Required | Description |
+| 參數 | 型別 | 必填 | 說明 |
 |-----------|------|----------|-------------|
-| `name` | string | yes | Cookie name to get |
+| `name` | string | 是 | 要取得的 cookie 名稱 |
 
 ```txt
 → browser_cookie_get { name: "session_id" }
@@ -106,24 +106,24 @@ Or load state automatically on server startup:
 
 ### browser_cookie_set
 
-Domain defaults to the current page's hostname and path defaults to `/`.
+網域預設為目前頁面的主機名稱，路徑預設為 `/`。
 
-| Parameter | Type | Required | Description |
+| 參數 | 型別 | 必填 | 說明 |
 |-----------|------|----------|-------------|
-| `name` | string | yes | Cookie name |
-| `value` | string | yes | Cookie value |
-| `domain` | string | no | Cookie domain |
-| `path` | string | no | Cookie path |
-| `expires` | number | no | Expiration as a Unix timestamp |
-| `httpOnly` | boolean | no | Whether the cookie is HTTP only |
-| `secure` | boolean | no | Whether the cookie is secure |
-| `sameSite` | string | no | `Strict`, `Lax`, or `None` |
+| `name` | string | 是 | Cookie 名稱 |
+| `value` | string | 是 | Cookie 值 |
+| `domain` | string | 否 | Cookie 網域 |
+| `path` | string | 否 | Cookie 路徑 |
+| `expires` | number | 否 | 到期時間，以 Unix 時間戳記表示 |
+| `httpOnly` | boolean | 否 | 是否僅限 HTTP 存取 |
+| `secure` | boolean | 否 | 是否為安全 cookie |
+| `sameSite` | string | 否 | `Strict`、`Lax` 或 `None` |
 
 ### browser_cookie_delete / browser_cookie_clear
 
-Delete a specific cookie by `name`, or clear all cookies.
+依 `name` 刪除特定 cookie，或清除所有 cookie。
 
-### Workflow: test logout by clearing cookies
+### 工作流程：清除 cookie 來測試登出
 
 ```txt
 → browser_cookie_clear
@@ -135,15 +135,15 @@ Delete a specific cookie by `name`, or clear all cookies.
 
 ## localStorage
 
-Manage localStorage key-value pairs for the current origin.
+管理目前來源的 localStorage 鍵值對。
 
-| Tool | Parameters |
+| 工具 | 參數 |
 |------|-----------|
-| `browser_localstorage_list` | (none) |
+| `browser_localstorage_list` | （無） |
 | `browser_localstorage_get` | `key` (string) |
 | `browser_localstorage_set` | `key` (string), `value` (string) |
 | `browser_localstorage_delete` | `key` (string) |
-| `browser_localstorage_clear` | (none) |
+| `browser_localstorage_clear` | （無） |
 
 ```txt
 → browser_localstorage_list
@@ -160,12 +160,12 @@ Manage localStorage key-value pairs for the current origin.
 
 ## sessionStorage
 
-Same interface as localStorage but session-scoped — data is cleared when the tab closes.
+介面與 localStorage 相同，但範圍限於工作階段，分頁關閉時資料就會清除。
 
-| Tool | Parameters |
+| 工具 | 參數 |
 |------|-----------|
-| `browser_sessionstorage_list` | (none) |
+| `browser_sessionstorage_list` | （無） |
 | `browser_sessionstorage_get` | `key` (string) |
 | `browser_sessionstorage_set` | `key` (string), `value` (string) |
 | `browser_sessionstorage_delete` | `key` (string) |
-| `browser_sessionstorage_clear` | (none) |
+| `browser_sessionstorage_clear` | （無） |

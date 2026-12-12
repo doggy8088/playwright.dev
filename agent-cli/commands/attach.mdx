@@ -2,33 +2,33 @@
 title: "Attach & Detach"
 ---
 
-# Attach & Detach
+# 附加與分離（Attach & Detach）
 
-Connect to an existing browser instead of launching a new one.
+連接到既有的瀏覽器，而不是啟動一個新的瀏覽器。
 
-## Commands
+## 指令
 
-| Command | Description |
+| 指令 | 說明 |
 |---------|-------------|
-| `attach <name>` | Attach to a bound Playwright browser by name |
-| `attach --cdp=<channel>` | Connect to a running browser by channel name |
-| `attach --cdp=<url>` | Connect via Chrome DevTools Protocol endpoint |
-| `attach --endpoint=<url>` | Connect to a Playwright server endpoint |
-| `attach --extension` | Connect via Playwright Extension (defaults to Chrome) |
-| `attach --extension=<channel>` | Connect via Playwright Extension to a specific channel |
-| `detach` | Tear down the session, leaving the external browser running |
+| `attach <name>` | 依名稱附加到已繫結的 Playwright 瀏覽器 |
+| `attach --cdp=<channel>` | 依頻道名稱連接到執行中的瀏覽器 |
+| `attach --cdp=<url>` | 透過 Chrome DevTools Protocol 端點連接 |
+| `attach --endpoint=<url>` | 連接到 Playwright 伺服器端點 |
+| `attach --extension` | 透過 Playwright Extension 連接（預設為 Chrome） |
+| `attach --extension=<channel>` | 透過 Playwright Extension 連接到指定頻道 |
+| `detach` | 結束工作階段，但讓外部瀏覽器繼續執行 |
 
-Exactly one target may be given — combining a positional name with `--cdp`, `--endpoint`, or
-`--extension` is an error.
+只能指定一個目標——將位置名稱與 `--cdp`、`--endpoint` 或
+`--extension` 同時使用會發生錯誤。
 
-## Finding something to attach to
+## 尋找可附加的目標
 
 ```bash
 playwright-cli list --all
 ```
 
-Alongside the open sessions, this lists the Playwright browser servers bound in any workspace and
-the local Chrome/Edge profiles it found, each with the exact `attach` command to use:
+除了已開啟的工作階段之外，這也會列出任何工作區中已繫結的 Playwright 瀏覽器伺服器，以及
+找到的本機 Chrome／Edge 設定檔，並附上各自應使用的確切 `attach` 指令：
 
 ```txt
 ### Browsers available to attach via CDP
@@ -38,9 +38,10 @@ the local Chrome/Edge profiles it found, each with the exact `attach` command to
   - attach (remote debugging): enable at chrome://inspect/#remote-debugging
 ```
 
-## Attach by channel name
+## 依頻道名稱附加
 
-Connect to a running Chrome or Edge instance by its channel name. The browser must have remote debugging enabled — navigate to `chrome://inspect/#remote-debugging` in the target browser and check "Allow remote debugging for this browser instance".
+依頻道名稱連接到執行中的 Chrome 或 Edge 執行個體。瀏覽器必須啟用遠端除錯——請在目標瀏覽器中
+前往 `chrome://inspect/#remote-debugging`，並勾選「Allow remote debugging for this browser instance」。
 
 <img src="/img/mcp/chrome-remote-debugging.png" width="752" height="426" alt="Chrome remote debugging settings at chrome://inspect/#remote-debugging" />
 
@@ -58,13 +59,13 @@ playwright-cli attach --cdp=msedge
 playwright-cli attach --cdp=msedge-dev
 ```
 
-Supported channels: `chrome`, `chrome-beta`, `chrome-dev`, `chrome-canary`, `msedge`, `msedge-beta`, `msedge-dev`, `msedge-canary`.
+支援的頻道：`chrome`、`chrome-beta`、`chrome-dev`、`chrome-canary`、`msedge`、`msedge-beta`、`msedge-dev`、`msedge-canary`。
 
-This is the simplest way to connect — no need to start Chrome with special flags or know the debugging port.
+這是最簡單的連接方式——不需要以特殊旗標啟動 Chrome，也不需要知道除錯連接埠。
 
-## CDP endpoint
+## CDP 端點
 
-Connect to any browser that supports the Chrome DevTools Protocol (CDP) through its endpoint:
+透過端點連接到任何支援 Chrome DevTools Protocol（CDP）的瀏覽器：
 
 ```bash
 # Start Chrome with remote debugging
@@ -76,15 +77,15 @@ playwright-cli snapshot
 playwright-cli click e5
 ```
 
-Works with:
-- Chrome / Chromium with `--remote-debugging-port`
-- Edge with remote debugging
-- Electron apps exposing CDP
-- Cloud browser services (Browserbase, etc.)
+適用於：
+- 使用 `--remote-debugging-port` 的 Chrome／Chromium
+- 啟用遠端除錯的 Edge
+- 公開 CDP 的 Electron 應用程式
+- 雲端瀏覽器服務（Browserbase 等）
 
-If your browser provider supplies a complete browser-level WebSocket URL (`ws://` or `wss://`),
-pass it directly to `--cdp`. No local debugging port or SSH tunnel is needed.
-With `BROWSER_CDP_URL` set to the URL supplied by your provider:
+如果您的瀏覽器供應商提供完整的瀏覽器層級 WebSocket URL（`ws://` 或 `wss://`），
+請直接將它傳給 `--cdp`。不需要本機除錯連接埠或 SSH 通道。
+將 `BROWSER_CDP_URL` 設定為供應商提供的 URL 後：
 
 ```bash
 playwright-cli attach --cdp="$BROWSER_CDP_URL" -s=hosted
@@ -92,34 +93,33 @@ playwright-cli -s=hosted tab-list
 playwright-cli -s=hosted detach
 ```
 
-Pass the URL unchanged, including its path and query parameters. Treat authenticated URLs as
-secrets: keep them out of repository files and logs, and disable shell tracing when running these
-commands. `detach` disconnects the CLI without stopping the browser; its lifecycle remains managed
-by your provider.
+請原封不動傳入 URL，包括其路徑與查詢參數。請將已驗證的 URL 視為
+祕密：不要將它們放入儲存庫檔案與記錄中，執行這些指令時也要停用 shell 追蹤。`detach` 會中斷 CLI 連接，
+但不會停止瀏覽器；其生命週期仍由您的供應商管理。
 
-## Playwright server endpoint
+## Playwright 伺服器端點
 
-Connect to a remote Playwright server:
+連接到遠端 Playwright 伺服器：
 
 ```bash
 playwright-cli attach --endpoint=ws://localhost:3000
 playwright-cli snapshot
 ```
 
-## Attach by bound name
+## 依繫結名稱附加
 
-A Playwright browser can bind itself under a name — this is how `npx playwright test --debug=cli`
-exposes a paused test. Pass the name as a positional argument:
+Playwright 瀏覽器可以將自己繫結在某個名稱下——`npx playwright test --debug=cli`
+就是以這種方式公開已暫停的測試。請將名稱作為位置引數傳入：
 
 ```bash
 playwright-cli attach tw-a3f19c
 ```
 
-See [Test Debugging](./test-debugging.mdx).
+請參閱[測試除錯](./test-debugging.mdx)。
 
-## Browser extension
+## 瀏覽器擴充功能
 
-Connect to your existing browser tabs using the [Playwright Extension](https://chromewebstore.google.com/detail/playwright-extension/mmlmfjhmonkocbjadbfplnigmagldckm). This lets you reuse your logged-in sessions, cookies, and installed extensions.
+使用 [Playwright Extension](https://chromewebstore.google.com/detail/playwright-extension/mmlmfjhmonkocbjadbfplnigmagldckm) 連接到您既有的瀏覽器分頁。這讓您可以重複使用已登入的工作階段、cookie 與已安裝的擴充功能。
 
 <img src="/img/mcp/playwright-extension.png" width="662" height="427" alt="Playwright Extension in Chrome Web Store" />
 
@@ -133,19 +133,19 @@ playwright-cli attach --extension=msedge
 playwright-cli attach --extension=msedge-dev
 ```
 
-If no channel is specified, the extension attaches to Chrome by default.
+如果未指定頻道，擴充功能預設會附加到 Chrome。
 
-### When to use extension mode
+### 何時使用擴充功能模式
 
-- **SSO / 2FA** — skip complex login flows by reusing your authenticated session
-- **Browser extensions** — interact with pages that depend on installed extensions
-- **Existing tabs** — automate pages you already have open
+- **SSO／2FA**——重複使用已驗證的工作階段，略過複雜的登入流程
+- **瀏覽器擴充功能**——與依賴已安裝擴充功能的頁面互動
+- **既有分頁**——自動化您已經開啟的頁面
 
-## Session naming
+## 工作階段命名
 
-Attach creates a session. When `--session` is not given, the session is named after the target —
-`--cdp=msedge` creates a session called `msedge`, and `attach tw-a3f19c` creates one called
-`tw-a3f19c` — so parallel attaches to Chrome and Edge don't collide on `default`.
+附加會建立一個工作階段。未提供 `--session` 時，工作階段會以目標命名——
+`--cdp=msedge` 會建立名為 `msedge` 的工作階段，而 `attach tw-a3f19c` 會建立名為
+`tw-a3f19c` 的工作階段——因此平行附加到 Chrome 與 Edge 時，不會在 `default` 上發生衝突。
 
 ```bash
 playwright-cli attach --cdp=chrome -s=debug-session
@@ -153,17 +153,17 @@ playwright-cli -s=debug-session snapshot
 playwright-cli -s=debug-session click e5
 ```
 
-## Detaching
+## 分離
 
-`detach` ends the session without touching the browser it attached to. Use `close` only for
-browsers the CLI launched itself.
+`detach` 會結束工作階段，但不會影響它所附加的瀏覽器。`close` 僅用於
+CLI 自己啟動的瀏覽器。
 
 ```bash
 playwright-cli detach                   # detach the default attached session
 playwright-cli -s=msedge detach         # detach a named attached session
 ```
 
-## Workflow: connect to your running Chrome
+## 工作流程：連接到執行中的 Chrome
 
 ```bash
 # 1. In Chrome, go to chrome://inspect/#remote-debugging
@@ -183,7 +183,7 @@ playwright-cli state-save auth.json
 playwright-cli -s=chrome detach
 ```
 
-## Workflow: debugging a remote browser
+## 工作流程：除錯遠端瀏覽器
 
 ```bash
 # On the remote machine: start Chrome with debugging

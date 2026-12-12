@@ -4,9 +4,9 @@ title: "Introduction"
 
 # Playwright MCP
 
-A [Model Context Protocol](https://modelcontextprotocol.io) server that provides browser automation capabilities using Playwright. Enables LLMs to interact with web pages through structured accessibility snapshots — no vision models required.
+一個 [Model Context Protocol](https://modelcontextprotocol.io) 伺服器，使用 Playwright 提供瀏覽器自動化功能。它讓 LLM 能透過結構化的無障礙快照與網頁互動——不需要視覺模型。
 
-## Example
+## 範例
 
 ```txt
 You: Navigate to https://demo.playwright.dev/todomvc and add "Buy groceries".
@@ -28,20 +28,20 @@ You: Navigate to https://demo.playwright.dev/todomvc and add "Buy groceries".
     - text: 1 item left
 ```
 
-The LLM reads the accessibility snapshot, finds element refs like `e5`, and passes them as the `target` of the next tool call — clicking buttons, filling forms, checking checkboxes. No screenshots or coordinate guessing needed.
+LLM 會讀取無障礙快照，找出像 `e5` 這樣的元素 ref，並將其作為下一次工具呼叫的 `target` 傳入——點擊按鈕、填寫表單、勾選核取方塊。不需要螢幕截圖，也不必猜測座標。
 
-## Key Features
+## 主要功能
 
-- **Snapshot-based** — operates on the accessibility tree, not pixels. Each element gets a unique ref for deterministic interaction
-- **LLM-friendly** — structured text output that LLMs parse naturally, far cheaper than DOM dumps or screenshots
-- **Cross-browser** — Chrome, Firefox, WebKit, and Edge support
-- **Full automation** — 70+ tools covering navigation, forms, network mocking, storage, tracing, video, and more
-- **Persistent sessions** — login state and cookies preserved between sessions by default
-- **Works everywhere** — VS Code, Cursor, Windsurf, Claude Code, Claude Desktop, and any MCP client
+- **以快照為基礎**——操作的是無障礙樹，而不是像素。每個元素都有唯一的 ref，互動結果具確定性
+- **對 LLM 友善**——結構化的文字輸出，LLM 能自然解析，成本遠低於傾印 DOM 或螢幕截圖
+- **跨瀏覽器**——支援 Chrome、Firefox、WebKit 與 Edge
+- **完整的自動化**——70 多個工具，涵蓋導航、表單、網路模擬、儲存、追蹤、影片等
+- **持久工作階段**——預設會在不同工作階段之間保留登入狀態與 cookie
+- **到處都能用**——VS Code、Cursor、Windsurf、Claude Code、Claude Desktop，以及任何 MCP 用戶端
 
-## Quick Start
+## 快速開始
 
-Add the server to your MCP client:
+將伺服器加入您的 MCP 用戶端：
 
 ```json
 {
@@ -54,102 +54,102 @@ Add the server to your MCP client:
 }
 ```
 
-The browser opens in **headed mode** by default so you can see what's happening. See [Installation](./installation.mdx) for client-specific setup.
+瀏覽器預設以**有頭模式**開啟，讓您能看見正在發生的事。各用戶端的專屬設定方式，請參閱[安裝](./installation.mdx)。
 
-## Playwright MCP vs Playwright CLI
+## Playwright MCP 與 Playwright CLI 的比較
 
 | | **MCP** | **[Playwright CLI](/agent-cli/introduction)** |
 |---|---------|-----------|
-| **Best for** | Specialized agentic loops, exploratory automation | Coding agents (Claude Code, Copilot) working with large codebases |
-| **How it works** | LLM calls MCP tools with structured parameters | Agent runs shell commands |
-| **Token cost** | Higher — tool schemas + snapshots in context | Lower — concise CLI output, skills loaded on demand |
-| **Default mode** | Headed | Headless |
-| **Setup** | JSON config in MCP client | `npm install -g @playwright/cli` |
+| **最適合** | 專門的代理迴圈、探索式自動化 | 在大型程式碼庫中工作的程式開發代理（Claude Code、Copilot） |
+| **運作方式** | LLM 以結構化參數呼叫 MCP 工具 | 代理執行 shell 指令 |
+| **Token 成本** | 較高——工具結構定義與快照都放在上下文中 | 較低——簡潔的 CLI 輸出，技能按需載入 |
+| **預設模式** | 有頭 | 無頭 |
+| **設定方式** | 在 MCP 用戶端中寫 JSON 組態設定 | `npm install -g @playwright/cli` |
 
-## Available Tools
+## 可用工具
 
-### Core (always enabled)
+### 核心（永遠啟用）
 
-| Tool | Description |
+| 工具 | 說明 |
 |------|-------------|
-| `browser_navigate` | Navigate to a URL |
-| `browser_navigate_back` | Go back in history |
-| `browser_snapshot` | Capture accessibility snapshot |
-| `browser_find` | Search the snapshot for text or a regexp |
-| `browser_click` | Click an element |
-| `browser_hover` | Hover over an element |
-| `browser_drag` | Drag and drop between elements |
-| `browser_drop` | Drop files or MIME-typed data onto an element |
-| `browser_type` | Type text into an element |
-| `browser_fill_form` | Fill multiple form fields at once |
-| `browser_select_option` | Select dropdown option |
-| `browser_press_key` | Press a key (Enter, Tab, etc.) |
-| `browser_take_screenshot` | Take a PNG/JPEG/WebP screenshot |
-| `browser_tabs` | List, create, close, select tabs |
-| `browser_handle_dialog` | Accept or dismiss dialogs |
-| `browser_file_upload` | Upload files into a file chooser |
-| `browser_console_messages` | Get console output |
-| `browser_network_requests` | List network requests |
-| `browser_network_request` | Show one request in full detail |
-| `browser_evaluate` | Evaluate JavaScript on page or element |
-| `browser_run_code_unsafe` | Execute a Playwright code snippet |
-| `browser_wait_for` | Wait for text or time |
-| `browser_close` | Close the page |
-| `browser_resize` | Resize the browser window |
+| `browser_navigate` | 導航到某個 URL |
+| `browser_navigate_back` | 回到上一頁（瀏覽歷程） |
+| `browser_snapshot` | 擷取無障礙快照 |
+| `browser_find` | 在快照中搜尋文字或正規表示式 |
+| `browser_click` | 點擊元素 |
+| `browser_hover` | 將滑鼠懸停在元素上 |
+| `browser_drag` | 在元素之間拖放 |
+| `browser_drop` | 將檔案或帶有 MIME 型別的資料放下到元素上 |
+| `browser_type` | 在元素中輸入文字 |
+| `browser_fill_form` | 一次填寫多個表單欄位 |
+| `browser_select_option` | 選取下拉選單的選項 |
+| `browser_press_key` | 按下按鍵（Enter、Tab 等） |
+| `browser_take_screenshot` | 擷取 PNG/JPEG/WebP 螢幕截圖 |
+| `browser_tabs` | 列出、建立、關閉、選取分頁標籤 |
+| `browser_handle_dialog` | 接受或關閉對話框 |
+| `browser_file_upload` | 將檔案上傳到檔案選擇器 |
+| `browser_console_messages` | 取得主控台輸出 |
+| `browser_network_requests` | 列出網路請求 |
+| `browser_network_request` | 顯示單一請求的完整細節 |
+| `browser_evaluate` | 在頁面或元素上求值 JavaScript |
+| `browser_run_code_unsafe` | 執行一段 Playwright 程式碼片段 |
+| `browser_wait_for` | 等待文字出現或等待一段時間 |
+| `browser_close` | 關閉頁面 |
+| `browser_resize` | 調整瀏覽器視窗大小 |
 
-### Network (`--caps=network`)
-| Tool | Description |
+### 網路 (`--caps=network`)
+| 工具 | 說明 |
 |------|-------------|
-| `browser_route` | Mock network requests |
-| `browser_route_list` | List active mocked routes |
-| `browser_unroute` | Remove mocked routes |
-| `browser_network_state_set` | Go online or offline |
+| `browser_route` | 模擬網路請求 |
+| `browser_route_list` | 列出目前生效的模擬路由 |
+| `browser_unroute` | 移除模擬路由 |
+| `browser_network_state_set` | 切換為線上或離線 |
 
-### Storage (`--caps=storage`)
-| Tool | Description |
+### 儲存 (`--caps=storage`)
+| 工具 | 說明 |
 |------|-------------|
-| `browser_cookie_list/get/set/delete/clear` | Manage cookies |
-| `browser_localstorage_list/get/set/delete/clear` | Manage localStorage |
-| `browser_sessionstorage_list/get/set/delete/clear` | Manage sessionStorage |
-| `browser_storage_state` | Save cookies + local storage to a file |
-| `browser_set_storage_state` | Restore saved state |
+| `browser_cookie_list/get/set/delete/clear` | 管理 cookie |
+| `browser_localstorage_list/get/set/delete/clear` | 管理 localStorage |
+| `browser_sessionstorage_list/get/set/delete/clear` | 管理 sessionStorage |
+| `browser_storage_state` | 將 cookie 與本機儲存內容儲存到檔案 |
+| `browser_set_storage_state` | 還原已儲存的狀態 |
 
-### Testing (`--caps=testing`)
-| Tool | Description |
+### 測試 (`--caps=testing`)
+| 工具 | 說明 |
 |------|-------------|
-| `browser_generate_locator` | Generate a Playwright locator for tests |
-| `browser_verify_element_visible` | Assert element is visible |
-| `browser_verify_text_visible` | Assert text is visible |
-| `browser_verify_list_visible` | Assert a list and its items are visible |
-| `browser_verify_value` | Assert form field value |
+| `browser_generate_locator` | 產生供測試使用的 Playwright 定位器 |
+| `browser_verify_element_visible` | 斷言元素可見 |
+| `browser_verify_text_visible` | 斷言文字可見 |
+| `browser_verify_list_visible` | 斷言清單及其項目可見 |
+| `browser_verify_value` | 斷言表單欄位的值 |
 
-### Developer tools (`--caps=devtools`)
-| Tool | Description |
+### 開發者工具 (`--caps=devtools`)
+| 工具 | 說明 |
 |------|-------------|
-| `browser_start_tracing` / `browser_stop_tracing` | Record execution traces |
-| `browser_start_video` / `browser_stop_video` | Record session video |
-| `browser_video_chapter` | Add a chapter card to the video |
-| `browser_video_show_actions` / `browser_video_hide_actions` | Toggle action callouts |
-| `browser_start_recording` / `browser_stop_recording` | Record manual actions as code |
-| `browser_highlight` / `browser_hide_highlight` | Highlight an element on the page |
-| `browser_annotate` | Ask the user to draw annotations on the page |
-| `browser_resume` | Resume paused script execution |
+| `browser_start_tracing` / `browser_stop_tracing` | 記錄執行追蹤 |
+| `browser_start_video` / `browser_stop_video` | 錄製工作階段影片 |
+| `browser_video_chapter` | 為影片加入章節卡片 |
+| `browser_video_show_actions` / `browser_video_hide_actions` | 切換動作標註的顯示 |
+| `browser_start_recording` / `browser_stop_recording` | 將手動操作錄製為程式碼 |
+| `browser_highlight` / `browser_hide_highlight` | 醒目提示頁面上的元素 |
+| `browser_annotate` | 請使用者在頁面上繪製註解 |
+| `browser_resume` | 繼續執行已暫停的腳本 |
 
 ### PDF (`--caps=pdf`)
-| Tool | Description |
+| 工具 | 說明 |
 |------|-------------|
-| `browser_pdf_save` | Export page as PDF |
+| `browser_pdf_save` | 將頁面匯出為 PDF |
 
-### Vision (`--caps=vision`)
-| Tool | Description |
+### 視覺 (`--caps=vision`)
+| 工具 | 說明 |
 |------|-------------|
-| `browser_mouse_move_xy` | Move mouse to coordinates |
-| `browser_mouse_click_xy` | Click at coordinates |
-| `browser_mouse_drag_xy` | Drag between coordinates |
-| `browser_mouse_down` / `browser_mouse_up` | Mouse button press/release |
-| `browser_mouse_wheel` | Scroll with mouse wheel |
+| `browser_mouse_move_xy` | 將滑鼠移動到指定座標 |
+| `browser_mouse_click_xy` | 在指定座標點擊 |
+| `browser_mouse_drag_xy` | 在座標之間拖曳 |
+| `browser_mouse_down` / `browser_mouse_up` | 按下／放開滑鼠按鈕 |
+| `browser_mouse_wheel` | 以滑鼠滾輪捲動 |
 
-### Config (`--caps=config`)
-| Tool | Description |
+### 組態設定 (`--caps=config`)
+| 工具 | 說明 |
 |------|-------------|
-| `browser_get_config` | Get the resolved config |
+| `browser_get_config` | 取得已解析的組態設定 |

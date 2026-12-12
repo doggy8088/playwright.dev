@@ -2,17 +2,17 @@
 title: "Configuration"
 ---
 
-# Configuration
+# 組態設定
 
-## Headed and headless mode
+## 有頭與無頭模式
 
-The CLI runs **headless** by default. To see the browser:
+CLI 預設以**無頭**模式執行。若要看到瀏覽器：
 
 ```bash
 playwright-cli open https://playwright.dev --headed
 ```
 
-## Browser selection
+## 瀏覽器選擇
 
 ```bash
 playwright-cli open --browser=chrome     # Google Chrome (default)
@@ -21,7 +21,7 @@ playwright-cli open --browser=webkit     # WebKit (Safari engine)
 playwright-cli open --browser=msedge     # Microsoft Edge
 ```
 
-## Device emulation
+## 裝置模擬
 
 ```bash
 # Emulate a generic mobile device: Pixel 10 for Chromium, iPhone 17 for WebKit
@@ -31,36 +31,35 @@ playwright-cli open --mobile
 playwright-cli open --device="iPhone 15"
 ```
 
-`--mobile` is worth reaching for by default when a mobile layout is acceptable: mobile pages are
-usually lighter, so their snapshots are smaller and cheaper.
+只要行動版版面可以接受，`--mobile` 值得預設就用：行動版頁面通常較輕量，快照也較小、成本較低。
 
-## Profile modes
+## 設定檔模式
 
-### In-memory (default)
+### 記憶體內（預設）
 
-Cookies and storage persist between commands but are lost when the browser closes:
+Cookies 與儲存空間在指令之間會保留，但瀏覽器關閉後就會遺失：
 
 ```bash
 playwright-cli open https://example.com
 ```
 
-### Persistent
+### 保存到磁碟
 
-Profile saved to disk, survives browser restarts:
+設定檔儲存到磁碟，瀏覽器重新啟動後仍保留：
 
 ```bash
 playwright-cli open https://example.com --persistent
 ```
 
-### Custom profile directory
+### 自訂設定檔目錄
 
 ```bash
 playwright-cli open https://example.com --profile=./my-profile
 ```
 
-### Isolated
+### 隔離模式
 
-Explicit in-memory mode — equivalent to the default but can be set in the config file:
+明確的記憶體內模式 — 等同於預設值，但可以在組態設定檔中設定：
 
 ```json
 {
@@ -68,22 +67,22 @@ Explicit in-memory mode — equivalent to the default but can be set in the conf
 }
 ```
 
-## Configuration file
+## 組態設定檔
 
-For advanced settings, use a config file:
+進階設定請使用組態設定檔：
 
 ```bash
 playwright-cli open example.com --config=path/to/config.json
 ```
 
-Configuration is merged from four sources, each overriding the previous one:
+組態設定由四個來源合併而成，後者覆寫前者：
 
-1. `~/.playwright/cli.config.json` — global defaults for every workspace
-2. `.playwright/cli.config.json` in the workspace — loaded automatically when present, overridden with explicit `--config`
-3. `PLAYWRIGHT_MCP_*` environment variables
-4. Command-line options such as `--browser`, `--headed`, `--device`, `--profile`
+1. `~/.playwright/cli.config.json` — 每個工作區共用的全域預設值
+2. 工作區中的 `.playwright/cli.config.json` — 存在時自動載入，可用明確的 `--config` 覆寫
+3. `PLAYWRIGHT_MCP_*` 環境變數
+4. 命令列選項，例如 `--browser`、`--headed`、`--device`、`--profile`
 
-### Full config schema
+### 完整組態結構
 
 ```typescript
 {
@@ -158,9 +157,9 @@ Configuration is merged from four sources, each overriding the previous one:
 }
 ```
 
-### Example configs
+### 組態設定範例
 
-**Local development:**
+**本機開發：**
 ```json
 {
   "browser": {
@@ -169,7 +168,7 @@ Configuration is merged from four sources, each overriding the previous one:
 }
 ```
 
-**CI environment:**
+**CI 環境：**
 ```json
 {
   "browser": {
@@ -180,7 +179,7 @@ Configuration is merged from four sources, each overriding the previous one:
 }
 ```
 
-**Behind a proxy:**
+**位於代理伺服器後方：**
 ```json
 {
   "browser": {
@@ -194,7 +193,7 @@ Configuration is merged from four sources, each overriding the previous one:
 }
 ```
 
-**Device emulation:**
+**裝置模擬：**
 ```json
 {
   "browser": {
@@ -206,7 +205,7 @@ Configuration is merged from four sources, each overriding the previous one:
 }
 ```
 
-**Init scripts:**
+**初始化腳本：**
 ```json
 {
   "browser": {
@@ -216,73 +215,73 @@ Configuration is merged from four sources, each overriding the previous one:
 }
 ```
 
-## Print resolved config
+## 印出解析後的組態設定
 
-See the final config after merging CLI options, environment variables, and config files:
+查看 CLI 選項、環境變數與組態設定檔合併後的最終組態設定：
 
 ```bash
 playwright-cli config-print
 ```
 
-## Browser extension
+## 瀏覽器擴充功能
 
-Connect to your existing browser tabs instead of launching a new browser:
+連接到你現有的瀏覽器分頁標籤，而不是啟動新的瀏覽器：
 
 ```bash
 playwright-cli attach --extension
 ```
 
-See [Attach](./commands/attach.mdx) for details.
+詳細資料請見[連接](./commands/attach.mdx)。
 
-## Environment variables
+## 環境變數
 
-| Variable | Description |
+| 變數 | 說明 |
 |----------|-------------|
-| `PLAYWRIGHT_CLI_SESSION` | Default session name |
-| `PLAYWRIGHT_MCP_ALLOWED_HOSTS` | Allowed hosts for the server (comma-separated) |
-| `PLAYWRIGHT_MCP_ALLOWED_ORIGINS` | Origins the browser may request (semicolon-separated) |
-| `PLAYWRIGHT_MCP_ALLOW_UNRESTRICTED_FILE_ACCESS` | Allow file access outside the workspace |
-| `PLAYWRIGHT_MCP_BLOCKED_ORIGINS` | Origins to block (semicolon-separated) |
-| `PLAYWRIGHT_MCP_BLOCK_SERVICE_WORKERS` | Block service workers |
-| `PLAYWRIGHT_MCP_BROWSER` | Browser to use (chrome, firefox, webkit, msedge, ...) |
-| `PLAYWRIGHT_MCP_CAPS` | Enable capabilities (comma-separated) |
-| `PLAYWRIGHT_MCP_CDP_ENDPOINT` | CDP endpoint |
-| `PLAYWRIGHT_MCP_CDP_HEADERS` | Headers to send with the CDP connect request |
-| `PLAYWRIGHT_MCP_CDP_TIMEOUT` | CDP connect timeout (ms) |
-| `PLAYWRIGHT_MCP_CODEGEN` | Code generation language |
-| `PLAYWRIGHT_MCP_CONFIG` | Config file path |
-| `PLAYWRIGHT_MCP_CONSOLE_LEVEL` | Console message level |
-| `PLAYWRIGHT_MCP_DEVICE` | Device to emulate |
-| `PLAYWRIGHT_MCP_EXECUTABLE_PATH` | Custom browser executable |
-| `PLAYWRIGHT_MCP_EXTENSION` | Connect via browser extension |
-| `PLAYWRIGHT_MCP_GRANT_PERMISSIONS` | Browser permissions (comma-separated) |
-| `PLAYWRIGHT_MCP_HEADLESS` | Run headless |
-| `PLAYWRIGHT_MCP_HOST` | Host to bind the server to |
-| `PLAYWRIGHT_MCP_IGNORE_HTTPS_ERRORS` | Ignore HTTPS errors |
-| `PLAYWRIGHT_MCP_IMAGE_RESPONSES` | `allow` or `omit` |
-| `PLAYWRIGHT_MCP_INIT_PAGE` | Page init TypeScript |
-| `PLAYWRIGHT_MCP_INIT_SCRIPT` | Page init JavaScript |
-| `PLAYWRIGHT_MCP_ISOLATED` | In-memory profile |
-| `PLAYWRIGHT_MCP_MOBILE` | Emulate a generic mobile device |
-| `PLAYWRIGHT_MCP_OUTPUT_DIR` | Output directory |
-| `PLAYWRIGHT_MCP_OUTPUT_MAX_SIZE` | Output eviction threshold (bytes) |
-| `PLAYWRIGHT_MCP_PORT` | Server port |
-| `PLAYWRIGHT_MCP_PROFILE_DIR_NAME` | Profile directory name for extension mode |
-| `PLAYWRIGHT_MCP_PROXY_BYPASS` | Domains to bypass proxy |
-| `PLAYWRIGHT_MCP_PROXY_SERVER` | Proxy server URL |
-| `PLAYWRIGHT_MCP_REMOTE_HEADERS` | Headers for the remote endpoint connect request |
-| `PLAYWRIGHT_MCP_SANDBOX` | Enable or disable the Chromium sandbox |
-| `PLAYWRIGHT_MCP_SECRETS_FILE` | Secrets file (dotenv) |
-| `PLAYWRIGHT_MCP_STORAGE_STATE` | Storage state file |
-| `PLAYWRIGHT_MCP_TEST_ID_ATTRIBUTE` | Test ID attribute |
-| `PLAYWRIGHT_MCP_TIMEOUT_ACTION` | Action timeout (ms) |
-| `PLAYWRIGHT_MCP_TIMEOUT_NAVIGATION` | Navigation timeout (ms) |
-| `PLAYWRIGHT_MCP_TIMEOUT_SETTLE` | Post-action settle timeout (ms) |
-| `PLAYWRIGHT_MCP_USER_AGENT` | Custom user agent |
-| `PLAYWRIGHT_MCP_USER_DATA_DIR` | Profile directory |
-| `PLAYWRIGHT_MCP_VIEWPORT_SIZE` | Viewport size (e.g., "1280x720") |
+| `PLAYWRIGHT_CLI_SESSION` | 預設工作階段名稱 |
+| `PLAYWRIGHT_MCP_ALLOWED_HOSTS` | 伺服器允許的主機（以逗號分隔） |
+| `PLAYWRIGHT_MCP_ALLOWED_ORIGINS` | 瀏覽器可請求的來源（以分號分隔） |
+| `PLAYWRIGHT_MCP_ALLOW_UNRESTRICTED_FILE_ACCESS` | 允許存取工作區以外的檔案 |
+| `PLAYWRIGHT_MCP_BLOCKED_ORIGINS` | 要封鎖的來源（以分號分隔） |
+| `PLAYWRIGHT_MCP_BLOCK_SERVICE_WORKERS` | 封鎖 service workers |
+| `PLAYWRIGHT_MCP_BROWSER` | 要使用的瀏覽器（chrome、firefox、webkit、msedge 等） |
+| `PLAYWRIGHT_MCP_CAPS` | 啟用功能（以逗號分隔） |
+| `PLAYWRIGHT_MCP_CDP_ENDPOINT` | CDP 端點 |
+| `PLAYWRIGHT_MCP_CDP_HEADERS` | 隨 CDP 連接請求傳送的標頭 |
+| `PLAYWRIGHT_MCP_CDP_TIMEOUT` | CDP 連接逾時（毫秒） |
+| `PLAYWRIGHT_MCP_CODEGEN` | 程式碼產生語言 |
+| `PLAYWRIGHT_MCP_CONFIG` | 組態設定檔路徑 |
+| `PLAYWRIGHT_MCP_CONSOLE_LEVEL` | 主控台訊息層級 |
+| `PLAYWRIGHT_MCP_DEVICE` | 要模擬的裝置 |
+| `PLAYWRIGHT_MCP_EXECUTABLE_PATH` | 自訂瀏覽器執行檔 |
+| `PLAYWRIGHT_MCP_EXTENSION` | 透過瀏覽器擴充功能連接 |
+| `PLAYWRIGHT_MCP_GRANT_PERMISSIONS` | 瀏覽器權限（以逗號分隔） |
+| `PLAYWRIGHT_MCP_HEADLESS` | 以無頭模式執行 |
+| `PLAYWRIGHT_MCP_HOST` | 伺服器要繫結的主機 |
+| `PLAYWRIGHT_MCP_IGNORE_HTTPS_ERRORS` | 忽略 HTTPS 錯誤 |
+| `PLAYWRIGHT_MCP_IMAGE_RESPONSES` | `allow` 或 `omit` |
+| `PLAYWRIGHT_MCP_INIT_PAGE` | 頁面初始化 TypeScript |
+| `PLAYWRIGHT_MCP_INIT_SCRIPT` | 頁面初始化 JavaScript |
+| `PLAYWRIGHT_MCP_ISOLATED` | 記憶體內設定檔 |
+| `PLAYWRIGHT_MCP_MOBILE` | 模擬通用行動裝置 |
+| `PLAYWRIGHT_MCP_OUTPUT_DIR` | 輸出目錄 |
+| `PLAYWRIGHT_MCP_OUTPUT_MAX_SIZE` | 輸出淘汰門檻（位元組） |
+| `PLAYWRIGHT_MCP_PORT` | 伺服器連接埠 |
+| `PLAYWRIGHT_MCP_PROFILE_DIR_NAME` | 擴充功能模式的設定檔目錄名稱 |
+| `PLAYWRIGHT_MCP_PROXY_BYPASS` | 要略過代理伺服器的網域 |
+| `PLAYWRIGHT_MCP_PROXY_SERVER` | 代理伺服器 URL |
+| `PLAYWRIGHT_MCP_REMOTE_HEADERS` | 遠端端點連接請求的標頭 |
+| `PLAYWRIGHT_MCP_SANDBOX` | 啟用或停用 Chromium 沙箱 |
+| `PLAYWRIGHT_MCP_SECRETS_FILE` | 機密資訊檔案（dotenv） |
+| `PLAYWRIGHT_MCP_STORAGE_STATE` | 儲存狀態檔案 |
+| `PLAYWRIGHT_MCP_TEST_ID_ATTRIBUTE` | 測試 ID 屬性 |
+| `PLAYWRIGHT_MCP_TIMEOUT_ACTION` | 動作逾時（毫秒） |
+| `PLAYWRIGHT_MCP_TIMEOUT_NAVIGATION` | 導航逾時（毫秒） |
+| `PLAYWRIGHT_MCP_TIMEOUT_SETTLE` | 動作後穩定等待逾時（毫秒） |
+| `PLAYWRIGHT_MCP_USER_AGENT` | 自訂 user agent |
+| `PLAYWRIGHT_MCP_USER_DATA_DIR` | 設定檔目錄 |
+| `PLAYWRIGHT_MCP_VIEWPORT_SIZE` | 檢視區大小（例如 `"1280x720"`） |
 
-## All open and attach parameters
+## 所有 open 與 attach 參數
 
 ```bash
 playwright-cli open [url]                          # open browser

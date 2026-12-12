@@ -2,21 +2,21 @@
 title: "Video Recording"
 ---
 
-# Video Recording
+# 影片錄製
 
-Record browser sessions as WebM videos with chapter markers and action callouts.
+將瀏覽器工作階段錄製為 WebM 影片，並加上章節標記與動作標註框。
 
-## Commands
+## 指令
 
-| Command | Description |
+| 指令 | 說明 |
 |---------|-------------|
-| `video-start [filename]` | Start recording |
-| `video-stop` | Stop and save |
-| `video-chapter <title>` | Show a full-screen chapter card and mark the position |
-| `video-show-actions` | Annotate subsequent actions with a callout and highlight |
-| `video-hide-actions` | Stop annotating actions |
+| `video-start [filename]` | 開始錄製 |
+| `video-stop` | 停止並儲存 |
+| `video-chapter <title>` | 顯示全螢幕章節卡片，並標記該位置 |
+| `video-show-actions` | 以標註框與醒目提示標註後續動作 |
+| `video-hide-actions` | 停止標註動作 |
 
-## Basic recording
+## 基本錄製
 
 ```bash
 playwright-cli open https://example.com
@@ -27,20 +27,20 @@ playwright-cli video-stop
 # Video saved to: .playwright-cli/demo.webm
 ```
 
-Without a filename the video is saved as `video-{timestamp}.webm` in the output directory.
+若未指定檔名，影片會以 `video-{timestamp}.webm` 儲存在輸出目錄中。
 
-### Video size
+### 影片尺寸
 
 ```bash
 playwright-cli video-start --size=800x600
 ```
 
-If `--size` is omitted, the recording is scaled to fit 800x800.
+若省略 `--size`，錄影會縮放至符合 800x800。
 
-## Chapter markers
+## 章節標記
 
-`video-chapter` blurs the page and shows a chapter card for the given duration, then removes it —
-useful for section transitions in a walkthrough.
+`video-chapter` 會將頁面模糊化，顯示章節卡片一段指定的時間，然後將它移除——
+很適合用在示範流程中的章節切換。
 
 ```bash
 playwright-cli video-start
@@ -61,11 +61,10 @@ playwright-cli click e15
 playwright-cli video-stop
 ```
 
-## Action callouts
+## 動作標註框
 
-`video-show-actions` makes every subsequent command narrate itself in the recording: a callout
-names the action and the target element is highlighted, with an animated pointer moving between
-action points.
+`video-show-actions` 會讓之後的每個指令都在錄影中說明自己：標註框會寫出動作名稱，
+目標元素會被醒目提示，並有一個動畫指標在各個動作位置之間移動。
 
 ```bash
 playwright-cli video-start walkthrough.webm
@@ -78,17 +77,17 @@ playwright-cli video-hide-actions
 playwright-cli video-stop
 ```
 
-| Option | Description |
+| 選項 | 說明 |
 |--------|-------------|
-| `--duration=<ms>` | How long each callout stays on screen (default 500) |
-| `--position=<pos>` | `top-left`, `top`, `top-right`, `bottom-left`, `bottom`, `bottom-right` (default `top-right`) |
-| `--cursor=<mode>` | `pointer` animates a mouse pointer (default), `none` disables it |
+| `--duration=<ms>` | 每個標註框停留在螢幕上的時間（預設為 500） |
+| `--position=<pos>` | `top-left`、`top`、`top-right`、`bottom-left`、`bottom`、`bottom-right`（預設為 `top-right`） |
+| `--cursor=<mode>` | `pointer` 會以動畫顯示滑鼠指標（預設），`none` 則停用它 |
 
-## Scripted videos
+## 以腳本錄製影片
 
-For a polished recording — controlled pacing, realistic typing, custom overlays — drive the whole
-scenario from a single script with [`run-code`](./console-eval.mdx) instead of issuing commands one
-at a time. Explore the page with the CLI first to collect the locators, then write the script:
+若想要更精緻的錄影——可控的節奏、逼真的打字效果、自訂覆蓋層——
+請改用 [`run-code`](./console-eval.mdx)，以單一腳本驅動整個情境，而不是逐一發出指令。
+先用 CLI 探索頁面、蒐集定位器，再撰寫腳本：
 
 ```js
 // hero.js
@@ -128,38 +127,38 @@ async page => {
 playwright-cli run-code --filename=hero.js
 ```
 
-### Overlay API
+### 覆蓋層 API
 
-| Method | Use case |
+| 方法 | 使用情境 |
 |--------|----------|
-| `page.screencast.start(options)` / `stop()` | Start and stop the recording |
-| `page.screencast.showChapter(title, { description?, duration?, styleSheet? })` | Full-screen chapter card with a blurred backdrop |
-| `page.screencast.showOverlay(html, { duration? })` | Custom HTML overlay — callouts, labels, highlights |
-| `page.screencast.showActions(options)` / `hideActions()` | The API behind `video-show-actions` |
-| `disposable.dispose()` | Remove a sticky overlay added without a duration |
-| `page.screencast.hideOverlays()` / `showOverlays()` | Temporarily hide or show all overlays |
+| `page.screencast.start(options)` / `stop()` | 開始與停止錄製 |
+| `page.screencast.showChapter(title, { description?, duration?, styleSheet? })` | 全螢幕章節卡片，背景模糊化 |
+| `page.screencast.showOverlay(html, { duration? })` | 自訂 HTML 覆蓋層——標註框、標籤、醒目提示 |
+| `page.screencast.showActions(options)` / `hideActions()` | `video-show-actions` 背後的 API |
+| `disposable.dispose()` | 移除未指定持續時間而加入的固定顯示覆蓋層 |
+| `page.screencast.hideOverlays()` / `showOverlays()` | 暫時隱藏或顯示所有覆蓋層 |
 
-Overlays are `pointer-events: none`, so they can stay visible while you click, fill, or interact
-with the page. To position one over a specific element, read its box first:
+覆蓋層的 `pointer-events` 為 `none`，因此即使您點擊、填寫或與頁面互動，它們也能保持顯示。
+若要將覆蓋層定位在特定元素上方，請先讀取該元素的邊界框：
 
 ```js
 const bounds = await page.getByText('Walk the dog').boundingBox();
 ```
 
-## Video vs tracing
+## 影片與追蹤的比較
 
-| Feature | Video | Tracing |
+| 功能 | 影片 | 追蹤 |
 |---------|-------|---------|
-| Output | WebM file | Trace files viewable in the Trace Viewer |
-| Shows | Visual recording | DOM snapshots, network, console, actions |
-| Best for | Demos, documentation, bug reports | Debugging and analysis |
-| Size | Larger | Smaller |
+| 輸出 | WebM 檔案 | 可在追蹤檢視器中檢視的追蹤檔案 |
+| 顯示內容 | 視覺化的錄影 | DOM 快照、網路、主控台、動作 |
+| 最適合 | 示範、文件、bug 回報 | 除錯與分析 |
+| 大小 | 較大 | 較小 |
 
-## Use cases
+## 使用情境
 
-| Scenario | Approach |
+| 情境 | 做法 |
 |----------|----------|
-| Bug reproduction | Record steps, attach to issue |
-| Test documentation | Record with chapter markers |
-| Agent monitoring | Record agent sessions for review |
-| Demo creation | Script the scenario with `run-code` and overlays |
+| 重現 bug | 錄下步驟，附加到議題 |
+| 測試文件 | 以章節標記錄製 |
+| Agent 監控 | 錄下 Agent 工作階段以供檢視 |
+| 建立示範 | 以 `run-code` 與覆蓋層撰寫情境腳本 |
