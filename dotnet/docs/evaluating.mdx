@@ -52,6 +52,11 @@ var result = await page.EvaluateAsync("data => { window.myApp.use(data); }", dat
 
 Playwright 求值方法如 [`Page.EvaluateAsync()`](/api/class-page.mdx#page-evaluate) 接受一個可選參數。此參數可以是 [Serializable] 值和 [JSHandle] 實例的混合。控制代碼會自動轉換為它們所代表的值。
 
+:::note
+
+Playwright drops object properties with the `__proto__` key from evaluation arguments and return values to prevent prototype pollution. To pass such data unchanged, pass it as a JSON string and parse it in the page.
+:::
+
 ```csharp
 // 基本型別值
 await page.EvaluateAsync<int>("num => num", 42);
