@@ -3,12 +3,12 @@ module.exports = {
     'introduction',
     {
       type: 'category',
-      label: 'Getting Started',
+      label: '開始使用',
       items: [
         'installation',
         {
           type: 'category',
-          label: 'Client Setup',
+          label: '用戶端設定',
           items: [
             'clients/vscode',
             'clients/cursor',
@@ -24,7 +24,7 @@ module.exports = {
     },
     {
       type: 'category',
-      label: 'Core Concepts',
+      label: '核心概念',
       items: [
         'snapshots',
         'capabilities',
@@ -34,7 +34,7 @@ module.exports = {
     },
     {
       type: 'category',
-      label: 'Browser Automation',
+      label: '瀏覽器自動化',
       items: [
         'tools/navigation',
         'tools/interaction',
@@ -49,7 +49,7 @@ module.exports = {
     },
     {
       type: 'category',
-      label: 'Network & Storage',
+      label: '網路與儲存空間',
       items: [
         'tools/network-mocking',
         'tools/storage',
@@ -58,7 +58,7 @@ module.exports = {
     },
     {
       type: 'category',
-      label: 'Developer Tools',
+      label: '開發者工具',
       items: [
         'tools/console',
         'tools/screenshots',
@@ -73,7 +73,7 @@ module.exports = {
     'tools/video',
     {
       type: 'category',
-      label: 'Sessions',
+      label: '工作階段',
       items: [
         'configuration/user-profile',
         'configuration/browser-extension',

@@ -3,7 +3,7 @@ module.exports = {
     'introduction',
     {
       type: 'category',
-      label: 'Getting Started',
+      label: '開始使用',
       items: [
         'installation',
         'quick-start',
@@ -13,7 +13,7 @@ module.exports = {
     },
     {
       type: 'category',
-      label: 'Core Concepts',
+      label: '核心概念',
       items: [
         'snapshots',
         'capabilities',
@@ -23,7 +23,7 @@ module.exports = {
     },
     {
       type: 'category',
-      label: 'Browser Automation',
+      label: '瀏覽器自動化',
       items: [
         'commands/navigation',
         'commands/interaction',
@@ -35,7 +35,7 @@ module.exports = {
     },
     {
       type: 'category',
-      label: 'Network & Storage',
+      label: '網路與儲存空間',
       items: [
         'commands/network-routing',
         'commands/storage',
@@ -44,7 +44,7 @@ module.exports = {
     },
     {
       type: 'category',
-      label: 'Developer Tools',
+      label: '開發者工具',
       items: [
         'commands/console-eval',
         'commands/screenshots-pdf',
@@ -57,7 +57,7 @@ module.exports = {
     'commands/video-recording',
     {
       type: 'category',
-      label: 'Sessions',
+      label: '工作階段',
       items: [
         'sessions',
         'commands/attach',
