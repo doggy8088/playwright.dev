@@ -5,7 +5,6 @@ title: "其他定位器"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -140,6 +139,11 @@ Playwright 包含多個 CSS 偽類別來依文字內容比對元素。
 
 Playwright 在 CSS 選擇器中支援 `:visible` 偽類別。例如，`css=button` 比對頁面上的所有按鈕，而 `css=button:visible` 只比對可見的按鈕。這對於區分非常相似但可見性不同的元素很有用。
 
+:::note
+
+建議優先使用 [locator.visible](/api/class-locator.mdx#locator-visible) 快捷方式，而非 `:visible` 偽類別。
+:::
+
 考慮一個有兩個按鈕的頁面，第一個不可見，第二個可見。
 
 ```html
@@ -199,7 +203,7 @@ Playwright 在 CSS 選擇器中支援 `:visible` 偽類別。例如，`css=butto
 
 ### CSS：包含其他元素的元素
 
-`:has()` 偽類別是一個[實驗性的 CSS 偽類別](https://developer.mozilla.org/en-US/docs/Web/CSS/:has)。如果相對於給定元素的 `:scope` 傳遞作為參數的任何選擇器至少比對一個元素，它就會回傳該元素。
+`:has()` 偽類別是一個[CSS 偽類別](https://developer.mozilla.org/en-US/docs/Web/CSS/:has)。如果相對於給定元素的 `:scope` 傳遞作為參數的任何選擇器至少比對一個元素，它就會回傳該元素。
 
 下面的程式碼片段回傳內部有 `<div class=promo>` 的 `<article>` 元素的文字內容。
 
@@ -257,13 +261,15 @@ await page.locator('button:has-text("Log in"), button:has-text("Sign in")').clic
 </TabItem>
 </Tabs>
 
-`:is()` 偽類別是一個[實驗性的 CSS 偽類別](https://developer.mozilla.org/en-US/docs/Web/CSS/:is)，可能對於在元素上指定額外條件清單很有用。
+`:is()` 偽類別是一個[CSS 偽類別](https://developer.mozilla.org/en-US/docs/Web/CSS/:is)，可能對於在元素上指定額外條件清單很有用。
 
 ### CSS：依版面配置比對元素
 
-:::note
+:::warning
 
-依版面配置的比對可能產生意外的結果。例如，當版面配置因一個像素而改變時，可能會比對到不同的元素。
+版面配置選擇器已棄用，未來可能移除。依版面配置的比對可能產生意外的結果。例如，當版面配置因一個像素而改變時，可能會比對到不同的元素。
+
+我們建議改為優先使用[使用者可見的定位器](./locators.mdx#quick-guide)。
 :::
 
 有時，當目標元素缺乏獨特特徵時，很難想出好的選擇器來選取它。在這種情況下，使用 Playwright 版面配置 CSS 偽類別可能會有幫助。這些可以與常規 CSS 結合，以精確定位多個選擇中的一個。
@@ -331,9 +337,19 @@ await page.locator("[type=radio]:left-of(:text(\"Label 3\"))").first.click()
 有時頁面包含許多相似的元素，很難選取特定的一個。例如：
 
 ```html
-<section> <button>Buy</button> </section>
-<article><div> <button>Buy</button> </div></article>
-<div><div> <button>Buy</button> </div></div>
+<section>
+  <button>Buy</button>
+</section>
+<article>
+  <div>
+    <button>Buy</button>
+  </div>
+</article>
+<div>
+  <div>
+    <button>Buy</button>
+  </div>
+</div>
 ```
 
 在這種情況下，`:nth-match(:text("Buy"), 3)` 會選取上面程式碼片段中的第三個按鈕。請注意，索引是從一開始的。
@@ -495,125 +511,6 @@ parent = page.get_by_text("Hello").locator('xpath=..')
 
 </TabItem>
 </Tabs>
-
-## React 定位器
-
-:::note
-
-React 定位器是實驗性的，前綴為 `_`。功能可能在未來會變更。
-:::
-
-React 定位器允許依組件名稱和屬性值尋找元素。語法與 [CSS 屬性選擇器](https://developer.mozilla.org/en-US/docs/Web/CSS/Attribute_selectors)非常相似，並支援所有 CSS 屬性選擇器運算子。
-
-在 React 定位器中，組件名稱以 **CamelCase** 轉錄。
-
-<Tabs
-  groupId="python-flavor"
-  defaultValue="sync"
-  values={[
-    {label: 'Sync', value: 'sync'},
-    {label: 'Async', value: 'async'}
-  ]
-}>
-<TabItem value="sync">
-
-```py
-page.locator("_react=BookItem").click()
-```
-
-</TabItem>
-<TabItem value="async">
-
-```py
-await page.locator("_react=BookItem").click()
-```
-
-</TabItem>
-</Tabs>
-
-更多範例：
-- 依**組件**比對：`_react=BookItem`
-- 依組件和**確切屬性值**比對，區分大小寫：`_react=BookItem[author = "Steven King"]`
-- 僅依屬性值比對，**不區分大小寫**：`_react=[author = "steven king" i]`
-- 依組件和**真值屬性值**比對：`_react=MyButton[enabled]`
-- 依組件和**布林值**比對：`_react=MyButton[enabled = false]`
-- 依屬性**值子字串**比對：`_react=[author *= "King"]`
-- 依組件和**多個屬性**比對：`_react=BookItem[author *= "king" i][year = 1990]`
-- 依**巢狀**屬性值比對：`_react=[some.nested.value = 12]`
-- 依組件和屬性值**前綴**比對：`_react=BookItem[author ^= "Steven"]`
-- 依組件和屬性值**後綴**比對：`_react=BookItem[author $= "Steven"]`
-- 依組件和 **key** 比對：`_react=BookItem[key = '2']`
-- 依屬性值**正規表示式**比對：`_react=[author = /Steven(\\s+King)?/i]`
-
-要在樹中尋找 React 元素名稱，請使用 [React DevTools](https://chrome.google.com/webstore/detail/react-developer-tools/fmkadmapgofadopljbjfkapdkoienihi)。
-
-:::note
-
-React 定位器支援 React 15 及以上版本。
-:::
-
-:::note
-React 定位器以及 [React DevTools](https://chrome.google.com/webstore/detail/react-developer-tools/fmkadmapgofadopljbjfkapdkoienihi) 只能在**未壓縮**的應用程式建置中運作。
-:::
-
-## Vue 定位器
-
-:::note
-
-Vue 定位器是實驗性的，前綴為 `_`。功能可能在未來會變更。
-:::
-
-Vue 定位器允許依組件名稱和屬性值尋找元素。語法與 [CSS 屬性選擇器](https://developer.mozilla.org/en-US/docs/Web/CSS/Attribute_selectors)非常相似，並支援所有 CSS 屬性選擇器運算子。
-
-在 Vue 定位器中，組件名稱以 **kebab-case** 轉錄。
-
-<Tabs
-  groupId="python-flavor"
-  defaultValue="sync"
-  values={[
-    {label: 'Sync', value: 'sync'},
-    {label: 'Async', value: 'async'}
-  ]
-}>
-<TabItem value="sync">
-
-```py
-page.locator("_vue=book-item").click()
-```
-
-</TabItem>
-<TabItem value="async">
-
-```py
-await page.locator("_vue=book-item").click()
-```
-
-</TabItem>
-</Tabs>
-
-更多範例：
-- 依**組件**比對：`_vue=book-item`
-- 依組件和**確切屬性值**比對，區分大小寫：`_vue=book-item[author = "Steven King"]`
-- 僅依屬性值比對，**不區分大小寫**：`_vue=[author = "steven king" i]`
-- 依組件和**真值屬性值**比對：`_vue=my-button[enabled]`
-- 依組件和**布林值**比對：`_vue=my-button[enabled = false]`
-- 依屬性**值子字串**比對：`_vue=[author *= "King"]`
-- 依組件和**多個屬性**比對：`_vue=book-item[author *= "king" i][year = 1990]`
-- 依**巢狀**屬性值比對：`_vue=[some.nested.value = 12]`
-- 依組件和屬性值**前綴**比對：`_vue=book-item[author ^= "Steven"]`
-- 依組件和屬性值**後綴**比對：`_vue=book-item[author $= "Steven"]`
-- 依屬性值**正規表示式**比對：`_vue=[author = /Steven(\\s+King)?/i]`
-
-要在樹中尋找 Vue 元素名稱，請使用 [Vue DevTools](https://chrome.google.com/webstore/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd?hl=en)。
-
-:::note
-
-Vue 定位器支援 Vue2 及以上版本。
-:::
-
-:::note
-Vue 定位器以及 [Vue DevTools](https://chrome.google.com/webstore/detail/react-developer-tools/fmkadmapgofadopljbjfkapdkoienihi) 只能在**未壓縮**的應用程式建置中運作。
-:::
 
 ## XPath 定位器
 
@@ -973,7 +870,6 @@ document
 例如，`css=article >> text=Hello` 擷取包含文字 `Hello` 的元素，而 `*css=article >> text=Hello`（請注意 `*`）擷取包含某個含有文字 `Hello` 的元素的 `article` 元素。
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -984,11 +880,15 @@ document
 [CDPSession]: /api/class-cdpsession.mdx "CDPSession"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [Error]: /api/class-error.mdx "Error"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
+[FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
@@ -1002,14 +902,17 @@ document
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

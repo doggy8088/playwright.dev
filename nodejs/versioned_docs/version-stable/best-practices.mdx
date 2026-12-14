@@ -5,7 +5,6 @@ title: "最佳實踐"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -19,7 +18,7 @@ import ProgressiveImage from '@theme/ProgressiveImage';
 
 ### 讓測試盡可能獨立
 
-每個測試應該與其他測試完全隔離，並使用自己的本機儲存、Session 儲存、資料、Cookie 等獨立執行。[測試隔離](./browser-contexts.mdx)可以提高可重現性、讓偵錯更容易，並防止級聯測試失敗。
+每個測試應該與其他測試完全隔離，並使用自己的本機儲存、Session 儲存、資料、Cookie 等獨立執行。[測試隔離](./browser-contexts.mdx)可以提高可重現性、讓除錯更容易，並防止級聯測試失敗。
 
 為了避免測試特定部分的重複，您可以使用[前置與後置掛勾](/api/class-test.mdx)。在您的測試檔案中新增前置掛勾，以在每個測試之前執行測試的一部分，例如前往特定 URL 或登入應用程式的一部分。這可保持您的測試隔離，因為沒有測試依賴於另一個測試。不過，當測試足夠簡單時，特別是如果能讓您的測試更清楚且更容易閱讀和維護，有一點重複也是可以的。
 
@@ -74,9 +73,9 @@ await page.goto('https://example.com');
 page.getByRole('button', { name: 'submit' });
 ```
 
-#### 使用鏈接和過濾
+#### 使用串連和篩選
 
-定位器可以[鏈接](./locators.mdx#matching-inside-a-locator)以將搜尋範圍縮小到頁面的特定部分。
+定位器可以[串連](./locators.mdx#matching-inside-a-locator)以將搜尋範圍縮小到頁面的特定部分。
 
 ```js
 const product = page.getByRole('listitem').filter({ hasText: 'Product 2' });
@@ -148,13 +147,13 @@ pnpm exec playwright codegen playwright.dev
 
 您接著可以在瀏覽器視窗中懸停在頁面上的任何元素上，並看到定位器在游標下方亮起。點擊元素會將定位器新增到 Playwright 檢查器中。您可以複製定位器並貼到測試檔案中，或繼續透過在 Playwright 檢查器中編輯定位器來探索定位器，例如修改文字，並在瀏覽器視窗中查看結果。
 
-<img width="1394" alt="generating locators with codegen" loading="lazy" src="https://user-images.githubusercontent.com/13063165/212103268-e7d8ee8b-d307-4cba-be13-831f3fbb1f40.png" />
+<img height="1274" width="2788" alt="generating locators with codegen" loading="lazy" src="https://user-images.githubusercontent.com/13063165/212103268-e7d8ee8b-d307-4cba-be13-831f3fbb1f40.png" />
 
 #### 使用 VS Code 擴充功能產生定位器
 
-您也可以使用 [VS Code 擴充功能](./getting-started-vscode.mdx)來產生定位器以及錄製測試。VS Code 擴充功能在撰寫、執行和偵錯測試時也為您提供絕佳的開發者體驗。
+您也可以使用 [VS Code 擴充功能](./getting-started-vscode.mdx)來產生定位器以及錄製測試。VS Code 擴充功能在撰寫、執行和除錯測試時也為您提供絕佳的開發者體驗。
 
-<img width="1394" alt="generating locators in vs code with codegen" loading="lazy" src="https://user-images.githubusercontent.com/13063165/212269873-aca04043-16ce-4627-906f-7351d09740ab.png" />
+<img height="1684" width="2788" alt="generating locators in vs code with codegen" loading="lazy" src="https://user-images.githubusercontent.com/13063165/212269873-aca04043-16ce-4627-906f-7351d09740ab.png" />
 
 ### 使用 Web 優先斷言
 
@@ -184,19 +183,19 @@ expect(await page.getByText('welcome').isVisible()).toBe(true);
 await expect(page.getByText('welcome')).toBeVisible();
 ```
 
-### 設定偵錯
+### 設定除錯
 
-#### 本機偵錯
+#### 本機除錯
 
-對於本機偵錯，我們建議您透過安裝 [VS Code 擴充功能](./getting-started-vscode.mdx)在 VSCode 中[即時偵錯您的測試](./getting-started-vscode.mdx#live-debugging)。您可以透過右鍵點擊您想要執行的測試旁邊的行來以偵錯模式執行測試，這會開啟瀏覽器視窗並在設定中斷點的地方暫停。
+對於本機除錯，我們建議您透過安裝 [VS Code 擴充功能](./getting-started-vscode.mdx)，在 VS Code 中[即時除錯您的測試](./getting-started-vscode.mdx#debugging-your-tests)。您可以在想要執行的測試旁邊那一行按右鍵，以除錯模式執行測試；這會開啟瀏覽器視窗，並在設定中斷點的地方暫停。
 
-<img width="1338" alt="debugging tests in vscode" loading="lazy" src="https://user-images.githubusercontent.com/13063165/212274675-5c6e1647-2aab-40fd-9804-8680c1ac2d16.png" />
+<img height="1240" width="2676" alt="debugging tests in vscode" loading="lazy" src="https://user-images.githubusercontent.com/13063165/212274675-5c6e1647-2aab-40fd-9804-8680c1ac2d16.png" />
 
-您可以透過在 VS Code 中點擊或編輯測試中的定位器來即時偵錯您的測試，這會在瀏覽器視窗中亮起此定位器，並顯示在頁面上找到的任何其他符合的定位器。
+您可以透過在 VS Code 中點擊或編輯測試中的定位器來即時除錯您的測試，這會在瀏覽器視窗中亮起此定位器，並顯示在頁面上找到的任何其他符合的定位器。
 
-<img width="1394" alt="live debugging locators in vscode" loading="lazy" src="https://user-images.githubusercontent.com/13063165/212273189-da271dc4-0f59-4138-92a8-10e719066cbe.png" />
+<img height="1404" width="2788" alt="live debugging locators in vscode" loading="lazy" src="https://user-images.githubusercontent.com/13063165/212273189-da271dc4-0f59-4138-92a8-10e719066cbe.png" />
 
-您也可以透過使用 `--debug` 旗標執行測試來使用 Playwright 檢查器偵錯您的測試。
+您也可以透過使用 `--debug` 旗標執行測試來使用 Playwright 檢查器除錯您的測試。
 
 <Tabs groupId="js-package-manager" defaultValue="npm" values={[ {label: 'npm', value: 'npm'}, {label: 'yarn', value: 'yarn'}, {label: 'pnpm', value: 'pnpm'} ] }>
 
@@ -228,9 +227,9 @@ pnpm exec playwright test --debug
 
 您可以逐步執行您的測試、檢視可操作性記錄，並即時編輯定位器，並在瀏覽器視窗中看到它亮起。這會顯示哪些定位器符合，以及有多少個。
 
-<img width="1350" alt="debugging with the playwright inspector" loading="lazy" src="https://user-images.githubusercontent.com/13063165/212276296-4f5b18e7-2bd7-4766-9aa5-783517bd4aa2.png" />
+<img height="1736" width="2700" alt="debugging with the playwright inspector" loading="lazy" src="https://user-images.githubusercontent.com/13063165/212276296-4f5b18e7-2bd7-4766-9aa5-783517bd4aa2.png" />
 
-要偵錯特定測試，請新增測試檔案名稱和測試的行號，後面跟著 `--debug` 旗標。
+要除錯特定測試，請新增測試檔案名稱和測試的行號，後面跟著 `--debug` 旗標。
 
 <Tabs groupId="js-package-manager" defaultValue="npm" values={[ {label: 'npm', value: 'npm'}, {label: 'yarn', value: 'yarn'}, {label: 'pnpm', value: 'pnpm'} ] }>
 
@@ -260,11 +259,11 @@ pnpm exec playwright test example.spec.ts:9 --debug
 
 </Tabs>
 
-#### 在 CI 上偵錯
+#### 在 CI 上除錯
 
 對於 CI 失敗，使用 Playwright [追蹤檢視器](./trace-viewer.mdx)而不是影片和螢幕截圖。追蹤檢視器為您提供測試的完整追蹤，作為一個可以輕易分享的本機漸進式 Web 應用程式 (PWA)。使用追蹤檢視器，您可以檢視時間軸、使用開發工具檢查每個動作的 DOM 快照、檢視網路請求等等。
 
-<img width="1516" alt="playwrights trace viewer" loading="lazy" src="https://user-images.githubusercontent.com/13063165/212277895-c63d94c2-bd06-4881-864e-62790a072ca3.png" />
+<img height="1920" width="3032" alt="playwrights trace viewer" loading="lazy" src="https://user-images.githubusercontent.com/13063165/212277895-c63d94c2-bd06-4881-864e-62790a072ca3.png" />
 
 追蹤在 Playwright 設定檔中設定，並設定為在 CI 上的失敗測試的第一次重試時執行。我們不建議將此設定為 `on`，以便在每個測試上執行追蹤，因為這會非常耗費效能。不過，您可以在開發時使用 `--trace` 旗標在本機執行追蹤。
 
@@ -326,19 +325,19 @@ pnpm exec playwright show-report
 
 </Tabs>
 
-<img width="1516" alt="Playwrights HTML report" loading="lazy" src="https://user-images.githubusercontent.com/13063165/212279022-d929d4c0-2271-486a-a75f-166ac231d25f.png" />
+<img height="1920" width="3032" alt="Playwrights HTML report" loading="lazy" src="https://user-images.githubusercontent.com/13063165/212279022-d929d4c0-2271-486a-a75f-166ac231d25f.png" />
 
-可以通過點擊測試檔案名稱旁邊的圖標來打開追蹤，或者打開每個測試報告並向下滾動到追蹤部分。
+您可以點擊測試檔案名稱旁邊的圖示來開啟追蹤，或開啟每份測試報告並向下捲動到追蹤區段。
 
-<img width="1516" alt="Screenshot 2023-01-13 at 09 58 34" loading="lazy" src="https://user-images.githubusercontent.com/13063165/212279699-c9eb134f-4f4e-4f19-805c-37596d3272a6.png" />
+<img height="2242" width="3032" alt="Screenshot 2023-01-13 at 09 58 34" loading="lazy" src="https://user-images.githubusercontent.com/13063165/212279699-c9eb134f-4f4e-4f19-805c-37596d3272a6.png" />
 
 ### 使用 Playwright 的工具
 
 Playwright 提供一系列工具來幫助您撰寫測試。
-- [VS Code 擴充功能](./getting-started-vscode.mdx)讓您在撰寫、執行和偵錯測試時擁有絕佳的開發者體驗。
+- [VS Code 擴充功能](./getting-started-vscode.mdx)讓您在撰寫、執行和除錯測試時擁有絕佳的開發者體驗。
 - [測試產生器](./codegen.mdx)可以為您產生測試並挑選定位器。
 - [追蹤檢視器](./trace-viewer.mdx)為您提供測試的完整追蹤，作為可以輕易分享的本機 PWA。使用追蹤檢視器，您可以檢視時間軸、檢查每個動作的 DOM 快照、檢視網路請求等等。
-- [UI 模式](./test-ui-mode)讓您以時間旅行的體驗來探索、執行和偵錯測試，並配有觀察模式。所有測試檔案都會載入測試側邊欄，您可以展開每個檔案和描述區塊來單獨執行、查看、觀察和偵錯每個測試。
+- [UI 模式](./test-ui-mode)讓您以時間旅行的體驗來探索、執行和除錯測試，並配有觀察模式。所有測試檔案都會載入測試側邊欄，您可以展開每個檔案和描述區塊來單獨執行、查看、觀察和除錯每個測試。
 - Playwright 中的 [TypeScript](./test-typescript) 開箱即用，並為您提供更好的 IDE 整合。您的 IDE 會顯示您可以做的所有事情，並在您做錯事情時醒目提示。不需要 TypeScript 經驗，您的程式碼也不必是 TypeScript，您只需要使用 `.ts` 副檔名建立測試即可。
 
 ### 跨所有瀏覽器測試
@@ -512,12 +511,6 @@ await page.getByRole('link', { name: 'next page' }).click();
 ```
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -530,10 +523,11 @@ await page.getByRole('link', { name: 'next page' }).click();
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -552,6 +546,7 @@ await page.getByRole('link', { name: 'next page' }).click();
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -559,9 +554,18 @@ await page.getByRole('link', { name: 'next page' }).click();
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -579,6 +583,7 @@ await page.getByRole('link', { name: 'next page' }).click();
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -591,6 +596,7 @@ await page.getByRole('link', { name: 'next page' }).click();
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -612,6 +618,7 @@ await page.getByRole('link', { name: 'next page' }).click();
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

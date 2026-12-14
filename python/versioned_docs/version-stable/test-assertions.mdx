@@ -5,14 +5,27 @@ title: "斷言"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
-## 斷言列表
+## 簡介
 
-| 斷言 | 描述 |
+Playwright 內建專為網頁設計的斷言，會自動重試，直到符合預期條件為止。例如：
+
+```python
+expect(page.get_by_test_id("status")).to_have_text("Submitted")
+```
+
+Playwright 會反覆測試 test ID 為 `status` 的元素，直到其文字為 `"Submitted"`。它會重複重新取得元素並檢查，直到符合條件或達到逾時為止。
+
+斷言的預設逾時為 5 秒。
+
+## 自動重試斷言
+
+以下斷言會持續重試，直到斷言通過或達到斷言逾時為止。
+
+| 斷言 | 說明 |
 | :- | :- |
 | [expect(locator).to_be_attached()](/api/class-locatorassertions.mdx#locator-assertions-to-be-attached) | 元素已附加 |
-| [expect(locator).to_be_checked()](/api/class-locatorassertions.mdx#locator-assertions-to-be-checked) | 勾選框已勾選 |
+| [expect(locator).to_be_checked()](/api/class-locatorassertions.mdx#locator-assertions-to-be-checked) | 核取方塊已勾選 |
 | [expect(locator).to_be_disabled()](/api/class-locatorassertions.mdx#locator-assertions-to-be-disabled) | 元素已停用 |
 | [expect(locator).to_be_editable()](/api/class-locatorassertions.mdx#locator-assertions-to-be-editable) | 元素可編輯 |
 | [expect(locator).to_be_empty()](/api/class-locatorassertions.mdx#locator-assertions-to-be-empty) | 容器為空 |
@@ -23,8 +36,8 @@ import ProgressiveImage from '@theme/ProgressiveImage';
 | [expect(locator).to_be_visible()](/api/class-locatorassertions.mdx#locator-assertions-to-be-visible) | 元素可見 |
 | [expect(locator).to_contain_class()](/api/class-locatorassertions.mdx#locator-assertions-to-contain-class) | 元素具有指定的 CSS 類別 |
 | [expect(locator).to_contain_text()](/api/class-locatorassertions.mdx#locator-assertions-to-contain-text) | 元素包含文字 |
-| [expect(locator).to_have_accessible_description()](/api/class-locatorassertions.mdx#locator-assertions-to-have-accessible-description) | 元素具有匹配的[無障礙描述](https://w3c.github.io/accname/#dfn-accessible-description) |
-| [expect(locator).to_have_accessible_name()](/api/class-locatorassertions.mdx#locator-assertions-to-have-accessible-name) | 元素具有匹配的[無障礙名稱](https://w3c.github.io/accname/#dfn-accessible-name) |
+| [expect(locator).to_have_accessible_description()](/api/class-locatorassertions.mdx#locator-assertions-to-have-accessible-description) | 元素具有相符的[無障礙描述](https://w3c.github.io/accname/#dfn-accessible-description) |
+| [expect(locator).to_have_accessible_name()](/api/class-locatorassertions.mdx#locator-assertions-to-have-accessible-name) | 元素具有相符的[無障礙名稱](https://w3c.github.io/accname/#dfn-accessible-name) |
 | [expect(locator).to_have_attribute()](/api/class-locatorassertions.mdx#locator-assertions-to-have-attribute) | 元素具有 DOM 屬性 |
 | [expect(locator).to_have_class()](/api/class-locatorassertions.mdx#locator-assertions-to-have-class) | 元素具有 class 屬性 |
 | [expect(locator).to_have_count()](/api/class-locatorassertions.mdx#locator-assertions-to-have-count) | 清單具有確切的子項目數量 |
@@ -32,13 +45,29 @@ import ProgressiveImage from '@theme/ProgressiveImage';
 | [expect(locator).to_have_id()](/api/class-locatorassertions.mdx#locator-assertions-to-have-id) | 元素具有 ID |
 | [expect(locator).to_have_js_property()](/api/class-locatorassertions.mdx#locator-assertions-to-have-js-property) | 元素具有 JavaScript 屬性 |
 | [expect(locator).to_have_role()](/api/class-locatorassertions.mdx#locator-assertions-to-have-role) | 元素具有特定的 [ARIA 角色](https://www.w3.org/TR/wai-aria-1.2/#roles) |
-| [expect(locator).to_have_text()](/api/class-locatorassertions.mdx#locator-assertions-to-have-text) | 元素匹配文字 |
+| [expect(locator).to_have_text()](/api/class-locatorassertions.mdx#locator-assertions-to-have-text) | 元素文字相符 |
 | [expect(locator).to_have_value()](/api/class-locatorassertions.mdx#locator-assertions-to-have-value) | 輸入具有值 |
-| [expect(locator).to_have_values()](/api/class-locatorassertions.mdx#locator-assertions-to-have-values) | 選擇具有選定的選項 |
-| [expect(locator).to_match_aria_snapshot()](/api/class-locatorassertions.mdx#locator-assertions-to-match-aria-snapshot) | 元素匹配提供的 Aria 快照 |
+| [expect(locator).to_have_values()](/api/class-locatorassertions.mdx#locator-assertions-to-have-values) | select 元素具有所選選項 |
+| [expect(locator).to_match_aria_snapshot()](/api/class-locatorassertions.mdx#locator-assertions-to-match-aria-snapshot) | 元素與提供的 aria 快照相符 |
 | [expect(page).to_have_title()](/api/class-pageassertions.mdx#page-assertions-to-have-title) | 頁面具有標題 |
 | [expect(page).to_have_url()](/api/class-pageassertions.mdx#page-assertions-to-have-url) | 頁面具有 URL |
 | [expect(response).to_be_ok()](/api/class-apiresponseassertions.mdx#api-response-assertions-to-be-ok) | 回應具有 OK 狀態 |
+
+## 軟性斷言
+
+預設情況下，斷言失敗會終止測試執行。Playwright 也支援*軟性斷言*：軟性斷言失敗**不會**終止測試執行，但會將測試標記為失敗。
+
+```python
+# Make a few checks that will not stop the test when failed...
+expect.soft(page.get_by_test_id("status")).to_have_text("Success")
+expect.soft(page.get_by_test_id("eta")).to_have_text("1 day")
+
+# ... and continue the test to check more things.
+page.get_by_role("link", name="next page").click()
+expect.soft(page.get_by_role("heading", name="Make another order")).to_be_visible()
+```
+
+請注意，軟性斷言僅適用於 [`pytest-playwright`](https://pypi.org/project/pytest-playwright/)（或 [`pytest-playwright-asyncio`](https://pypi.org/project/pytest-playwright-asyncio/)）外掛，版本需為 `0.8.0` 或更新。
 
 ## 自訂預期訊息
 
@@ -85,7 +114,6 @@ def test_foobar(page: Page) -> None:
 ```
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -96,11 +124,15 @@ def test_foobar(page: Page) -> None:
 [CDPSession]: /api/class-cdpsession.mdx "CDPSession"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [Error]: /api/class-error.mdx "Error"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
+[FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
@@ -114,14 +146,17 @@ def test_foobar(page: Page) -> None:
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

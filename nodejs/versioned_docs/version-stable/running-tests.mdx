@@ -1,11 +1,10 @@
 ---
 id: running-tests
-title: "執行和偵錯測試"
+title: "執行和除錯測試"
 ---
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -13,7 +12,7 @@ import ProgressiveImage from '@theme/ProgressiveImage';
 
 **您將學習**
 - [如何從命令列執行測試](/running-tests.mdx#command-line)
-- [如何偵錯測試](/running-tests.mdx#debugging-tests)
+- [如何除錯測試](/running-tests.mdx#debugging-tests)
 - [如何開啟 HTML 測試報告器](/running-tests.mdx#test-reports)
 
 ## 執行測試
@@ -26,7 +25,7 @@ import ProgressiveImage from '@theme/ProgressiveImage';
 npx playwright test
 ```
 
-<ProgressiveImage image={require("../images/getting-started/run-tests-cli.png")} alt="tests running in command line" />
+![tests running in command line](../images/getting-started/run-tests-cli.png)
 
 ### 在 UI 模式下執行測試
 
@@ -36,7 +35,7 @@ npx playwright test
 npx playwright test --ui
 ```
 
-<ProgressiveImage image={require("../images/getting-started/ui-mode.png")} alt="UI Mode" />
+![UI Mode](../images/getting-started/ui-mode.png)
 
 查看我們的 [UI 模式詳細指南](./test-ui-mode.mdx)以了解更多功能。
 
@@ -96,61 +95,67 @@ npx playwright test -g "add a todo item"
 npx playwright test --last-failed
 ```
 
+Playwright 會將上次執行中失敗的測試清單儲存在 `<outputDir>/.last-run.json`（請見 [testConfig.outputDir](./test-configuration.mdx)）。若要使用不同的檔案路徑，請傳入 `--last-failed-file=<path>`，或設定 `PLAYWRIGHT_LAST_RUN_OUTPUT_FILE`。
+
+```bash
+npx playwright test --last-failed --last-failed-file=.cache/last-run-shard-1.json
+```
+
 ### 在 VS Code 中執行測試
 
 可以使用 [VS Code 擴充功能](https://marketplace.visualstudio.com/items?itemName=ms-playwright.playwright)直接從 VS Code 執行測試。安裝後，您只需點擊想要執行的測試旁邊的綠色三角形，或從測試側邊欄執行所有測試。查看我們的 [VS Code 入門指南](./getting-started-vscode.mdx)以了解更多詳細資訊。
 
-<ProgressiveImage image={require("../images/getting-started/vscode-extension.png")} alt="install playwright extension" />
+![install playwright extension](../images/getting-started/vscode-extension.png)
 
-## 偵錯測試
+## 除錯測試
 
-由於 Playwright 在 Node.js 中執行，您可以使用您選擇的偵錯器進行偵錯，例如使用 `console.log`、在您的 IDE 中，或直接在 VS Code 中使用 [VS Code 擴充功能](./getting-started-vscode.mdx)。Playwright 提供 [UI 模式](./test-ui-mode.mdx)，您可以輕鬆瀏覽測試的每個步驟，查看日誌、錯誤、網路請求、檢查 DOM 快照等等。您也可以使用 [Playwright Inspector](./debug.mdx#playwright-inspector)，它允許您逐步執行 Playwright API 呼叫，查看其偵錯日誌，並探索[定位器](./locators.mdx)。
+由於 Playwright 在 Node.js 中執行，您可以使用您選擇的除錯器進行除錯，例如使用 `console.log`、在您的 IDE 中，或直接在 VS Code 中使用 [VS Code 擴充功能](./getting-started-vscode.mdx)。Playwright 提供 [UI 模式](./test-ui-mode.mdx)，您可以輕鬆瀏覽測試的每個步驟，查看日誌、錯誤、網路請求、檢查 DOM 快照等等。您也可以使用 [Playwright Inspector](./debug.mdx#playwright-inspector)，它允許您逐步執行 Playwright API 呼叫，查看其除錯日誌，並探索[定位器](./locators.mdx)。
 
-### 在 UI 模式下偵錯測試
+### 在 UI 模式下除錯測試
 
-我們強烈建議使用 [UI 模式](./test-ui-mode.mdx)偵錯您的測試，提供更好的開發者體驗，您可以輕鬆瀏覽測試的每個步驟，並視覺化查看每個步驟之前、期間和之後發生的情況。UI 模式還提供許多其他功能，如定位器選擇器、監看模式等。
+我們強烈建議使用 [UI 模式](./test-ui-mode.mdx)除錯您的測試，提供更好的開發者體驗，您可以輕鬆瀏覽測試的每個步驟，並視覺化查看每個步驟之前、期間和之後發生的情況。UI 模式還提供許多其他功能，如定位器選擇器、監看模式等。
 
 ```bash
 npx playwright test --ui
 ```
 
-<ProgressiveImage image={require("../images/getting-started/ui-mode-error.png")} alt="showing errors in ui mode" />
+![showing errors in ui mode](../images/getting-started/ui-mode-error.png)
 
-偵錯時，您可以使用「選擇定位器」按鈕選擇頁面上的元素，並查看 Playwright 用來尋找該元素的定位器。您也可以在定位器遊樂場中編輯定位器，並在瀏覽器視窗中即時查看它的突出顯示。使用「複製定位器」按鈕將定位器複製到剪貼簿，然後貼到您的測試中。
+除錯時，您可以使用「選擇定位器」按鈕選擇頁面上的元素，並查看 Playwright 用來尋找該元素的定位器。您也可以在定位器遊樂場中編輯定位器，並在瀏覽器視窗中即時查看它的突出顯示。使用「複製定位器」按鈕將定位器複製到剪貼簿，然後貼到您的測試中。
 
-<ProgressiveImage image={require("../images/getting-started/ui-mode-pick-locator.png")} alt="pick locator in ui mode" />
+![pick locator in ui mode](../images/getting-started/ui-mode-pick-locator.png)
 
 查看我們的 [UI 模式詳細指南](./test-ui-mode.mdx)以了解更多功能。
 
-### 使用 Playwright Inspector 偵錯測試
+### 使用 Playwright Inspector 除錯測試
 
-要偵錯所有測試，請執行 Playwright 測試指令，後面加上 `--debug` 旗標。
+要除錯所有測試，請執行 Playwright 測試指令，後面加上 `--debug` 旗標。
 
 ```bash
 npx playwright test --debug
 ```
 
-<ProgressiveImage image={require("../images/getting-started/run-tests-debug.png")} alt="Debugging Tests with the Playwright inspector" />
+![Debugging Tests with the Playwright inspector](../images/getting-started/run-tests-debug.png)
 
 此指令會開啟瀏覽器視窗以及 Playwright Inspector。您可以使用檢查器頂部的「逐步執行」按鈕來逐步執行您的測試。或者，按下播放按鈕從頭到尾執行您的測試。測試完成後，瀏覽器視窗會關閉。
 
-要偵錯一個測試檔案，請執行 Playwright 測試指令，加上您想要偵錯的測試檔案名稱，後面加上 `--debug` 旗標。
+要除錯一個測試檔案，請執行 Playwright 測試指令，加上您想要除錯的測試檔案名稱，後面加上 `--debug` 旗標。
 
 ```bash
 npx playwright test example.spec.ts --debug
 ```
 
-要從定義 `test(..)` 的行號偵錯特定測試，請在測試檔案名稱後面加上冒號和行號，再加上 `--debug` 旗標。
+要從定義 `test(..)` 的行號除錯特定測試，請在測試檔案名稱後面加上冒號和行號，再加上 `--debug` 旗標。
 
 ```bash
 npx playwright test example.spec.ts:10 --debug
 ```
 
-偵錯時，您可以使用「選擇定位器」按鈕選擇頁面上的元素，並查看 Playwright 用來尋找該元素的定位器。您也可以編輯定位器並在瀏覽器視窗中即時查看它的突出顯示。使用「複製定位器」按鈕將定位器複製到剪貼簿，然後貼到您的測試中。
+除錯時，您可以使用「選擇定位器」按鈕選擇頁面上的元素，並查看 Playwright 用來尋找該元素的定位器。您也可以編輯定位器並在瀏覽器視窗中即時查看它的突出顯示。使用「複製定位器」按鈕將定位器複製到剪貼簿，然後貼到您的測試中。
 
-<ProgressiveImage image={require("../images/getting-started/run-tests-pick-locator.png")} alt="Locator picker in the Playwright Inspector" />
+![Locator picker in the Playwright Inspector](../images/getting-started/run-tests-pick-locator.png)
 
-查看我們的[偵錯指南](./debug.mdx)以了解更多關於使用 [VS Code 偵錯器](./debug.mdx#vs-code-debugger)、UI 模式和 [Playwright Inspector](./debug.mdx#playwright-inspector) 以及使用[瀏覽器開發者工具](./debug.mdx#browser-developer-tools)進行偵錯的資訊。
+查看我們的[除錯指南](./debug.mdx)以了解更多關於使用 [VS Code 除錯器](./debug.mdx#vs-code-debugger)、UI 模式和 [Playwright Inspector](./debug.mdx#playwright-inspector) 以及使用[瀏覽器開發者工具](./debug.mdx#browser-developer-tools)進行除錯的資訊。
 
 ## 測試報告
 
@@ -160,11 +165,11 @@ npx playwright test example.spec.ts:10 --debug
 npx playwright show-report
 ```
 
-<ProgressiveImage image={require("../images/getting-started/html-report.png")} alt="HTML Report" />
+![HTML Report](../images/getting-started/html-report.png)
 
 您可以篩選和搜尋測試，以及點擊每個測試來查看測試錯誤並探索測試的每個步驟。
 
-<ProgressiveImage image={require("../images/getting-started/html-report-detail.png")} alt="HTML Reporter detail view" />
+![HTML Reporter detail view](../images/getting-started/html-report-detail.png)
 
 ## 接下來做什麼
 - [使用 Codegen 產生測試](./codegen-intro.mdx)
@@ -173,12 +178,6 @@ npx playwright show-report
 - [在 CI 上使用 GitHub Actions 執行測試](./ci-intro.mdx)
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -191,10 +190,11 @@ npx playwright show-report
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -213,6 +213,7 @@ npx playwright show-report
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -220,9 +221,18 @@ npx playwright show-report
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -240,6 +250,7 @@ npx playwright show-report
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -252,6 +263,7 @@ npx playwright show-report
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -273,6 +285,7 @@ npx playwright show-report
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

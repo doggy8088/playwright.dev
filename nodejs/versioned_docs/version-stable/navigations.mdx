@@ -5,7 +5,6 @@ title: "導航"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -27,9 +26,14 @@ await page.goto('https://example.com');
 如果頁面在 `load` 之前進行用戶端重新導向，[`page.goto()`](/api/class-page.mdx#page-goto) 將等待重新導向的頁面觸發 `load` 事件。
 :::
 
+:::note
+
+在 Firefox 中，由頁面觸發的導航可能會以 `NS_BINDING_ABORTED` 錯誤中斷 [page.goto()](/api/class-page.mdx#page-goto)。這是 [Firefox 的已知限制](https://github.com/microsoft/playwright/issues/20749)。
+:::
+
 ## 頁面何時載入？
 
-現代頁面在 `load` 事件觸發後執行大量活動。它們懶惰地取得資料、填入 UI、在 `load` 事件觸發後載入昂貴的資源、腳本和樣式。沒有辦法知道頁面已「載入」，這取決於頁面、框架等。那麼您何時可以開始與它互動？
+現代頁面在 `load` 事件觸發後執行大量活動。它們以延遲載入方式取得資料、填入 UI、在 `load` 事件觸發後載入昂貴的資源、腳本和樣式。沒有辦法知道頁面已「載入」，這取決於頁面、框架等。那麼您何時可以開始與它互動？
 
 在 Playwright 中，您可以隨時與頁面互動。它會自動等待目標元素變為[可操作](./actionability.mdx)。
 
@@ -42,13 +46,13 @@ await page.getByText('Example Domain').click();
 
 對於上面的情境，Playwright 將等待文字變為可見，將等待該元素的其他可操作性檢查通過，然後點擊它。
 
-Playwright 作為非常快速的使用者運作 - 一旦它看到按鈕，就會點擊它。一般情況下，您不需要擔心是否所有資源都已載入等等。
+Playwright 作為非常快速的使用者運作——一旦它看到按鈕，就會點擊它。一般情況下，您不需要擔心是否所有資源都已載入等等。
 
 ## 水合
 
-在某個時刻，您會遇到 Playwright 執行動作，但似乎什麼都沒發生的用例。或者您在輸入欄位中輸入一些文字，它會消失。這背後最可能的原因是糟糕的頁面[水合](https://en.wikipedia.org/wiki/Hydration_(web_development))。
+在某個時刻，您會遇到 Playwright 執行動作，但似乎什麼都沒發生的使用情境。或者您在輸入欄位中輸入一些文字，它會消失。這背後最可能的原因是糟糕的頁面[水合](https://en.wikipedia.org/wiki/Hydration_%28web_development%29)。
 
-當頁面水合時，首先，頁面的靜態版本會發送到瀏覽器。然後發送動態部分，頁面變為「活躍」。作為非常快速的使用者，Playwright 會在看到頁面的那一刻開始與頁面互動。如果頁面上的按鈕已啟用，但尚未新增監聽器，Playwright 會完成其工作，但點擊不會有任何效果。
+當頁面水合時，首先，頁面的靜態版本會傳送到瀏覽器。然後傳送動態部分，頁面變為「活躍」。作為非常快速的使用者，Playwright 會在看到頁面的那一刻開始與頁面互動。如果頁面上的按鈕已啟用，但尚未新增監聽器，Playwright 會完成其工作，但點擊不會有任何效果。
 
 驗證頁面是否存在糟糕水合的簡單方法是開啟 Chrome DevTools，在網路面板中選擇「Slow 3G」網路模擬並重新載入頁面。一旦您看到感興趣的元素，就與它互動。您會看到按鈕點擊會被忽略，輸入的文字會被後續的頁面載入程式碼重設。此問題的正確修復是確保所有互動控制項在水合之前都被停用，直到頁面完全正常運作。
 
@@ -61,13 +65,23 @@ await page.getByText('Click me').click();
 await page.waitForURL('**/login');
 ```
 
+## 返回／前進快取（BFCache）
+
+現代瀏覽器利用返回／前進快取（Back/Forward Cache，BFCache），讓使用者返回上一頁或前進到下一頁時能立即載入頁面。其作法是將頁面的 DOM 與 JavaScript heap 凍結在記憶體中，並在返回時將其解凍。
+
+預設情況下，Playwright 會在所有瀏覽器中停用 BFCache，以確保一致、乾淨的測試環境。
+
+即使您明確啟用 BFCache，**也不支援測試 BFCache 的還原**。由於 BFCache 還原會略過網路擷取階段，瀏覽器不會觸發標準的導航生命週期事件（例如 `commit`、`domcontentloaded` 或 `load`）。Playwright 內部的 `Page` 狀態高度依賴這些網路層級事件來保持同步。
+
+因此，觸發 BFCache 還原（例如透過 `page.goBack()`）會繞過 Playwright 的生命週期追蹤，導致逾時，以及 `Page` 物件完全失去同步，後續的互動都會失敗。
+
 ## 導航事件
 
 Playwright 將在頁面中顯示新文件的過程分為**導航**和**載入**。
 
 **導航開始**是透過更改頁面 URL 或與頁面互動（例如，點擊連結）。導航意圖可能會被取消，例如，在遇到無法解析的 DNS 位址時或轉換為檔案下載。
 
-**導航已提交**是指已解析回應標頭並更新了會話歷史記錄。只有在導航成功（已提交）後，頁面才開始**載入**文件。
+**導航已提交**是指已解析回應標頭並更新了工作階段歷史紀錄。只有在導航成功（已提交）後，頁面才開始**載入**文件。
 
 **載入**涵蓋透過網路取得剩餘回應主體、解析、執行腳本和觸發載入事件：
 - [`page.url()`](/api/class-page.mdx#page-url) 設定為新 URL
@@ -78,12 +92,6 @@ Playwright 將在頁面中顯示新文件的過程分為**導航**和**載入**�
 - 頁面執行動態載入的程式碼
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -96,10 +104,11 @@ Playwright 將在頁面中顯示新文件的過程分為**導航**和**載入**�
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -118,6 +127,7 @@ Playwright 將在頁面中顯示新文件的過程分為**導航**和**載入**�
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -125,9 +135,18 @@ Playwright 將在頁面中顯示新文件的過程分為**導航**和**載入**�
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -145,6 +164,7 @@ Playwright 將在頁面中顯示新文件的過程分為**導航**和**載入**�
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -157,6 +177,7 @@ Playwright 將在頁面中顯示新文件的過程分為**導航**和**載入**�
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -178,6 +199,7 @@ Playwright 將在頁面中顯示新文件的過程分為**導航**和**載入**�
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

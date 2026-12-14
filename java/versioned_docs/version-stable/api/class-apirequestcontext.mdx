@@ -5,29 +5,166 @@ title: "APIRequestContext"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 
-This API is used for the Web API testing. You can use it to trigger API endpoints, configure micro-services, prepare environment or the service to your e2e test.
+此 API 用於 Web API 測試。您可以使用它來觸發 API 端點、設定微服務，或為您的 e2e 測試準備環境或服務。
 
-Each Playwright browser context has associated with it [APIRequestContext] instance which shares cookie storage with the browser context and can be accessed via [BrowserContext.request()](/api/class-browsercontext.mdx#browser-context-request) or [Page.request()](/api/class-page.mdx#page-request). It is also possible to create a new APIRequestContext instance manually by calling [APIRequest.newContext()](/api/class-apirequest.mdx#api-request-new-context).
+每個 Playwright 瀏覽器情境都有一個相關聯的 [APIRequestContext]，可透過 [BrowserContext.request()](/api/class-browsercontext.mdx#browser-context-request) 或 [Page.request()](/api/class-page.mdx#page-request) 存取（這兩者傳回的是
 
-**Cookie management**
+**同一個執行個體**——`page.request` 是 `page.context().request` 的簡寫）。您也可以使用 [APIRequest.newContext()](/api/class-apirequest.mdx#api-request-new-context) 建立獨立、隔離的執行個體。
 
-[APIRequestContext] returned by [BrowserContext.request()](/api/class-browsercontext.mdx#browser-context-request) and [Page.request()](/api/class-page.mdx#page-request) shares cookie storage with the corresponding [BrowserContext]. Each API request will have `Cookie` header populated with the values from the browser context. If the API response contains `Set-Cookie` header it will automatically update [BrowserContext] cookies and requests made from the page will pick them up. This means that if you log in using this API, your e2e test will be logged in and vice versa.
+**Cookie 管理**
 
-If you want API requests to not interfere with the browser cookies you should create a new [APIRequestContext] by calling [APIRequest.newContext()](/api/class-apirequest.mdx#api-request-new-context). Such `APIRequestContext` object will have its own isolated cookie storage.
+[BrowserContext.request()](/api/class-browsercontext.mdx#browser-context-request) 與
+
+[Page.request()](/api/class-page.mdx#page-request) 傳回的 [APIRequestContext] 使用與其 [BrowserContext] 相同的 cookie 儲存區：
+
+如果您希望 API 請求**不**與瀏覽器共用 cookie，請透過 [APIRequest.newContext()](/api/class-apirequest.mdx#api-request-new-context) 建立隔離的情境。這樣的 `APIRequestContext` 物件會有自己隔離的 cookie 儲存空間。
 
 
 ---
 
 ## 方法 (Methods)
 
-### delete {#api-request-context-delete}
+### addCookies {/* #api-request-context-add-cookies */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.delete</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.64</font><x-search>apiRequestContext.addCookies</x-search>
 
-Sends HTTP(S) [DELETE](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/DELETE) request and returns its response. The method will populate request cookies from the context and update context cookies from the response. The method will automatically follow redirects.
+將 cookie 加入此請求情境。它們會隨符合條件的後續請求一起傳送。對於 [BrowserContext.request()](/api/class-browsercontext.mdx#browser-context-request) 與 [Page.request()](/api/class-page.mdx#page-request) 而言，這等同於在對應的瀏覽器情境上呼叫 [BrowserContext.addCookies()](/api/class-browsercontext.mdx#browser-context-add-cookies)。
+
+**使用方式**
+
+```java
+request.addCookies(Arrays.asList(cookieObject1, cookieObject2));
+```
+
+**參數**
+- `cookies` [List]&lt;Cookies&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-add-cookies-option-cookies"/><a href="#api-request-context-add-cookies-option-cookies" class="list-anchor">#</a>
+  - `setName` [String]
+    
+    
+  - `setValue` [String]
+    
+    
+  - `setUrl` [String] *（選填）*
+    
+    `url`，或 `domain` 與 `path` 兩者，必須提供其中一種。選填。
+  - `setDomain` [String] *（選填）*
+    
+    若要讓 cookie 也套用到所有子網域，請在網域前加上句點，像這樣：".example.com"。`url`，或 `domain` 與 `path` 兩者，必須提供其中一種。選填。
+  - `setPath` [String] *（選填）*
+    
+    `url`，或 `domain` 與 `path` 兩者，必須提供其中一種。選填。
+  - `setExpires` [double] *（選填）*
+    
+    以秒為單位的 Unix 時間。選填。
+  - `setHttpOnly` [boolean] *（選填）*
+    
+    選填。
+  - `setSecure` [boolean] *（選填）*
+    
+    選填。
+  - `setSameSite` `enum SameSiteAttribute { STRICT, LAX, NONE }` *（選填）*
+    
+    選填。
+  - `setPartitionKey` [String] *（選填）*
+    
+    對於分割的第三方 cookie（又稱 [CHIPS](https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/Privacy_sandbox/Partitioned_cookies)），這是分割金鑰。選填。
+
+**傳回值**
+- [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-add-cookies-return"/><a href="#api-request-context-add-cookies-return" class="list-anchor">#</a>
+
+---
+
+### clearCookies {/* #api-request-context-clear-cookies */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.64</font><x-search>apiRequestContext.clearCookies</x-search>
+
+從此請求情境中移除 cookie。接受選填的篩選條件。對於 [BrowserContext.request()](/api/class-browsercontext.mdx#browser-context-request) 與 [Page.request()](/api/class-page.mdx#page-request) 而言，這等同於在對應的瀏覽器情境上呼叫 [BrowserContext.clearCookies()](/api/class-browsercontext.mdx#browser-context-clear-cookies)。
+
+**使用方式**
+
+```java
+request.clearCookies();
+request.clearCookies(new APIRequestContext.ClearCookiesOptions().setName("session-id"));
+request.clearCookies(new APIRequestContext.ClearCookiesOptions().setDomain("my-origin.com"));
+request.clearCookies(new APIRequestContext.ClearCookiesOptions().setPath("/api/v1"));
+request.clearCookies(new APIRequestContext.ClearCookiesOptions()
+                         .setName("session-id")
+                         .setDomain("my-origin.com"));
+```
+
+**參數**
+- `options` `ApiRequestContext.ClearCookiesOptions` *（選填）*
+  - `setDomain` [String] | [Pattern] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-clear-cookies-option-domain"/><a href="#api-request-context-clear-cookies-option-domain" class="list-anchor">#</a>
+    
+    只移除具有指定網域的 cookie。
+  - `setName` [String] | [Pattern] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-clear-cookies-option-name"/><a href="#api-request-context-clear-cookies-option-name" class="list-anchor">#</a>
+    
+    只移除具有指定名稱的 cookie。
+  - `setPath` [String] | [Pattern] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-clear-cookies-option-path"/><a href="#api-request-context-clear-cookies-option-path" class="list-anchor">#</a>
+    
+    只移除具有指定路徑的 cookie。
+
+**傳回值**
+- [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-clear-cookies-return"/><a href="#api-request-context-clear-cookies-return" class="list-anchor">#</a>
+
+---
+
+### cookies {/* #api-request-context-cookies */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.64</font><x-search>apiRequestContext.cookies</x-search>
+
+如果未指定 URL，此方法會傳回所有 cookie。如果指定了 URL，則只傳回會影響那些 URL 的 cookie。對於 [BrowserContext.request()](/api/class-browsercontext.mdx#browser-context-request) 與 [Page.request()](/api/class-page.mdx#page-request) 而言，這等同於在對應的瀏覽器情境上呼叫 [BrowserContext.cookies()](/api/class-browsercontext.mdx#browser-context-cookies)。
+
+**使用方式**
+
+```java
+APIRequestContext.cookies();
+APIRequestContext.cookies(urls);
+```
+
+**參數**
+- `urls` [String] | [List]&lt;[String]&gt; *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-cookies-option-urls"/><a href="#api-request-context-cookies-option-urls" class="list-anchor">#</a>
+  
+  選填的 URL 清單。
+
+**傳回值**
+- [List]&lt;Cookies&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-cookies-return"/><a href="#api-request-context-cookies-return" class="list-anchor">#</a>
+  - `name` [String]
+    
+    
+  - `value` [String]
+    
+    
+  - `domain` [String]
+    
+    
+  - `path` [String]
+    
+    
+  - `expires` [double]
+    
+    以秒為單位的 Unix 時間。
+  - `httpOnly` [boolean]
+    
+    
+  - `secure` [boolean]
+    
+    
+  - `sameSite` `enum SameSiteAttribute { STRICT, LAX, NONE }`
+    
+    
+  - `partitionKey` [String] *（選填）*
+    
+    
+---
+
+### delete {/* #api-request-context-delete */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.16</font><x-search>apiRequestContext.delete</x-search>
+
+傳送 HTTP(S) [DELETE](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/DELETE) 請求並傳回其回應。此方法會從情境填入請求的 cookie，並根據回應更新情境的 cookie。此方法會自動跟隨重新導向。
 
 **使用方式**
 
@@ -39,21 +176,21 @@ APIRequestContext.delete(url, options);
 **參數**
 - `url` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-option-url"/><a href="#api-request-context-delete-option-url" class="list-anchor">#</a>
   
-  Target URL.
-- `options` [RequestOptions] *(optional)* <font size="2">Added in: v1.18</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-option-params"/><a href="#api-request-context-delete-option-params" class="list-anchor">#</a>
+  目標 URL。
+- `options` [RequestOptions] *（選填）* <font size="2">新增於 v1.18</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-option-params"/><a href="#api-request-context-delete-option-params" class="list-anchor">#</a>
   
-  Optional request parameters.
+  選填的請求參數。
 
 **傳回值**
 - [APIResponse]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-return"/><a href="#api-request-context-delete-return" class="list-anchor">#</a>
 
 ---
 
-### dispose {#api-request-context-dispose}
+### dispose {/* #api-request-context-dispose */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.dispose</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.16</font><x-search>apiRequestContext.dispose</x-search>
 
-All responses returned by [APIRequestContext.get()](/api/class-apirequestcontext.mdx#api-request-context-get) and similar methods are stored in the memory, so that you can later call [APIResponse.body()](/api/class-apiresponse.mdx#api-response-body).This method discards all its resources, calling any method on disposed [APIRequestContext] will throw an exception.
+[APIRequestContext.get()](/api/class-apirequestcontext.mdx#api-request-context-get) 及類似方法傳回的所有回應都會儲存在記憶體中，以便您稍後呼叫 [APIResponse.body()](/api/class-apiresponse.mdx#api-response-body)。此方法會捨棄其所有資源，在已釋放的 [APIRequestContext] 上呼叫任何方法都會擲出例外。
 
 **使用方式**
 
@@ -63,25 +200,25 @@ APIRequestContext.dispose(options);
 ```
 
 **參數**
-- `options` `ApiRequestContext.DisposeOptions` *(optional)*
-  - `setReason` [String] *(optional)* <font size="2">Added in: v1.45</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-dispose-option-reason"/><a href="#api-request-context-dispose-option-reason" class="list-anchor">#</a>
+- `options` `ApiRequestContext.DisposeOptions` *（選填）*
+  - `setReason` [String] *（選填）* <font size="2">新增於 v1.45</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-dispose-option-reason"/><a href="#api-request-context-dispose-option-reason" class="list-anchor">#</a>
     
-    The reason to be reported to the operations interrupted by the context disposal.
+    要回報給因情境釋放而中斷之操作的原因。
 
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-dispose-return"/><a href="#api-request-context-dispose-return" class="list-anchor">#</a>
 
 ---
 
-### fetch {#api-request-context-fetch}
+### fetch {/* #api-request-context-fetch */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.fetch</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.16</font><x-search>apiRequestContext.fetch</x-search>
 
-Sends HTTP(S) request and returns its response. The method will populate request cookies from the context and update context cookies from the response. The method will automatically follow redirects.
+傳送 HTTP(S) 請求並傳回其回應。此方法會從情境填入請求的 cookie，並根據回應更新情境的 cookie。此方法會自動跟隨重新導向。
 
 **使用方式**
 
-JSON objects can be passed directly to the request:
+JSON 物件可以直接傳入請求：
 
 ```java
 Map<String, Object> data = new HashMap();
@@ -90,7 +227,7 @@ data.put("body", "John Doe");
 request.fetch("https://example.com/api/createBook", RequestOptions.create().setMethod("post").setData(data));
 ```
 
-The common way to send file(s) in the body of a request is to upload them as form fields with `multipart/form-data` encoding, by specifiying the `multipart` parameter:
+在請求主體中傳送檔案的常見方式，是指定 `multipart` 參數，將檔案以 `multipart/form-data` 編碼作為表單欄位上傳：
 
 ```java
 // Pass file path to the form data constructor:
@@ -110,25 +247,25 @@ APIResponse response = request.fetch("https://example.com/api/uploadScript",
 **參數**
 - `urlOrRequest` [String] | [Request]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-option-url-or-request"/><a href="#api-request-context-fetch-option-url-or-request" class="list-anchor">#</a>
   
-  Target URL or Request to get all parameters from.
-- `options` [RequestOptions] *(optional)* <font size="2">Added in: v1.18</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-option-params"/><a href="#api-request-context-fetch-option-params" class="list-anchor">#</a>
+  目標 URL，或要從中取得所有參數的 Request。
+- `options` [RequestOptions] *（選填）* <font size="2">新增於 v1.18</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-option-params"/><a href="#api-request-context-fetch-option-params" class="list-anchor">#</a>
   
-  Optional request parameters.
+  選填的請求參數。
 
 **傳回值**
 - [APIResponse]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-return"/><a href="#api-request-context-fetch-return" class="list-anchor">#</a>
 
 ---
 
-### get {#api-request-context-get}
+### get {/* #api-request-context-get */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.get</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.16</font><x-search>apiRequestContext.get</x-search>
 
-Sends HTTP(S) [GET](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/GET) request and returns its response. The method will populate request cookies from the context and update context cookies from the response. The method will automatically follow redirects.
+傳送 HTTP(S) [GET](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/GET) 請求並傳回其回應。此方法會從情境填入請求的 cookie，並根據回應更新情境的 cookie。此方法會自動跟隨重新導向。
 
 **使用方式**
 
-Request parameters can be configured with `params` option, they will be serialized into the URL search parameters:
+請求參數可以使用 `params` 選項設定，它們會被序列化為 URL 搜尋參數：
 
 ```java
 request.get("https://example.com/api/getText", RequestOptions.create()
@@ -139,21 +276,21 @@ request.get("https://example.com/api/getText", RequestOptions.create()
 **參數**
 - `url` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-option-url"/><a href="#api-request-context-get-option-url" class="list-anchor">#</a>
   
-  Target URL.
-- `options` [RequestOptions] *(optional)* <font size="2">Added in: v1.18</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-option-params"/><a href="#api-request-context-get-option-params" class="list-anchor">#</a>
+  目標 URL。
+- `options` [RequestOptions] *（選填）* <font size="2">新增於 v1.18</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-option-params"/><a href="#api-request-context-get-option-params" class="list-anchor">#</a>
   
-  Optional request parameters.
+  選填的請求參數。
 
 **傳回值**
 - [APIResponse]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-return"/><a href="#api-request-context-get-return" class="list-anchor">#</a>
 
 ---
 
-### head {#api-request-context-head}
+### head {/* #api-request-context-head */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.head</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.16</font><x-search>apiRequestContext.head</x-search>
 
-Sends HTTP(S) [HEAD](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/HEAD) request and returns its response. The method will populate request cookies from the context and update context cookies from the response. The method will automatically follow redirects.
+傳送 HTTP(S) [HEAD](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/HEAD) 請求並傳回其回應。此方法會從情境填入請求的 cookie，並根據回應更新情境的 cookie。此方法會自動跟隨重新導向。
 
 **使用方式**
 
@@ -165,21 +302,21 @@ APIRequestContext.head(url, options);
 **參數**
 - `url` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-option-url"/><a href="#api-request-context-head-option-url" class="list-anchor">#</a>
   
-  Target URL.
-- `options` [RequestOptions] *(optional)* <font size="2">Added in: v1.18</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-option-params"/><a href="#api-request-context-head-option-params" class="list-anchor">#</a>
+  目標 URL。
+- `options` [RequestOptions] *（選填）* <font size="2">新增於 v1.18</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-option-params"/><a href="#api-request-context-head-option-params" class="list-anchor">#</a>
   
-  Optional request parameters.
+  選填的請求參數。
 
 **傳回值**
 - [APIResponse]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-return"/><a href="#api-request-context-head-return" class="list-anchor">#</a>
 
 ---
 
-### patch {#api-request-context-patch}
+### patch {/* #api-request-context-patch */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.patch</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.16</font><x-search>apiRequestContext.patch</x-search>
 
-Sends HTTP(S) [PATCH](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/PATCH) request and returns its response. The method will populate request cookies from the context and update context cookies from the response. The method will automatically follow redirects.
+傳送 HTTP(S) [PATCH](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/PATCH) 請求並傳回其回應。此方法會從情境填入請求的 cookie，並根據回應更新情境的 cookie。此方法會自動跟隨重新導向。
 
 **使用方式**
 
@@ -191,25 +328,25 @@ APIRequestContext.patch(url, options);
 **參數**
 - `url` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-option-url"/><a href="#api-request-context-patch-option-url" class="list-anchor">#</a>
   
-  Target URL.
-- `options` [RequestOptions] *(optional)* <font size="2">Added in: v1.18</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-option-params"/><a href="#api-request-context-patch-option-params" class="list-anchor">#</a>
+  目標 URL。
+- `options` [RequestOptions] *（選填）* <font size="2">新增於 v1.18</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-option-params"/><a href="#api-request-context-patch-option-params" class="list-anchor">#</a>
   
-  Optional request parameters.
+  選填的請求參數。
 
 **傳回值**
 - [APIResponse]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-return"/><a href="#api-request-context-patch-return" class="list-anchor">#</a>
 
 ---
 
-### post {#api-request-context-post}
+### post {/* #api-request-context-post */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.post</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.16</font><x-search>apiRequestContext.post</x-search>
 
-Sends HTTP(S) [POST](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/POST) request and returns its response. The method will populate request cookies from the context and update context cookies from the response. The method will automatically follow redirects.
+傳送 HTTP(S) [POST](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/POST) 請求並傳回其回應。此方法會從情境填入請求的 cookie，並根據回應更新情境的 cookie。此方法會自動跟隨重新導向。
 
 **使用方式**
 
-JSON objects can be passed directly to the request:
+JSON 物件可以直接傳入請求：
 
 ```java
 Map<String, Object> data = new HashMap();
@@ -218,7 +355,7 @@ data.put("body", "John Doe");
 request.post("https://example.com/api/createBook", RequestOptions.create().setData(data));
 ```
 
-To send form data to the server use `form` option. Its value will be encoded into the request body with `application/x-www-form-urlencoded` encoding (see below how to use `multipart/form-data` form encoding to send files):
+若要將表單資料傳送到伺服器，請使用 `form` 選項。它的值會以 `application/x-www-form-urlencoded` 編碼寫入請求主體（如何使用 `multipart/form-data` 表單編碼來傳送檔案，請見下方）：
 
 ```java
 request.post("https://example.com/api/findBook", RequestOptions.create().setForm(
@@ -226,7 +363,7 @@ request.post("https://example.com/api/findBook", RequestOptions.create().setForm
 ));
 ```
 
-The common way to send file(s) in the body of a request is to upload them as form fields with `multipart/form-data` encoding. Use [FormData] to construct request body and pass it to the request as `multipart` parameter:
+在請求主體中傳送檔案的常見方式，是將檔案以 `multipart/form-data` 編碼作為表單欄位上傳。使用 [FormData] 建構請求主體，並將它作為 `multipart` 參數傳入請求：
 
 ```java
 // Pass file path to the form data constructor:
@@ -246,21 +383,21 @@ APIResponse response = request.post("https://example.com/api/uploadScript",
 **參數**
 - `url` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-option-url"/><a href="#api-request-context-post-option-url" class="list-anchor">#</a>
   
-  Target URL.
-- `options` [RequestOptions] *(optional)* <font size="2">Added in: v1.18</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-option-params"/><a href="#api-request-context-post-option-params" class="list-anchor">#</a>
+  目標 URL。
+- `options` [RequestOptions] *（選填）* <font size="2">新增於 v1.18</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-option-params"/><a href="#api-request-context-post-option-params" class="list-anchor">#</a>
   
-  Optional request parameters.
+  選填的請求參數。
 
 **傳回值**
 - [APIResponse]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-return"/><a href="#api-request-context-post-return" class="list-anchor">#</a>
 
 ---
 
-### put {#api-request-context-put}
+### put {/* #api-request-context-put */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.put</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.16</font><x-search>apiRequestContext.put</x-search>
 
-Sends HTTP(S) [PUT](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/PUT) request and returns its response. The method will populate request cookies from the context and update context cookies from the response. The method will automatically follow redirects.
+傳送 HTTP(S) [PUT](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/PUT) 請求並傳回其回應。此方法會從情境填入請求的 cookie，並根據回應更新情境的 cookie。此方法會自動跟隨重新導向。
 
 **使用方式**
 
@@ -272,21 +409,21 @@ APIRequestContext.put(url, options);
 **參數**
 - `url` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-option-url"/><a href="#api-request-context-put-option-url" class="list-anchor">#</a>
   
-  Target URL.
-- `options` [RequestOptions] *(optional)* <font size="2">Added in: v1.18</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-option-params"/><a href="#api-request-context-put-option-params" class="list-anchor">#</a>
+  目標 URL。
+- `options` [RequestOptions] *（選填）* <font size="2">新增於 v1.18</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-option-params"/><a href="#api-request-context-put-option-params" class="list-anchor">#</a>
   
-  Optional request parameters.
+  選填的請求參數。
 
 **傳回值**
 - [APIResponse]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-return"/><a href="#api-request-context-put-return" class="list-anchor">#</a>
 
 ---
 
-### storageState {#api-request-context-storage-state}
+### storageState {/* #api-request-context-storage-state */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.storageState</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.16</font><x-search>apiRequestContext.storageState</x-search>
 
-Returns storage state for this request context, contains current cookies and local storage snapshot if it was passed to the constructor.
+傳回此請求情境的儲存狀態，其中包含目前的 cookie，以及如果曾傳入建構函式時的本機儲存快照。
 
 **使用方式**
 
@@ -296,16 +433,38 @@ APIRequestContext.storageState(options);
 ```
 
 **參數**
-- `options` `ApiRequestContext.StorageStateOptions` *(optional)*
-  - `setIndexedDB` [boolean] *(optional)* <font size="2">Added in: v1.51</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-storage-state-option-indexed-db"/><a href="#api-request-context-storage-state-option-indexed-db" class="list-anchor">#</a>
+- `options` `ApiRequestContext.StorageStateOptions` *（選填）*
+  - `setIndexedDB` [boolean] *（選填）* <font size="2">新增於 v1.51</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-storage-state-option-indexed-db"/><a href="#api-request-context-storage-state-option-indexed-db" class="list-anchor">#</a>
     
-    Set to `true` to include IndexedDB in the storage state snapshot.
-  - `setPath` [Path] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-storage-state-option-path"/><a href="#api-request-context-storage-state-option-path" class="list-anchor">#</a>
+    設為 `true` 可將 IndexedDB 包含在儲存狀態快照中。
+  - `setOpfs` [boolean] *（選填）* <font size="2">新增於 v1.63</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-storage-state-option-opfs"/><a href="#api-request-context-storage-state-option-opfs" class="list-anchor">#</a>
     
-    The file path to save the storage state to. If [setPath](/api/class-apirequestcontext.mdx#api-request-context-storage-state-option-path) is a relative path, then it is resolved relative to current working directory. If no path is provided, storage state is still returned, but won't be saved to the disk.
+    設為 `true` 可將來源私有檔案系統包含在儲存狀態快照中。
+  - `setPath` [Path] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-storage-state-option-path"/><a href="#api-request-context-storage-state-option-path" class="list-anchor">#</a>
+    
+    要將儲存狀態儲存到的檔案路徑。如果 [setPath](/api/class-apirequestcontext.mdx#api-request-context-storage-state-option-path) 是相對路徑，則會相對於目前的工作目錄解析。如果未提供路徑，仍會傳回儲存狀態，但不會儲存到磁碟。
 
 **傳回值**
 - [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-storage-state-return"/><a href="#api-request-context-storage-state-return" class="list-anchor">#</a>
+
+---
+
+## 屬性 (Properties)
+
+### tracing() {/* #api-request-context-tracing */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.60</font><x-search>apiRequestContext.tracing()</x-search>
+
+用於記錄透過此 API 請求情境所發出請求的追蹤記錄器。
+
+**使用方式**
+
+```java
+APIRequestContext.tracing()
+```
+
+**傳回值**
+- [Tracing]
 
 
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
@@ -318,6 +477,8 @@ APIRequestContext.storageState(options);
 [CDPSession]: /api/class-cdpsession.mdx "CDPSession"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -339,15 +500,18 @@ APIRequestContext.storageState(options);
 [RequestOptions]: /api/class-requestoptions.mdx "RequestOptions"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -360,6 +524,7 @@ APIRequestContext.storageState(options);
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[BiConsumer]: https://docs.oracle.com/javase/8/docs/api/java/util/function/BiConsumer.html "BiConsumer"
 [boolean]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "boolean"
 [byte&#91;&#93;]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "byte[]"
 [Consumer]: https://docs.oracle.com/javase/8/docs/api/java/util/function/Consumer.html "Consumer"
@@ -367,6 +532,7 @@ APIRequestContext.storageState(options);
 [double]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "double"
 [InputStream]: https://docs.oracle.com/javase/8/docs/api/java/io/InputStream.html "InputStream"
 [int]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "int"
+[Integer]: https://docs.oracle.com/javase/8/docs/api/java/lang/Integer.html "Integer"
 [long]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "long"
 [JsonObject]: https://www.javadoc.io/doc/com.google.code.gson/gson/latest/com.google.gson/com/google/gson/JsonObject.html "JsonObject"
 [List]: https://docs.oracle.com/javase/8/docs/api/java/util/List.html "List"

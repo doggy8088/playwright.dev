@@ -5,7 +5,6 @@ title: "定位器"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -67,7 +66,7 @@ await locator.hover();
 await locator.click();
 ```
 
-請注意，所有建立定位器的方法，如 [page.getByLabel()](/api/class-page.mdx#page-get-by-label)，也可在 [Locator] 和 [FrameLocator] 類別上使用，因此您可以鏈接它們並反覆縮小定位器範圍。
+請注意，所有建立定位器的方法，如 [page.getByLabel()](/api/class-page.mdx#page-get-by-label)，也可在 [Locator] 和 [FrameLocator] 類別上使用，因此您可以串連它們並反覆縮小定位器範圍。
 
 ```js
 const locator = page
@@ -336,7 +335,7 @@ await page.getByTestId('directions').click();
 
 ### 使用 CSS 或 XPath 定位
 
-如果您絕對必須使用 CSS 或 XPath 定位器，可以使用 [page.locator()](/api/class-page.mdx#page-locator) 建立定位器，該定位器接收選擇器來描述如何在頁面中尋找元素。Playwright 支援 CSS 和 XPath 選擇器，如果您省略 `css=` 或 `xpath=` 前綴，會自動偵測選擇器類型。
+如果您絕對必須使用 CSS 或 XPath 定位器，可以使用 [page.locator()](/api/class-page.mdx#page-locator) 建立定位器，該定位器接收選擇器來描述如何在頁面中尋找元素。Playwright 支援 CSS 和 XPath 選擇器，如果您省略 `css=` 或 `xpath=` 前綴，會自動偵測選擇器型別。
 
 ```js
 await page.locator('css=button').click();
@@ -565,13 +564,13 @@ await product.getByRole('button', { name: 'Add to cart' }).click();
 await expect(product).toHaveCount(1);
 ```
 
-您也可以將兩個定位器串連在一起，例如在特定對話框中尋找「儲存」按鈕：
+您也可以使用 [locator.within()](/api/class-locator.mdx#locator-within) 結合兩個定位器，例如在特定對話框中尋找「儲存」按鈕：
 
 ```js
 const saveButton = page.getByRole('button', { name: 'Save' });
 // ...
 const dialog = page.getByTestId('settings-dialog');
-await dialog.locator(saveButton).click();
+await saveButton.within(dialog).click();
 ```
 
 ### 同時匹配兩個定位器
@@ -625,9 +624,11 @@ await newEmail.click();
 * 這只會找到第二個按鈕，因為它是可見的，然後點擊它。
   
   ```js
-  await page.locator('button').filter({ visible: true }).click();
+  await page.locator('button').visible().click();
   ```
   
+若要改為匹配不可見的元素，請使用 [locator.filter()](/api/class-locator.mdx#locator-filter)，並將 [visible](/api/class-locator.mdx#locator-filter-option-visible) 選項設定為 `false`。
+
 ## 清單（Lists）
 
 ### 計算清單中的項目數
@@ -801,7 +802,7 @@ const banana = page.getByRole('listitem').nth(1);
 
 ### 串接多重篩選
 
-當您有具有各種相似性的元素時，可以使用 [locator.filter()](/api/class-locator.mdx#locator-filter) 方法選擇正確的元素。您也可以鏈接多個篩選器以縮小選擇範圍。
+當您有具有各種相似性的元素時，可以使用 [locator.filter()](/api/class-locator.mdx#locator-filter) 方法選擇正確的元素。您也可以串連多個篩選器以縮小選擇範圍。
 
 例如，請考慮以下 DOM 結構：
 
@@ -910,19 +911,13 @@ await page.getByRole('button').click();
 await page.getByRole('button').count();
 ```
 
-您可以透過 [locator.first()](/api/class-locator.mdx#locator-first)、[locator.last()](/api/class-locator.mdx#locator-last) 和 [locator.nth()](/api/class-locator.mdx#locator-nth) 告訴 Playwright 當多個元素匹配時要使用哪個元素，明確選擇退出嚴格性檢查。這些方法**不建議使用**，因為當您的頁面變更時，Playwright 可能會點擊您無意的元素。相反地，請遵循上述最佳實踐建立唯一識別目標元素的定位器。
+您可以透過 [locator.first()](/api/class-locator.mdx#locator-first)、[locator.last()](/api/class-locator.mdx#locator-last) 和 [locator.nth()](/api/class-locator.mdx#locator-nth) 告訴 Playwright 當多個元素匹配時要使用哪個元素，明確選擇退出嚴格性檢查。這些方法**不建議使用**，因為當您的頁面變更時，Playwright 可能會點擊您無意的元素。相反地，請遵循上述最佳實務建立唯一識別目標元素的定位器。
 
 ## 更多定位器
 
 對於較少使用的定位器，請查看[其他定位器](./other-locators.mdx)指南。
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -935,10 +930,11 @@ await page.getByRole('button').count();
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -957,6 +953,7 @@ await page.getByRole('button').count();
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -964,9 +961,18 @@ await page.getByRole('button').count();
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -984,6 +990,7 @@ await page.getByRole('button').count();
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -996,6 +1003,7 @@ await page.getByRole('button').count();
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -1017,6 +1025,7 @@ await page.getByRole('button').count();
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

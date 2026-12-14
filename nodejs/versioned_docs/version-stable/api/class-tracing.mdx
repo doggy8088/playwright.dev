@@ -5,19 +5,18 @@ title: "Tracing"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 
-API for collecting and saving Playwright traces. Playwright traces can be opened in [Trace Viewer](../trace-viewer.mdx) after Playwright script runs.
+用於收集與儲存 Playwright 追蹤的 API。Playwright 腳本執行後，可以在[追蹤檢視器](../trace-viewer.mdx)中開啟 Playwright 追蹤。
 
 :::note
 
-You probably want to [enable tracing in your config file](https://playwright.tw/docs/api/class-testoptions#test-options-trace) instead of using `context.tracing`.
+您大概會想[在組態檔中啟用追蹤](https://playwright.dev/docs/api/class-testoptions#test-options-trace)，而不是使用 `context.tracing`。
 
-The `context.tracing` API captures browser operations and network activity, but it doesn't record test assertions (like `expect` calls). We recommend [enabling tracing through Playwright Test configuration](https://playwright.tw/docs/api/class-testoptions#test-options-trace), which includes those assertions and provides a more complete trace for debugging test failures.
+`context.tracing` API 會擷取瀏覽器操作與網路活動，但不會記錄測試斷言（例如 `expect` 呼叫）。我們建議[透過 Playwright Test 組態啟用追蹤](https://playwright.dev/docs/api/class-testoptions#test-options-trace)，這樣會包含那些斷言，並提供更完整的追蹤，以除錯測試失敗。
 :::
 
-Start recording a trace before performing actions. At the end, stop tracing and save it to a file.
+在執行操作之前開始記錄追蹤。最後停止追蹤並將它儲存到檔案。
 
 ```js
 const browser = await chromium.launch();
@@ -34,16 +33,16 @@ await context.tracing.stop({ path: 'trace.zip' });
 
 ## 方法 (Methods)
 
-### group {#tracing-group}
+### group {/* #tracing-group */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.49</font><x-search>tracing.group</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.49</font><x-search>tracing.group</x-search>
 
 :::caution
 
-Use `test.step` instead when available.
+可用時請改用 `test.step`。
 :::
 
-Creates a new group within the trace, assigning any subsequent API calls to this group, until [tracing.groupEnd()](/api/class-tracing.mdx#tracing-group-end) is called. Groups can be nested and will be visible in the trace viewer.
+在追蹤內建立新群組，並將後續的 API 呼叫指派給這個群組，直到呼叫 [tracing.groupEnd()](/api/class-tracing.mdx#tracing-group-end) 為止。群組可以巢狀，並會顯示在追蹤檢視器中。
 
 **使用方式**
 
@@ -57,30 +56,30 @@ await test.step('Log in', async () => {
 **參數**
 - `name` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-group-option-name"/><a href="#tracing-group-option-name" class="list-anchor">#</a>
   
-  Group name shown in the trace viewer.
-- `options` [Object] *(optional)*
-  - `location` [Object] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-group-option-location"/><a href="#tracing-group-option-location" class="list-anchor">#</a>
+  顯示在追蹤檢視器中的群組名稱。
+- `options` [Object] *（選填）*
+  - `location` [Object] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-group-option-location"/><a href="#tracing-group-option-location" class="list-anchor">#</a>
     - `file` [string]
       
       
-    - `line` [number] *(optional)*
+    - `line` [number] *（選填）*
       
       
-    - `column` [number] *(optional)*
+    - `column` [number] *（選填）*
       
       
-    Specifies a custom location for the group to be shown in the trace viewer. Defaults to the location of the [tracing.group()](/api/class-tracing.mdx#tracing-group) call.
+    指定群組在追蹤檢視器中顯示的自訂位置。預設為 [tracing.group()](/api/class-tracing.mdx#tracing-group) 呼叫的位置。
 
 **傳回值**
-- [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-group-return"/><a href="#tracing-group-return" class="list-anchor">#</a>
+- [Promise]&lt;[Disposable]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-group-return"/><a href="#tracing-group-return" class="list-anchor">#</a>
 
 ---
 
-### groupEnd {#tracing-group-end}
+### groupEnd {/* #tracing-group-end */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.49</font><x-search>tracing.groupEnd</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.49</font><x-search>tracing.groupEnd</x-search>
 
-Closes the last group created by [tracing.group()](/api/class-tracing.mdx#tracing-group).
+關閉由 [tracing.group()](/api/class-tracing.mdx#tracing-group) 建立的最後一個群組。
 
 **使用方式**
 
@@ -93,17 +92,17 @@ await tracing.groupEnd();
 
 ---
 
-### start {#tracing-start}
+### start {/* #tracing-start */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.12</font><x-search>tracing.start</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.12</font><x-search>tracing.start</x-search>
 
-Start tracing.
+開始追蹤。處置傳回的 [Disposable] 會停止追蹤而不儲存追蹤，類似於不帶路徑呼叫 [tracing.stop()](/api/class-tracing.mdx#tracing-stop)。
 
 :::note
 
-You probably want to [enable tracing in your config file](https://playwright.tw/docs/api/class-testoptions#test-options-trace) instead of using `Tracing.start`.
+您大概會想[在組態檔中啟用追蹤](https://playwright.dev/docs/api/class-testoptions#test-options-trace)，而不是使用 `Tracing.start`。
 
-The `context.tracing` API captures browser operations and network activity, but it doesn't record test assertions (like `expect` calls). We recommend [enabling tracing through Playwright Test configuration](https://playwright.tw/docs/api/class-testoptions#test-options-trace), which includes those assertions and provides a more complete trace for debugging test failures.
+`context.tracing` API 會擷取瀏覽器操作與網路活動，但不會記錄測試斷言（例如 `expect` 呼叫）。我們建議[透過 Playwright Test 組態啟用追蹤](https://playwright.dev/docs/api/class-testoptions#test-options-trace)，這樣會包含那些斷言，並提供更完整的追蹤，以除錯測試失敗。
 :::
 
 **使用方式**
@@ -117,35 +116,45 @@ await context.tracing.stop({ path: 'trace.zip' });
 ```
 
 **參數**
-- `options` [Object] *(optional)*
-  - `name` [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-start-option-name"/><a href="#tracing-start-option-name" class="list-anchor">#</a>
+- `options` [Object] *（選填）*
+  - `live` [boolean] *（選填）* <font size="2">新增於 v1.59</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-start-option-live"/><a href="#tracing-start-option-live" class="list-anchor">#</a>
     
-    If specified, intermediate trace files are going to be saved into the files with the given name prefix inside the [tracesDir](/api/class-browsertype.mdx#browser-type-launch-option-traces-dir) directory specified in [browserType.launch()](/api/class-browsertype.mdx#browser-type-launch). To specify the final trace zip file name, you need to pass `path` option to [tracing.stop()](/api/class-tracing.mdx#tracing-stop) instead.
-  - `screenshots` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-start-option-screenshots"/><a href="#tracing-start-option-screenshots" class="list-anchor">#</a>
+    啟用時，追蹤會寫入未封存的檔案，該檔案會隨著操作發生即時更新，而不是快取變更並在最後封存成 zip 檔案。這對於在測試執行期間即時檢視追蹤很有用。
+  - `name` [string] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-start-option-name"/><a href="#tracing-start-option-name" class="list-anchor">#</a>
     
-    Whether to capture screenshots during tracing. Screenshots are used to build a timeline preview.
-  - `snapshots` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-start-option-snapshots"/><a href="#tracing-start-option-snapshots" class="list-anchor">#</a>
+    如果指定，中間的追蹤檔案會儲存到 [browserType.launch()](/api/class-browsertype.mdx#browser-type-launch) 中指定的 [tracesDir](/api/class-browsertype.mdx#browser-type-launch-option-traces-dir) 目錄內、具有所給名稱前綴的檔案中。若要指定最終的追蹤 zip 檔案名稱，您需要改為將 `path` 選項傳給 [tracing.stop()](/api/class-tracing.mdx#tracing-stop)。
+  - `screenshots` [boolean] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-start-option-screenshots"/><a href="#tracing-start-option-screenshots" class="list-anchor">#</a>
     
-    If this option is true tracing will
-    * capture DOM snapshot on every action
-    * record network activity
-  - `sources` [boolean] *(optional)* <font size="2">Added in: v1.17</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-start-option-sources"/><a href="#tracing-start-option-sources" class="list-anchor">#</a>
+    是否在追蹤期間擷取螢幕截圖。螢幕截圖用於建立時間軸預覽。
+  - `snapshots` [boolean] | [Object] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-start-option-snapshots"/><a href="#tracing-start-option-snapshots" class="list-anchor">#</a>
+    - `dom` [boolean] *（選填）*
+      
+      在每個操作時擷取 DOM 快照並記錄網路活動。選用。
+    - `aria` [boolean] *（選填）*
+      
+      在每個操作時擷取頁面的 aria 快照。選用。
+    - `screen` [boolean] *（選填）*
+      
+      在每個操作時擷取頁面的螢幕截圖。選用。
     
-    Whether to include source files for trace actions.
-  - `title` [string] *(optional)* <font size="2">Added in: v1.17</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-start-option-title"/><a href="#tracing-start-option-title" class="list-anchor">#</a>
+    在每個操作時要擷取哪些快照。傳入 `true` 是 `{ dom: true }` 的簡寫。
+  - `sources` [boolean] *（選填）* <font size="2">新增於 v1.17</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-start-option-sources"/><a href="#tracing-start-option-sources" class="list-anchor">#</a>
     
-    Trace name to be shown in the Trace Viewer.
+    是否包含追蹤操作的原始碼檔案。
+  - `title` [string] *（選填）* <font size="2">新增於 v1.17</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-start-option-title"/><a href="#tracing-start-option-title" class="list-anchor">#</a>
+    
+    要顯示在追蹤檢視器中的追蹤名稱。
 
 **傳回值**
-- [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-start-return"/><a href="#tracing-start-return" class="list-anchor">#</a>
+- [Promise]&lt;[Disposable]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-start-return"/><a href="#tracing-start-return" class="list-anchor">#</a>
 
 ---
 
-### startChunk {#tracing-start-chunk}
+### startChunk {/* #tracing-start-chunk */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.15</font><x-search>tracing.startChunk</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.15</font><x-search>tracing.startChunk</x-search>
 
-Start a new trace chunk. If you'd like to record multiple traces on the same [BrowserContext], use [tracing.start()](/api/class-tracing.mdx#tracing-start) once, and then create multiple trace chunks with [tracing.startChunk()](/api/class-tracing.mdx#tracing-start-chunk) and [tracing.stopChunk()](/api/class-tracing.mdx#tracing-stop-chunk).
+開始新的追蹤區塊。處置傳回的 [Disposable] 會停止該區塊而不儲存它，類似於不帶路徑呼叫 [tracing.stopChunk()](/api/class-tracing.mdx#tracing-stop-chunk)。如果您想在同一個 [BrowserContext] 上記錄多個追蹤，請先使用一次 [tracing.start()](/api/class-tracing.mdx#tracing-start)，然後用 [tracing.startChunk()](/api/class-tracing.mdx#tracing-start-chunk) 與 [tracing.stopChunk()](/api/class-tracing.mdx#tracing-stop-chunk) 建立多個追蹤區塊。
 
 **使用方式**
 
@@ -166,24 +175,64 @@ await context.tracing.stopChunk({ path: 'trace2.zip' });
 ```
 
 **參數**
-- `options` [Object] *(optional)*
-  - `name` [string] *(optional)* <font size="2">Added in: v1.32</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-start-chunk-option-name"/><a href="#tracing-start-chunk-option-name" class="list-anchor">#</a>
+- `options` [Object] *（選填）*
+  - `name` [string] *（選填）* <font size="2">新增於 v1.32</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-start-chunk-option-name"/><a href="#tracing-start-chunk-option-name" class="list-anchor">#</a>
     
-    If specified, intermediate trace files are going to be saved into the files with the given name prefix inside the [tracesDir](/api/class-browsertype.mdx#browser-type-launch-option-traces-dir) directory specified in [browserType.launch()](/api/class-browsertype.mdx#browser-type-launch). To specify the final trace zip file name, you need to pass `path` option to [tracing.stopChunk()](/api/class-tracing.mdx#tracing-stop-chunk) instead.
-  - `title` [string] *(optional)* <font size="2">Added in: v1.17</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-start-chunk-option-title"/><a href="#tracing-start-chunk-option-title" class="list-anchor">#</a>
+    如果指定，中間的追蹤檔案會儲存到 [browserType.launch()](/api/class-browsertype.mdx#browser-type-launch) 中指定的 [tracesDir](/api/class-browsertype.mdx#browser-type-launch-option-traces-dir) 目錄內、具有所給名稱前綴的檔案中。若要指定最終的追蹤 zip 檔案名稱，您需要改為將 `path` 選項傳給 [tracing.stopChunk()](/api/class-tracing.mdx#tracing-stop-chunk)。
+  - `title` [string] *（選填）* <font size="2">新增於 v1.17</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-start-chunk-option-title"/><a href="#tracing-start-chunk-option-title" class="list-anchor">#</a>
     
-    Trace name to be shown in the Trace Viewer.
+    要顯示在追蹤檢視器中的追蹤名稱。
 
 **傳回值**
-- [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-start-chunk-return"/><a href="#tracing-start-chunk-return" class="list-anchor">#</a>
+- [Promise]&lt;[Disposable]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-start-chunk-return"/><a href="#tracing-start-chunk-return" class="list-anchor">#</a>
 
 ---
 
-### stop {#tracing-stop}
+### startHar {/* #tracing-start-har */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.12</font><x-search>tracing.stop</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.60</font><x-search>tracing.startHar</x-search>
 
-Stop tracing.
+開始記錄此情境中網路活動的 HAR（HTTP Archive）。當呼叫 [tracing.stopHar()](/api/class-tracing.mdx#tracing-stop-har)，或處置傳回的 [Disposable] 時，HAR 檔案會寫入磁碟。
+
+每個 [Tracing] 執行個體一次只能有一個 HAR 記錄處於作用中。
+
+**使用方式**
+
+```js
+await context.tracing.startHar('trace.har');
+const page = await context.newPage();
+await page.goto('https://playwright.dev');
+await context.tracing.stopHar();
+```
+
+**參數**
+- `path` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-start-har-option-path"/><a href="#tracing-start-har-option-path" class="list-anchor">#</a>
+  
+  要將 HAR 檔案寫入的檔案系統路徑。如果檔案名稱以 `.zip` 結尾，HAR 會儲存為 zip 封存檔，回應主體則以個別檔案附加。
+- `options` [Object] *（選填）*
+  - `content` "omit" | "embed" | "attach" *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-start-har-option-content"/><a href="#tracing-start-har-option-content" class="list-anchor">#</a>
+    
+    控制資源內容管理的選用設定。如果指定 `omit`，內容不會被保存。如果指定 `attach`，資源會以個別檔案或 ZIP 封存檔中的項目保存。如果指定 `embed`，內容會依 HAR 規格內嵌在 HAR 檔案中。`.zip` 輸出檔案預設為 `attach`，其他副檔名預設為 `embed`。
+  - `mode` "full" | "minimal" *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-start-har-option-mode"/><a href="#tracing-start-har-option-mode" class="list-anchor">#</a>
+    
+    設定為 `minimal` 時，只記錄從 HAR 進行路由所需的資訊。這會省略大小、時間、頁面、cookie、安全性，以及其他在從 HAR 重播時不會用到的 HAR 資訊。預設為 `full`。
+  - `resourcesDir` [string] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-start-har-option-resources-dir"/><a href="#tracing-start-har-option-resources-dir" class="list-anchor">#</a>
+    
+    只能與 `content: 'attach'` 一起使用。設定後，回應主體會放在這個目錄中，而不是 HAR 檔案旁邊。與 `.zip` HAR 檔案不相容。
+  - `urlFilter` [string] | [RegExp] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-start-har-option-url-filter"/><a href="#tracing-start-har-option-url-filter" class="list-anchor">#</a>
+    
+    用來篩選儲存在 HAR 中的請求的 glob 或正規表示式模式。預設為無。
+
+**傳回值**
+- [Promise]&lt;[Disposable]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-start-har-return"/><a href="#tracing-start-har-return" class="list-anchor">#</a>
+
+---
+
+### stop {/* #tracing-stop */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.12</font><x-search>tracing.stop</x-search>
+
+停止追蹤。
 
 **使用方式**
 
@@ -193,21 +242,21 @@ await tracing.stop(options);
 ```
 
 **參數**
-- `options` [Object] *(optional)*
-  - `path` [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-stop-option-path"/><a href="#tracing-stop-option-path" class="list-anchor">#</a>
+- `options` [Object] *（選填）*
+  - `path` [string] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-stop-option-path"/><a href="#tracing-stop-option-path" class="list-anchor">#</a>
     
-    Export trace into the file with the given path.
+    將追蹤匯出到所給路徑的檔案中。
 
 **傳回值**
 - [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-stop-return"/><a href="#tracing-stop-return" class="list-anchor">#</a>
 
 ---
 
-### stopChunk {#tracing-stop-chunk}
+### stopChunk {/* #tracing-stop-chunk */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.15</font><x-search>tracing.stopChunk</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.15</font><x-search>tracing.stopChunk</x-search>
 
-Stop the trace chunk. See [tracing.startChunk()](/api/class-tracing.mdx#tracing-start-chunk) for more details about multiple trace chunks.
+停止追蹤區塊。關於多個追蹤區塊的更多詳情，請參閱 [tracing.startChunk()](/api/class-tracing.mdx#tracing-start-chunk)。
 
 **使用方式**
 
@@ -217,21 +266,32 @@ await tracing.stopChunk(options);
 ```
 
 **參數**
-- `options` [Object] *(optional)*
-  - `path` [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-stop-chunk-option-path"/><a href="#tracing-stop-chunk-option-path" class="list-anchor">#</a>
+- `options` [Object] *（選填）*
+  - `path` [string] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-stop-chunk-option-path"/><a href="#tracing-stop-chunk-option-path" class="list-anchor">#</a>
     
-    Export trace collected since the last [tracing.startChunk()](/api/class-tracing.mdx#tracing-start-chunk) call into the file with the given path.
+    將自上次 [tracing.startChunk()](/api/class-tracing.mdx#tracing-start-chunk) 呼叫以來收集的追蹤，匯出到所給路徑的檔案中。
 
 **傳回值**
 - [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-stop-chunk-return"/><a href="#tracing-stop-chunk-return" class="list-anchor">#</a>
 
+---
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
+### stopHar {/* #tracing-stop-har */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.60</font><x-search>tracing.stopHar</x-search>
+
+停止 HAR 記錄，並將 HAR 檔案儲存到傳給 [tracing.startHar()](/api/class-tracing.mdx#tracing-start-har) 的路徑。
+
+**使用方式**
+
+```js
+await tracing.stopHar();
+```
+
+**傳回值**
+- [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="tracing-stop-har-return"/><a href="#tracing-stop-har-return" class="list-anchor">#</a>
+
+
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -244,10 +304,11 @@ await tracing.stopChunk(options);
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -266,6 +327,7 @@ await tracing.stopChunk(options);
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -273,9 +335,18 @@ await tracing.stopChunk(options);
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -293,6 +364,7 @@ await tracing.stopChunk(options);
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -305,6 +377,7 @@ await tracing.stopChunk(options);
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -326,6 +399,7 @@ await tracing.stopChunk(options);
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

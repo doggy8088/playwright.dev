@@ -5,16 +5,15 @@ title: "CDPSession"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 
-The `CDPSession` instances are used to talk raw Chrome Devtools Protocol:
-* protocol methods can be called with `session.send` method.
-* protocol events can be subscribed to with `session.on` method.
+`CDPSession` 執行個體用於直接與 Chrome Devtools Protocol 通訊：
+* 可使用 `session.send` 方法呼叫通訊協定方法。
+* 可使用 `session.on` 方法訂閱通訊協定事件。
 
-Useful links:
-* Documentation on DevTools Protocol can be found here: [DevTools Protocol Viewer](https://chromedevtools.github.io/devtools-protocol/).
-* Getting Started with DevTools Protocol: https://github.com/aslushnikov/getting-started-with-cdp/blob/master/README.md
+實用連結：
+* DevTools Protocol 的文件可在此查閱：[DevTools Protocol Viewer](https://chromedevtools.github.io/devtools-protocol/)。
+* DevTools Protocol 入門指南：https://github.com/aslushnikov/getting-started-with-cdp/blob/master/README.md
 
 ```java
 CDPSession client = page.context().newCDPSession(page);
@@ -36,11 +35,11 @@ client.send("Animation.setPlaybackRate", params);
 
 ## 方法 (Methods)
 
-### detach {#cdp-session-detach}
+### detach {/* #cdp-session-detach */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>cdpSession.detach</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>cdpSession.detach</x-search>
 
-Detaches the CDPSession from the target. Once detached, the CDPSession object won't emit any events and can't be used to send messages.
+將 CDPSession 與目標分離。分離後，CDPSession 物件將不會發出任何事件，也無法用來傳送訊息。
 
 **使用方式**
 
@@ -53,11 +52,11 @@ CDPSession.detach();
 
 ---
 
-### off {#cdp-session-off}
+### off {/* #cdp-session-off */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.37</font><x-search>cdpSession.off</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.37</font><x-search>cdpSession.off</x-search>
 
-Unregister an event handler for events with the specified event name. The given handler will not be called anymore for events with the given name.
+取消註冊指定事件名稱的事件處理器。之後發生該名稱的事件時，將不再呼叫指定的處理器。
 
 **使用方式**
 
@@ -68,18 +67,18 @@ CDPSession.off(eventName, handler);
 **參數**
 - `eventName` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="cdp-session-off-option-event-name"/><a href="#cdp-session-off-option-event-name" class="list-anchor">#</a>
   
-  CDP event name.
-- `handler` [Consumer]&lt;[JsonObject]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="cdp-session-off-option-handler"/><a href="#cdp-session-off-option-handler" class="list-anchor">#</a>
+  CDP 事件名稱。
+- `handler` [Consumer]&lt;JsonObject&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="cdp-session-off-option-handler"/><a href="#cdp-session-off-option-handler" class="list-anchor">#</a>
   
-  Event handler.
+  事件處理器。
 
 ---
 
-### on {#cdp-session-on}
+### on {/* #cdp-session-on */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.37</font><x-search>cdpSession.on</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.37</font><x-search>cdpSession.on</x-search>
 
-Register an event handler for events with the specified event name. The given handler will be called for every event with the given name.
+為指定事件名稱的事件註冊事件處理器。之後每當發生該名稱的事件時，都會呼叫指定的處理器。
 
 **使用方式**
 
@@ -90,34 +89,80 @@ CDPSession.on(eventName, handler);
 **參數**
 - `eventName` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="cdp-session-on-option-event-name"/><a href="#cdp-session-on-option-event-name" class="list-anchor">#</a>
   
-  CDP event name.
-- `handler` [Consumer]&lt;[JsonObject]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="cdp-session-on-option-handler"/><a href="#cdp-session-on-option-handler" class="list-anchor">#</a>
+  CDP 事件名稱。
+- `handler` [Consumer]&lt;JsonObject&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="cdp-session-on-option-handler"/><a href="#cdp-session-on-option-handler" class="list-anchor">#</a>
   
-  Event handler.
+  事件處理器。
 
 ---
 
-### send {#cdp-session-send}
+### send {/* #cdp-session-send */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>cdpSession.send</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>cdpSession.send</x-search>
 
 **使用方式**
 
 ```java
 CDPSession.send(method);
-CDPSession.send(method, args);
+CDPSession.send(method, args, options);
 ```
 
 **參數**
 - `method` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="cdp-session-send-option-method"/><a href="#cdp-session-send-option-method" class="list-anchor">#</a>
   
-  Protocol method name.
-- `args` [JsonObject] *(optional)* <font size="2">Added in: v1.37</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="cdp-session-send-option-params"/><a href="#cdp-session-send-option-params" class="list-anchor">#</a>
+  通訊協定方法名稱。
+- `args` [JsonObject] *（選填）* <font size="2">新增於 v1.37</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="cdp-session-send-option-params"/><a href="#cdp-session-send-option-params" class="list-anchor">#</a>
   
-  Optional method parameters.
+  選用的方法參數。
+- `options` `CdpSession.SendOptions` *（選填）*
+  - `setTimeout` [double] *（選填）* <font size="2">新增於 v1.65</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="cdp-session-send-option-timeout"/><a href="#cdp-session-send-option-timeout" class="list-anchor">#</a>
+    
+    等待回應的最長時間（以毫秒為單位）。預設為 `0`，表示不設定逾時。
 
 **傳回值**
 - [JsonObject]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="cdp-session-send-return"/><a href="#cdp-session-send-return" class="list-anchor">#</a>
+
+---
+
+## 事件 (Events)
+
+### onClose(handler) {/* #cdp-session-event-close */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.59</font><x-search>cdpSession.onClose(handler)</x-search>
+
+當工作階段關閉時發出，無論是因為目標已關閉，或是呼叫了 `session.detach()`。
+
+**使用方式**
+
+```java
+CDPSession.onClose(handler)
+```
+
+**事件資料**
+- [CDPSession]
+
+---
+
+### onEvent(handler) {/* #cdp-session-event-event */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.66</font><x-search>cdpSession.onEvent(handler)</x-search>
+
+每當從工作階段收到 CDP 事件時發出。可讓您一次訂閱所有 CDP 事件，無需事先知道它們的名稱。
+
+**使用方式**
+
+```java
+session.onEvent(event -> System.out.println("CDP event: " + event.method + " " + event.params));
+```
+
+**事件資料**
+- Event
+  - `method` [String]
+    
+    CDP 事件名稱。
+  - `params` [JsonObject] *（選填）*
+    
+    CDP 事件參數。
 
 
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
@@ -130,6 +175,8 @@ CDPSession.send(method, args);
 [CDPSession]: /api/class-cdpsession.mdx "CDPSession"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -151,15 +198,18 @@ CDPSession.send(method, args);
 [RequestOptions]: /api/class-requestoptions.mdx "RequestOptions"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -172,6 +222,7 @@ CDPSession.send(method, args);
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[BiConsumer]: https://docs.oracle.com/javase/8/docs/api/java/util/function/BiConsumer.html "BiConsumer"
 [boolean]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "boolean"
 [byte&#91;&#93;]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "byte[]"
 [Consumer]: https://docs.oracle.com/javase/8/docs/api/java/util/function/Consumer.html "Consumer"
@@ -179,6 +230,7 @@ CDPSession.send(method, args);
 [double]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "double"
 [InputStream]: https://docs.oracle.com/javase/8/docs/api/java/io/InputStream.html "InputStream"
 [int]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "int"
+[Integer]: https://docs.oracle.com/javase/8/docs/api/java/lang/Integer.html "Integer"
 [long]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "long"
 [JsonObject]: https://www.javadoc.io/doc/com.google.code.gson/gson/latest/com.google.gson/com/google/gson/JsonObject.html "JsonObject"
 [List]: https://docs.oracle.com/javase/8/docs/api/java/util/List.html "List"

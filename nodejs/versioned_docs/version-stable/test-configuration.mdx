@@ -1,11 +1,10 @@
 ---
 id: test-configuration
-title: "測試組態設定"
+title: "組態設定"
 ---
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -33,6 +32,9 @@ export default defineConfig({
 
   // Opt out of parallel tests on CI.
   workers: process.env.CI ? 1 : undefined,
+
+  // Limit the whole test run, so that it fails with a report instead of hanging.
+  globalTimeout: 60 * 60 * 1000,
 
   // Reporter to use
   reporter: 'html',
@@ -64,6 +66,7 @@ export default defineConfig({
 | :- | :- |
 | [testConfig.forbidOnly](/api/class-testconfig.mdx#test-config-forbid-only) | 若任何測試標記為 `test.only` 時是否以錯誤退出。在 CI 環境中很實用。|
 | [testConfig.fullyParallel](/api/class-testconfig.mdx#test-config-fully-parallel) | 讓所有檔案中的所有測試都以平行方式執行。詳情請見[平行處理](./test-parallel)與[分片](./test-sharding)。 |
+| [testConfig.globalTimeout](/api/class-testconfig.mdx#test-config-global-timeout) | 整個測試執行的最長時間。達到上限時，Playwright 會停止執行，報告器仍會產生報告。詳情請見[逾時](./test-timeouts.mdx)。 |
 | [testConfig.projects](/api/class-testconfig.mdx#test-config-projects) | 在多種組態設定或多個瀏覽器上執行測試 |
 | [testConfig.reporter](/api/class-testconfig.mdx#test-config-reporter) | 要使用的報告器。請見[測試報告器](/test-reporters.mdx)了解更多可用的報告器。 |
 | [testConfig.retries](/api/class-testconfig.mdx#test-config-retries) | 每個測試的最大重試次數。詳情請見[測試重試](/test-retries.mdx)。|
@@ -91,7 +94,7 @@ export default defineConfig({
 | 選項 | 說明 |
 | :- | :- |
 | [testConfig.testIgnore](/api/class-testconfig.mdx#test-config-test-ignore) | 尋找測試檔案時應忽略的 glob 模式或正規表示式。例如：`'*test-assets'` |
-| [testConfig.testMatch](/api/class-testconfig.mdx#test-config-test-match) | 比對測試檔案的 glob 模式或正規表示式。例如：`'*todo-tests/*.spec.ts'`。預設情況下，Playwright 執行 <code>.*(test&#124;spec)\.(js&#124;ts&#124;mjs)</code> 檔案。 |
+| [testConfig.testMatch](/api/class-testconfig.mdx#test-config-test-match) | 比對測試檔案的 glob 模式或正規表示式。例如：`'*todo-tests/*.spec.ts'`。預設情況下，Playwright 執行 <code>**/*.@(spec&#124;test).?(c&#124;m)[jt]s?(x)</code> 檔案。 |
 
 ## 進階組態設定
 
@@ -155,12 +158,6 @@ export default defineConfig({
 | [expect(value).toMatchSnapshot()](/api/class-snapshotassertions.mdx#snapshot-assertions-to-match-snapshot-1)| `expect(locator).toMatchSnapshot()` 方法的組態設定。|
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -173,10 +170,11 @@ export default defineConfig({
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -195,6 +193,7 @@ export default defineConfig({
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -202,9 +201,18 @@ export default defineConfig({
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -222,6 +230,7 @@ export default defineConfig({
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -234,6 +243,7 @@ export default defineConfig({
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -255,6 +265,7 @@ export default defineConfig({
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

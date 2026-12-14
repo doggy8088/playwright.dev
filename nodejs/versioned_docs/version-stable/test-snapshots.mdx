@@ -5,7 +5,6 @@ title: "視覺比較"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 介紹
 
@@ -54,6 +53,26 @@ drwxr-xr-x  3 user  group   96 Jun  4 11:46 example.spec.ts-snapshots
 
 快照名稱和路徑可以使用 Playwright 設定中的 [testConfig.snapshotPathTemplate](/api/class-testconfig.mdx#test-config-snapshot-path-template) 來設定。
 
+快照預設以 PNG 儲存。為快照取一個帶有 `.webp` 副檔名的名稱，即可改以 WebP 格式儲存，它同樣是無損的：
+
+```js
+await expect(page).toHaveScreenshot('landing.webp');
+```
+
+若要將所有未命名的快照都儲存為 WebP，請在 [testConfig.expect](/api/class-testconfig.mdx#test-config-expect) 組態設定中設定 `type` 選項：
+
+```js title="playwright.config.ts"
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  expect: {
+    toHaveScreenshot: {
+      type: 'webp',
+    },
+  },
+});
+```
+
 > 注意，`toHaveScreenshot()` 也接受快照檔案的路徑段陣列，例如 `expect().toHaveScreenshot(['relative', 'path', 'to', 'snapshot.png'])`。
 > 但是，此路徑必須留在每個測試檔案的快照目錄內（即 `a.spec.js-snapshots`），否則會拋出錯誤。
 
@@ -65,28 +84,39 @@ drwxr-xr-x  3 user  group   96 Jun  4 11:46 example.spec.ts-snapshots
 npx playwright test --update-snapshots
 ```
 
+## 懸停效果
+
+螢幕截圖會擷取當下頁面中存在的任何懸停效果。若要避免懸停效果，請在拍攝螢幕截圖前，將滑鼠移到不會觸發懸停效果的位置，或懸停在沒有任何效果的元素上：
+
+```js
+await page.mouse.move(-1, -1);
+await expect(page).toHaveScreenshot();
+```
+
 ## 選項
 
-### maxDiffPixels
+### maxDiffPixels 與 threshold
 
 Playwright Test 使用 [pixelmatch](https://github.com/mapbox/pixelmatch) 程式庫。您可以 [傳遞各種選項](./api/class-pageassertions.mdx#page-assertions-to-have-screenshot-1) 來修改其行為：
+- `threshold` 定義哪些像素被視為不同。它是比較影像中相同像素之間可接受的感知色彩差異，介於 `0`（嚴格）與 `1`（寬鬆）之間。預設為 `0.2`。
+- `maxDiffPixels` 是可接受的不同像素數量。預設未設定。
 
 ```js title="example.spec.ts"
 import { test, expect } from '@playwright/test';
 
 test('example test', async ({ page }) => {
   await page.goto('https://playwright.dev');
-  await expect(page).toHaveScreenshot({ maxDiffPixels: 100 });
+  await expect(page).toHaveScreenshot({ maxDiffPixels: 100, threshold: 0.1 });
 });
 ```
 
-如果您想在專案中的所有測試之間共享預設值，您可以在 Playwright 設定中指定它，全域或每個專案：
+如果您想在專案中的所有測試之間共享預設值，您可以在 Playwright 設定中指定它們，全域或每個專案：
 
 ```js title="playwright.config.ts"
 import { defineConfig } from '@playwright/test';
 export default defineConfig({
   expect: {
-    toHaveScreenshot: { maxDiffPixels: 100 },
+    toHaveScreenshot: { maxDiffPixels: 100, threshold: 0.1 },
   },
 });
 ```
@@ -141,12 +171,6 @@ test('example test', async ({ page }) => {
 快照儲存在測試檔案旁邊，在單獨的目錄中。例如，`my.spec.ts` 檔案將產生並儲存快照在 `my.spec.ts-snapshots` 目錄中。您應該將此目錄提交到您的版本控制（例如 `git`），並檢視對其的任何變更。
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -159,10 +183,11 @@ test('example test', async ({ page }) => {
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -181,6 +206,7 @@ test('example test', async ({ page }) => {
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -188,9 +214,18 @@ test('example test', async ({ page }) => {
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -208,6 +243,7 @@ test('example test', async ({ page }) => {
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -220,6 +256,7 @@ test('example test', async ({ page }) => {
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -241,6 +278,7 @@ test('example test', async ({ page }) => {
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

@@ -5,14 +5,13 @@ title: "BrowserContext"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 
-BrowserContexts provide a way to operate multiple independent browser sessions.
+BrowserContext 提供操作多個獨立瀏覽器工作階段的方式。
 
-If a page opens another page, e.g. with a `window.open` call, the popup will belong to the parent page's browser context.
+如果某個頁面開啟另一個頁面（例如透過 `window.open` 呼叫），該彈出視窗將屬於父頁面的瀏覽器情境。
 
-Playwright allows creating isolated non-persistent browser contexts with [browser.new_context()](/api/class-browser.mdx#browser-new-context) method. Non-persistent browser contexts don't write any browsing data to disk.
+Playwright 允許使用 [browser.new_context()](/api/class-browser.mdx#browser-new-context) 方法建立隔離的非持久性瀏覽器情境。非持久性瀏覽器情境不會將任何瀏覽資料寫入磁碟。
 
 <Tabs
   groupId="python-flavor"
@@ -55,11 +54,11 @@ await context.close()
 
 ## 方法 (Methods)
 
-### add_cookies {#browser-context-add-cookies}
+### add_cookies {/* #browser-context-add-cookies */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.add_cookies</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>在 v1.9 之前新增</font><x-search>browserContext.add_cookies</x-search>
 
-Adds cookies into this browser context. All pages within this context will have these cookies installed. Cookies can be obtained via [browser_context.cookies()](/api/class-browsercontext.mdx#browser-context-cookies).
+將 cookie 加入此瀏覽器情境。此情境中的所有頁面都會安裝這些 cookie。Cookie 可透過 [browser_context.cookies()](/api/class-browsercontext.mdx#browser-context-cookies) 取得。
 
 **使用方式**
 
@@ -95,49 +94,49 @@ await browser_context.add_cookies([cookie_object1, cookie_object2])
   - `value` [str]
     
     
-  - `url` [str] *(optional)*
+  - `url` [str] *(選填)*
     
-    Either url or domain / path are required. Optional.
-  - `domain` [str] *(optional)*
+    必須提供 `url`，或同時提供 `domain` 與 `path`。選填。
+  - `domain` [str] *(選填)*
     
-    For the cookie to apply to all subdomains as well, prefix domain with a dot, like this: ".example.com". Either url or domain / path are required. Optional.
-  - `path` [str] *(optional)*
+    若要讓 cookie 也套用到所有子網域，請在網域前加上一個點，例如：".example.com"。必須提供 `url`，或同時提供 `domain` 與 `path`。選填。
+  - `path` [str] *(選填)*
     
-    Either url or domain / path are required Optional.
-  - `expires` [float] *(optional)*
+    必須提供 `url`，或同時提供 `domain` 與 `path`。選填。
+  - `expires` [float] *(選填)*
     
-    Unix time in seconds. Optional.
-  - `httpOnly` [bool] *(optional)*
+    以秒為單位的 Unix 時間。選填。
+  - `httpOnly` [bool] *(選填)*
     
-    Optional.
-  - `secure` [bool] *(optional)*
+    選填。
+  - `secure` [bool] *(選填)*
     
-    Optional.
-  - `sameSite` "Strict" | "Lax" | "None" *(optional)*
+    選填。
+  - `sameSite` "Strict" | "Lax" | "None" *(選填)*
     
-    Optional.
-  - `partitionKey` [str] *(optional)*
+    選填。
+  - `partitionKey` [str] *(選填)*
     
-    For partitioned third-party cookies (aka [CHIPS](https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/Privacy_sandbox/Partitioned_cookies)), the partition key. Optional.
+    對於已分割的第三方 cookie（即 [CHIPS](https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/Privacy_sandbox/Partitioned_cookies)），這是分割金鑰。選填。
 
 **傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-add-cookies-return"/><a href="#browser-context-add-cookies-return" class="list-anchor">#</a>
 
 ---
 
-### add_init_script {#browser-context-add-init-script}
+### add_init_script {/* #browser-context-add-init-script */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.add_init_script</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>在 v1.9 之前新增</font><x-search>browserContext.add_init_script</x-search>
 
-Adds a script which would be evaluated in one of the following scenarios:
-* Whenever a page is created in the browser context or is navigated.
-* Whenever a child frame is attached or navigated in any page in the browser context. In this case, the script is evaluated in the context of the newly attached frame.
+新增一個會在下列任一情境中求值的腳本：
+* 每當在瀏覽器情境中建立頁面或頁面進行導航時。
+* 每當瀏覽器情境中任一頁面的子框架被附加或進行導航時。在此情況下，腳本會在新附加框架的情境中求值。
 
-The script is evaluated after the document was created but before any of its scripts were run. This is useful to amend the JavaScript environment, e.g. to seed `Math.random`.
+腳本會在文件建立之後、其任何腳本執行之前求值。這對於修改 JavaScript 環境很有用，例如為 `Math.random` 設定種子。
 
 **使用方式**
 
-An example of overriding `Math.random` before the page loads:
+在頁面載入之前覆寫 `Math.random` 的範例：
 
 ```js
 // preload.js
@@ -172,27 +171,27 @@ await browser_context.add_init_script(path="preload.js")
 
 :::note
 
-The order of evaluation of multiple scripts installed via [browser_context.add_init_script()](/api/class-browsercontext.mdx#browser-context-add-init-script) and [page.add_init_script()](/api/class-page.mdx#page-add-init-script) is not defined.
+透過 [browser_context.add_init_script()](/api/class-browsercontext.mdx#browser-context-add-init-script) 與 [page.add_init_script()](/api/class-page.mdx#page-add-init-script) 安裝的多個腳本，其求值順序並未定義。
 :::
 
 **參數**
-- `path` [Union]\[[str], [pathlib.Path]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-add-init-script-option-path"/><a href="#browser-context-add-init-script-option-path" class="list-anchor">#</a>
+- `path` [Union]\[[str], [pathlib.Path]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-add-init-script-option-path"/><a href="#browser-context-add-init-script-option-path" class="list-anchor">#</a>
   
-  Path to the JavaScript file. If `path` is a relative path, then it is resolved relative to the current working directory. Optional.
-- `script` [str] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-add-init-script-option-script"/><a href="#browser-context-add-init-script-option-script" class="list-anchor">#</a>
+  JavaScript 檔案的路徑。如果 `path` 是相對路徑，則會相對於目前的工作目錄解析。選填。
+- `script` [str] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-add-init-script-option-script"/><a href="#browser-context-add-init-script-option-script" class="list-anchor">#</a>
   
-  Script to be evaluated in all pages in the browser context. Optional.
+  要在瀏覽器情境中所有頁面求值的腳本。選填。
 
 **傳回值**
-- [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-add-init-script-return"/><a href="#browser-context-add-init-script-return" class="list-anchor">#</a>
+- [Disposable]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-add-init-script-return"/><a href="#browser-context-add-init-script-return" class="list-anchor">#</a>
 
 ---
 
-### clear_cookies {#browser-context-clear-cookies}
+### clear_cookies {/* #browser-context-clear-cookies */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.clear_cookies</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>在 v1.9 之前新增</font><x-search>browserContext.clear_cookies</x-search>
 
-Removes cookies from context. Accepts optional filter.
+從情境中移除 cookie。接受選填的篩選條件。
 
 **使用方式**
 
@@ -229,26 +228,26 @@ await context.clear_cookies(name="session-id", domain="my-origin.com")
 </Tabs>
 
 **參數**
-- `domain` [str] | [Pattern] *(optional)* <font size="2">Added in: v1.43</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-clear-cookies-option-domain"/><a href="#browser-context-clear-cookies-option-domain" class="list-anchor">#</a>
+- `domain` [str] | [Pattern] *(選填)* <font size="2">新增於 v1.43</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-clear-cookies-option-domain"/><a href="#browser-context-clear-cookies-option-domain" class="list-anchor">#</a>
   
-  Only removes cookies with the given domain.
-- `name` [str] | [Pattern] *(optional)* <font size="2">Added in: v1.43</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-clear-cookies-option-name"/><a href="#browser-context-clear-cookies-option-name" class="list-anchor">#</a>
+  僅移除具有指定網域的 cookie。
+- `name` [str] | [Pattern] *(選填)* <font size="2">新增於 v1.43</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-clear-cookies-option-name"/><a href="#browser-context-clear-cookies-option-name" class="list-anchor">#</a>
   
-  Only removes cookies with the given name.
-- `path` [str] | [Pattern] *(optional)* <font size="2">Added in: v1.43</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-clear-cookies-option-path"/><a href="#browser-context-clear-cookies-option-path" class="list-anchor">#</a>
+  僅移除具有指定名稱的 cookie。
+- `path` [str] | [Pattern] *(選填)* <font size="2">新增於 v1.43</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-clear-cookies-option-path"/><a href="#browser-context-clear-cookies-option-path" class="list-anchor">#</a>
   
-  Only removes cookies with the given path.
+  僅移除具有指定路徑的 cookie。
 
 **傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-clear-cookies-return"/><a href="#browser-context-clear-cookies-return" class="list-anchor">#</a>
 
 ---
 
-### clear_permissions {#browser-context-clear-permissions}
+### clear_permissions {/* #browser-context-clear-permissions */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.clear_permissions</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>在 v1.9 之前新增</font><x-search>browserContext.clear_permissions</x-search>
 
-Clears all permission overrides for the browser context.
+清除瀏覽器情境的所有權限覆寫。
 
 **使用方式**
 
@@ -276,7 +275,7 @@ context.clear_permissions()
 context = await browser.new_context()
 await context.grant_permissions(["clipboard-read"])
 # do stuff ..
-context.clear_permissions()
+await context.clear_permissions()
 ```
 
 </TabItem>
@@ -287,15 +286,15 @@ context.clear_permissions()
 
 ---
 
-### close {#browser-context-close}
+### close {/* #browser-context-close */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.close</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>在 v1.9 之前新增</font><x-search>browserContext.close</x-search>
 
-Closes the browser context. All the pages that belong to the browser context will be closed.
+關閉瀏覽器情境。屬於該瀏覽器情境的所有頁面都將被關閉。
 
 :::note
 
-The default browser context cannot be closed.
+預設的瀏覽器情境無法關閉。
 :::
 
 **使用方式**
@@ -306,20 +305,20 @@ browser_context.close(**kwargs)
 ```
 
 **參數**
-- `reason` [str] *(optional)* <font size="2">Added in: v1.40</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-close-option-reason"/><a href="#browser-context-close-option-reason" class="list-anchor">#</a>
+- `reason` [str] *(選填)* <font size="2">新增於 v1.40</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-close-option-reason"/><a href="#browser-context-close-option-reason" class="list-anchor">#</a>
   
-  The reason to be reported to the operations interrupted by the context closure.
+  要回報給因情境關閉而中斷之操作的原因。
 
 **傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-close-return"/><a href="#browser-context-close-return" class="list-anchor">#</a>
 
 ---
 
-### cookies {#browser-context-cookies}
+### cookies {/* #browser-context-cookies */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.cookies</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>在 v1.9 之前新增</font><x-search>browserContext.cookies</x-search>
 
-If no URLs are specified, this method returns all cookies. If URLs are specified, only cookies that affect those URLs are returned.
+如果未指定 URL，此方法會傳回所有 cookie。如果指定了 URL，則僅傳回影響那些 URL 的 cookie。
 
 **使用方式**
 
@@ -329,9 +328,9 @@ browser_context.cookies(**kwargs)
 ```
 
 **參數**
-- `urls` [str] | [List]\[[str]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-cookies-option-urls"/><a href="#browser-context-cookies-option-urls" class="list-anchor">#</a>
+- `urls` [str] | [List]\[[str]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-cookies-option-urls"/><a href="#browser-context-cookies-option-urls" class="list-anchor">#</a>
   
-  Optional list of URLs.
+  選填的 URL 清單。
 
 **傳回值**
 - [List]\[[Dict]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-cookies-return"/><a href="#browser-context-cookies-return" class="list-anchor">#</a>
@@ -349,7 +348,7 @@ browser_context.cookies(**kwargs)
     
   - `expires` [float]
     
-    Unix time in seconds.
+    以秒為單位的 Unix 時間。
   - `httpOnly` [bool]
     
     
@@ -359,16 +358,16 @@ browser_context.cookies(**kwargs)
   - `sameSite` "Strict" | "Lax" | "None"
     
     
-  - `partitionKey` [str] *(optional)*
+  - `partitionKey` [str] *(選填)*
     
     
 ---
 
-### expect_console_message {#browser-context-wait-for-console-message}
+### expect_console_message {/* #browser-context-wait-for-console-message */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.34</font><x-search>browserContext.expect_console_message</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.34</font><x-search>browserContext.expect_console_message</x-search>
 
-Performs action and waits for a [ConsoleMessage] to be logged by in the pages in the context. If predicate is provided, it passes [ConsoleMessage] value into the `predicate` function and waits for `predicate(message)` to return a truthy value. Will throw an error if the page is closed before the [browser_context.on("console")](/api/class-browsercontext.mdx#browser-context-event-console) event is fired.
+執行動作並等待情境中頁面記錄 [ConsoleMessage]。如果提供了述詞（predicate），會將 [ConsoleMessage] 值傳入 `predicate` 函式，並等待 `predicate(message)` 傳回真值。如果頁面在 [browser_context.on("console")](/api/class-browsercontext.mdx#browser-context-event-console) 事件觸發之前關閉，將擲出錯誤。
 
 **使用方式**
 
@@ -378,23 +377,23 @@ browser_context.expect_console_message(**kwargs)
 ```
 
 **參數**
-- `predicate` [Callable]\[[ConsoleMessage]\]:[bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-console-message-option-predicate"/><a href="#browser-context-wait-for-console-message-option-predicate" class="list-anchor">#</a>
+- `predicate` [Callable]\[[ConsoleMessage]\]:[bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-console-message-option-predicate"/><a href="#browser-context-wait-for-console-message-option-predicate" class="list-anchor">#</a>
   
-  Receives the [ConsoleMessage] object and resolves to truthy value when the waiting should resolve.
-- `timeout` [float] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-console-message-option-timeout"/><a href="#browser-context-wait-for-console-message-option-timeout" class="list-anchor">#</a>
+  接收 [ConsoleMessage] 物件，並在等待應結束時解析為真值。
+- `timeout` [float] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-console-message-option-timeout"/><a href="#browser-context-wait-for-console-message-option-timeout" class="list-anchor">#</a>
   
-  Maximum time to wait for in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout).
+  等待的最長時間（以毫秒為單位）。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。可使用 [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 變更預設值。
 
 **傳回值**
 - [EventContextManager]\[[ConsoleMessage]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-console-message-return"/><a href="#browser-context-wait-for-console-message-return" class="list-anchor">#</a>
 
 ---
 
-### expect_event {#browser-context-wait-for-event}
+### expect_event {/* #browser-context-wait-for-event */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.expect_event</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>在 v1.9 之前新增</font><x-search>browserContext.expect_event</x-search>
 
-Waits for event to fire and passes its value into the predicate function. Returns when the predicate returns truthy value. Will throw an error if the context closes before the event is fired. Returns the event data value.
+等待事件觸發，並將其值傳入述詞（predicate）函式。當述詞傳回真值時傳回。如果情境在事件觸發之前關閉，將擲出錯誤。傳回事件資料值。
 
 **使用方式**
 
@@ -429,24 +428,24 @@ page = await event_info.value
 **參數**
 - `event` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-event-option-event"/><a href="#browser-context-wait-for-event-option-event" class="list-anchor">#</a>
   
-  Event name, same one would pass into `browserContext.on(event)`.
-- `predicate` [Callable] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-event-option-predicate"/><a href="#browser-context-wait-for-event-option-predicate" class="list-anchor">#</a>
+  事件名稱，與傳入 `browserContext.on(event)` 的名稱相同。
+- `predicate` [Callable] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-event-option-predicate"/><a href="#browser-context-wait-for-event-option-predicate" class="list-anchor">#</a>
   
-  Receives the event data and resolves to truthy value when the waiting should resolve.
-- `timeout` [float] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-event-option-timeout"/><a href="#browser-context-wait-for-event-option-timeout" class="list-anchor">#</a>
+  接收事件資料，並在等待應結束時解析為真值。
+- `timeout` [float] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-event-option-timeout"/><a href="#browser-context-wait-for-event-option-timeout" class="list-anchor">#</a>
   
-  Maximum time to wait for in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout).
+  等待的最長時間（以毫秒為單位）。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。可使用 [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 變更預設值。
 
 **傳回值**
 - [EventContextManager]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-event-return"/><a href="#browser-context-wait-for-event-return" class="list-anchor">#</a>
 
 ---
 
-### expect_page {#browser-context-wait-for-page}
+### expect_page {/* #browser-context-wait-for-page */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>browserContext.expect_page</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9</font><x-search>browserContext.expect_page</x-search>
 
-Performs action and waits for a new [Page] to be created in the context. If predicate is provided, it passes [Page] value into the `predicate` function and waits for `predicate(event)` to return a truthy value. Will throw an error if the context closes before new [Page] is created.
+執行動作並等待在情境中建立新的 [Page]。如果提供了述詞（predicate），會將 [Page] 值傳入 `predicate` 函式，並等待 `predicate(event)` 傳回真值。如果情境在建立新 [Page] 之前關閉，將擲出錯誤。
 
 **使用方式**
 
@@ -456,31 +455,31 @@ browser_context.expect_page(**kwargs)
 ```
 
 **參數**
-- `predicate` [Callable]\[[Page]\]:[bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-page-option-predicate"/><a href="#browser-context-wait-for-page-option-predicate" class="list-anchor">#</a>
+- `predicate` [Callable]\[[Page]\]:[bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-page-option-predicate"/><a href="#browser-context-wait-for-page-option-predicate" class="list-anchor">#</a>
   
-  Receives the [Page] object and resolves to truthy value when the waiting should resolve.
-- `timeout` [float] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-page-option-timeout"/><a href="#browser-context-wait-for-page-option-timeout" class="list-anchor">#</a>
+  接收 [Page] 物件，並在等待應結束時解析為真值。
+- `timeout` [float] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-page-option-timeout"/><a href="#browser-context-wait-for-page-option-timeout" class="list-anchor">#</a>
   
-  Maximum time to wait for in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout).
+  等待的最長時間（以毫秒為單位）。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。可使用 [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 變更預設值。
 
 **傳回值**
 - [EventContextManager]\[[Page]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-page-return"/><a href="#browser-context-wait-for-page-return" class="list-anchor">#</a>
 
 ---
 
-### expose_binding {#browser-context-expose-binding}
+### expose_binding {/* #browser-context-expose-binding */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.expose_binding</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>在 v1.9 之前新增</font><x-search>browserContext.expose_binding</x-search>
 
-The method adds a function called [name](/api/class-browsercontext.mdx#browser-context-expose-binding-option-name) on the `window` object of every frame in every page in the context. When called, the function executes [callback](/api/class-browsercontext.mdx#browser-context-expose-binding-option-callback) and returns a [Promise] which resolves to the return value of [callback](/api/class-browsercontext.mdx#browser-context-expose-binding-option-callback). If the [callback](/api/class-browsercontext.mdx#browser-context-expose-binding-option-callback) returns a [Promise], it will be awaited.
+此方法會在情境中每個頁面的每個框架的 `window` 物件上，新增一個名為 [name](/api/class-browsercontext.mdx#browser-context-expose-binding-option-name) 的函式。被呼叫時，該函式會執行 [callback](/api/class-browsercontext.mdx#browser-context-expose-binding-option-callback)，並傳回一個 [Promise]，其解析值為 [callback](/api/class-browsercontext.mdx#browser-context-expose-binding-option-callback) 的傳回值。如果 [callback](/api/class-browsercontext.mdx#browser-context-expose-binding-option-callback) 傳回 [Promise]，將會等待它。
 
-The first argument of the [callback](/api/class-browsercontext.mdx#browser-context-expose-binding-option-callback) function contains information about the caller: `{ browserContext: BrowserContext, page: Page, frame: Frame }`.
+[callback](/api/class-browsercontext.mdx#browser-context-expose-binding-option-callback) 函式的第一個參數包含呼叫端的資訊：`{ browserContext: BrowserContext, page: Page, frame: Frame }`。
 
-See [page.expose_binding()](/api/class-page.mdx#page-expose-binding) for page-only version.
+僅限頁面的版本請參閱 [page.expose_binding()](/api/class-page.mdx#page-expose-binding)。
 
 **使用方式**
 
-An example of exposing page URL to all frames in all pages in the context:
+將頁面 URL 公開給情境中所有頁面的所有框架的範例：
 
 <Tabs
   groupId="python-flavor"
@@ -552,37 +551,29 @@ asyncio.run(main())
 **參數**
 - `name` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-expose-binding-option-name"/><a href="#browser-context-expose-binding-option-name" class="list-anchor">#</a>
   
-  Name of the function on the window object.
+  window 物件上函式的名稱。
 - `callback` [Callable]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-expose-binding-option-callback"/><a href="#browser-context-expose-binding-option-callback" class="list-anchor">#</a>
   
-  Callback function that will be called in the Playwright's context.
-- `handle` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-expose-binding-option-handle"/><a href="#browser-context-expose-binding-option-handle" class="list-anchor">#</a>
-  
-  :::warning[Deprecated]
-  This option will be removed in the future.
-  :::
-  
-  
-  Whether to pass the argument as a handle, instead of passing by value. When passing a handle, only one argument is supported. When passing by value, multiple arguments are supported.
+  將在 Playwright 情境中呼叫的回呼函式。
 
 **傳回值**
-- [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-expose-binding-return"/><a href="#browser-context-expose-binding-return" class="list-anchor">#</a>
+- [Disposable]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-expose-binding-return"/><a href="#browser-context-expose-binding-return" class="list-anchor">#</a>
 
 ---
 
-### expose_function {#browser-context-expose-function}
+### expose_function {/* #browser-context-expose-function */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.expose_function</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>在 v1.9 之前新增</font><x-search>browserContext.expose_function</x-search>
 
-The method adds a function called [name](/api/class-browsercontext.mdx#browser-context-expose-function-option-name) on the `window` object of every frame in every page in the context. When called, the function executes [callback](/api/class-browsercontext.mdx#browser-context-expose-function-option-callback) and returns a [Promise] which resolves to the return value of [callback](/api/class-browsercontext.mdx#browser-context-expose-function-option-callback).
+此方法會在情境中每個頁面的每個框架的 `window` 物件上，新增一個名為 [name](/api/class-browsercontext.mdx#browser-context-expose-function-option-name) 的函式。被呼叫時，該函式會執行 [callback](/api/class-browsercontext.mdx#browser-context-expose-function-option-callback)，並傳回一個 [Promise]，其解析值為 [callback](/api/class-browsercontext.mdx#browser-context-expose-function-option-callback) 的傳回值。
 
-If the [callback](/api/class-browsercontext.mdx#browser-context-expose-function-option-callback) returns a [Promise], it will be awaited.
+如果 [callback](/api/class-browsercontext.mdx#browser-context-expose-function-option-callback) 傳回 [Promise]，將會等待它。
 
-See [page.expose_function()](/api/class-page.mdx#page-expose-function) for page-only version.
+僅限頁面的版本請參閱 [page.expose_function()](/api/class-page.mdx#page-expose-function)。
 
 **使用方式**
 
-An example of adding a `sha256` function to all pages in the context:
+將 `sha256` 函式新增到情境中所有頁面的範例：
 
 <Tabs
   groupId="python-flavor"
@@ -668,21 +659,21 @@ asyncio.run(main())
 **參數**
 - `name` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-expose-function-option-name"/><a href="#browser-context-expose-function-option-name" class="list-anchor">#</a>
   
-  Name of the function on the window object.
+  window 物件上函式的名稱。
 - `callback` [Callable]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-expose-function-option-callback"/><a href="#browser-context-expose-function-option-callback" class="list-anchor">#</a>
   
-  Callback function that will be called in the Playwright's context.
+  將在 Playwright 情境中呼叫的回呼函式。
 
 **傳回值**
-- [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-expose-function-return"/><a href="#browser-context-expose-function-return" class="list-anchor">#</a>
+- [Disposable]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-expose-function-return"/><a href="#browser-context-expose-function-return" class="list-anchor">#</a>
 
 ---
 
-### grant_permissions {#browser-context-grant-permissions}
+### grant_permissions {/* #browser-context-grant-permissions */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.grant_permissions</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>在 v1.9 之前新增</font><x-search>browserContext.grant_permissions</x-search>
 
-Grants specified permissions to the browser context. Only grants corresponding permissions to the given origin if specified.
+授予瀏覽器情境指定的權限。如果指定了來源，則僅將對應的權限授予該來源。
 
 **使用方式**
 
@@ -694,14 +685,14 @@ browser_context.grant_permissions(permissions, **kwargs)
 **參數**
 - `permissions` [List]\[[str]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-grant-permissions-option-permissions"/><a href="#browser-context-grant-permissions-option-permissions" class="list-anchor">#</a>
   
-  A list of permissions to grant.
+  要授予的權限清單。
   
   :::danger
   
-  Supported permissions differ between browsers, and even between different versions of the same browser. Any permission may stop working after an update.
+  支援的權限因瀏覽器而異，甚至同一瀏覽器的不同版本之間也有差異。任何權限在更新後都可能停止運作。
   :::
   
-  Here are some permissions that may be supported by some browsers:
+  以下是某些瀏覽器可能支援的一些權限：
   * `'accelerometer'`
   * `'ambient-light-sensor'`
   * `'background-sync'`
@@ -710,33 +701,35 @@ browser_context.grant_permissions(permissions, **kwargs)
   * `'clipboard-write'`
   * `'geolocation'`
   * `'gyroscope'`
+  * `'local-fonts'`
+  * `'local-network-access'`
   * `'magnetometer'`
   * `'microphone'`
-  * `'midi-sysex'` (system-exclusive midi)
+  * `'midi-sysex'`（系統專用 midi）
   * `'midi'`
   * `'notifications'`
   * `'payment-handler'`
   * `'storage-access'`
-  * `'local-fonts'`
-- `origin` [str] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-grant-permissions-option-origin"/><a href="#browser-context-grant-permissions-option-origin" class="list-anchor">#</a>
+  * `'screen-wake-lock'`
+- `origin` [str] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-grant-permissions-option-origin"/><a href="#browser-context-grant-permissions-option-origin" class="list-anchor">#</a>
   
-  The [origin] to grant permissions to, e.g. "https://example.com".
+  要授予權限的 [origin]，例如 "https://example.com"。
 
 **傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-grant-permissions-return"/><a href="#browser-context-grant-permissions-return" class="list-anchor">#</a>
 
 ---
 
-### new_cdp_session {#browser-context-new-cdp-session}
+### new_cdp_session {/* #browser-context-new-cdp-session */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.11</font><x-search>browserContext.new_cdp_session</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.11</font><x-search>browserContext.new_cdp_session</x-search>
 
 :::note
 
-CDP sessions are only supported on Chromium-based browsers.
+CDP 工作階段僅支援以 Chromium 為基礎的瀏覽器。
 :::
 
-Returns the newly created session.
+傳回新建立的工作階段。
 
 **使用方式**
 
@@ -747,44 +740,50 @@ browser_context.new_cdp_session(page)
 **參數**
 - `page` [Page] | [Frame]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-new-cdp-session-option-page"/><a href="#browser-context-new-cdp-session-option-page" class="list-anchor">#</a>
   
-  Target to create new session for. For backwards-compatibility, this parameter is named `page`, but it can be a `Page` or `Frame` type.
+  要為其建立新工作階段的目標。為了向後相容性，此參數命名為 `page`，但它可以是 `Page` 或 `Frame` 型別。
 
 **傳回值**
 - [CDPSession]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-new-cdp-session-return"/><a href="#browser-context-new-cdp-session-return" class="list-anchor">#</a>
 
 ---
 
-### new_page {#browser-context-new-page}
+### new_page {/* #browser-context-new-page */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.new_page</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>在 v1.9 之前新增</font><x-search>browserContext.new_page</x-search>
 
-Creates a new page in the browser context.
+在瀏覽器情境中建立新頁面。
 
 **使用方式**
 
 ```python
 browser_context.new_page()
+browser_context.new_page(**kwargs)
 ```
+
+**參數**
+- `background` [bool] *(選填)* <font size="2">新增於 v1.66</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-new-page-option-background"/><a href="#browser-context-new-page-option-background" class="list-anchor">#</a>
+  
+  是否在背景開啟頁面，而不選取它並將其帶到前景。預設為 `false`。
 
 **傳回值**
 - [Page]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-new-page-return"/><a href="#browser-context-new-page-return" class="list-anchor">#</a>
 
 ---
 
-### route {#browser-context-route}
+### route {/* #browser-context-route */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.route</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>在 v1.9 之前新增</font><x-search>browserContext.route</x-search>
 
-Routing provides the capability to modify network requests that are made by any page in the browser context. Once route is enabled, every request matching the url pattern will stall unless it's continued, fulfilled or aborted.
+路由提供修改瀏覽器情境中任一頁面所發出網路請求的功能。一旦啟用路由，每個符合 URL 模式的請求都會停滯，除非它被繼續、直接回應或中止。
 
 :::note
 
-[browser_context.route()](/api/class-browsercontext.mdx#browser-context-route) will not intercept requests intercepted by Service Worker. See [this](https://github.com/microsoft/playwright/issues/1090) issue. We recommend disabling Service Workers when using request interception by setting [service_workers](/api/class-browser.mdx#browser-new-context-option-service-workers) to `'block'`.
+[browser_context.route()](/api/class-browsercontext.mdx#browser-context-route) 不會攔截被 Service Worker 攔截的請求。請參閱[此](https://github.com/microsoft/playwright/issues/1090)議題。我們建議在使用請求攔截時，將 [service_workers](/api/class-browser.mdx#browser-new-context-option-service-workers) 設定為 `'block'` 以停用 Service Worker。
 :::
 
 **使用方式**
 
-An example of a naive handler that aborts all image requests:
+中止所有圖片請求的簡單處理器範例：
 
 <Tabs
   groupId="python-flavor"
@@ -818,7 +817,7 @@ await browser.close()
 </TabItem>
 </Tabs>
 
-or the same snippet using a regex pattern instead:
+或改用正規表示式模式的相同程式碼片段：
 
 <Tabs
   groupId="python-flavor"
@@ -834,8 +833,6 @@ or the same snippet using a regex pattern instead:
 context = browser.new_context()
 page = context.new_page()
 context.route(re.compile(r"(\.png$)|(\.jpg$)"), lambda route: route.abort())
-page = await context.new_page()
-page = context.new_page()
 page.goto("https://example.com")
 browser.close()
 ```
@@ -855,7 +852,7 @@ await browser.close()
 </TabItem>
 </Tabs>
 
-It is possible to examine the request to decide the route action. For example, mocking all requests that contain some post data, and leaving all other requests as is:
+可以檢查請求以決定路由動作。例如，模擬所有包含某些 POST 資料的請求，並讓所有其他請求保持原樣：
 
 <Tabs
   groupId="python-flavor"
@@ -891,38 +888,38 @@ await context.route("/api/**", handle_route)
 </TabItem>
 </Tabs>
 
-Page routes (set up with [page.route()](/api/class-page.mdx#page-route)) take precedence over browser context routes when request matches both handlers.
+當請求同時符合兩種處理器時，頁面路由（以 [page.route()](/api/class-page.mdx#page-route) 設定）優先於瀏覽器情境路由。
 
-To remove a route with its handler you can use [browser_context.unroute()](/api/class-browsercontext.mdx#browser-context-unroute).
+若要連同其處理器一起移除路由，可以使用 [browser_context.unroute()](/api/class-browsercontext.mdx#browser-context-unroute)。
 
 :::note
 
-Enabling routing disables http cache.
+啟用路由會停用 HTTP 快取。
 :::
 
 **參數**
 - `url` [str] | [Pattern] | [Callable]\[[URL]\]:[bool]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-option-url"/><a href="#browser-context-route-option-url" class="list-anchor">#</a>
   
-  A glob pattern, regex pattern, or predicate that receives a [URL] to match during routing. If [base_url](/api/class-browser.mdx#browser-new-context-option-base-url) is set in the context options and the provided URL is a string that does not start with `*`, it is resolved using the [`new URL()`](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL) constructor.
-- `handler` [Callable]\[[Route], [Request]\]:[Promise]\[[Any]\] | [Any]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-option-handler"/><a href="#browser-context-route-option-handler" class="list-anchor">#</a>
+  在路由期間用來比對的 glob 模式、正規表示式模式，或接收 [URL] 的述詞（predicate）。如果情境選項中設定了 [base_url](/api/class-browser.mdx#browser-new-context-option-base-url)，且提供的 URL 是不以 `*` 開頭的字串，則會使用 [`new URL()`](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL) 建構函式來解析。
+- `handler` [Callable]\[[Route]\] | [Callable]\[[Route], [Request]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-option-handler"/><a href="#browser-context-route-option-handler" class="list-anchor">#</a>
   
-  handler function to route the request.
-- `times` [int] *(optional)* <font size="2">Added in: v1.15</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-option-times"/><a href="#browser-context-route-option-times" class="list-anchor">#</a>
+  用來路由請求的處理器函式。
+- `times` [int] *(選填)* <font size="2">新增於 v1.15</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-option-times"/><a href="#browser-context-route-option-times" class="list-anchor">#</a>
   
-  How often a route should be used. By default it will be used every time.
+  路由應使用的頻率。預設情況下，每次都會使用。
 
 **傳回值**
-- [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-return"/><a href="#browser-context-route-return" class="list-anchor">#</a>
+- [Disposable]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-return"/><a href="#browser-context-route-return" class="list-anchor">#</a>
 
 ---
 
-### route_from_har {#browser-context-route-from-har}
+### route_from_har {/* #browser-context-route-from-har */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.23</font><x-search>browserContext.route_from_har</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.23</font><x-search>browserContext.route_from_har</x-search>
 
-If specified the network requests that are made in the context will be served from the HAR file. Read more about [Replaying from HAR](../mock.mdx#replaying-from-har).
+如果指定，情境中發出的網路請求將由 HAR 檔案提供。深入了解[從 HAR 重播](../mock.mdx#replaying-from-har)。
 
-Playwright will not serve requests intercepted by Service Worker from the HAR file. See [this](https://github.com/microsoft/playwright/issues/1090) issue. We recommend disabling Service Workers when using request interception by setting [service_workers](/api/class-browser.mdx#browser-new-context-option-service-workers) to `'block'`.
+Playwright 不會從 HAR 檔案提供被 Service Worker 攔截的請求。請參閱[此](https://github.com/microsoft/playwright/issues/1090)議題。我們建議在使用請求攔截時，將 [service_workers](/api/class-browser.mdx#browser-new-context-option-service-workers) 設定為 `'block'` 以停用 Service Worker。
 
 **使用方式**
 
@@ -934,41 +931,41 @@ browser_context.route_from_har(har, **kwargs)
 **參數**
 - `har` [Union]\[[str], [pathlib.Path]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-from-har-option-har"/><a href="#browser-context-route-from-har-option-har" class="list-anchor">#</a>
   
-  Path to a [HAR](http://www.softwareishard.com/blog/har-12-spec) file with prerecorded network data. If `path` is a relative path, then it is resolved relative to the current working directory.
-- `not_found` "abort" | "fallback" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-from-har-option-not-found"/><a href="#browser-context-route-from-har-option-not-found" class="list-anchor">#</a>
-  * If set to 'abort' any request not found in the HAR file will be aborted.
-  * If set to 'fallback' falls through to the next route handler in the handler chain.
+  包含預先錄製網路資料的 [HAR](http://www.softwareishard.com/blog/har-12-spec) 檔案路徑。如果 `path` 是相對路徑，則會相對於目前的工作目錄解析。
+- `not_found` "abort" | "fallback" *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-from-har-option-not-found"/><a href="#browser-context-route-from-har-option-not-found" class="list-anchor">#</a>
+  * 如果設定為 'abort'，任何在 HAR 檔案中找不到的請求都將被中止。
+  * 如果設定為 'fallback'，則會落到處理器鏈中的下一個路由處理器。
   
-  Defaults to abort.
-- `update` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-from-har-option-update"/><a href="#browser-context-route-from-har-option-update" class="list-anchor">#</a>
+  預設為 abort。
+- `update` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-from-har-option-update"/><a href="#browser-context-route-from-har-option-update" class="list-anchor">#</a>
   
-  If specified, updates the given HAR with the actual network information instead of serving from file. The file is written to disk when [browser_context.close()](/api/class-browsercontext.mdx#browser-context-close) is called.
-- `update_content` "embed" | "attach" *(optional)* <font size="2">Added in: v1.32</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-from-har-option-update-content"/><a href="#browser-context-route-from-har-option-update-content" class="list-anchor">#</a>
+  如果指定，會以實際的網路資訊更新指定的 HAR，而不是從檔案提供。當呼叫 [browser_context.close()](/api/class-browsercontext.mdx#browser-context-close) 時，檔案會寫入磁碟。
+- `update_content` "embed" | "attach" *(選填)* <font size="2">新增於 v1.32</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-from-har-option-update-content"/><a href="#browser-context-route-from-har-option-update-content" class="list-anchor">#</a>
   
-  Optional setting to control resource content management. If `attach` is specified, resources are persisted as separate files or entries in the ZIP archive. If `embed` is specified, content is stored inline the HAR file.
-- `update_mode` "full" | "minimal" *(optional)* <font size="2">Added in: v1.32</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-from-har-option-update-mode"/><a href="#browser-context-route-from-har-option-update-mode" class="list-anchor">#</a>
+  控制資源內容管理的選填設定。如果指定 `attach`，資源會以獨立檔案或 ZIP 封存檔中的項目形式保存。如果指定 `embed`，內容會內嵌儲存在 HAR 檔案中。
+- `update_mode` "full" | "minimal" *(選填)* <font size="2">新增於 v1.32</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-from-har-option-update-mode"/><a href="#browser-context-route-from-har-option-update-mode" class="list-anchor">#</a>
   
-  When set to `minimal`, only record information necessary for routing from HAR. This omits sizes, timing, page, cookies, security and other types of HAR information that are not used when replaying from HAR. Defaults to `minimal`.
-- `url` [str] | [Pattern] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-from-har-option-url"/><a href="#browser-context-route-from-har-option-url" class="list-anchor">#</a>
+  當設定為 `minimal` 時，僅記錄從 HAR 路由所需的資訊。這會省略大小、時間、頁面、cookie、安全性，以及其他在從 HAR 重播時不使用的 HAR 資訊類型。預設為 `minimal`。
+- `url` [str] | [Pattern] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-from-har-option-url"/><a href="#browser-context-route-from-har-option-url" class="list-anchor">#</a>
   
-  A glob pattern, regular expression or predicate to match the request URL. Only requests with URL matching the pattern will be served from the HAR file. If not specified, all requests are served from the HAR file.
+  用來比對請求 URL 的 glob 模式、正規表示式或述詞（predicate）。僅 URL 符合模式的請求會由 HAR 檔案提供。如果未指定，所有請求都由 HAR 檔案提供。
 
 **傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-from-har-return"/><a href="#browser-context-route-from-har-return" class="list-anchor">#</a>
 
 ---
 
-### route_web_socket {#browser-context-route-web-socket}
+### route_web_socket {/* #browser-context-route-web-socket */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.48</font><x-search>browserContext.route_web_socket</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.48</font><x-search>browserContext.route_web_socket</x-search>
 
-This method allows to modify websocket connections that are made by any page in the browser context.
+此方法允許修改瀏覽器情境中任一頁面所建立的 WebSocket 連線。
 
-Note that only `WebSocket`s created after this method was called will be routed. It is recommended to call this method before creating any pages.
+請注意，僅在此方法呼叫之後建立的 `WebSocket` 會被路由。建議在建立任何頁面之前呼叫此方法。
 
 **使用方式**
 
-Below is an example of a simple handler that blocks some websocket messages. See [WebSocketRoute] for more details and examples.
+以下是一個封鎖某些 WebSocket 訊息的簡單處理器範例。更多詳細資訊與範例請參閱 [WebSocketRoute]。
 
 <Tabs
   groupId="python-flavor"
@@ -981,14 +978,14 @@ Below is an example of a simple handler that blocks some websocket messages. See
 <TabItem value="sync">
 
 ```py
-def message_handler(ws: WebSocketRoute, message: Union[str, bytes]):
+def message_handler(server: WebSocketRoute, message: Union[str, bytes]):
   if message == "to-be-blocked":
     return
-  ws.send(message)
+  server.send(message)
 
 def handler(ws: WebSocketRoute):
-  ws.route_send(lambda message: message_handler(ws, message))
-  ws.connect()
+  server = ws.connect_to_server()
+  ws.on_message(lambda message: message_handler(server, message))
 
 context.route_web_socket("/ws", handler)
 ```
@@ -997,14 +994,14 @@ context.route_web_socket("/ws", handler)
 <TabItem value="async">
 
 ```py
-def message_handler(ws: WebSocketRoute, message: Union[str, bytes]):
+def message_handler(server: WebSocketRoute, message: Union[str, bytes]):
   if message == "to-be-blocked":
     return
-  ws.send(message)
+  server.send(message)
 
-async def handler(ws: WebSocketRoute):
-  ws.route_send(lambda message: message_handler(ws, message))
-  await ws.connect()
+def handler(ws: WebSocketRoute):
+  server = ws.connect_to_server()
+  ws.on_message(lambda message: message_handler(server, message))
 
 await context.route_web_socket("/ws", handler)
 ```
@@ -1015,21 +1012,21 @@ await context.route_web_socket("/ws", handler)
 **參數**
 - `url` [str] | [Pattern] | [Callable]\[[URL]\]:[bool]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-web-socket-option-url"/><a href="#browser-context-route-web-socket-option-url" class="list-anchor">#</a>
   
-  Only WebSockets with the url matching this pattern will be routed. A string pattern can be relative to the [base_url](/api/class-browser.mdx#browser-new-context-option-base-url) context option.
+  僅 URL 符合此模式的 WebSocket 會被路由。字串模式可以相對於 [base_url](/api/class-browser.mdx#browser-new-context-option-base-url) 情境選項。
 - `handler` [Callable]\[[WebSocketRoute]\]:[Promise]\[[Any]\] | [Any]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-web-socket-option-handler"/><a href="#browser-context-route-web-socket-option-handler" class="list-anchor">#</a>
   
-  Handler function to route the WebSocket.
+  用來路由 WebSocket 的處理器函式。
 
 **傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-web-socket-return"/><a href="#browser-context-route-web-socket-return" class="list-anchor">#</a>
 
 ---
 
-### set_default_navigation_timeout {#browser-context-set-default-navigation-timeout}
+### set_default_navigation_timeout {/* #browser-context-set-default-navigation-timeout */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.set_default_navigation_timeout</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>在 v1.9 之前新增</font><x-search>browserContext.set_default_navigation_timeout</x-search>
 
-This setting will change the default maximum navigation time for the following methods and related shortcuts:
+此設定將變更下列方法與相關簡寫的預設最長導航時間：
 * [page.go_back()](/api/class-page.mdx#page-go-back)
 * [page.go_forward()](/api/class-page.mdx#page-go-forward)
 * [page.goto()](/api/class-page.mdx#page-goto)
@@ -1039,7 +1036,7 @@ This setting will change the default maximum navigation time for the following m
 
 :::note
 
-[page.set_default_navigation_timeout()](/api/class-page.mdx#page-set-default-navigation-timeout) and [page.set_default_timeout()](/api/class-page.mdx#page-set-default-timeout) take priority over [browser_context.set_default_navigation_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-navigation-timeout).
+[page.set_default_navigation_timeout()](/api/class-page.mdx#page-set-default-navigation-timeout) 與 [page.set_default_timeout()](/api/class-page.mdx#page-set-default-timeout) 優先於 [browser_context.set_default_navigation_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-navigation-timeout)。
 :::
 
 **使用方式**
@@ -1051,19 +1048,19 @@ browser_context.set_default_navigation_timeout(timeout)
 **參數**
 - `timeout` [float]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-default-navigation-timeout-option-timeout"/><a href="#browser-context-set-default-navigation-timeout-option-timeout" class="list-anchor">#</a>
   
-  Maximum navigation time in milliseconds
+  最長導航時間（以毫秒為單位）
 
 ---
 
-### set_default_timeout {#browser-context-set-default-timeout}
+### set_default_timeout {/* #browser-context-set-default-timeout */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.set_default_timeout</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>在 v1.9 之前新增</font><x-search>browserContext.set_default_timeout</x-search>
 
-This setting will change the default maximum time for all the methods accepting [timeout](/api/class-browsercontext.mdx#browser-context-set-default-timeout-option-timeout) option.
+此設定將變更所有接受 [timeout](/api/class-browsercontext.mdx#browser-context-set-default-timeout-option-timeout) 選項之方法的預設最長時間。
 
 :::note
 
-[page.set_default_navigation_timeout()](/api/class-page.mdx#page-set-default-navigation-timeout), [page.set_default_timeout()](/api/class-page.mdx#page-set-default-timeout) and [browser_context.set_default_navigation_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-navigation-timeout) take priority over [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout).
+[page.set_default_navigation_timeout()](/api/class-page.mdx#page-set-default-navigation-timeout)、[page.set_default_timeout()](/api/class-page.mdx#page-set-default-timeout) 與 [browser_context.set_default_navigation_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-navigation-timeout) 優先於 [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout)。
 :::
 
 **使用方式**
@@ -1075,19 +1072,19 @@ browser_context.set_default_timeout(timeout)
 **參數**
 - `timeout` [float]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-default-timeout-option-timeout"/><a href="#browser-context-set-default-timeout-option-timeout" class="list-anchor">#</a>
   
-  Maximum time in milliseconds. Pass `0` to disable timeout.
+  最長時間（以毫秒為單位）。傳入 `0` 可停用逾時。
 
 ---
 
-### set_extra_http_headers {#browser-context-set-extra-http-headers}
+### set_extra_http_headers {/* #browser-context-set-extra-http-headers */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.set_extra_http_headers</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>在 v1.9 之前新增</font><x-search>browserContext.set_extra_http_headers</x-search>
 
-The extra HTTP headers will be sent with every request initiated by any page in the context. These headers are merged with page-specific extra HTTP headers set with [page.set_extra_http_headers()](/api/class-page.mdx#page-set-extra-http-headers). If page overrides a particular header, page-specific header value will be used instead of the browser context header value.
+額外的 HTTP 標頭會隨情境中任一頁面發起的每個請求一起傳送。這些標頭會與以 [page.set_extra_http_headers()](/api/class-page.mdx#page-set-extra-http-headers) 設定的頁面專屬額外 HTTP 標頭合併。如果頁面覆寫某個標頭，將使用頁面專屬的標頭值，而非瀏覽器情境的標頭值。
 
 :::note
 
-[browser_context.set_extra_http_headers()](/api/class-browsercontext.mdx#browser-context-set-extra-http-headers) does not guarantee the order of headers in the outgoing requests.
+[browser_context.set_extra_http_headers()](/api/class-browsercontext.mdx#browser-context-set-extra-http-headers) 不保證外送請求中標頭的順序。
 :::
 
 **使用方式**
@@ -1099,18 +1096,18 @@ browser_context.set_extra_http_headers(headers)
 **參數**
 - `headers` [Dict]\[[str], [str]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-extra-http-headers-option-headers"/><a href="#browser-context-set-extra-http-headers-option-headers" class="list-anchor">#</a>
   
-  An object containing additional HTTP headers to be sent with every request. All header values must be strings.
+  包含要隨每個請求傳送之額外 HTTP 標頭的物件。所有標頭值都必須是字串。
 
 **傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-extra-http-headers-return"/><a href="#browser-context-set-extra-http-headers-return" class="list-anchor">#</a>
 
 ---
 
-### set_geolocation {#browser-context-set-geolocation}
+### set_geolocation {/* #browser-context-set-geolocation */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.set_geolocation</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>在 v1.9 之前新增</font><x-search>browserContext.set_geolocation</x-search>
 
-Sets the context's geolocation. Passing `null` or `undefined` emulates position unavailable.
+設定情境的地理位置。傳入 `null` 或 `undefined` 會模擬位置不可用。
 
 **使用方式**
 
@@ -1140,29 +1137,70 @@ await browser_context.set_geolocation({"latitude": 59.95, "longitude": 30.31667}
 
 :::note
 
-Consider using [browser_context.grant_permissions()](/api/class-browsercontext.mdx#browser-context-grant-permissions) to grant permissions for the browser context pages to read its geolocation.
+請考慮使用 [browser_context.grant_permissions()](/api/class-browsercontext.mdx#browser-context-grant-permissions)，授予瀏覽器情境頁面讀取其地理位置的權限。
 :::
 
 **參數**
 - `geolocation` [NoneType] | [Dict]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-geolocation-option-geolocation"/><a href="#browser-context-set-geolocation-option-geolocation" class="list-anchor">#</a>
   - `latitude` [float]
     
-    Latitude between -90 and 90.
+    介於 -90 與 90 之間的緯度。
   - `longitude` [float]
     
-    Longitude between -180 and 180.
-  - `accuracy` [float] *(optional)*
+    介於 -180 與 180 之間的經度。
+  - `accuracy` [float] *(選填)*
     
-    Non-negative accuracy value. Defaults to `0`.
+    非負的精確度值。預設為 `0`。
 
 **傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-geolocation-return"/><a href="#browser-context-set-geolocation-return" class="list-anchor">#</a>
 
 ---
 
-### set_offline {#browser-context-set-offline}
+### set_http_credentials {/* #browser-context-set-http-credentials */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.set_offline</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>在 v1.9 之前新增</font><x-search>browserContext.set_http_credentials</x-search>
+
+設定此瀏覽器情境用於 HTTP 身份驗證的憑證。
+
+:::note
+
+瀏覽器在身份驗證成功後可能會依來源快取憑證，因此變更已驗證來源的憑證可能不會有效果。
+:::
+
+**使用方式**
+
+```python
+browser_context.set_http_credentials(http_credentials)
+```
+
+**參數**
+- `http_credentials` [Dict] | [List]\[[Dict]\] <font size="2">新增於 v1.66</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-http-credentials-option-http-credentials"/><a href="#browser-context-set-http-credentials-option-http-credentials" class="list-anchor">#</a>
+  - `username` [str]
+    
+    
+  - `password` [str]
+    
+    
+  - `origin` [str] *(選填)*
+    
+    將 HTTP 憑證的傳送限制在特定來源（scheme://host:port）。
+  - `send` "unauthorized" | "always" *(選填)*
+    
+    此選項僅套用到從對應 [APIRequestContext] 傳送的請求，不影響從瀏覽器傳送的請求。`'always'` - 每個 API 請求都會傳送帶有基本身份驗證憑證的 `Authorization` 標頭。`'unauthorized` - 僅在收到帶有 `WWW-Authenticate` 標頭的 401（Unauthorized）回應時才傳送憑證。預設為 `'unauthorized'`。
+  
+  用於 [HTTP 身份驗證](https://developer.mozilla.org/en-US/docs/Web/HTTP/Authentication) 的憑證。如果未指定來源，使用者名稱與密碼會在收到未授權回應時傳送給任何伺服器。
+  
+  傳入陣列可為不同來源使用不同憑證。會使用第一個符合請求來源的項目，而沒有來源的項目符合任何請求。
+
+**傳回值**
+- [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-http-credentials-return"/><a href="#browser-context-set-http-credentials-return" class="list-anchor">#</a>
+
+---
+
+### set_offline {/* #browser-context-set-offline */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>在 v1.9 之前新增</font><x-search>browserContext.set_offline</x-search>
 
 **使用方式**
 
@@ -1173,18 +1211,113 @@ browser_context.set_offline(offline)
 **參數**
 - `offline` [bool]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-offline-option-offline"/><a href="#browser-context-set-offline-option-offline" class="list-anchor">#</a>
   
-  Whether to emulate network being offline for the browser context.
-
+  是否為瀏覽器情境模擬網路離線。
+  
+  :::note
+  
+  離線模擬會影響 HTTP 請求，例如頁面導航、`fetch()` 與 `XMLHttpRequest`。
+  
+  WebSocket 行為取決於瀏覽器以及連線是否已建立。Chromium 與 Firefox 在離線時會使新的 WebSocket 連線失敗，但不會關閉已開啟的連線。Chromium 可以延遲傳入訊息，直到情境恢復上線，而不是遺失它們；Firefox 在離線時可以繼續傳遞訊息。WebKit 在離線時可以允許新的 WebSocket 連線以及已建立連線上的流量。請勿依賴離線模擬來測試 WebSocket 訊息遺失或連線關閉。
+  
+  離線模擬不影響 WebRTC 流量：已建立的 `RTCPeerConnection` 會繼續透過 UDP 傳送與接收媒體。若要測試 WebRTC 連線遺失，請在瀏覽器之外中斷連線，例如停止 TURN 伺服器或使用作業系統層級的防火牆。
+  :::
+  
 **傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-offline-return"/><a href="#browser-context-set-offline-return" class="list-anchor">#</a>
 
 ---
 
-### storage_state {#browser-context-storage-state}
+### set_storage_state {/* #browser-context-set-storage-state */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.storage_state</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.59</font><x-search>browserContext.set_storage_state</x-search>
 
-Returns storage state for this browser context, contains current cookies, local storage snapshot and IndexedDB snapshot.
+清除現有的 cookie、本機儲存、IndexedDB 項目、來源私有檔案系統項目與虛擬 WebAuthn 憑證，並設定新的儲存狀態。當儲存狀態包含憑證時，會安裝虛擬 WebAuthn 驗證器（等同於 [credentials.install()](/api/class-credentials.mdx#credentials-install)），阻止所有真實驗證器在此情境中運作。
+
+**使用方式**
+
+<Tabs
+  groupId="python-flavor"
+  defaultValue="sync"
+  values={[
+    {label: 'Sync', value: 'sync'},
+    {label: 'Async', value: 'async'}
+  ]
+}>
+<TabItem value="sync">
+
+```py
+# Load storage state from a file and apply it to the context.
+context.set_storage_state("state.json")
+```
+
+</TabItem>
+<TabItem value="async">
+
+```py
+# Load storage state from a file and apply it to the context.
+await context.set_storage_state("state.json")
+```
+
+</TabItem>
+</Tabs>
+
+**參數**
+- `storage_state` [Union]\[[str], [pathlib.Path]\] | [Dict]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-storage-state-option-storage-state"/><a href="#browser-context-set-storage-state-option-storage-state" class="list-anchor">#</a>
+  - `cookies` [List]\[[Dict]\]
+    - `name` [str]
+      
+      
+    - `value` [str]
+      
+      
+    - `domain` [str]
+      
+      網域與路徑為必填。若要讓 cookie 也套用到所有子網域，請在網域前加上一個點，例如：".example.com"
+    - `path` [str]
+      
+      網域與路徑為必填
+    - `expires` [float]
+      
+      以秒為單位的 Unix 時間。
+    - `httpOnly` [bool]
+      
+      
+    - `secure` [bool]
+      
+      
+    - `sameSite` "Strict" | "Lax" | "None"
+      
+      sameSite 旗標
+    
+    要為情境設定的 cookie
+  - `origins` [List]\[[Dict]\]
+    - `origin` [str]
+      
+      
+    - `localStorage` [List]\[[Dict]\]
+      - `name` [str]
+        
+        
+      - `value` [str]
+        
+        
+      要為情境設定的 localStorage
+    
+    
+  深入了解[儲存狀態與身份驗證](../auth.mdx)。
+  
+  以指定的儲存狀態填入情境。此選項可用來以透過 [browser_context.storage_state()](/api/class-browsercontext.mdx#browser-context-storage-state) 取得的登入資訊初始化情境。
+
+**傳回值**
+- [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-storage-state-return"/><a href="#browser-context-set-storage-state-return" class="list-anchor">#</a>
+
+---
+
+### storage_state {/* #browser-context-storage-state */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>在 v1.9 之前新增</font><x-search>browserContext.storage_state</x-search>
+
+傳回此瀏覽器情境的儲存狀態，包含目前的 cookie、本機儲存快照、IndexedDB 快照、來源私有檔案系統快照與虛擬 WebAuthn 憑證。
 
 **使用方式**
 
@@ -1194,12 +1327,24 @@ browser_context.storage_state(**kwargs)
 ```
 
 **參數**
-- `indexed_db` [bool] *(optional)* <font size="2">Added in: v1.51</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-storage-state-option-indexed-db"/><a href="#browser-context-storage-state-option-indexed-db" class="list-anchor">#</a>
+- `credentials` [bool] *(選填)* <font size="2">新增於 v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-storage-state-option-credentials"/><a href="#browser-context-storage-state-option-credentials" class="list-anchor">#</a>
   
-  Set to `true` to include [IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API) in the storage state snapshot. If your application uses IndexedDB to store authentication tokens, like Firebase Authentication, enable this.
-- `path` [Union]\[[str], [pathlib.Path]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-storage-state-option-path"/><a href="#browser-context-storage-state-option-path" class="list-anchor">#</a>
+  設定為 `true` 可將情境的虛擬 WebAuthn [browser_context.credentials](/api/class-browsercontext.mdx#browser-context-credentials)（通行金鑰）包含在儲存狀態快照中。擷取的憑證帶有其私密金鑰與簽章計數器，因此可透過 [storage_state](/api/class-browser.mdx#browser-new-context-option-storage-state) 選項或 [browser_context.set_storage_state()](/api/class-browsercontext.mdx#browser-context-set-storage-state) 重新植入後續的情境。請注意，還原包含憑證的儲存狀態會自動安裝虛擬 WebAuthn 驗證器（請參閱 [credentials.install()](/api/class-credentials.mdx#credentials-install)），並阻止所有真實驗證器在此情境中運作。
+- `indexed_db` [bool] *(選填)* <font size="2">新增於 v1.51</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-storage-state-option-indexed-db"/><a href="#browser-context-storage-state-option-indexed-db" class="list-anchor">#</a>
   
-  The file path to save the storage state to. If [path](/api/class-browsercontext.mdx#browser-context-storage-state-option-path) is a relative path, then it is resolved relative to current working directory. If no path is provided, storage state is still returned, but won't be saved to the disk.
+  設定為 `true` 可將 [IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API) 包含在儲存狀態快照中。如果您的應用程式使用 IndexedDB 儲存身份驗證權杖（例如 Firebase Authentication），請啟用此選項。
+- `opfs` [bool] *(選填)* <font size="2">新增於 v1.63</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-storage-state-option-opfs"/><a href="#browser-context-storage-state-option-opfs" class="list-anchor">#</a>
+  
+  設定為 `true` 可將[來源私有檔案系統](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system)包含在儲存狀態快照中。
+  
+  :::note
+  
+  OPFS 目前不支援於暫時性 WebKit 情境。
+  :::
+  
+- `path` [Union]\[[str], [pathlib.Path]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-storage-state-option-path"/><a href="#browser-context-storage-state-option-path" class="list-anchor">#</a>
+  
+  要將儲存狀態儲存到的檔案路徑。如果 [path](/api/class-browsercontext.mdx#browser-context-storage-state-option-path) 是相對路徑，則會相對於目前的工作目錄解析。如果未提供路徑，仍會傳回儲存狀態，但不會儲存到磁碟。
 
 **傳回值**
 - [Dict]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-storage-state-return"/><a href="#browser-context-storage-state-return" class="list-anchor">#</a>
@@ -1218,7 +1363,7 @@ browser_context.storage_state(**kwargs)
       
     - `expires` [float]
       
-      Unix time in seconds.
+      以秒為單位的 Unix 時間。
     - `httpOnly` [bool]
       
       
@@ -1244,11 +1389,11 @@ browser_context.storage_state(**kwargs)
     
 ---
 
-### unroute {#browser-context-unroute}
+### unroute {/* #browser-context-unroute */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.unroute</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>在 v1.9 之前新增</font><x-search>browserContext.unroute</x-search>
 
-Removes a route created with [browser_context.route()](/api/class-browsercontext.mdx#browser-context-route). When [handler](/api/class-browsercontext.mdx#browser-context-unroute-option-handler) is not specified, removes all routes for the [url](/api/class-browsercontext.mdx#browser-context-unroute-option-url).
+移除以 [browser_context.route()](/api/class-browsercontext.mdx#browser-context-route) 建立的路由。當未指定 [handler](/api/class-browsercontext.mdx#browser-context-unroute-option-handler) 時，會移除 [url](/api/class-browsercontext.mdx#browser-context-unroute-option-url) 的所有路由。
 
 **使用方式**
 
@@ -1260,21 +1405,21 @@ browser_context.unroute(url, **kwargs)
 **參數**
 - `url` [str] | [Pattern] | [Callable]\[[URL]\]:[bool]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-unroute-option-url"/><a href="#browser-context-unroute-option-url" class="list-anchor">#</a>
   
-  A glob pattern, regex pattern or predicate receiving [URL] used to register a routing with [browser_context.route()](/api/class-browsercontext.mdx#browser-context-route).
-- `handler` [Callable]\[[Route], [Request]\]:[Promise]\[[Any]\] | [Any] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-unroute-option-handler"/><a href="#browser-context-unroute-option-handler" class="list-anchor">#</a>
+  用來以 [browser_context.route()](/api/class-browsercontext.mdx#browser-context-route) 註冊路由的 glob 模式、正規表示式模式，或接收 [URL] 的述詞（predicate）。
+- `handler` [Callable]\[[Route]\] | [Callable]\[[Route], [Request]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-unroute-option-handler"/><a href="#browser-context-unroute-option-handler" class="list-anchor">#</a>
   
-  Optional handler function used to register a routing with [browser_context.route()](/api/class-browsercontext.mdx#browser-context-route).
+  選填的處理器函式，用來以 [browser_context.route()](/api/class-browsercontext.mdx#browser-context-route) 註冊路由。
 
 **傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-unroute-return"/><a href="#browser-context-unroute-return" class="list-anchor">#</a>
 
 ---
 
-### unroute_all {#browser-context-unroute-all}
+### unroute_all {/* #browser-context-unroute-all */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.41</font><x-search>browserContext.unroute_all</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.41</font><x-search>browserContext.unroute_all</x-search>
 
-Removes all routes created with [browser_context.route()](/api/class-browsercontext.mdx#browser-context-route) and [browser_context.route_from_har()](/api/class-browsercontext.mdx#browser-context-route-from-har).
+移除以 [browser_context.route()](/api/class-browsercontext.mdx#browser-context-route) 與 [browser_context.route_from_har()](/api/class-browsercontext.mdx#browser-context-route-from-har) 建立的所有路由。
 
 **使用方式**
 
@@ -1284,28 +1429,28 @@ browser_context.unroute_all(**kwargs)
 ```
 
 **參數**
-- `behavior` "wait" | "ignoreErrors" | "default" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-unroute-all-option-behavior"/><a href="#browser-context-unroute-all-option-behavior" class="list-anchor">#</a>
+- `behavior` "wait" | "ignoreErrors" | "default" *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-unroute-all-option-behavior"/><a href="#browser-context-unroute-all-option-behavior" class="list-anchor">#</a>
   
-  Specifies whether to wait for already running handlers and what to do if they throw errors:
-  * `'default'` - do not wait for current handler calls (if any) to finish, if unrouted handler throws, it may result in unhandled error
-  * `'wait'` - wait for current handler calls (if any) to finish
-  * `'ignoreErrors'` - do not wait for current handler calls (if any) to finish, all errors thrown by the handlers after unrouting are silently caught
+  指定是否等待已在執行的處理器，以及它們擲出錯誤時要如何處理：
+  * `'default'` - 不等待目前的處理器呼叫（如有）完成；如果已取消路由的處理器擲出錯誤，可能導致未處理的錯誤
+  * `'wait'` - 等待目前的處理器呼叫（如有）完成
+  * `'ignoreErrors'` - 不等待目前的處理器呼叫（如有）完成，處理器在取消路由後擲出的所有錯誤都會被靜默捕捉
 
 **傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-unroute-all-return"/><a href="#browser-context-unroute-all-return" class="list-anchor">#</a>
 
 ---
 
-### wait_for_event {#browser-context-wait-for-event-2}
+### wait_for_event {/* #browser-context-wait-for-event-2 */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.wait_for_event</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>在 v1.9 之前新增</font><x-search>browserContext.wait_for_event</x-search>
 
 :::note
 
-In most cases, you should use [browser_context.expect_event()](/api/class-browsercontext.mdx#browser-context-wait-for-event).
+在大多數情況下，您應該使用 [browser_context.expect_event()](/api/class-browsercontext.mdx#browser-context-wait-for-event)。
 :::
 
-Waits for given `event` to fire. If predicate is provided, it passes event's value into the `predicate` function and waits for `predicate(event)` to return a truthy value. Will throw an error if the browser context is closed before the `event` is fired.
+等待指定的 `event` 觸發。如果提供了述詞（predicate），會將事件的值傳入 `predicate` 函式，並等待 `predicate(event)` 傳回真值。如果瀏覽器情境在 `event` 觸發之前關閉，將擲出錯誤。
 
 **使用方式**
 
@@ -1317,13 +1462,13 @@ browser_context.wait_for_event(event, **kwargs)
 **參數**
 - `event` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-event-2-option-event"/><a href="#browser-context-wait-for-event-2-option-event" class="list-anchor">#</a>
   
-  Event name, same one typically passed into `*.on(event)`.
-- `predicate` [Callable] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-event-2-option-predicate"/><a href="#browser-context-wait-for-event-2-option-predicate" class="list-anchor">#</a>
+  事件名稱，通常與傳入 `*.on(event)` 的名稱相同。
+- `predicate` [Callable] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-event-2-option-predicate"/><a href="#browser-context-wait-for-event-2-option-predicate" class="list-anchor">#</a>
   
-  Receives the event data and resolves to truthy value when the waiting should resolve.
-- `timeout` [float] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-event-2-option-timeout"/><a href="#browser-context-wait-for-event-2-option-timeout" class="list-anchor">#</a>
+  接收事件資料，並在等待應結束時解析為真值。
+- `timeout` [float] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-event-2-option-timeout"/><a href="#browser-context-wait-for-event-2-option-timeout" class="list-anchor">#</a>
   
-  Maximum time to wait for in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout).
+  等待的最長時間（以毫秒為單位）。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。可使用 [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 變更預設值。
 
 **傳回值**
 - [Any]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-event-2-return"/><a href="#browser-context-wait-for-event-2-return" class="list-anchor">#</a>
@@ -1332,33 +1477,11 @@ browser_context.wait_for_event(event, **kwargs)
 
 ## 屬性 (Properties)
 
-### background_pages {#browser-context-background-pages}
+### browser {/* #browser-context-browser */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.11</font><x-search>browserContext.background_pages</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>在 v1.9 之前新增</font><x-search>browserContext.browser</x-search>
 
-:::note
-
-Background pages are only supported on Chromium-based browsers.
-:::
-
-All existing background pages in the context.
-
-**使用方式**
-
-```python
-browser_context.background_pages
-```
-
-**傳回值**
-- [List]\[[Page]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-background-pages-return"/><a href="#browser-context-background-pages-return" class="list-anchor">#</a>
-
----
-
-### browser {#browser-context-browser}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.browser</x-search>
-
-Gets the browser instance that owns the context. Returns `null` if the context is created outside of normal browser, e.g. Android or Electron.
+取得擁有此情境的瀏覽器執行個體。如果情境是在一般瀏覽器之外建立的（例如 Android 或 Electron），則傳回 `null`。
 
 **使用方式**
 
@@ -1371,11 +1494,11 @@ browser_context.browser
 
 ---
 
-### clock {#browser-context-clock}
+### clock {/* #browser-context-clock */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.45</font><x-search>browserContext.clock</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.45</font><x-search>browserContext.clock</x-search>
 
-Playwright has ability to mock clock and passage of time.
+Playwright 能夠模擬時鐘與時間的流逝。
 
 **使用方式**
 
@@ -1383,16 +1506,67 @@ Playwright has ability to mock clock and passage of time.
 browser_context.clock
 ```
 
-**型別 (Type)**
+**型別**
 - [Clock]
 
 ---
 
-### pages {#browser-context-pages}
+### credentials {/* #browser-context-credentials */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.pages</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.61</font><x-search>browserContext.credentials</x-search>
 
-Returns all open pages in the context.
+此情境的虛擬 WebAuthn 驗證器。讓測試可以植入憑證，並攔截 `navigator.credentials.create()` / `navigator.credentials.get()` 儀式。
+
+**使用方式**
+
+```python
+browser_context.credentials
+```
+
+**型別**
+- [Credentials]
+
+---
+
+### debugger {/* #browser-context-debugger */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.59</font><x-search>browserContext.debugger</x-search>
+
+除錯器允許暫停與繼續執行。
+
+**使用方式**
+
+```python
+browser_context.debugger
+```
+
+**型別**
+- [Debugger]
+
+---
+
+### is_closed {/* #browser-context-is-closed */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.59</font><x-search>browserContext.is_closed</x-search>
+
+指出瀏覽器情境正在關閉中或已經關閉。
+
+**使用方式**
+
+```python
+browser_context.is_closed()
+```
+
+**傳回值**
+- [bool]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-is-closed-return"/><a href="#browser-context-is-closed-return" class="list-anchor">#</a>
+
+---
+
+### pages {/* #browser-context-pages */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>在 v1.9 之前新增</font><x-search>browserContext.pages</x-search>
+
+傳回情境中所有開啟的頁面。
 
 **使用方式**
 
@@ -1405,11 +1579,11 @@ browser_context.pages
 
 ---
 
-### request {#browser-context-request}
+### request {/* #browser-context-request */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>browserContext.request</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.16</font><x-search>browserContext.request</x-search>
 
-API testing helper associated with this context. Requests made with this API will use context cookies.
+與此情境相關聯的 API 測試輔助工具。使用此 API 發出的請求將使用情境的 cookie。
 
 **使用方式**
 
@@ -1417,21 +1591,21 @@ API testing helper associated with this context. Requests made with this API wil
 browser_context.request
 ```
 
-**型別 (Type)**
+**型別**
 - [APIRequestContext]
 
 ---
 
-### service_workers {#browser-context-service-workers}
+### service_workers {/* #browser-context-service-workers */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.11</font><x-search>browserContext.service_workers</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.11</font><x-search>browserContext.service_workers</x-search>
 
 :::note
 
-Service workers are only supported on Chromium-based browsers.
+Service Worker 僅支援以 Chromium 為基礎的瀏覽器。
 :::
 
-All existing service workers in the context.
+情境中所有現有的 Service Worker。
 
 **使用方式**
 
@@ -1444,9 +1618,9 @@ browser_context.service_workers
 
 ---
 
-### tracing {#browser-context-tracing}
+### tracing {/* #browser-context-tracing */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.12</font><x-search>browserContext.tracing</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.12</font><x-search>browserContext.tracing</x-search>
 
 **使用方式**
 
@@ -1454,67 +1628,21 @@ browser_context.service_workers
 browser_context.tracing
 ```
 
-**型別 (Type)**
+**型別**
 - [Tracing]
 
 ---
 
 ## 事件 (Events)
 
-### on("backgroundpage") {#browser-context-event-background-page}
+### on("close") {/* #browser-context-event-close */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.11</font><x-search>browserContext.on("backgroundpage")</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>在 v1.9 之前新增</font><x-search>browserContext.on("close")</x-search>
 
-:::note
-
-Only works with Chromium browser's persistent context.
-:::
-
-Emitted when new background page is created in the context.
-
-<Tabs
-  groupId="python-flavor"
-  defaultValue="sync"
-  values={[
-    {label: 'Sync', value: 'sync'},
-    {label: 'Async', value: 'async'}
-  ]
-}>
-<TabItem value="sync">
-
-```py
-background_page = context.wait_for_event("backgroundpage")
-```
-
-</TabItem>
-<TabItem value="async">
-
-```py
-background_page = await context.wait_for_event("backgroundpage")
-```
-
-</TabItem>
-</Tabs>
-
-**使用方式**
-
-```python
-browser_context.on("backgroundpage", handler)
-```
-
-**事件資料**
-- [Page]
-
----
-
-### on("close") {#browser-context-event-close}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.on("close")</x-search>
-
-Emitted when Browser context gets closed. This might happen because of one of the following:
-* Browser context is closed.
-* Browser application is closed or crashed.
-* The [browser.close()](/api/class-browser.mdx#browser-close) method was called.
+當瀏覽器情境關閉時發出。這可能因下列任一原因發生：
+* 瀏覽器情境被關閉。
+* 瀏覽器應用程式被關閉或當機。
+* 呼叫了 [browser.close()](/api/class-browser.mdx#browser-close) 方法。
 
 **使用方式**
 
@@ -1527,13 +1655,13 @@ browser_context.on("close", handler)
 
 ---
 
-### on("console") {#browser-context-event-console}
+### on("console") {/* #browser-context-event-console */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.34</font><x-search>browserContext.on("console")</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.34</font><x-search>browserContext.on("console")</x-search>
 
-Emitted when JavaScript within the page calls one of console API methods, e.g. `console.log` or `console.dir`.
+當頁面內的 JavaScript 呼叫其中一個主控台 API 方法時發出，例如 `console.log` 或 `console.dir`。
 
-The arguments passed into `console.log` and the page are available on the [ConsoleMessage] event handler argument.
+傳入 `console.log` 的參數與頁面，可在 [ConsoleMessage] 事件處理器參數上取得。
 
 **使用方式**
 
@@ -1578,11 +1706,11 @@ await page.evaluate("console.log('hello', 5, { foo: 'bar' })")
 
 ---
 
-### on("dialog") {#browser-context-event-dialog}
+### on("dialog") {/* #browser-context-event-dialog */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.34</font><x-search>browserContext.on("dialog")</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.34</font><x-search>browserContext.on("dialog")</x-search>
 
-Emitted when a JavaScript dialog appears, such as `alert`, `prompt`, `confirm` or `beforeunload`. Listener **must** either [dialog.accept()](/api/class-dialog.mdx#dialog-accept) or [dialog.dismiss()](/api/class-dialog.mdx#dialog-dismiss) the dialog - otherwise the page will [freeze](https://developer.mozilla.org/en-US/docs/Web/JavaScript/EventLoop#never_blocking) waiting for the dialog, and actions like click will never finish.
+當 JavaScript 對話框出現時發出，例如 `alert`、`prompt`、`confirm` 或 `beforeunload`。監聽器**必須** [dialog.accept()](/api/class-dialog.mdx#dialog-accept) 或 [dialog.dismiss()](/api/class-dialog.mdx#dialog-dismiss) 該對話框，否則頁面將[凍結](https://developer.mozilla.org/en-US/docs/Web/JavaScript/EventLoop#never_blocking)等待對話框，而點擊等動作將永遠無法完成。
 
 **使用方式**
 
@@ -1591,7 +1719,7 @@ context.on("dialog", lambda dialog: dialog.accept())
 ```
 
 :::note
-When no [page.on("dialog")](/api/class-page.mdx#page-event-dialog) or [browser_context.on("dialog")](/api/class-browsercontext.mdx#browser-context-event-dialog) listeners are present, all dialogs are automatically dismissed.
+當不存在 [page.on("dialog")](/api/class-page.mdx#page-event-dialog) 或 [browser_context.on("dialog")](/api/class-browsercontext.mdx#browser-context-event-dialog) 監聽器時，所有對話框都會自動關閉，但 `beforeunload` 對話框會自動接受。
 :::
 
 **事件資料**
@@ -1599,13 +1727,98 @@ When no [page.on("dialog")](/api/class-page.mdx#page-event-dialog) or [browser_c
 
 ---
 
-### on("page") {#browser-context-event-page}
+### on("dialogclosed") {/* #browser-context-event-dialog-closed */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.on("page")</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.63</font><x-search>browserContext.on("dialogclosed")</x-search>
 
-The event is emitted when a new Page is created in the BrowserContext. The page may still be loading. The event will also fire for popup pages. See also [page.on("popup")](/api/class-page.mdx#page-event-popup) to receive events about popups relevant to a specific page.
+當屬於此情境的任一頁面中的 JavaScript 對話框已關閉時發出，無論是透過 [dialog.accept()](/api/class-dialog.mdx#dialog-accept)、[dialog.dismiss()](/api/class-dialog.mdx#dialog-dismiss)，還是由使用者在有頭瀏覽器中手動關閉。
 
-The earliest moment that page is available is when it has navigated to the initial url. For example, when opening a popup with `window.open('http://example.com')`, this event will fire when the network request to "http://example.com" is done and its response has started loading in the popup. If you would like to route/listen to this network request, use [browser_context.route()](/api/class-browsercontext.mdx#browser-context-route) and [browser_context.on("request")](/api/class-browsercontext.mdx#browser-context-event-request) respectively instead of similar methods on the [Page].
+**使用方式**
+
+```python
+browser_context.on("dialogclosed", handler)
+```
+
+**事件資料**
+- [Dialog]
+
+---
+
+### on("download") {/* #browser-context-event-download */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.60</font><x-search>browserContext.on("download")</x-search>
+
+當屬於此情境的任一頁面中開始下載附件時發出。使用者可透過傳入的 [Download] 執行個體，對下載的內容進行基本的檔案操作。另請參閱 [page.on("download")](/api/class-page.mdx#page-event-download) 以接收關於特定頁面的事件。
+
+**使用方式**
+
+```python
+browser_context.on("download", handler)
+```
+
+**事件資料**
+- [Download]
+
+---
+
+### on("frameattached") {/* #browser-context-event-frame-attached */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.60</font><x-search>browserContext.on("frameattached")</x-search>
+
+當屬於此情境的任一頁面中附加了框架時發出。另請參閱 [page.on("frameattached")](/api/class-page.mdx#page-event-frame-attached) 以接收關於特定頁面的事件。
+
+**使用方式**
+
+```python
+browser_context.on("frameattached", handler)
+```
+
+**事件資料**
+- [Frame]
+
+---
+
+### on("framedetached") {/* #browser-context-event-frame-detached */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.60</font><x-search>browserContext.on("framedetached")</x-search>
+
+當屬於此情境的任一頁面中的框架被分離時發出。另請參閱 [page.on("framedetached")](/api/class-page.mdx#page-event-frame-detached) 以接收關於特定頁面的事件。
+
+**使用方式**
+
+```python
+browser_context.on("framedetached", handler)
+```
+
+**事件資料**
+- [Frame]
+
+---
+
+### on("framenavigated") {/* #browser-context-event-frame-navigated */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.60</font><x-search>browserContext.on("framenavigated")</x-search>
+
+當屬於此情境的任一頁面中的框架導航到新 URL 時發出。另請參閱 [page.on("framenavigated")](/api/class-page.mdx#page-event-frame-navigated) 以接收關於特定頁面導航的事件。
+
+**使用方式**
+
+```python
+browser_context.on("framenavigated", handler)
+```
+
+**事件資料**
+- [Frame]
+
+---
+
+### on("page") {/* #browser-context-event-page */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>在 v1.9 之前新增</font><x-search>browserContext.on("page")</x-search>
+
+當在 BrowserContext 中建立新 Page 時會發出此事件。頁面可能仍在載入中。此事件也會針對彈出視窗頁面觸發。另請參閱 [page.on("popup")](/api/class-page.mdx#page-event-popup) 以接收關於特定頁面相關彈出視窗的事件。
+
+頁面可用的最早時刻是它已導航到初始 URL 時。例如，以 `window.open('http://example.com')` 開啟彈出視窗時，此事件會在前往 "http://example.com" 的網路請求完成、且其回應已開始在彈出視窗中載入時觸發。如果您想路由／監聽此網路請求，請分別使用 [browser_context.route()](/api/class-browsercontext.mdx#browser-context-route) 與 [browser_context.on("request")](/api/class-browsercontext.mdx#browser-context-event-request)，而不是 [Page] 上的類似方法。
 
 <Tabs
   groupId="python-flavor"
@@ -1639,7 +1852,7 @@ print(await page.evaluate("location.href"))
 
 :::note
 
-Use [page.wait_for_load_state()](/api/class-page.mdx#page-wait-for-load-state) to wait until the page gets to a particular state (you should not need it in most cases).
+使用 [page.wait_for_load_state()](/api/class-page.mdx#page-wait-for-load-state) 等待頁面達到特定狀態（在大多數情況下您應該不需要它）。
 :::
 
 **使用方式**
@@ -1653,13 +1866,47 @@ browser_context.on("page", handler)
 
 ---
 
-### on("request") {#browser-context-event-request}
+### on("pageclose") {/* #browser-context-event-page-close */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.12</font><x-search>browserContext.on("request")</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.60</font><x-search>browserContext.on("pageclose")</x-search>
 
-Emitted when a request is issued from any pages created through this context. The [request] object is read-only. To only listen for requests from a particular page, use [page.on("request")](/api/class-page.mdx#page-event-request).
+當此情境中的頁面關閉時發出。另請參閱 [page.on("close")](/api/class-page.mdx#page-event-close) 以接收關於特定頁面的事件。
 
-In order to intercept and mutate requests, see [browser_context.route()](/api/class-browsercontext.mdx#browser-context-route) or [page.route()](/api/class-page.mdx#page-route).
+**使用方式**
+
+```python
+browser_context.on("pageclose", handler)
+```
+
+**事件資料**
+- [Page]
+
+---
+
+### on("pageload") {/* #browser-context-event-page-load */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.60</font><x-search>browserContext.on("pageload")</x-search>
+
+當屬於此情境的任一頁面中派發 JavaScript [`load`](https://developer.mozilla.org/en-US/docs/Web/Events/load) 事件時發出。另請參閱 [page.on("load")](/api/class-page.mdx#page-event-load) 以接收關於特定頁面的事件。
+
+**使用方式**
+
+```python
+browser_context.on("pageload", handler)
+```
+
+**事件資料**
+- [Page]
+
+---
+
+### on("request") {/* #browser-context-event-request */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.12</font><x-search>browserContext.on("request")</x-search>
+
+當透過此情境建立的任一頁面發出請求時發出。[request] 物件是唯讀的。若僅監聽來自特定頁面的請求，請使用 [page.on("request")](/api/class-page.mdx#page-event-request)。
+
+若要攔截並變更請求，請參閱 [browser_context.route()](/api/class-browsercontext.mdx#browser-context-route) 或 [page.route()](/api/class-page.mdx#page-route)。
 
 **使用方式**
 
@@ -1672,15 +1919,15 @@ browser_context.on("request", handler)
 
 ---
 
-### on("requestfailed") {#browser-context-event-request-failed}
+### on("requestfailed") {/* #browser-context-event-request-failed */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.12</font><x-search>browserContext.on("requestfailed")</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.12</font><x-search>browserContext.on("requestfailed")</x-search>
 
-Emitted when a request fails, for example by timing out. To only listen for failed requests from a particular page, use [page.on("requestfailed")](/api/class-page.mdx#page-event-request-failed).
+當請求失敗時發出，例如因逾時。若僅監聽來自特定頁面的失敗請求，請使用 [page.on("requestfailed")](/api/class-page.mdx#page-event-request-failed)。
 
 :::note
 
-HTTP Error responses, such as 404 or 503, are still successful responses from HTTP standpoint, so request will complete with [browser_context.on("requestfinished")](/api/class-browsercontext.mdx#browser-context-event-request-finished) event and not with [browser_context.on("requestfailed")](/api/class-browsercontext.mdx#browser-context-event-request-failed).
+HTTP 錯誤回應（例如 404 或 503）從 HTTP 的角度來看仍是成功的回應，因此請求會以 [browser_context.on("requestfinished")](/api/class-browsercontext.mdx#browser-context-event-request-finished) 事件完成，而不是 [browser_context.on("requestfailed")](/api/class-browsercontext.mdx#browser-context-event-request-failed)。
 :::
 
 **使用方式**
@@ -1694,11 +1941,11 @@ browser_context.on("requestfailed", handler)
 
 ---
 
-### on("requestfinished") {#browser-context-event-request-finished}
+### on("requestfinished") {/* #browser-context-event-request-finished */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.12</font><x-search>browserContext.on("requestfinished")</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.12</font><x-search>browserContext.on("requestfinished")</x-search>
 
-Emitted when a request finishes successfully after downloading the response body. For a successful response, the sequence of events is `request`, `response` and `requestfinished`. To listen for successful requests from a particular page, use [page.on("requestfinished")](/api/class-page.mdx#page-event-request-finished).
+當請求在下載回應主體後成功完成時發出。對於成功的回應，事件順序為 `request`、`response` 與 `requestfinished`。若要監聽來自特定頁面的成功請求，請使用 [page.on("requestfinished")](/api/class-page.mdx#page-event-request-finished)。
 
 **使用方式**
 
@@ -1711,11 +1958,11 @@ browser_context.on("requestfinished", handler)
 
 ---
 
-### on("response") {#browser-context-event-response}
+### on("response") {/* #browser-context-event-response */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.12</font><x-search>browserContext.on("response")</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.12</font><x-search>browserContext.on("response")</x-search>
 
-Emitted when [response] status and headers are received for a request. For a successful response, the sequence of events is `request`, `response` and `requestfinished`. To listen for response events from a particular page, use [page.on("response")](/api/class-page.mdx#page-event-response).
+當收到請求的 [response] 狀態與標頭時發出。對於成功的回應，事件順序為 `request`、`response` 與 `requestfinished`。若要監聽來自特定頁面的回應事件，請使用 [page.on("response")](/api/class-page.mdx#page-event-response)。
 
 **使用方式**
 
@@ -1728,16 +1975,16 @@ browser_context.on("response", handler)
 
 ---
 
-### on("serviceworker") {#browser-context-event-service-worker}
+### on("serviceworker") {/* #browser-context-event-service-worker */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.11</font><x-search>browserContext.on("serviceworker")</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.11</font><x-search>browserContext.on("serviceworker")</x-search>
 
 :::note
 
-Service workers are only supported on Chromium-based browsers.
+Service Worker 僅支援以 Chromium 為基礎的瀏覽器。
 :::
 
-Emitted when new service worker is created in the context.
+當在情境中建立新的 Service Worker 時發出。
 
 **使用方式**
 
@@ -1750,11 +1997,11 @@ browser_context.on("serviceworker", handler)
 
 ---
 
-### on("weberror") {#browser-context-event-web-error}
+### on("weberror") {/* #browser-context-event-web-error */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.38</font><x-search>browserContext.on("weberror")</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.38</font><x-search>browserContext.on("weberror")</x-search>
 
-Emitted when exception is unhandled in any of the pages in this context. To listen for errors from a particular page, use [page.on("pageerror")](/api/class-page.mdx#page-event-page-error) instead.
+當此情境中任一頁面出現未處理的例外時發出。若要監聽來自特定頁面的錯誤，請改用 [page.on("pageerror")](/api/class-page.mdx#page-event-page-error)。
 
 **使用方式**
 
@@ -1765,8 +2012,57 @@ browser_context.on("weberror", handler)
 **事件資料**
 - [WebError]
 
+---
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
+## 已棄用 (Deprecated)
+
+### on("backgroundpage") {/* #browser-context-event-background-page */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.11</font><x-search>browserContext.on("backgroundpage")</x-search>
+
+:::warning[已棄用]
+
+背景頁面已與 Manifest V2 擴充功能一起從 Chromium 中移除。
+
+:::
+
+
+此事件不會發出。
+
+**使用方式**
+
+```python
+browser_context.on("backgroundpage", handler)
+```
+
+**事件資料**
+- [Page]
+
+---
+
+### background_pages {/* #browser-context-background-pages */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.11</font><x-search>browserContext.background_pages</x-search>
+
+:::warning[已棄用]
+
+背景頁面已與 Manifest V2 擴充功能一起從 Chromium 中移除。
+
+:::
+
+
+傳回空清單。
+
+**使用方式**
+
+```python
+browser_context.background_pages
+```
+
+**傳回值**
+- [List]\[[Page]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-background-pages-return"/><a href="#browser-context-background-pages-return" class="list-anchor">#</a>
+
+
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -1777,11 +2073,15 @@ browser_context.on("weberror", handler)
 [CDPSession]: /api/class-cdpsession.mdx "CDPSession"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [Error]: /api/class-error.mdx "Error"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
+[FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
@@ -1795,14 +2095,17 @@ browser_context.on("weberror", handler)
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

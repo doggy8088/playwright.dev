@@ -6,9 +6,1208 @@ toc_max_heading_level: 2
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 import LiteYouTube from '@site/src/components/LiteYouTube';
+
+## 版本 1.66
+
+### 🔁 更精細地控制重試
+
+[testConfig.retries](/api/class-testconfig.mdx#test-config-retries)、[testProject.retries](/api/class-testproject.mdx#test-project-retries) 與 [test.describe.configure()](/api/class-test.mdx#test-describe-configure) 的 `retries` 選項現在接受一組規則，依錯誤訊息設定重試次數。符合的規則中以最大的 `count` 為準，並由最近一次失敗的嘗試決定哪些規則符合：
+
+```js title="playwright.config.ts"
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  retries: [
+    { count: 1 },
+    { count: 3, condition: /Target crashed|worker process exited unexpectedly/ },
+  ],
+});
+```
+
+[testConfig.retryStrategy](/api/class-testconfig.mdx#test-config-retry-strategy) 的新值 `'deferred'` 會將重試排在尚未執行的測試之後。與 `'isolated'` 不同，延後重試可以平行執行，上限為設定的工作程序數量：
+
+```js title="playwright.config.ts"
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  retries: 2,
+  retryStrategy: 'deferred',
+});
+```
+
+深入了解[條件式重試](./test-retries.mdx#conditional-retries)與[重試策略](./test-retries.mdx#retry-strategy)。
+
+### 🌐 專案專屬的網頁伺服器
+
+新的 [testProject.webServer](/api/class-testproject.mdx#test-project-web-server) 只在選取其專案、或選取相依於它的專案時才啟動伺服器。在最上層設定的伺服器仍會為整次執行啟動：
+
+```js title="playwright.config.ts"
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  projects: [
+    {
+      name: 'local',
+      webServer: {
+        command: 'npm run start',
+        url: 'http://localhost:3000',
+        reuseExistingServer: !process.env.CI,
+      },
+      use: { baseURL: 'http://localhost:3000' },
+    },
+    {
+      name: 'production',
+      use: { baseURL: 'https://production.example' },
+    },
+  ],
+});
+```
+
+執行 `npx playwright test --project=production` 不會啟動本機伺服器。專案伺服器在 `globalSetup` 之後啟動、在 `globalTeardown` 之前停止；這些勾點中無法使用它們。
+
+### 👀 只定位可見元素
+
+新的 [testOptions.locateOnlyVisible](/api/class-testoptions.mdx#test-options-locate-only-visible) 讓定位器只尋找[可見](./actionability.mdx#visible)元素。它也讓 [locator.first()](/api/class-locator.mdx#locator-first)、[locator.last()](/api/class-locator.mdx#locator-last) 與 [locator.nth()](/api/class-locator.mdx#locator-nth) 在可見元素中選取。明確的可見性篩選器具有優先順序。
+
+```js
+test.use({ locateOnlyVisible: true });
+
+test('visible items', async ({ page }) => {
+  await page.setContent('<div hidden>One</div><div>Two</div><div>Three</div>');
+  await expect(page.locator('div')).toHaveCount(2);
+  await expect(page.locator('div').first()).toHaveText('Two');
+});
+```
+
+這個選項也可作為 [locateOnlyVisible](/api/class-browser.mdx#browser-new-context-option-locate-only-visible) 與 [locateOnlyVisible](/api/class-browsertype.mdx#browser-type-launch-persistent-context-option-locate-only-visible) 使用。預設為 `false`。
+
+### 🔌 連線到瀏覽器設定檔
+
+[browserType.connectOverCDP()](/api/class-browsertype.mdx#browser-type-connect-over-cdp) 現在接受 `extension://` URL，透過 [Playwright Extension](https://chromewebstore.google.com/detail/playwright-extension/mmlmfjhmonkocbjadbfplnigmagldckm) 連線。瀏覽器會開啟擴充功能的連線頁面，讓你在那裡選取要分享的分頁：
+
+```js
+const browser = await chromium.connectOverCDP('extension://chrome', {
+  timeout: 120_000,
+});
+const context = browser.contexts()[0];
+console.log(context.pages().map(page => page.url()));
+```
+
+用 `extension://chrome/Profile 1` 選取其他設定檔。新的 `remote-debugging://` URL 可連線到已啟用遠端除錯的瀏覽器，例如 `remote-debugging://msedge`。兩種形式都接受 URL 編碼的 `userDataDir` 查詢參數，以指定非預設的使用者資料目錄。
+
+### 🎬 Chromium 中的 MP4 錄影
+
+當路徑以 `.mp4` 結尾時，[screencast.start()](/api/class-screencast.mdx#screencast-start) 現在會將 AV1 影片錄製成 MP4 檔案。Chromium 使用內建編碼器，不需要外部 FFmpeg 程序：
+
+```js
+await page.screencast.start({ path: 'video.mp4' });
+await page.goto('https://example.com');
+await page.screencast.stop();
+```
+
+MP4 錄影僅限 Chromium。任何瀏覽器都可用 `.webm` 錄製 VP9。[quality](/api/class-screencast.mdx#screencast-start-option-quality) 選項不適用於 MP4 錄影。
+
+### 新的 API
+
+#### 瀏覽器連線
+- 新的 [launchOptions](/api/class-browsertype.mdx#browser-type-connect-option-launch-options) 將瀏覽器啟動選項傳給為每個連線啟動瀏覽器的伺服器。伺服器會忽略它不允許的選項。
+- 新的 [allowedHosts](/api/class-browsertype.mdx#browser-type-launch-server-option-allowed-hosts) 設定瀏覽器伺服器接受的 `Host` 標頭值，例如透過反向代理連線時。
+
+#### 頁面與定位器
+- 新的 [background](/api/class-browsercontext.mdx#browser-context-new-page-option-background) 開啟頁面時不選取它，也不將它帶到前景。
+- [page.getByLabel()](/api/class-page.mdx#page-get-by-label)、[frame.getByLabel()](/api/class-frame.mdx#frame-get-by-label) 與 [locator.getByLabel()](/api/class-locator.mdx#locator-get-by-label) 現在支援表單相關聯自訂元素上的關聯標籤。
+
+#### 報告與測試資訊
+- HTML 報告與 Trace Viewer 現在有 **Blink** 模式，可在預期與實際影像之間交替顯示，協助檢查螢幕截圖不一致之處。
+- [JUnit 報告器](./test-reporters.mdx#junit-reporter) 現在支援 `addFileAttribute` 與 `fileRoot` 選項，可將測試檔案路徑納入報告。
+- 新的 [fullProject.workers](/api/class-fullproject.mdx#full-project-workers) 將專案的工作程序上限公開為數字，百分比會先解析。
+- 新的 [fullProject.webServer](/api/class-fullproject.mdx#full-project-web-server) 將專案的網頁伺服器設定公開為陣列。
+- 新的 [testInfo.locks](/api/class-testinfo.mdx#test-info-locks) 列出為測試宣告的鎖，包括繼承的鎖。它不表示鎖目前是否被持有。
+
+### 重大變更 ⚠️
+- [locator.waitForFunction()](/api/class-locator.mdx#locator-wait-for-function) 現在會先等待述詞傳回的 promise，再檢查它的值。解析為 `false` 的非同步述詞會繼續等待，不再立即成功；被拒絕的 promise 現在會讓呼叫失敗。
+- [Aria 快照](./aria-snapshots.mdx) 現在會為具有原生 `required` 或 `aria-required="true"` 的控制項加上 `[required]`。這可能需要更新快照預期。`<option>` 與 `<optgroup>` 元素的無障礙名稱現在會在有 `label` 屬性時使用該屬性。
+- AI 模式的 aria 快照現在會盡可能將連結 URL 相對於文件的基底 URI 縮短，並在 iframe 節點上加上 `/baseURI`。請將印出的連結對應到該文件的 `document.baseURI` 解析，不要把每個連結都當成絕對 URL。
+- 用 `url` 新增的 cookie 現在使用 RFC 6265 預設路徑，不含最後的斜線。例如 `https://example.com/api/login` 產生的 cookie 路徑為 `/api`，而非 `/api/`。若需要特定範圍，請明確設定 `path` 與 `domain`。
+
+### 公告
+- [Google Chrome](./browsers.mdx#google-chrome--microsoft-edge) 現在可用 `npx playwright install chrome` 安裝在 Linux arm64 上。
+
+### 瀏覽器版本
+- Chromium 160.0.8195.19
+- Mozilla Firefox 162.0
+- WebKit 27.2
+
+這個版本也已用下列穩定頻道測試：
+- Google Chrome 159
+- Microsoft Edge 159
+
+## 版本 1.65
+
+### 🥟 使用 Bun 執行測試
+
+測試執行器現在可以在 [Bun](https://bun.com) 下執行。Bun 會自行轉譯您的 TypeScript 測試檔案，因此 Playwright 不會使用 Babel 或其編譯快取。請傳入 `--bun` 旗標，因為若不傳入，`bunx playwright test` 會在 Node.js 上執行：
+
+```bash
+bunx --bun playwright test
+```
+
+我們的 CI 在 Linux 上以 Bun 1.4.3 執行測試執行器的測試。有些功能在 Bun 下的運作方式不同：
+- 沒有觀看模式。檔案變更時 UI 模式不會重新執行測試，`--only-changed` 也不會追蹤 import。
+- Bun 會自行載入模組，因此 `--tsconfig` 與 `tsconfig.json` 中的 JSX 選項不起作用，也不支援自訂 ESM 載入器。
+- 堆疊追蹤不包含非同步框架（async frames），API 名稱也不包含類別名稱：是 `click` 而不是 `locator.click`。這會改變某些步驟位置、步驟標題與錯誤訊息。
+- 測試的主控台輸出不會進入追蹤與 UI 模式。
+
+### 🚨 只顯示失敗的報告
+
+新的 [`failures`](./test-reporters.mdx#failures-reporter) 報告器會在失敗與成功的重試發生時即時印出，接著印出摘要，不輸出進度資訊。
+
+HTML、JSON 與 JUnit 報告器的新 `onlyFailures` 選項[只保留](./test-reporters.mdx#report-only-failures)結果不如預期的測試、不穩定測試與被中斷的測試：
+
+```js title="playwright.config.ts"
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  reporter: [
+    ['failures'],
+    ['html', { onlyFailures: true }],
+  ],
+});
+```
+
+### 🎯 測試執行器
+- 新的內建 `-exclusive-` [測試鎖](./test-parallel.mdx#test-locks)只在沒有其他測試執行時才執行該測試。所有其他測試仍彼此平行執行：
+  
+  ```js
+  test('restart the server', { lock: '-exclusive-' }, async () => {
+    // No other test runs while this one is running.
+  });
+  ```
+  
+- [test.skip()](/api/class-test.mdx#test-skip)、[test.fixme()](/api/class-test.mdx#test-fixme)、[test.fail()](/api/class-test.mdx#test-fail) 與 [test.slow()](/api/class-test.mdx#test-slow) 現在只接受一個說明。它會記錄在測試註釋中：
+  
+  ```js
+  test('upload a file', async ({ page }) => {
+    test.skip('Not implemented yet');
+  });
+  ```
+  
+- 新的 `PLAYWRIGHT_TRANSFORM_CACHE_DIR` 環境變數可設定轉譯後測試檔案的目錄，例如在與其他使用者共用的 Linux 機器上。
+
+### 新的 API
+- [cdpSession.send()](/api/class-cdpsession.mdx#cdp-session-send) 新增選項 [timeout](/api/class-cdpsession.mdx#cdp-session-send-option-timeout) 與 [signal](/api/class-cdpsession.mdx#cdp-session-send-option-signal)。
+- 新的 [testRun.mode()](/api/class-testrun.mdx#test-run-mode) 會在 [reporter.preprocess()](/api/class-reporter.mdx#reporter-preprocess) 期間回傳測試套件的執行模式。
+
+### 重大變更 ⚠️
+- TypeScript 類別欄位現在遵循您 `tsconfig.json` 中的 [`useDefineForClassFields`](./test-typescript.mdx#tsconfig-class-fields)，與 `tsc` 相同。它對 `ES2022` 及更新的 target 啟用，未指定 `target` 時也啟用。讀取建構子參數屬性的欄位初始化器現在會失敗，因為初始化器會先執行：
+  
+  ```js
+  class LoginPage {
+    // TypeError: Cannot read properties of undefined (reading 'getByRole')
+    readonly submit = this.page.getByRole('button', { name: 'Submit' });
+  
+    constructor(private readonly page: Page) {}
+  }
+  ```
+  
+  請將初始化移到建構子中，或在 `tsconfig.json` 中設定 `"useDefineForClassFields": false`。
+- [locator.click()](/api/class-locator.mdx#locator-click)、[locator.check()](/api/class-locator.mdx#locator-check)、[locator.tap()](/api/class-locator.mdx#locator-tap)、[locator.fill()](/api/class-locator.mdx#locator-fill)、[locator.clear()](/api/class-locator.mdx#locator-clear) 與 [locator.selectOption()](/api/class-locator.mdx#locator-select-option) 等動作現在會等待元素[不處於 inert 狀態](./actionability.mdx#not-inert)。若元素帶有 `inert` 屬性，或位於這樣的元素之內，且一直保持 inert，動作現在會逾時。
+- 分片執行現在在所有分片都沒有符合的測試時，會以「No tests found」失敗。傳入 `--pass-with-no-tests` 可允許這種情況。當其他分片有測試時，空的分片仍然通過。
+- Cookie 比對現在遵循 RFC 6265。傳入 URL 時，[browserContext.cookies()](/api/class-browsercontext.mdx#browser-context-cookies) 與 [apiRequestContext.cookies()](/api/class-apirequestcontext.mdx#api-request-context-cookies) 不再為子網域回傳 host-only cookie，也不再為 `/apiv2` 回傳 `Path=/api` 的 cookie，且 `Path=/foo/` 的 cookie 不符合 `/foo`。[APIRequestContext] 會將沒有名稱的 cookie 以 `Cookie: x` 傳送，而不是 `Cookie: =x`，並將 `Set-Cookie: token` 儲存為沒有名稱的 cookie。
+- 代理伺服器的憑證不再傳送給網站。[proxy](/api/class-browsertype.mdx#browser-type-launch-option-proxy) 選項中的憑證現在只回應代理伺服器的驗證挑戰。若要在網站上驗證身份，請使用 [httpCredentials](/api/class-browser.mdx#browser-new-context-option-http-credentials)。
+- 瀏覽器未呈現的文字，例如未指派到 slot 的文字，或直接位於已關閉 `<details>` 內的文字，不再是無障礙名稱與 aria 快照的一部分。這可能改變帶名稱的 [page.getByRole()](/api/class-page.mdx#page-get-by-role)、[locator.ariaSnapshot()](/api/class-locator.mdx#locator-aria-snapshot) 與 [expect(locator).toMatchAriaSnapshot()](/api/class-locatorassertions.mdx#locator-assertions-to-match-aria-snapshot) 的結果。
+- [APIRequestContext] 請求中 `params` 選項的字串與 `URLSearchParams` 值現在會附加到 URL 已有的查詢字串，而不是取代它。
+- [APIRequestContext] 在序列化字串 `data` 時，現在會不分大小寫且帶參數地比對 `application/json` 內容型別，例如 `application/json;charset=UTF-8`。先前只有完全相符的 `application/json` 才會觸發 JSON 編碼。採用這些內容型別時，無法解析為 JSON 的字串現在會經過 JSON 編碼（包含引號與跳脫），而不是原樣傳送。這會改變格式錯誤的 JSON 主體，並可能使以原始字串計算的簽章失效。傳入 `data: Buffer.from(body, 'utf8')` 可傳送確切的位元組而不做 JSON 編碼。已能解析為 JSON 的字串與 `Buffer` 資料不受影響。
+- 測試檔案中的 `.css`、`.less` 與 `.scss` import 現在會載入為空模組，而不是被移除，因此被 import 的檔案必須存在。
+- blob 報告器在寫入報告前又會再次刪除其輸出目錄的內容。Playwright 1.64 會保留其他名稱的報告。
+- CommonJS 輸出中 import 呼叫（例如 `test(`）的測試位置現在指向被呼叫者的開頭，例如 `a.spec.ts:3:7` 而不是 `a.spec.ts:3:11`。這與 ESM 相同。
+
+### 公告
+* ⚠️ Playwright 不再在 Node.js 20 上進行測試。請使用 [系統需求](./intro.mdx#system-requirements) 中列出的 Node.js 22、24 或 26。
+* 🐳 [Docker 映像](./docker.mdx) 現在包含 Node.js 26 而不是 Node.js 24，以及同一分支上最新修補版的 Chromium。
+
+### 瀏覽器版本
+- Chromium 158.0.8127.18
+- Mozilla Firefox 159.0
+- WebKit 27.2
+
+此版本也對以下穩定頻道進行了測試：
+- Google Chrome 157
+- Microsoft Edge 156
+
+## 版本 1.64
+
+### 🧰 WebMCP
+
+新的 [page.webmcp](/api/class-page.mdx#page-webmcp) 與 [frame.webmcp](/api/class-frame.mdx#frame-webmcp) 可存取頁面透過實驗性 [WebMCP](https://webmachinelearning.github.io/webmcp/) 瀏覽器 API 註冊的工具，讓您可以像測試應用程式的其他部分一樣測試它們：
+
+```js
+const browser = await chromium.launch({ args: ['--enable-features=WebMCP'] });
+const page = await browser.newPage();
+await page.goto('https://example.com');
+
+for (const tool of await page.webmcp.tools())
+  console.log(tool.name, tool.description);
+
+const result = await page.webmcp.callTool('add', { a: 2, b: 40 });
+console.log(result.content[0].text); // "42"
+```
+
+[Playwright MCP](https://playwright.dev/mcp/introduction) 預設也支援 WebMCP，會將頁面定義的工具以 `webmcp_<tool>` 提供給代理程式。傳入 `--no-webmcp` 可停用。
+
+[`playwright-cli`](https://playwright.dev/agent-cli/introduction) 也會公開這些工具：
+
+```bash
+playwright-cli webmcp-list
+playwright-cli webmcp-call search_catalog --params '{"query":"cats"}'
+```
+
+### 🎬 更好的影片
+
+影片現在可以自訂影格率錄製，動作的裝飾也以純 CSS 設定樣式：
+
+```js title="playwright.config.ts"
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  use: {
+    video: {
+      mode: 'on',
+      size: { width: 1920, height: 1080 },
+      fps: 60,
+      show: {
+        actions: {
+          style: {
+            point: 'width: 20px; height: 20px; border-radius: 50%; background: red',
+            highlight: 'outline: 2px solid #333; background: rgba(0, 128, 255, .15)',
+            title: 'font-size: 16px',
+          },
+        },
+      },
+    },
+  },
+});
+```
+
+- [testOptions.video](/api/class-testoptions.mdx#test-options-video)、[recordVideo](/api/class-browser.mdx#browser-new-context-option-record-video) 與 [screencast.start()](/api/class-screencast.mdx#screencast-start) 新增 `fps` 選項。Firefox 與 WebKit 目前最多擷取每秒 25 影格。
+- 新的 [style](/api/class-screencast.mdx#screencast-show-actions-option-style) 選項接受用於 `point` 標記、目標 `highlight` 與動作 `title` 的 CSS 宣告。它取代了現已棄用的 `fontSize` 選項。
+- 游標會停留在最後一個動作點保持可見，跨導航仍存在，並沿著自然、緩動的路徑移動。
+- 影片以 VP9 而不是 VP8 編碼，消耗較少 CPU，並產生較小、品質相同或更好的檔案。
+- 所有影片選項也可在 [Playwright MCP](https://playwright.dev/mcp/introduction) 與 [`playwright-cli`](https://playwright.dev/agent-cli/introduction) 中使用。
+
+### 🎯 測試執行器
+- 新的 [testProject.default](/api/class-testproject.mdx#test-project-default) 選項可讓專案留在組態設定中，但預設不執行。您可以組態設定每個在意的瀏覽器，讓單純的 `npx playwright test` 只執行您最喜歡的那個：
+  
+  ```js title="playwright.config.ts"
+  import { defineConfig, devices } from '@playwright/test';
+  
+  export default defineConfig({
+    projects: [
+      { name: 'chromium', use: devices['Desktop Chrome'] },
+      { name: 'firefox', use: devices['Desktop Firefox'], default: false },
+      { name: 'webkit', use: devices['Desktop Safari'], default: false },
+    ],
+  });
+  ```
+  
+  ```bash
+  npx playwright test                     # runs chromium only
+  npx playwright test --project=firefox   # runs firefox
+  npx playwright test --project="*"       # runs all three, for example on CI
+  ```
+  
+- 新的 `--shuffle` 命令列選項以隨機順序排程測試，有助於找出意外互相相依的測試。
+  
+  ```bash
+  npx playwright test --shuffle
+  # Running 42 tests using 4 workers, shuffle seed 271828182
+  # ...
+  
+  # Pass the seed to reproduce the same order.
+  npx playwright test --shuffle 271828182
+  ```
+  
+- [test.describe.configure()](/api/class-test.mdx#test-describe-configure) 的新 `lock` 選項可將[測試鎖](./test-parallel.mdx#test-locks)加到檔案或群組中的所有測試：
+  
+  ```js
+  test.describe.configure({ lock: 'user-settings' });
+  ```
+  
+- [testConfig.expect](/api/class-testconfig.mdx#test-config-expect) 中 `toHaveScreenshot` 的新 `type` 選項可將所有未命名的螢幕截圖儲存為 WebP：
+  
+  ```js title="playwright.config.ts"
+  export default defineConfig({
+    expect: {
+      toHaveScreenshot: { type: 'webp' },
+    },
+  });
+  ```
+  
+### 🪆 Locator.within()
+
+新的 [locator.within()](/api/class-locator.mdx#locator-within) 可結合您已有的兩個定位器，並以自然的順序閱讀——「這個按鈕，在那個對話框之內」：
+
+```js
+const saveButton = page.getByRole('button', { name: 'Save' });
+const dialog = page.getByTestId('settings-dialog');
+
+await saveButton.within(dialog).click();
+```
+
+[locator.nth()](/api/class-locator.mdx#locator-nth) 或 [locator.first()](/api/class-locator.mdx#locator-first) 等相對定位器會在每個父元素內分別解析，讓類似欄的查詢變得直截了當：
+
+```js
+// The third cell of every row, not the third cell in the table.
+const thirdColumn = page.getByRole('cell').nth(2).within(page.getByRole('row'));
+await expect(thirdColumn).toHaveText(['Apple', 'Banana', 'Cherry']);
+```
+
+### 新的 API
+- 新的 [page.getByRef()](/api/class-page.mdx#page-get-by-ref) 可依 aria ref（例如 `e2`）定位元素，該 ref 由 [page.ariaSnapshot()](/api/class-page.mdx#page-aria-snapshot) 在 `'ai'` 模式下回報。
+- [page.content()](/api/class-page.mdx#page-content) 與 [frame.content()](/api/class-frame.mdx#frame-content) 的新選項 [includeShadow](/api/class-page.mdx#page-content-option-include-shadow) 會將開放的 shadow root 序列化為[宣告式 shadow DOM](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_shadow_DOM#declaratively_with_html)。
+- 新選項 [signCount](/api/class-credentials.mdx#credentials-create-option-sign-count) 設定虛擬憑證的初始簽章計數器。[credentials.create()](/api/class-credentials.mdx#credentials-create) 與 [credentials.get()](/api/class-credentials.mdx#credentials-get) 會回傳目前的 `signCount`，且它會與憑證一起在儲存狀態中儲存與還原。
+- 新的 [fullConfig.filteredProjects](/api/class-fullconfig.mdx#full-config-filtered-projects) 列出套用 `--project` 篩選後被選來執行的專案。它可在全域設定與報告器中使用。
+- 新的 [apiRequestContext.addCookies()](/api/class-apirequestcontext.mdx#api-request-context-add-cookies)、[apiRequestContext.cookies()](/api/class-apirequestcontext.mdx#api-request-context-cookies) 與 [apiRequestContext.clearCookies()](/api/class-apirequestcontext.mdx#api-request-context-clear-cookies) 可管理請求情境的 cookie，與 [BrowserContext] 的方法相對應：
+  
+  ```js
+  await request.addCookies([{ name: 'session-id', value: '42', url: 'https://example.com' }]);
+  console.log(await request.cookies('https://example.com'));
+  await request.clearCookies({ name: 'session-id' });
+  ```
+  
+### 重大變更 ⚠️
+- `screen` 屬性現在會從[裝置描述](./emulation.mdx#devices)轉送。如果您使用 `...devices['Desktop Chrome']` 之類的寫法，`window.screen` 與媒體查詢現在會看到模擬的螢幕大小。您可以明確將 `screen` 設定為 `undefined` 來停用：
+  
+  ```js title="playwright.config.ts"
+  export default defineConfig({
+    use: {
+      ...devices['Desktop Chrome'],
+      screen: undefined,
+    },
+  });
+  ```
+  
+- 測試檔案中的 JSX 現在遵循您的 `tsconfig.json`。Playwright 會依 `jsx`、`jsxFactory`、`jsxFragmentFactory` 與 `jsxImportSource` [tsconfig 選項](./test-typescript.mdx#tsconfig-jsx-options)編譯測試檔案中的 JSX，並預設使用來自 `react/jsx-runtime` 的自動執行階段。
+- `--update-snapshots=missing` 現在會讓測試執行通過。只建立缺少快照的測試現在在 [testConfig.updateSnapshots](/api/class-testconfig.mdx#test-config-update-snapshots) 的 `'missing'` 模式下會通過，讓 CI 能在一次執行中產生新快照並驗證既有快照。未指定選項時使用的模式現在稱為 `'default'`，行為與先前相同：缺少的快照會被寫入，且測試失敗。
+- 隱藏 iframe 內的元素被視為隱藏。位於不可見 iframe 內的元素（例如 `visibility: hidden`）現在會被動作、[locator.isVisible()](/api/class-locator.mdx#locator-is-visible) 與 [expect(locator).toBeVisible()](/api/class-locatorassertions.mdx#locator-assertions-to-be-visible) 視為隱藏。
+
+### 瀏覽器版本
+- Chromium 156.0.8078.4
+- Mozilla Firefox 157.0
+- WebKit 27.2
+
+此版本也對以下穩定頻道進行了測試：
+- Google Chrome 155
+- Microsoft Edge 155
+
+## 版本 1.63
+
+### 🔒 測試鎖
+
+存取共用資源——外部服務、全域帳號設定——的測試現在可以宣告具名的 `lock`。共用同一鎖名稱的測試永遠不會同時執行，跨檔案、工作程序與[專案](./test-projects.mdx)皆然，而其他一切仍保持平行執行：
+
+```js
+test('update user settings', { lock: 'user-settings' }, async ({ page }) => {
+  // never runs at the same time as other tests holding 'user-settings'
+});
+```
+
+一個測試可以持有多個鎖，[test.describe()](/api/class-test.mdx#test-describe) 也接受整個群組的 `lock`。深入瞭解[測試鎖](./test-parallel.mdx#test-locks)。
+
+### 🪟 跨框架定位
+
+不帶選擇器呼叫的 [page.frameLocator()](/api/class-page.mdx#page-frame-locator) 與 [frame.frameLocator()](/api/class-frame.mdx#frame-frame-locator) 會在子樹的任一框架中搜尋，因此您不再需要先定位 iframe：
+
+```js
+// Finds the button in any frame on the page.
+await page.frameLocator().getByRole('button').click();
+```
+
+定位器的其餘部分會在單一框架內解析，就像一般定位器一樣；當它符合多個框架中的元素時會拋出錯誤。
+
+### 👁️ 只限可見的定位器
+
+新的 [locator.visible()](/api/class-locator.mdx#locator-visible) 回傳只符合可見元素的定位器。它是 `:visible` CSS 虛擬類別的建議替代方案：
+
+```js
+await page.locator('button').visible().click();
+```
+
+### 🧾 步驟參數與副標題
+
+步驟現在會為報告器攜帶結構化資料。Playwright API 步驟會回報目標定位器與呼叫引數，[test.step()](/api/class-test.mdx#test-step) 也為您自己的步驟接受 `subtitle` 與 `params` 選項：
+
+```js
+await test.step('Login', async () => {
+  // ...
+}, { subtitle: 'as admin', params: { user: 'admin' } });
+```
+
+報告器透過 [testStep.subtitle](/api/class-teststep.mdx#test-step-subtitle) 與 [testStep.params](/api/class-teststep.mdx#test-step-params) 接收它們。對於 Playwright API 步驟，副標題是定位器或導航 URL——例如 `Click` 搭配副標題 `getByRole('button')`。兩者都會在追蹤檢視器與 HTML 報告中顯示在步驟標題旁。
+
+### 🖼️ 追蹤中的 aria 與螢幕快照
+
+[tracing.start()](/api/class-tracing.mdx#tracing-start) 的 `snapshots` 選項與 [testOptions.trace](/api/class-testoptions.mdx#test-options-trace) 佈置選項現在接受一個物件，選擇在每個動作擷取什麼：
+
+```js title="playwright.config.ts"
+export default defineConfig({
+  use: {
+    trace: {
+      mode: 'on',
+      snapshots: { dom: true, aria: true, screen: true }
+    },
+  },
+});
+```
+
+記錄了 aria 與螢幕快照後，追蹤檢視器中新的 **Display Aria** 模式會將動作螢幕截圖與 aria 快照並排顯示，懸停在 aria 節點上會在螢幕截圖上醒目提示它。
+
+### 新的 API
+
+#### 瀏覽器與情境
+- [httpCredentials](/api/class-browser.mdx#browser-new-context-option-http-credentials) 現在也接受憑證陣列。會使用第一個符合請求來源的項目，沒有來源的項目符合任何請求。
+- 新選項 [opfs](/api/class-browsercontext.mdx#browser-context-storage-state-option-opfs) 將[來源私有檔案系統](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system)包含在儲存狀態中，讓它能被持久化並還原到之後的情境。
+- 新事件 [page.on('dialogclosed')](/api/class-page.mdx#page-event-dialog-closed) 與 [browserContext.on('dialogclosed')](/api/class-browsercontext.mdx#browser-context-event-dialog-closed) 會在 JavaScript 對話框被使用者接受、取消或關閉時發出。
+
+#### 定位器
+- 新的 [locator.ariaSnapshotJSON()](/api/class-locator.mdx#locator-aria-snapshot-json) 與 [page.ariaSnapshotJSON()](/api/class-page.mdx#page-aria-snapshot-json) 以 JSON 值而非 YAML 標記回傳 aria 快照，並有 `mode`、`depth` 與 `boxes` 選項。
+- [apiRequestContext.get()](/api/class-apirequestcontext.mdx#api-request-context-get) 與其他請求方法接受一個型別引數，為回應的 `json()` 標示型別：
+
+```js
+const response = await request.get<User>('/api/users/42');
+const user = await response.json(); // typed as User
+```
+
+#### 測試執行器
+- 新的獨立 [testOptions.reducedMotion](/api/class-testoptions.mdx#test-options-reduced-motion)、[testOptions.forcedColors](/api/class-testoptions.mdx#test-options-forced-colors) 與 [testOptions.contrast](/api/class-testoptions.mdx#test-options-contrast) 選項。
+- 新的 `--add-reporter` 命令列選項會在 `playwright.config` 中組態設定的報告器之上再附加一個報告器，而不是像 `--reporter` 那樣取代它們。
+- `list`、`line`、`dot`、`github` 與 `junit` 報告器的新 `omitTags` 選項會抑制自動附加到測試標題的標籤。
+
+#### 命令列
+- `npx playwright install --no-remove` 保留其他 Playwright 安裝的瀏覽器，而不是將它們移除。
+- `npx playwright codegen --http-credentials` 針對 HTTP 身份驗證之後的頁面進行錄製。
+
+#### 其他
+- 新的內建 [`perfetto`](./test-reporters.mdx#perfetto-reporter) 報告器會寫入 Trace Event Format 檔案，供 [Perfetto UI](https://ui.perfetto.dev) 或 `chrome://tracing` 使用，將測試執行呈現為每個工作程序一條泳道的時間軸。
+- HTML 報告在測試步驟旁呈現持續時間瀑布圖。
+
+### 公告
+* ⚠️ 實驗性 `@playwright/experimental-ct-react`、`@playwright/experimental-ct-react17` 與 `@playwright/experimental-ct-vue` 套件將不再更新。請遵循[遷移指南](./test-components.mdx#migration-from-the-experimental-packages)，移轉到 1.62 引入的 stories 模型。傳給 [fixtures.mount()](/api/class-fixtures.mdx#fixtures-mount) 的 story id 現在可以透過產生的 `Stories` 註冊表標示型別。
+* ⚠️ 不再支援 Ubuntu 20.04。
+* 🐧 在 Linux arm64 上，Playwright 現在下載 [Chrome for Testing](https://developer.chrome.com/blog/chrome-for-testing) 版的 Chromium，與所有其他平台使用的版本相同。
+
+### 瀏覽器版本
+- Chromium 153.0.8010.12
+- Mozilla Firefox 155.0
+- WebKit 26.6
+
+此版本也對以下穩定頻道進行了測試：
+- Google Chrome 153
+- Microsoft Edge 153
+
+## 版本 1.62
+
+### 🧱 新的元件測試模型
+
+[元件測試](./test-components.mdx)移轉到 **stories 與 galleries** 模型。一個 **story** 將您的元件包裝在一個特定情境中——寫死的 props、模擬資料、providers——而您提供的
+
+**gallery** 頁面會依需求呈現 stories。新的 [fixtures.mount()](/api/class-fixtures.mdx#fixtures-mount) 佈置會導航到 gallery、依 id 掛載一個 story，並回傳一個範圍限定在該 story 根元素的 [Locator]：
+
+```js
+test('click should expand', async ({ mount }) => {
+  const component = await mount('components/Expandable/Stateful');
+  await component.getByRole('button').click();
+  await expect(component.getByTestId('expanded')).toHaveValue('true');
+});
+```
+
+傳入 story 型別作為範本引數可檢查其 props 的型別，並使用回傳定位器上的 `update(props)` / `unmount()` 在測試內重新呈現或拆除。
+
+### 🛑 使用 AbortSignal 取消操作
+
+大多數操作與 web-first 斷言現在接受 `signal` 選項，傳入 [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal)，讓您可以取消長時間執行的動作、導航、等待與斷言：
+
+```js
+const controller = new AbortController();
+setTimeout(() => controller.abort(), 1000);
+
+await page.getByRole('button', { name: 'Submit' }).click({ signal: controller.signal });
+await expect(page.getByText('Done')).toBeVisible({ signal: controller.signal });
+```
+
+提供 signal 不會停用預設逾時；傳入 `timeout: 0` 可停用它。
+
+### 🖼️ WebP 螢幕截圖
+
+[expect(page).toHaveScreenshot()](/api/class-pageassertions.mdx#page-assertions-to-have-screenshot-1) 與 [expect(locator).toHaveScreenshot()](/api/class-locatorassertions.mdx#locator-assertions-to-have-screenshot-1) 現在可以 WebP 格式儲存快照——只要給快照一個 `.webp` 名稱即可：
+
+```js
+// Visual comparisons store the golden snapshot as lossless WebP.
+await expect(page).toHaveScreenshot('homepage.webp');
+
+// Standalone screenshots can trade quality for size with lossy WebP.
+await page.screenshot({ path: 'homepage.webp', quality: 50 });
+```
+
+[page.screenshot()](/api/class-page.mdx#page-screenshot) 與 [locator.screenshot()](/api/class-locator.mdx#locator-screenshot) 也接受 `webp` 作為 `type`，其中品質 `100`（預設）為無損，較低的值使用有損壓縮。
+
+### 🧩 使用 Reporter.preprocess() 自訂測試篩選
+
+新的 [reporter.preprocess()](/api/class-reporter.mdx#reporter-preprocess) 掛勾在組態設定解析之後、[reporter.onBegin()](/api/class-reporter.mdx#reporter-on-begin) 之前執行，讓報告器透過 [TestRun] 物件將個別測試標記為略過、排除、已修復或失敗：
+
+```js
+class MyReporter {
+  async preprocess({ config, suite, testRun }) {
+    for (const test of suite.allTests()) {
+      if (shouldSkip(test))
+        testRun.skip(test);
+    }
+  }
+}
+```
+
+### 🔁 隔離重試
+
+新的 [testConfig.retryStrategy](/api/class-testconfig.mdx#test-config-retry-strategy) 控制失敗測試何時重試。預設的 `'immediate'` 在工作程序有空時立即重試；`'isolated'` 將所有重試放在最後，在單一工作程序中逐一執行，以盡量減少對測試套件其餘部分的干擾：
+
+```js title="playwright.config.ts"
+export default defineConfig({
+  retries: 2,
+  retryStrategy: 'isolated',
+});
+```
+
+### 新的 API
+
+#### 瀏覽器與情境
+- 新選項 [credentials](/api/class-browsercontext.mdx#browser-context-storage-state-option-credentials) 將情境的虛擬 WebAuthn [Credentials]（passkeys）包含在儲存狀態中，讓它們能被持久化並重新植入之後的情境。
+
+#### 動作
+- 動作新增 `scroll` 選項（`"auto"` | `"none"`），可停用 Playwright 自動捲動到檢視範圍的功能。
+
+#### 網路
+- 新的 [apiResponse.timing()](/api/class-apiresponse.mdx#api-response-timing) 回傳 API 回應的資源計時資訊。
+
+#### 求值
+- 新的 [locator.waitForFunction()](/api/class-locator.mdx#locator-wait-for-function) 等待直到一個函式——以符合的元素呼叫——回傳 truthy 值。
+- [page.evaluate()](/api/class-page.mdx#page-evaluate) 與相關方法現在接受函式作為求值引數。
+- [page.addInitScript()](/api/class-page.mdx#page-add-init-script) / [browserContext.addInitScript()](/api/class-browsercontext.mdx#browser-context-add-init-script) 現在接受函式作為 init-script 引數。
+
+#### 命令列與 MCP
+- Playwright 現在內建 [Playwright MCP](https://playwright.dev/mcp/introduction) 伺服器與 [`playwright-cli`](https://playwright.dev/agent-cli/introduction)，可透過 `npx playwright mcp` 與 `npx playwright cli` 執行。
+
+#### 報告器
+- HTML 報告的 **Merge files** 分組——先前只是 UI 切換——現在可以透過新的 `mergeFiles` 報告器選項從組態設定啟用：
+
+```js title="playwright.config.ts"
+export default defineConfig({
+  reporter: [['html', { mergeFiles: true }]],
+});
+```
+
+### 公告
+* 📋 在無頭模式下，剪貼簿現在與作業系統隔離，因此使用 `navigator.clipboard` 的測試不再讀取或覆寫執行它們的機器之剪貼簿。
+* ⚠️ 不再支援 Debian 11。
+
+### 瀏覽器版本
+- Chromium 151.0.7922.34
+- Mozilla Firefox 153.0
+- WebKit 26.5
+
+此版本也對以下穩定頻道進行了測試：
+- Google Chrome 151
+- Microsoft Edge 151
+
+## 版本 1.61
+
+### 🔑 WebAuthn passkeys
+
+新的 [Credentials] 虛擬驗證器，可透過 [browserContext.credentials](/api/class-browsercontext.mdx#browser-context-credentials) 取得，讓測試註冊 passkeys 並回應頁面中的 `navigator.credentials.create()` / `navigator.credentials.get()` 儀式——不需要真正的硬體金鑰，在所有瀏覽器中都能運作：
+
+```js
+const context = await browser.newContext();
+
+// Seed a passkey your backend provisioned for a test user.
+await context.credentials.create('example.com', {
+  id: credentialId,
+  userHandle,
+  privateKey,
+  publicKey,
+});
+await context.credentials.install();
+
+const page = await context.newPage();
+await page.goto('https://example.com/login');
+// The page's navigator.credentials.get() is answered with the seeded passkey.
+```
+
+您也可以讓應用程式在設定測試中註冊一次 passkey，以 [credentials.get()](/api/class-credentials.mdx#credentials-get) 將它讀回，並植入之後的測試——詳見 [Credentials]。
+
+### 🗃️ Web Storage
+
+新的 [WebStorage] API，可透過 [page.localStorage](/api/class-page.mdx#page-local-storage) 與 [page.sessionStorage](/api/class-page.mdx#page-session-storage) 取得，可讀寫頁面在目前來源的儲存空間：
+
+```js
+await page.localStorage.setItem('token', 'abc');
+const token = await page.localStorage.getItem('token');
+const items = await page.sessionStorage.items();
+```
+
+### 新的 API
+
+#### 網路
+- [apiResponse.securityDetails()](/api/class-apiresponse.mdx#api-response-security-details) 與 [apiResponse.serverAddr()](/api/class-apiresponse.mdx#api-response-server-addr) 與瀏覽器端的 [response.securityDetails()](/api/class-response.mdx#response-security-details) 及 [response.serverAddr()](/api/class-response.mdx#response-server-addr) 相對應。
+
+#### 瀏覽器與即時畫面
+- [browserType.connectOverCDP()](/api/class-browsertype.mdx#browser-type-connect-over-cdp) 的新選項 `artifactsDir` 控制附加到既有瀏覽器時，追蹤與下載等工件的儲存位置。
+- [screencast.showActions()](/api/class-screencast.mdx#screencast-show-actions) 的新選項 `cursor` 控制為指標動作呈現的游標裝飾。
+- [screencast.start()](/api/class-screencast.mdx#screencast-start) 中的 `onFrame` 回呼現在會接收影格被瀏覽器呈現時的 `timestamp`。
+
+#### 測試執行器
+- [testOptions.video](/api/class-testoptions.mdx#test-options-video) 選項現在支援與 `trace` 相同的一組模式：新增 `'on-all-retries'`、`'retain-on-first-failure'` 與 `'retain-on-failure-and-retries'` 值。請參閱[影片模式表](./test-use-options.mdx#video-modes)，瞭解每種模式錄製與保留哪些執行。
+- 支援 `expect.soft.poll(...)`。
+- 新的 [fullConfig.argv](/api/class-fullconfig.mdx#full-config-argv)——執行器程序 `process.argv` 的快照，方便讀取在 `--` 分隔符之後傳入的自訂引數。
+- 新的 [fullConfig.failOnFlakyTests](/api/class-fullconfig.mdx#full-config-fail-on-flaky-tests) 與組態設定選項相對應，讓報告器能解釋不穩定執行為何失敗。
+- [testInfo.errors](/api/class-testinfo.mdx#test-info-errors) 現在將 `AggregateError` 的每個子錯誤列為個別項目。
+- `--grep-invert` 的新命令列簡寫 `-G`。
+
+### 🛠️ 其他改進
+- Playwright 現在支援 Ubuntu 26.04。
+- HAR 與追蹤錄製現在包含 WebSocket 請求。
+
+### 瀏覽器版本
+- Chromium 149.0.7827.55
+- Mozilla Firefox 151.0
+- WebKit 26.5
+
+此版本也對以下穩定頻道進行了測試：
+- Google Chrome 149
+- Microsoft Edge 149
+
+## 版本 1.60
+
+### 🌐 Tracing 上的 HAR 錄製
+
+[tracing.startHar()](/api/class-tracing.mdx#tracing-start-har) / [tracing.stopHar()](/api/class-tracing.mdx#tracing-stop-har) 將 HAR 錄製公開為一級的追蹤 API，具有與 `recordHar` 相同的 `content`、`mode` 與 `urlFilter` 選項。回傳的 [Disposable] 讓您能輕鬆以 `await using` 限定錄製的範圍：
+
+```js
+await using har = await context.tracing.startHar('trace.har');
+const page = await context.newPage();
+await page.goto('https://playwright.dev');
+// HAR is finalized when `har` goes out of scope.
+```
+
+### 🪝 Drop API
+
+新的 [locator.drop()](/api/class-locator.mdx#locator-drop) 模擬將檔案或類似剪貼簿的資料從外部拖放到元素上。Playwright 會在頁面情境中以合成的 [DataTransfer] 發送 `dragenter`、`dragover` 與 `drop`——跨瀏覽器運作，非常適合測試上傳區域：
+
+```js
+await page.locator('#dropzone').drop({
+  files: { name: 'note.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') },
+});
+
+await page.locator('#dropzone').drop({
+  data: {
+    'text/plain': 'hello world',
+    'text/uri-list': 'https://example.com',
+  },
+});
+```
+
+### 🎯 Aria 快照
+- [expect(page).toMatchAriaSnapshot()](/api/class-pageassertions.mdx#page-assertions-to-match-aria-snapshot) 現在除了 [Locator] 之外，也能在 [Page] 上運作——等同於對 `page.locator('body')` 進行斷言。
+- [locator.ariaSnapshot()](/api/class-locator.mdx#locator-aria-snapshot) / [page.ariaSnapshot()](/api/class-page.mdx#page-aria-snapshot) 的新 `boxes` 選項會將每個元素的邊界框以 `[box=x,y,width,height]` 附加，方便 AI 使用。
+
+### 🛑 test.abort()
+
+新的 [test.abort()](/api/class-test.mdx#test-abort) 可從佈置、掛勾或路由處理器中止目前正在執行的測試，並可附上選用的訊息。當您偵測到無法復原的誤用，並想立即讓測試失敗時使用它：
+
+```js
+test('does not publish to the shared page', async ({ page }) => {
+  await page.route('**/publish', route => {
+    test.abort('Tests must not publish to the shared page. Use the `clone` option.');
+    return route.abort();
+  });
+  // ...
+});
+```
+
+### 新的 API
+
+#### 瀏覽器、情境與頁面
+- 事件 [browser.on('context')](/api/class-browser.mdx#browser-event-context)——在瀏覽器上建立新情境時觸發。
+- [BrowserContext] 現在會鏡射其頁面的生命週期事件：[browserContext.on('download')](/api/class-browsercontext.mdx#browser-context-event-download)、[browserContext.on('frameattached')](/api/class-browsercontext.mdx#browser-context-event-frame-attached)、[browserContext.on('framedetached')](/api/class-browsercontext.mdx#browser-context-event-frame-detached)、[browserContext.on('framenavigated')](/api/class-browsercontext.mdx#browser-context-event-frame-navigated)、[browserContext.on('pageclose')](/api/class-browsercontext.mdx#browser-context-event-page-close)、[browserContext.on('pageload')](/api/class-browsercontext.mdx#browser-context-event-page-load)。
+
+#### 定位器與斷言
+- [page.getByRole()](/api/class-page.mdx#page-get-by-role) / [locator.getByRole()](/api/class-locator.mdx#locator-get-by-role) / [frame.getByRole()](/api/class-frame.mdx#frame-get-by-role) / [frameLocator.getByRole()](/api/class-framelocator.mdx#frame-locator-get-by-role) 的新選項 `description`，用於比對[無障礙說明](https://www.w3.org/TR/wai-aria-1.2/#dfn-accessible-description)。
+- [expect(locator).toHaveCSS()](/api/class-locatorassertions.mdx#locator-assertions-to-have-css) 的新選項 `pseudo` 讀取 `::before` 或 `::after` 的計算後樣式。
+- [locator.highlight()](/api/class-locator.mdx#locator-highlight) 的新選項 `style` 為醒目提示覆蓋層套用額外的內嵌 CSS，另有新的 [page.hideHighlight()](/api/class-page.mdx#page-hide-highlight) 可清除所有醒目提示。
+
+#### 網路
+- [webSocketRoute.protocols()](/api/class-websocketroute.mdx#web-socket-route-protocols) 回傳頁面請求的 WebSocket 子協定。
+- [browserType.connectOverCDP()](/api/class-browsertype.mdx#browser-type-connect-over-cdp) 的新選項 `noDefaults` 停用 Playwright 對預設情境的預設覆寫（下載行為、焦點模擬、媒體模擬），讓附加到使用者日常使用的瀏覽器時不會干擾其狀態。
+
+#### 錯誤與報告
+- 新的 [webError.location()](/api/class-weberror.mdx#web-error-location) 與 [consoleMessage.location()](/api/class-consolemessage.mdx#console-message-location) 相對應。
+- [consoleMessage.location()](/api/class-consolemessage.mdx#console-message-location) 現在公開 `line` / `column` 屬性（`lineNumber` / `columnNumber` 已棄用）。
+- 新的 [testInfoError.errorContext](/api/class-testinfoerror.mdx#test-info-error-error-context) 呈現額外的診斷情境，例如 `expect(...)` 比對器失敗時接收者的 aria 快照。
+- [reporter.onError()](/api/class-reporter.mdx#reporter-on-error) 現在接收 `workerInfo` 引數，包含佈置拆除錯誤時工作程序的詳細資訊。
+
+#### 測試執行器
+- [testProject.snapshotPathTemplate](/api/class-testproject.mdx#test-project-snapshot-path-template) 中的新 `{testFileBaseName}` 權杖——不含副檔名的檔案名稱。
+- 當組態設定試圖覆寫非選項佈置時，測試執行器現在會報錯，並拒絕 `workers: 0` 或負值。
+
+### 🛠️ 其他改進
+- HTML 報告器：
+  - `npx playwright show-report` 直接接受 `.zip` 檔案——不需要先解壓縮。
+  - 在巢狀子步驟內包含附件的步驟，會在父步驟上顯示指示器。
+  - `repeatEachIndex` 在非零時顯示於測試標題中。
+- 追蹤檢視器為網路詳細資訊面板中的 JSON / 表單請求與回應主體新增美化列印切換。
+
+### 重大變更 ⚠️
+- 移除了長期棄用的 API：
+  - `Locator.ariaRef()`——請使用標準的 [locator.ariaSnapshot()](/api/class-locator.mdx#locator-aria-snapshot) 管道。
+  - `BrowserContext.exposeBinding` 與 `Page.exposeBinding` 上的 `handle` 選項。
+  - `BrowserType.connect` 與 `BrowserType.connectOverCDP` 上的 `logger` 選項——請改用[追蹤](./trace-viewer.mdx)。
+  - 情境選項 `videosPath` / `videoSize`——請改用 `recordVideo`。
+
+### 瀏覽器版本
+- Chromium 148.0.7778.96
+- Mozilla Firefox 150.0.2
+- WebKit 26.4
+
+此版本也對以下穩定頻道進行了測試：
+- Google Chrome 147
+- Microsoft Edge 147
+
+## 版本 1.59
+
+### 🎬 即時畫面
+
+新的 [page.screencast](/api/class-page.mdx#page-screencast) API 為擷取頁面內容提供統一介面，包含：
+- 即時畫面錄製
+- 動作標註
+- 視覺覆蓋層
+- 即時影格擷取
+- 代理式影片收據
+
+<center>
+
+<img src="https://raw.githubusercontent.com/microsoft/playwright/main/docs/src/images/release-notes-1.59-screencast-demo.gif" alt="Demo" width="500" height="313" />
+
+</center>
+
+**即時畫面錄製**——以精確的開始／停止控制錄製影片，作為 [recordVideo](/api/class-browser.mdx#browser-new-context-option-record-video) 選項的替代方案：
+
+```js
+await page.screencast.start({ path: 'video.webm' });
+// ... perform actions ...
+await page.screencast.stop();
+```
+
+**動作標註**——啟用內建的視覺標註，在錄製期間醒目提示互動的元素並顯示動作標題：
+
+```js
+await page.screencast.showActions({ position: 'top-right' });
+```
+
+[screencast.showActions()](/api/class-screencast.mdx#screencast-show-actions) 接受 `position`（`'top-left'`、`'top'`、`'top-right'`、`'bottom-left'`、`'bottom'`、`'bottom-right'`）、`duration`（每個標註的毫秒數）與 `fontSize`（像素）。回傳一個 disposable 以停止顯示動作。
+
+動作標註也可以透過 `video` 選項在測試佈置中啟用：
+
+```js
+// playwright.config.ts
+export default defineConfig({
+  use: {
+    video: {
+      mode: 'on',
+      show: {
+        actions: { position: 'top-left' },
+        test: { position: 'top-right' },
+      },
+    },
+  },
+});
+```
+
+**視覺覆蓋層**——在頁面上方加上章節標題與自訂 HTML 覆蓋層，讓旁白更豐富：
+
+```js
+await page.screencast.showChapter('Adding TODOs', {
+  description: 'Type and press enter for each TODO',
+  duration: 1000,
+});
+
+await page.screencast.showOverlay('<div style="color: red">Recording</div>');
+```
+
+**即時影格擷取**——串流 JPEG 編碼的影格，供縮圖、即時預覽、AI 視覺等自訂處理使用：
+
+```js
+await page.screencast.start({
+  onFrame: ({ data }) => sendToVisionModel(data),
+  size: { width: 800, height: 600 },
+});
+```
+
+**代理式影片收據**——程式開發代理可以產生其工作的影片證據。完成任務後，代理可以錄製帶有豐富標註的示範流程影片，供人工審查：
+
+```js
+await page.screencast.start({ path: 'receipt.webm' });
+await page.screencast.showActions({ position: 'top-right' });
+
+await page.screencast.showChapter('Verifying checkout flow', {
+  description: 'Added coupon code support per ticket #1234',
+});
+
+// Agent performs the verification steps...
+await page.locator('#coupon').fill('SAVE20');
+await page.locator('#apply-coupon').click();
+await expect(page.locator('.discount')).toContainText('20%');
+
+await page.screencast.showChapter('Done', {
+  description: 'Coupon applied, discount reflected in total',
+});
+
+await page.screencast.stop();
+```
+
+產生的影片可作為收據：章節標題提供情境，動作標註醒目提示每個互動，視覺示範流程也比文字記錄更快審查。
+
+### 🔗 互通性
+
+新的 [browser.bind()](/api/class-browser.mdx#browser-bind) API 讓已啟動的瀏覽器可供 `playwright-cli`、`@playwright/mcp` 與其他用戶端連接。
+
+**繫結瀏覽器**——啟動一個瀏覽器並繫結它，讓其他人可以連接：
+
+```js
+const { endpoint } = await browser.bind('my-session', {
+  workspaceDir: '/my/project',
+});
+```
+
+**從 playwright-cli 連接**——從您最喜歡的程式開發代理連接到執行中的瀏覽器。
+
+```bash
+playwright-cli attach my-session
+playwright-cli -s my-session snapshot
+```
+
+**從 @playwright/mcp 連接**——或將您的 MCP 伺服器指向執行中的瀏覽器。
+
+```bash
+@playwright/mcp --endpoint=my-session
+```
+
+**從 Playwright 用戶端連接**——使用 API 連接到瀏覽器。支援同時多個用戶端！
+
+```js
+const browser = await chromium.connect(endpoint);
+```
+
+傳入 `host` 與 `port` 選項可透過 WebSocket 繫結，而不是具名管道：
+
+```js
+const { endpoint } = await browser.bind('my-session', {
+  host: 'localhost',
+  port: 0,
+});
+// endpoint is a ws:// URL
+```
+
+呼叫 [browser.unbind()](/api/class-browser.mdx#browser-unbind) 可停止接受新的連接。
+
+### 📊 可觀測性
+
+執行 `playwright-cli show` 可開啟儀表板，列出所有已繫結的瀏覽器、它們的狀態，並允許與它們互動：
+- 查看您的代理在背景瀏覽器上做什麼
+- 點進工作階段進行人工介入
+- 開啟 DevTools 檢查背景瀏覽器的頁面。
+
+<center>
+
+<img src="https://raw.githubusercontent.com/microsoft/playwright/main/docs/src/images/release-notes-1.59-dashboard.png" alt="Demo" width="1169" height="835" />
+
+</center>
+- `playwright-cli` 會自動繫結它所有的瀏覽器，讓您能看到代理在做什麼。
+- 傳入 `PLAYWRIGHT_DASHBOARD=1` 環境變數，可在儀表板中看到所有 `@playwright/test` 瀏覽器。
+
+### 🐛 供代理使用的 CLI 除錯器
+
+程式開發代理現在可以執行 `npx playwright test --debug=cli`，透過 `playwright-cli` 附加並除錯測試——非常適合在代理式工作流程中自動修復測試：
+
+```bash
+$ npx playwright test --debug=cli
+### Debugging Instructions
+- Run "playwright-cli attach tw-87b59e" to attach to this test
+
+$ playwright-cli attach tw-87b59e
+### Session `tw-87b59e` created, attached to `tw-87b59e`.
+Run commands with: playwright-cli --session=tw-87b59e <command>
+### Paused
+- Navigate to "/" at output/tests/example.spec.ts:4
+
+$ playwright-cli --session tw-87b59e step-over
+### Page
+- Page URL: https://playwright.dev/
+- Page Title: Fast and reliable end-to-end testing for modern web apps | Playwright
+### Paused
+- Expect "toHaveTitle" at output/tests/example.spec.ts:7
+```
+
+### 📋 供代理使用的 CLI 追蹤分析
+
+程式開發代理可以執行 `npx playwright trace` 來探索 [Playwright 追蹤](./trace-viewer.mdx)，並從命令列瞭解失敗或不穩定的測試：
+
+```bash
+$ npx playwright trace open test-results/example-has-title-chromium/trace.zip
+  Title:        example.spec.ts:3 › has title
+
+$ npx playwright trace actions --grep="expect"
+     # Time       Action                                                  Duration
+  ──── ─────────  ─────────────────────────────────────────────────────── ────────
+    9. 0:00.859  Expect "toHaveTitle"                                        5.1s  ✗
+
+$ npx playwright trace action 9
+  Expect "toHaveTitle"
+  Error: expect(page).toHaveTitle(expected) failed
+    Expected pattern: /Wrong Title/
+    Received string:  "Fast and reliable end-to-end testing for modern web apps | Playwright"
+    Timeout: 5000ms
+  Snapshots
+    available: before, after
+    usage:     npx playwright trace snapshot 9 --name <before|after>
+
+$ npx playwright trace snapshot 9 --name after
+### Page
+- Page Title: Fast and reliable end-to-end testing for modern web apps | Playwright
+
+$ npx playwright trace close
+```
+
+### ♻️ `await using`
+
+許多 API 現在回傳[非同步 disposable](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol/asyncDispose)，啟用 `await using` 語法以自動清理：
+
+```js
+await using page = await context.newPage();
+{
+  await using route = await page.route('**/*', route => route.continue());
+  await using script = await page.addInitScript('console.log("init script here")');
+  await page.goto('https://playwright.dev');
+  // do something
+}
+// route and init script have been removed at this point
+```
+
+### 🔍 快照與定位器
+- 方法 [page.ariaSnapshot()](/api/class-page.mdx#page-aria-snapshot) 可擷取頁面的 aria 快照——等同於 `page.locator('body').ariaSnapshot()`。
+- [locator.ariaSnapshot()](/api/class-locator.mdx#locator-aria-snapshot) 中的選項 `depth` 與 `mode`。
+- 方法 [locator.normalize()](/api/class-locator.mdx#locator-normalize) 將定位器轉換為遵循最佳實務的形式，例如 test id 與 aria 角色。
+- 方法 [page.pickLocator()](/api/class-page.mdx#page-pick-locator) 進入互動模式，懸停在元素上會醒目提示它們並顯示對應的定位器。點選元素可取回其 [Locator]。使用 [page.cancelPickLocator()](/api/class-page.mdx#page-cancel-pick-locator) 取消。
+
+### 新的 API
+
+#### 即時畫面
+- [page.screencast](/api/class-page.mdx#page-screencast) 提供影片錄製、即時影格串流與覆蓋層管理。
+- 方法 [screencast.start()](/api/class-screencast.mdx#screencast-start) 與 [screencast.stop()](/api/class-screencast.mdx#screencast-stop) 用於錄製與影格擷取。
+- 方法 [screencast.showActions()](/api/class-screencast.mdx#screencast-show-actions) 與 [screencast.hideActions()](/api/class-screencast.mdx#screencast-hide-actions) 用於動作標註。
+- 方法 [screencast.showChapter()](/api/class-screencast.mdx#screencast-show-chapter) 與 [screencast.showOverlay()](/api/class-screencast.mdx#screencast-show-overlay) 用於視覺覆蓋層。
+- 方法 [screencast.showOverlays()](/api/class-screencast.mdx#screencast-show-overlays) 與 [screencast.hideOverlays()](/api/class-screencast.mdx#screencast-hide-overlays) 用於覆蓋層可見性控制。
+
+#### 儲存、主控台與錯誤
+- 方法 [browserContext.setStorageState()](/api/class-browsercontext.mdx#browser-context-set-storage-state) 清除所有來源既有的 cookie、本機儲存與 IndexedDB，並設定新的儲存狀態——不需要建立新情境。
+- 方法 [page.clearConsoleMessages()](/api/class-page.mdx#page-clear-console-messages) 與 [page.clearPageErrors()](/api/class-page.mdx#page-clear-page-errors) 用於清除已儲存的訊息與錯誤。
+- [page.consoleMessages()](/api/class-page.mdx#page-console-messages) 與 [page.pageErrors()](/api/class-page.mdx#page-page-errors) 中的選項 `filter` 控制回傳哪些訊息。
+- 方法 [consoleMessage.timestamp()](/api/class-consolemessage.mdx#console-message-timestamp)。
+
+#### 其他
+- [browserContext.debugger](/api/class-browsercontext.mdx#browser-context-debugger) 提供對 Playwright 除錯器的程式化控制。
+- 方法 [browserContext.isClosed()](/api/class-browsercontext.mdx#browser-context-is-closed)。
+- 方法 [request.existingResponse()](/api/class-request.mdx#request-existing-response) 不等待即回傳回應。
+- 方法 [response.httpVersion()](/api/class-response.mdx#response-http-version) 回傳回應使用的 HTTP 版本。
+- CDP 工作階段的事件 [cdpSession.on('event')](/api/class-cdpsession.mdx#cdp-session-event-event) 與 [cdpSession.on('close')](/api/class-cdpsession.mdx#cdp-session-event-close)。
+- [tracing.start()](/api/class-tracing.mdx#tracing-start) 中的選項 `live` 用於即時追蹤更新。
+- [browserType.launch()](/api/class-browsertype.mdx#browser-type-launch) 中的選項 `artifactsDir` 用於組態設定工件目錄。
+
+### 🛠️ 其他改進
+- UI 模式有一個選項，只顯示受原始碼變更影響的測試。
+- UI 模式與追蹤檢視器改進了動作篩選。
+- HTML 報告器顯示來自同一工作程序的執行清單。
+- HTML 報告器允許篩選測試步驟以快速搜尋。
+- 新的追蹤模式 `'retain-on-failure-and-retries'` 為每次測試執行錄製追蹤，並在某次嘗試失敗時保留所有追蹤——非常適合將通過的追蹤與不穩定測試失敗的追蹤進行比較。
+
+### 重大變更 ⚠️
+- 移除了 WebKit 對 macOS 14 的支援。我們建議升級您的 macOS 版本，或保留較舊的 Playwright 版本。
+- 移除了 `@playwright/experimental-ct-svelte` 套件。
+- `junit` 測試報告器現在會區分錯誤類型，因此先前的一些 `<failure>` 現在會回報為 `<error>`。
+
+### 瀏覽器版本
+- Chromium 147.0.7727.15
+- Mozilla Firefox 148.0.2
+- WebKit 26.4
+
+此版本也對以下穩定頻道進行了測試：
+- Google Chrome 146
+- Microsoft Edge 146
+
+## 版本 1.58
+
+### 時間軸
+
+如果您使用[合併報告](./test-sharding.mdx#merging-reports-from-multiple-environments)，HTML 報告的 Speedboard 分頁現在會顯示時間軸：
+
+![HTML 報告中的時間軸圖表](../images/timeline.png)
+
+### UI 模式與追蹤檢視器改進
+- 新的 'system' 主題選項遵循您作業系統的深色／淺色模式偏好
+- 程式碼編輯器中現在可使用搜尋功能（Cmd/Ctrl+F）
+- 網路詳細資訊面板已重新組織，以提升可用性
+- JSON 回應現在會自動格式化以便閱讀
+
+感謝 [@cpAdm](https://github.com/cpAdm) 貢獻這些改進！
+
+### 其他
+
+[browserType.connectOverCDP()](/api/class-browsertype.mdx#browser-type-connect-over-cdp) 現在接受 `isLocal` 選項。設定為 `true` 時，它告訴 Playwright 它與 CDP 伺服器在同一主機上執行，啟用檔案系統最佳化。
+
+### 重大變更 ⚠️
+- 移除了 `_react` 與 `_vue` 選擇器。替代方案請參閱[定位器指南](./locators.mdx)。
+- 移除了 `:light` 選擇器引擎後綴。請改用標準 CSS 選擇器。
+- [browserType.launch()](/api/class-browsertype.mdx#browser-type-launch) 的選項 `devtools` 已移除。請改用 `args: ['--auto-open-devtools-for-tabs']`。
+- 移除了 WebKit 對 macOS 13 的支援。我們建議升級您的 macOS 版本，或繼續使用較舊的 Playwright 版本。
+
+### 瀏覽器版本
+- Chromium 145.0.7632.6
+- Mozilla Firefox 146.0.1
+- WebKit 26.0
+
+此版本也對以下穩定頻道進行了測試：
+- Google Chrome 144
+- Microsoft Edge 144
+
+## 版本 1.57
+
+### Speedboard
+
+在 HTML 報告器中，有一個我們稱為「Speedboard」的新分頁：
+
+![Speedboard](../images/speedboard.png)
+
+它顯示您所有已執行測試並依緩慢程度排序，可以幫助您瞭解測試套件在哪裡花費比預期更長的時間。看看您的——也許您會發現有些測試等待的時間比應該的更長！
+
+### Chrome for Testing
+
+Playwright 現在在 [Chrome for Testing](https://googlechromelabs.github.io/chrome-for-testing/) 版本上執行，而不是 Chromium。有頭模式使用 `chrome`；無頭模式使用 `chrome-headless-shell`。升級到 v1.57 後，既有測試應繼續通過。
+
+我們預期這次切換不會帶來功能變更。最大的變化是工具列中的新圖示與標題。
+
+![新舊標誌](../images/cft-logo-change.png)
+
+如果您仍看到意外的行為變更，請[建立議題](https://github.com/microsoft/playwright/issues/new)。
+
+在 Arm64 Linux 上，Playwright 繼續使用 Chromium。
+
+### 等待 webserver 輸出
+
+[testConfig.webServer](/api/class-testconfig.mdx#test-config-web-server) 新增了 `wait` 欄位。傳入正規表示式，Playwright 會等待直到 webserver 記錄符合它。
+
+```js
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  webServer: {
+    command: 'npm run start',
+    wait: {
+      stdout: /Listening on port (?<my_server_port>\d+)/
+    },
+  },
+});
+```
+
+如果您將具名擷取群組包含在表示式中，Playwright 會透過環境變數提供擷取群組的內容：
+
+```js
+import { test, expect } from '@playwright/test';
+
+test.use({ baseURL: `http://localhost:${process.env.MY_SERVER_PORT ?? 3000}` });
+
+test('homepage', async ({ page }) => {
+  await page.goto('/');
+});
+```
+
+這不只對擷取 dev server 的變動連接埠有用。您也可以用它等待某個服務就緒，該服務不公開 HTTP 就緒檢查，而是將就緒訊息印到 stdout 或 stderr。
+
+### 重大變更
+
+在棄用 3 年後，我們從 API 中移除了 `page.accessibility`。如果您需要測試頁面無障礙功能，請使用 [Axe](https://www.deque.com/axe/) 等其他函式庫。與 Axe 整合請參閱我們的 Node.js [指南](https://playwright.dev/docs/accessibility-testing)。
+
+### 新的 API
+- 新屬性 [testConfig.tag](/api/class-testconfig.mdx#test-config-tag) 為本次執行中的所有測試加上標籤。這在使用 [merge-reports](./test-sharding.mdx#merging-reports-from-multiple-shards) 時很有用。
+- 當工作程序內的 JavaScript 呼叫主控台 API 方法之一（例如 console.log 或 console.dir）時，會發出 [worker.on('console')](/api/class-worker.mdx#worker-event-console) 事件。可以使用 [worker.waitForEvent()](/api/class-worker.mdx#worker-wait-for-event) 等待它。
+- [locator.description()](/api/class-locator.mdx#locator-description) 回傳先前以 [locator.describe()](/api/class-locator.mdx#locator-describe) 設定的定位器說明，[locator.toString()](/api/class-locator.mdx#locator-to-string) 現在在可用時使用該說明。
+- [locator.click()](/api/class-locator.mdx#locator-click) 與 [locator.dragTo()](/api/class-locator.mdx#locator-drag-to) 的新選項 [steps](/api/class-locator.mdx#locator-click-option-steps)，組態設定將滑鼠指標移動到目標元素時發出的 `mousemove` 事件數量。
+- [Service Worker](./service-workers.mdx#network-events-and-routing) 發出的網路請求現在會被回報，並可透過 [BrowserContext](./api/class-browsercontext.mdx) 路由，僅限 Chromium。您可以使用 `PLAYWRIGHT_DISABLE_SERVICE_WORKER_NETWORK` 環境變數停用。
+- 來自 Service Worker 的主控台訊息透過 [worker.on('console')](/api/class-worker.mdx#worker-event-console) 發送。您可以使用 `PLAYWRIGHT_DISABLE_SERVICE_WORKER_CONSOLE` 環境變數停用。
+
+### 其他
+- Playwright docker 映像從 Node.js v22 切換到 Node.js v24 LTS。
+
+### 瀏覽器版本
+- Chromium 143.0.7499.4
+- Mozilla Firefox 144.0.2
+- WebKit 26.0
+
+## 版本 1.56
+
+<LiteYouTube id="_AifxZGxwuk" title="Playwright 1.56 - Introducing Playwright Test Agents" />
+
+### Playwright Test Agents
+
+介紹 Playwright Test Agents，三個自訂代理定義，旨在引導 LLM 完成建置 Playwright 測試的核心流程：
+* **🎭 planner** 探索應用程式並產生 Markdown 測試計畫
+* **🎭 generator** 將 Markdown 計畫轉換為 Playwright Test 檔案
+* **🎭 healer** 執行測試套件並自動修復失敗的測試
+
+以您選擇的用戶端執行 `npx playwright init-agents`，產生最新的代理定義：
+
+```bash
+# Generate agent files for each agentic loop
+# Visual Studio Code
+npx playwright init-agents --loop=vscode
+# Claude Code
+npx playwright init-agents --loop=claude
+# opencode
+npx playwright init-agents --loop=opencode
+```
+
+[深入瞭解 Playwright Test Agents](./test-agents.mdx)
+
+### 新的 API
+- 新方法 [page.consoleMessages()](/api/class-page.mdx#page-console-messages) 與 [page.pageErrors()](/api/class-page.mdx#page-page-errors)，用於擷取頁面最近的主控台訊息
+- 新方法 [page.requests()](/api/class-page.mdx#page-requests)，用於擷取頁面最近的網路請求
+- 新增 [`--test-list` 與 `--test-list-invert`](./test-cli.mdx#test-list)，允許從檔案手動指定特定測試
+
+### UI 模式與 HTML 報告器
+- 為 `'html'` 報告器新增選項以停用「Copy prompt」按鈕
+- 為 `'html'` 報告器與 UI 模式新增選項以合併檔案，將測試與 describe 區塊摺疊為單一統一清單
+- 為 UI 模式新增與 `--update-snapshots` 選項相對應的選項
+- 為 UI 模式新增一次只執行單一工作程序的選項
+
+### 重大變更
+- 事件 [browserContext.on('backgroundpage')](/api/class-browsercontext.mdx#browser-context-event-background-page) 已棄用且不會發出。方法 [browserContext.backgroundPages()](/api/class-browsercontext.mdx#browser-context-background-pages) 將回傳空清單
+
+### 其他
+- Aria 快照呈現並比較 `input` `placeholder`
+- 為 Playwright 工作程序新增環境變數 `PLAYWRIGHT_TEST`，以便區分測試狀態
+
+### 瀏覽器版本
+- Chromium 141.0.7390.37
+- Mozilla Firefox 142.0.1
+- WebKit 26.0
 
 ## 版本 1.55
 
@@ -75,7 +1274,9 @@ import LiteYouTube from '@site/src/components/LiteYouTube';
 ## 版本 1.53
 
 ### 追蹤檢視器和 HTML 報告器更新
-- 追蹤檢視器和 HTML 報告器中的新步驟：![新的追蹤檢視器步驟](https://github.com/user-attachments/assets/1963ff7d-4070-41be-a79b-4333176921a2)
+- 追蹤檢視器和 HTML 報告器中的新步驟：
+  
+  <img src="https://github.com/user-attachments/assets/1963ff7d-4070-41be-a79b-4333176921a2" alt="New Trace Viewer Steps" width="1562" height="1364" />
 - `'html'` 報告器中的新選項用於設定特定測試執行的標題：
   
   ```js
@@ -87,7 +1288,7 @@ import LiteYouTube from '@site/src/components/LiteYouTube';
   ```
   
 ### 其他
-- [testInfo.snapshotPath()](/api/class-testinfo.mdx#test-info-snapshot-path) 中的新選項 [kind](/api/class-testinfo.mdx#test-info-snapshot-path-選項-kind) 控制使用哪個快照路徑範本。
+- [testInfo.snapshotPath()](/api/class-testinfo.mdx#test-info-snapshot-path) 中的新選項 [kind](/api/class-testinfo.mdx#test-info-snapshot-path-option-kind) 控制使用哪個快照路徑範本。
 - 新方法 [locator.describe()](/api/class-locator.mdx#locator-describe) 用於描述定位器，在追蹤檢視器和報告中使用。
   
   ```js
@@ -115,7 +1316,7 @@ import LiteYouTube from '@site/src/components/LiteYouTube';
   await expect(page.getByRole('listitem', { name: 'Ship v1.52' })).toContainClass('done');
   ```
   
-- [Aria Snapshots](./aria-snapshots.mdx) 獲得兩個新屬性：[`/children`](./aria-snapshots.mdx#strict-matching) 用於嚴格匹配和 `/url` 用於連結。
+- [Aria 快照](./aria-snapshots.mdx) 獲得了兩個新屬性：[`/children`](./aria-snapshots.mdx#strict-matching) 用於嚴格比對，以及 [`/url`](./aria-snapshots.mdx#links) 用於連結。
   
   ```ts
   await expect(locator).toMatchAriaSnapshot(`
@@ -129,18 +1330,18 @@ import LiteYouTube from '@site/src/components/LiteYouTube';
   ```
   
 ### 測試執行器
-- 新屬性 [testProject.workers](/api/class-testproject.mdx#test-project-workers) 允許指定用於測試專案的並行工作程序數。屬性 [testConfig.workers](/api/class-testconfig.mdx#test-config-workers) 的全域限制仍然適用。
-- 新的 [testConfig.failOnFlakyTests](/api/class-testconfig.mdx#test-config-fail-on-flaky-tests) 選項可在檢測到任何不穩定測試時使測試執行失敗，類似於 `--fail-on-flaky-tests`。這對於 CI/CD 環境很有用，您希望確保所有測試在部署前都是穩定的。
+- 新屬性 [testProject.workers](/api/class-testproject.mdx#test-project-workers) 允許指定用於測試專案的並行工作程序數量。屬性 [testConfig.workers](/api/class-testconfig.mdx#test-config-workers) 的全域限制仍然適用。
+- 新選項 [testConfig.failOnFlakyTests](/api/class-testconfig.mdx#test-config-fail-on-flaky-tests) 如果檢測到任何不穩定測試，則測試執行失敗，類似於 `--fail-on-flaky-tests`。這對於您希望在部署前確保所有測試穩定的 CI/CD 環境很有用。
 - 新屬性 [testResult.annotations](/api/class-testresult.mdx#test-result-annotations) 包含每次測試重試的註釋。
 
 ### 其他
-- [apiRequest.newContext()](/api/class-apirequest.mdx#api-request-new-context) 中的新選項 [maxRedirects](/api/class-apirequest.mdx#api-request-new-context-選項-max-redirects) 用於控制重定向的最大次數。
-- HTML 報告器現在支援透過 `!@my-tag` 或 `!my-file.spec.ts` 或 `!p:my-project` 進行*否定過濾*。
+- [apiRequest.newContext()](/api/class-apirequest.mdx#api-request-new-context) 中的新選項 [maxRedirects](/api/class-apirequest.mdx#api-request-new-context-option-max-redirects) 用於控制重新導向的最大數量。
+- HTML 報告器現在支援透過 `!@my-tag` 或 `!my-file.spec.ts` 或 `!p:my-project` 進行 *反向篩選*。
 
 ### 重大變更
-- 像 [page.route()](/api/class-page.mdx#page-route) 這樣的方法中的全域 URL 模式不再支援 `?` 和 `[]`。我們建議改用正規表達式。
-- 方法 [route.continue()](/api/class-route.mdx#route-continue) 不再允許覆寫 `Cookie` 標頭。如果提供了 `Cookie` 標頭，它將被忽略，cookie 將從瀏覽器的 cookie 儲存中載入。要設定自訂 cookies，請使用 [browserContext.addCookies()](/api/class-browsercontext.mdx#browser-context-add-cookies)。
-- macOS 13 現已棄用，將不再接收 WebKit 更新。請升級到更新的 macOS 版本以繼續受益於最新的 WebKit 改進。
+- 方法如 [page.route()](/api/class-page.mdx#page-route) 中的 Glob URL 模式不再支援 `?` 和 `[]`。我們建議改用正規表示式。
+- 方法 [route.continue()](/api/class-route.mdx#route-continue) 不再允許覆寫 `Cookie` 標頭。如果提供了 `Cookie` 標頭，它將被忽略，cookie 將從瀏覽器的 cookie 儲存載入。要設定自訂 cookies，請使用 [browserContext.addCookies()](/api/class-browsercontext.mdx#browser-context-add-cookies)。
+- macOS 13 現在已棄用，將不再接收 WebKit 更新。請升級到更新的 macOS 版本，以繼續受益於最新的 WebKit 改進。
 
 ### 瀏覽器版本
 - Chromium 136.0.7103.25
@@ -154,9 +1355,9 @@ import LiteYouTube from '@site/src/components/LiteYouTube';
 ## 版本 1.51
 
 ### IndexedDB 的 StorageState
-* [browserContext.storageState()](/api/class-browsercontext.mdx#browser-context-storage-state) 的新選項 [indexedDB](/api/class-browsercontext.mdx#browser-context-storage-state-選項-indexed-db) 允許儲存和還原 IndexedDB 內容。當您的應用程式使用 [IndexedDB API](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API) 儲存驗證權杖時很有用，例如 Firebase Authentication。
+* [browserContext.storageState()](/api/class-browsercontext.mdx#browser-context-storage-state) 的新選項 [indexedDB](/api/class-browsercontext.mdx#browser-context-storage-state-option-indexed-db) 允許儲存和還原 IndexedDB 內容。當您的應用程式使用 [IndexedDB API](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API) 儲存驗證權杖（如 Firebase 驗證）時很有用。
   
-  以下是遵循[驗證指南](./auth.mdx#basic-shared-account-in-all-tests)的範例：
+  這是一個遵循[驗證指南](./auth.mdx#basic-shared-account-in-all-tests)的範例：
   
   ```js title="tests/auth.setup.ts"
   import { test as setup, expect } from '@playwright/test';
@@ -174,23 +1375,26 @@ import LiteYouTube from '@site/src/components/LiteYouTube';
   ```
   
 ### 複製為提示
-HTML 報告、追蹤檢視器和 UI 模式中錯誤的新「複製提示」按鈕。點擊以複製包含錯誤訊息和修復錯誤有用上下文的預填 LLM 提示。
 
-![複製提示](https://github.com/user-attachments/assets/f3654407-dd6d-4240-9845-0d96df2bf30a)
+HTML 報告、追蹤檢視器和 UI 模式中錯誤上的新「複製提示」按鈕。點擊以複製包含錯誤訊息和修復錯誤有用內容的預填充 LLM 提示。
 
-### 過濾可見元素
-[locator.filter()](/api/class-locator.mdx#locator-filter) 的新選項 [visible](/api/class-locator.mdx#locator-filter-選項-visible) 允許僅匹配可見元素。
+<img src="https://github.com/user-attachments/assets/f3654407-dd6d-4240-9845-0d96df2bf30a" alt="Copy prompt" width="2178" height="1592" />
+
+### 篩選可見元素
+
+[locator.filter()](/api/class-locator.mdx#locator-filter) 的新選項 [visible](/api/class-locator.mdx#locator-filter-option-visible) 允許僅比對可見元素。
 
 ```js title="example.spec.ts"
 test('some test', async ({ page }) => {
   // 忽略不可見的待辦事項。
   const todoItems = page.getByTestId('todo-item').filter({ visible: true });
-  // 檢查正好有 3 個可見的。
+  // 檢查確實有 3 個可見的項目。
   await expect(todoItems).toHaveCount(3);
 });
 ```
 
 ### HTML 報告中的 Git 資訊
+
 設定選項 [testConfig.captureGitInfo](/api/class-testconfig.mdx#test-config-capture-git-info) 以將 git 資訊擷取到 [testConfig.metadata](/api/class-testconfig.mdx#test-config-metadata) 中。
 
 ```js title="playwright.config.ts"
@@ -201,12 +1405,13 @@ export default defineConfig({
 });
 ```
 
-可用時，HTML 報告將顯示此資訊：
+HTML 報告將在可用時顯示此資訊：
 
-![報告中的 Git 資訊](https://github.com/user-attachments/assets/f5b3f6f4-aa08-4a24-816c-7edf33ef0c37)
+<img src="https://github.com/user-attachments/assets/f5b3f6f4-aa08-4a24-816c-7edf33ef0c37" alt="Git information in the report" width="2514" height="406" />
 
 ### 測試步驟改進
-測試步驟中現在可以使用新的 [TestStepInfo] 物件。您可以新增步驟附件或在某些條件下跳過步驟。
+
+新的 [TestStepInfo] 物件現在可在測試步驟中使用。您可以新增步驟附件或在某些條件下跳過步驟。
 
 ```js
 test('some test', async ({ page, isMobile }) => {
@@ -222,9 +1427,9 @@ test('some test', async ({ page, isMobile }) => {
 ```
 
 ### 其他
-* 方法 [page.emulateMedia()](/api/class-page.mdx#page-emulate-media) 和 [browser.newContext()](/api/class-browser.mdx#browser-new-context) 的新選項 `contrast` 允許模擬 `prefers-contrast` 媒體功能。
-* 新選項 [failOnStatusCode](/api/class-apirequest.mdx#api-request-new-context-選項-fail-on-status-code) 使透過 [APIRequestContext] 進行的所有 fetch 請求在回應代碼不是 2xx 和 3xx 時拋出錯誤。
-* 斷言 [expect(page).toHaveURL()](/api/class-pageassertions.mdx#page-assertions-to-have-url) 現在支援謂詞。
+* 新選項 `contrast` 適用於方法 [page.emulateMedia()](/api/class-page.mdx#page-emulate-media) 和 [browser.newContext()](/api/class-browser.mdx#browser-new-context)，可模擬 `prefers-contrast` 媒體功能。
+* 新選項 [failOnStatusCode](/api/class-apirequest.mdx#api-request-new-context-option-fail-on-status-code) 讓所有透過 [APIRequestContext] 發出的 fetch 請求在回應碼不是 2xx 和 3xx 時拋出例外。
+* 斷言 [expect(page).toHaveURL()](/api/class-pageassertions.mdx#page-assertions-to-have-url) 現在支援述詞（predicate）。
 
 ### 瀏覽器版本
 * Chromium 134.0.6998.35
@@ -238,7 +1443,7 @@ test('some test', async ({ page, isMobile }) => {
 ## 版本 1.50
 
 ### 測試執行器
-* 新選項 [timeout](/api/class-test.mdx#test-step-選項-timeout) 允許指定個別測試步驟的最大執行時間。逾時的步驟將導致測試執行失敗。
+* 新選項 [timeout](/api/class-test.mdx#test-step-option-timeout) 允許指定個別測試步驟的最大執行時間。逾時的步驟將導致測試執行失敗。
   
   ```js
   test('some test', async ({ page }) => {
@@ -269,25 +1474,25 @@ test('some test', async ({ page, isMobile }) => {
 * 擴展了 [expect(locator).toMatchAriaSnapshot()](/api/class-locatorassertions.mdx#locator-assertions-to-match-aria-snapshot-2) 以允許將 aria 快照儲存在獨立的 YAML 檔案中。
 * 新增方法 [expect(locator).toHaveAccessibleErrorMessage()](/api/class-locatorassertions.mdx#locator-assertions-to-have-accessible-error-message) 用來斷言定位器指向具有指定 [aria errormessage](https://w3c.github.io/aria/#aria-errormessage) 的元素。
 * 選項 [testConfig.updateSnapshots](/api/class-testconfig.mdx#test-config-update-snapshots) 新增了設定列舉值 `changed`。`changed` 只更新已變更的快照，而 `all` 現在會更新所有快照，無論是否有任何差異。
-* 新選項 [testConfig.updateSourceMethod](/api/class-testconfig.mdx#test-config-update-source-方法) 定義當配置 [testConfig.updateSnapshots](/api/class-testconfig.mdx#test-config-update-snapshots) 時更新原始碼的方式。新增了將變更寫入原始碼的 `overwrite` 和 `3-way` 模式，除了現有建立補丁檔案的 `patch` 模式。
+* 新選項 [testConfig.updateSourceMethod](/api/class-testconfig.mdx#test-config-update-source-method) 定義當配置 [testConfig.updateSnapshots](/api/class-testconfig.mdx#test-config-update-snapshots) 時更新原始碼的方式。新增了將變更寫入原始碼的 `overwrite` 和 `3-way` 模式，除了現有建立補丁檔案的 `patch` 模式。
   
   ```bash
   npx playwright test --update-snapshots=changed --update-source-方法=3way
   ```
   
-* 選項 [testConfig.webServer](/api/class-testconfig.mdx#test-config-web-server) 新增了 `gracefulShutdown` 欄位，用於指定除預設 `SIGKILL` 之外的處理程序終止訊號。
-* Exposed [testStep.attachments](/api/class-teststep.mdx#test-step-attachments) from the reporter API to allow retrieval of all attachments created by that step.
-* 新選項 `pathTemplate` 用於 [testConfig.expect](/api/class-testconfig.mdx#test-config-expect) 配置中的 `toHaveScreenshot` 和 `toMatchAriaSnapshot` 斷言。
+* 選項 [testConfig.webServer](/api/class-testconfig.mdx#test-config-web-server) 新增了 `gracefulShutdown` 欄位，用於指定除預設 `SIGKILL` 之外的程序終止信號。
+* 從報告器 API 公開了 [testStep.attachments](/api/class-teststep.mdx#test-step-attachments)，以允許檢索該步驟建立的所有附件。
+* 新選項 `pathTemplate` 用於 [testConfig.expect](/api/class-testconfig.mdx#test-config-expect) 設定中的 `toHaveScreenshot` 和 `toMatchAriaSnapshot` 斷言。
 
 ### UI 更新
-* 更新的預設 HTML 報告器以改善附件顯示。
-* Codegen 中新增用於選取元素以產生 aria 快照的按鈕。
-* 其他詳細資訊（如按下的按鍵）現在會與追蹤中的動作 API 呼叫一起顯示。
+* 更新了預設 HTML 報告器以改善附件的顯示。
+* Codegen 中用於選擇元素以產生 aria 快照的新按鈕。
+* 現在在追蹤中的動作 API 呼叫旁邊顯示額外的詳細資訊（例如按下的按鍵）。
 * 在追蹤中顯示 `canvas` 內容容易出錯。顯示功能現在預設停用，可透過 `Display canvas content` UI 設定啟用。
 * `Call` 和 `Network` 面板現在顯示額外的時間資訊。
 
 ### 重大變更
-* [expect(locator).toBeEditable()](/api/class-locatorassertions.mdx#locator-assertions-to-be-editable) 和 [locator.isEditable()](/api/class-locator.mdx#locator-is-editable) 現在在目標元素不是 `<input>`、`<select>` 或其他許多可編輯元素時會拋出例外。
+* [expect(locator).toBeEditable()](/api/class-locatorassertions.mdx#locator-assertions-to-be-editable) 和 [locator.isEditable()](/api/class-locator.mdx#locator-is-editable) 現在如果目標元素不是 `<input>`、`<select>` 或其他可編輯元素會拋出例外。
 * 選項 [testConfig.updateSnapshots](/api/class-testconfig.mdx#test-config-update-snapshots) 當設定為 `all` 時現在會更新所有快照，而不是只更新失敗/變更的快照。使用新的枚舉 `changed` 來保持只更新變更快照的舊功能。
 
 ### 瀏覽器版本
@@ -305,7 +1510,7 @@ test('some test', async ({ page, isMobile }) => {
 
 ### Aria 快照
 
-新斷言 [expect(locator).toMatchAriaSnapshot()](/api/class-locatorassertions.mdx#locator-assertions-to-match-aria-snapshot) 透過與以 YAML 表示的預期無障礙樹進行比較來驗證頁面結構。
+新斷言 [expect(locator).toMatchAriaSnapshot()](/api/class-locatorassertions.mdx#locator-assertions-to-match-aria-snapshot) 透過與預期的無障礙樹（以 YAML 表示）比較來驗證頁面結構。
 
 ```js
 await page.goto('https://playwright.dev');
@@ -320,19 +1525,19 @@ await expect(page.locator('body')).toMatchAriaSnapshot(`
 `);
 ```
 
-您可以使用[測試產生器](./codegen)產生此斷言，並使用 `--update-snapshots` 命令列旗標更新預期的快照。
+您可以使用 [Test Generator](./codegen) 產生這個斷言，並使用 `--update-snapshots` 命令列參數更新預期的快照。
 
-在 [aria 快照指南](./aria-snapshots)中了解更多。
+在[aria 快照指南](./aria-snapshots)中了解更多。
 
 ### 測試執行器
 - 新選項 [testConfig.tsconfig](/api/class-testconfig.mdx#test-config-tsconfig) 允許指定單一 `tsconfig` 供所有測試使用。
-- 新方法 [test.fail.only()](/api/class-test.mdx#test-fail-only) 專注於失敗的測試。
-- 選項 [testConfig.globalSetup](/api/class-testconfig.mdx#test-config-global-setup) 和 [testConfig.globalTeardown](/api/class-testconfig.mdx#test-config-global-teardown) 現在支援多個設定/拆除。
+- 新方法 [test.fail.only()](/api/class-test.mdx#test-fail-only) 用於專注於失敗的測試。
+- 選項 [testConfig.globalSetup](/api/class-testconfig.mdx#test-config-global-setup) 和 [testConfig.globalTeardown](/api/class-testconfig.mdx#test-config-global-teardown) 現在支援多個設定/清理。
 - [testOptions.screenshot](/api/class-testoptions.mdx#test-options-screenshot) 的新值 `'on-first-failure'`。
 - 在 HTML 報告中新增「上一個」和「下一個」按鈕，可快速切換測試案例。
 - 新屬性 [testInfoError.cause](/api/class-testinfoerror.mdx#test-info-error-cause) 和 [testError.cause](/api/class-testerror.mdx#test-error-cause) 對應 [`Error.cause`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error/cause)。
 
-### Breaking: `chrome` 和 `msedge` 頻道切換到新的無頭模式
+### 重大變更： `chrome` 和 `msedge` 頻道切換到新的無頭模式
 
 如果您在 `playwright.config.ts` 中使用以下任一通道，此變更會影響您：
 - `chrome`, `chrome-dev`, `chrome-beta`, or `chrome-canary`
@@ -343,7 +1548,7 @@ await expect(page.locator('body')).toMatchAriaSnapshot(`
 更新到 Playwright v1.49 後，執行您的測試套件。如果仍然通過，您就可以繼續。如果沒有，您可能需要更新快照，並調整一些關於 PDF 檢視器和擴充功能的測試程式碼。請參閱 [issue #33566](https://github.com/microsoft/playwright/issues/33566) 以取得更多詳細資訊。
 
 ### 其他重大變更
-- Ubuntu 20.04 和 Debian 11 上的 WebKit 將不再有更新。我們建議將您的作業系統更新到較新版本。
+- Ubuntu 20.04 和 Debian 11 的 WebKit 將不再有更新。建議將您的作業系統更新到更新版本。
 - 套件 `@playwright/experimental-ct-vue2` 將不再更新。
 - 套件 `@playwright/experimental-ct-solid` 將不再更新。
 
@@ -353,11 +1558,250 @@ await expect(page.locator('body')).toMatchAriaSnapshot(`
 
 > 另一方面，新的無頭模式是真正的 Chrome 瀏覽器，因此更真實、可靠，並提供更多功能。這使其更適合高精度的端到端網頁應用程式測試或瀏覽器擴充功能測試。
 
-請參閱...以取得更多詳細資訊.
+請參閱 [議題 #33566](https://github.com/microsoft/playwright/issues/33566)，瞭解您可能遇到的損壞清單，以及 Chromium 無頭模式的更多詳細資訊。如果您在啟用後看到任何問題，請建立議題。
+
+```js
+import { defineConfig, devices } from '@playwright/test';
+
+export default defineConfig({
+  projects: [
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'], channel: 'chromium' },
+    },
+  ],
+});
+```
+
+### 其他
+- 快照內的 `<canvas>` 元素現在會繪製預覽。
+- 新方法 [tracing.group()](/api/class-tracing.mdx#tracing-group) 可在追蹤中以視覺方式分組動作。
+- Playwright docker 映像從 Node.js v20 切換到 Node.js v22 LTS。
+
+### 瀏覽器版本
+- Chromium 131.0.6778.33
+- Mozilla Firefox 132.0
+- WebKit 18.2
+
+此版本也對以下穩定頻道進行了測試：
+- Google Chrome 130
+- Microsoft Edge 130
+
+## 版本 1.48
+
+<LiteYouTube id="VGlkSBkMVCQ" title="Playwright 1.48" />
+
+### WebSocket 路由
+
+新方法 [page.routeWebSocket()](/api/class-page.mdx#page-route-web-socket) 與 [browserContext.routeWebSocket()](/api/class-browsercontext.mdx#browser-context-route-web-socket) 允許攔截、修改與模擬頁面中啟動的 WebSocket 連接。以下是一個簡單範例，透過以 `"response"` 回應 `"request"` 來模擬 WebSocket 通訊。
+
+```js
+await page.routeWebSocket('/ws', ws => {
+  ws.onMessage(message => {
+    if (message === 'request')
+      ws.send('response');
+  });
+});
+```
+
+更多詳細資訊請參閱 [WebSocketRoute]。
+
+### UI 更新
+- HTML 報告中註釋與測試位置的新「複製」按鈕。
+- [route.fulfill()](/api/class-route.mdx#route-fulfill) 等路由方法呼叫不再顯示於報告與追蹤檢視器中。您可以改在網路分頁中查看哪些網路請求被路由。
+- 網路分頁中請求的新「Copy as cURL」與「Copy as fetch」按鈕。
+
+### 其他
+- 選項 [form](/api/class-apirequestcontext.mdx#api-request-context-fetch-option-form) 與類似選項現在接受 [FormData](https://developer.mozilla.org/en-US/docs/Web/API/FormData)。
+- 新方法 [page.requestGC()](/api/class-page.mdx#page-request-gc) 可能有助於偵測記憶體洩漏。
+- 新選項 [location](/api/class-test.mdx#test-step-option-location) 可傳入自訂步驟位置。
+- [APIRequestContext] 發出的請求現在會在 HAR 中記錄詳細的計時與安全性資訊。
+
+### 瀏覽器版本
+- Chromium 130.0.6723.19
+- Mozilla Firefox 130.0
+- WebKit 18.0
+
+此版本也對以下穩定頻道進行了測試：
+- Google Chrome 129
+- Microsoft Edge 129
+
+## 版本 1.47
+
+### 網路分頁改進
+
+UI 模式與追蹤檢視器中的網路分頁有幾項不錯的改進：
+- 依資產類型與 URL 篩選
+- 更好地顯示查詢字串參數
+- 預覽字體資產
+
+<img src="https://github.com/user-attachments/assets/4bd1b67d-90bd-438b-a227-00b9e86872e2" alt="Network tab now has filters" width="1712" height="418" />
+
+### `--tsconfig` CLI 選項
+
+預設情況下，Playwright 會使用啟發式方法為每個 import 的檔案尋找最接近的 tsconfig。您現在可以在命令列中指定單一 tsconfig 檔案，Playwright 會將它用於所有 import 的檔案，而不只是測試檔案：
+
+```sh
+# Pass a specific tsconfig
+npx playwright test --tsconfig tsconfig.test.json
+```
+
+### [APIRequestContext] 現在接受 [`URLSearchParams`](https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams) 與 `string` 作為查詢參數
+
+您現在可以將 [`URLSearchParams`](https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams) 與 `string` 作為查詢參數傳給 [APIRequestContext]：
+
+```js
+test('query params', async ({ request }) => {
+  const searchParams = new URLSearchParams();
+  searchParams.set('userId', 1);
+  const response = await request.get(
+      'https://jsonplaceholder.typicode.com/posts',
+      {
+        params: searchParams // or as a string: 'userId=1'
+      }
+  );
+  // ...
+});
+```
+
+### 其他
+- `mcr.microsoft.com/playwright:v1.47.0` 現在提供基於 Ubuntu 24.04 Noble 的 Playwright 映像。若要使用基於 22.04 jammy 的映像，請改用 `mcr.microsoft.com/playwright:v1.47.0-jammy`。
+- 新選項 [behavior](/api/class-page.mdx#page-remove-all-listeners-option-behavior)、[behavior](/api/class-browser.mdx#browser-remove-all-listeners-option-behavior) 與 [behavior](/api/class-browsercontext.mdx#browser-context-remove-all-listeners-option-behavior)，可等待進行中的監聽器完成。
+- TLS 用戶端憑證現在可以從記憶體傳入，方法是將 [clientCertificates.cert](/api/class-browser.mdx#browser-new-context-option-client-certificates) 與 [clientCertificates.key](/api/class-browser.mdx#browser-new-context-option-client-certificates) 以 buffer 而不是檔案路徑傳入。
+- `text/html` 內容型別的附件現在可以在 HTML 報告的新分頁中開啟。這對於將第三方報告或其他 HTML 內容包含在 Playwright 測試報告中並分發給您的團隊很有用。
+- [locator.selectOption()](/api/class-locator.mdx#locator-select-option) 中的 [noWaitAfter](/api/class-locator.mdx#locator-select-option-option-no-wait-after) 選項已棄用。
+- 我們收到報告指出 WebGL 在 GitHub Actions `macos-13` 的 Webkit 上行為異常。我們建議將 GitHub Actions 升級到 `macos-14`。
+
+### 瀏覽器版本
+- Chromium 129.0.6668.29
+- Mozilla Firefox 130.0
+- WebKit 18.0
+
+此版本也對以下穩定頻道進行了測試：
+- Google Chrome 128
+- Microsoft Edge 128
+
+## 版本 1.46
+
+<LiteYouTube id="tQo7w-QQBsI" title="Playwright 1.46" />
+
+### TLS 用戶端憑證
+
+Playwright 現在允許您提供用戶端憑證，讓伺服器能驗證它們，如 TLS Client Authentication 所述。
+
+以下片段為 `https://example.com` 設定用戶端憑證：
+
+```js
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  // ...
+  use: {
+    clientCertificates: [{
+      origin: 'https://example.com',
+      certPath: './cert.pem',
+      keyPath: './key.pem',
+      passphrase: 'mysecretpassword',
+    }],
+  },
+  // ...
+});
+```
+
+您也可以將用戶端憑證提供給特定[測試專案](./api/class-testproject#test-project-use)，或作為 [browser.newContext()](/api/class-browser.mdx#browser-new-context) 與 [apiRequest.newContext()](/api/class-apirequest.mdx#api-request-new-context) 的參數。
+
+### `--only-changed` cli 選項
+
+新的 CLI 選項 `--only-changed` 只會執行自上次 git commit 以來或自特定 git「ref」以來變更的測試檔案。這也會執行所有 import 了任何變更檔案的測試檔案。
+
+```sh
+# Only run test files with uncommitted changes
+npx playwright test --only-changed
+
+# Only run test files changed relative to the "main" branch
+npx playwright test --only-changed=main
+```
+
+### 元件測試：新的 `router` 佈置
+
+此版本引入實驗性的 `router` 佈置，用於在元件測試中攔截與處理網路請求。使用 router 佈置有兩種方式：
+- 呼叫 `router.route(url, handler)`，其行為類似 [page.route()](/api/class-page.mdx#page-route)。
+- 呼叫 `router.use(handlers)` 並將 [MSW 函式庫](https://mswjs.io) 的請求處理器傳給它。
+
+以下是在測試中重複使用您既有 MSW 處理器的範例。
+
+```js
+import { handlers } from '@src/mocks/handlers';
+
+test.beforeEach(async ({ router }) => {
+  // install common handlers before each test
+  await router.use(...handlers);
+});
+
+test('example test', async ({ mount }) => {
+  // test as usual, your handlers are active
+  // ...
+});
+```
+
+此佈置僅在[元件測試](./test-components#handling-network-requests)中可用。
+
+### UI 模式 / 追蹤檢視器更新
+- 測試註釋現在顯示於 UI 模式中。
+- 文字附件的內容現在內嵌呈現於附件面板中。
+- 新設定可顯示／隱藏 [route.continue()](/api/class-route.mdx#route-continue) 等路由動作。
+- 請求方法與狀態顯示於網路詳細資訊分頁中。
+- 新按鈕可將原始檔位置複製到剪貼簿。
+- 元資料面板現在顯示 `baseURL`。
+
+### 其他
+- [apiRequestContext.fetch()](/api/class-apirequestcontext.mdx#api-request-context-fetch) 中的新 `maxRetries` 選項，會在 `ECONNRESET` 網路錯誤時重試。
+- 新選項可[封裝佈置](./test-fixtures#box-fixtures)，以盡量減少佈置在測試報告與錯誤訊息中的曝光。
+- 新選項可提供[自訂佈置標題](./test-fixtures#custom-fixture-title)，用於測試報告與錯誤訊息。
+
+### 瀏覽器版本
+- Chromium 128.0.6613.18
+- Mozilla Firefox 128.0
+- WebKit 18.0
+
+此版本也對以下穩定頻道進行了測試：
+- Google Chrome 127
+- Microsoft Edge 127
+
+## 版本 1.45
+
+<LiteYouTube id="54_aC-rVKHg" title="Playwright 1.45" />
+
+### Clock
+
+利用新的 [Clock] API 可以在測試中操作與控制時間，以驗證與時間相關的行為。此 API 涵蓋許多常見情境，包括：
+* 以預先定義的時間進行測試；
+* 保持一致的時間與計時器；
+* 監控閒置；
+* 手動推進時間。
+
+```js
+// Initialize clock and let the page load naturally.
+await page.clock.install({ time: new Date('2024-02-02T08:00:00') });
+await page.goto('http://localhost:3333');
+
+// Pretend that the user closed the laptop lid and opened it again at 10am,
+// Pause the time once reached that point.
+await page.clock.pauseAt(new Date('2024-02-02T10:00:00'));
+
+// Assert the page state.
+await expect(page.getByTestId('current-time')).toHaveText('2/2/2024, 10:00:00 AM');
+
+// Close the laptop lid again and open it at 10:30am.
+await page.clock.fastForward('30:00');
+await expect(page.getByTestId('current-time')).toHaveText('2/2/2024, 10:30:00 AM');
+```
+
+更多詳細資訊請參閱 [clock 指南](./clock.mdx)。
 
 ### 測試執行器
 - 新的 CLI 選項 `--fail-on-flaky-tests` 會在任何不穩定測試時將結束代碼設為 `1`。請注意，預設情況下，當所有失敗的測試在重試後恢復時，測試執行器會以代碼 `0` 結束。使用此選項時，在這種情況下測試執行將失敗。
-- 新的環境變數 `PLAYWRIGHT_FORCE_TTY` 控制內建 `list`、`line` 和 `dot` 報告器是否假設為即時終端。例如，當您的 CI 環境無法良好處理 ANSI 控制序列時，這可能有助於停用 tty 行為。或者，即使沒有即時終端存在，如果您計劃後處理輸出並處理控制序列，您也可以啟用 tty 行為。
+- 新的環境變數 `PLAYWRIGHT_FORCE_TTY` 控制內建 `list`、`line` 與 `dot` 報告器是否假設為即時終端機。例如，當您的 CI 環境無法良好處理 ANSI 控制序列時，這可能有助於停用 tty 行為。或者，即使沒有即時終端機存在，如果您計劃後處理輸出並處理控制序列，您也可以啟用 tty 行為。
   
   ```sh
   # Avoid TTY features that output ANSI control sequences
@@ -367,15 +1811,15 @@ await expect(page.locator('body')).toMatchAriaSnapshot(`
   PLAYWRIGHT_FORCE_TTY=80 npx playwright test
   ```
   
-- 新選項 [testConfig.respectGitIgnore](/api/class-testconfig.mdx#test-config-respect-git-ignore) 和 [testProject.respectGitIgnore](/api/class-testproject.mdx#test-project-respect-git-ignore) 控制在搜尋測試時是否排除符合 `.gitignore` 模式的檔案。
-- 新屬性 `timeout` 現在可用於自訂 expect 比對器。此屬性會考慮 `playwright.config.ts` 和 `expect.configure()`。
+- 新選項 [testConfig.respectGitIgnore](/api/class-testconfig.mdx#test-config-respect-git-ignore) 與 [testProject.respectGitIgnore](/api/class-testproject.mdx#test-project-respect-git-ignore) 控制在搜尋測試時是否排除符合 `.gitignore` 模式的檔案。
+- 新屬性 `timeout` 現在可用於自訂 expect 比對器。此屬性會考慮 `playwright.config.ts` 與 `expect.configure()`。
   
   ```js
   import { expect as baseExpect } from '@playwright/test';
   
   export const expect = baseExpect.extend({
     async toHaveAmount(locator: Locator, expected: number, options?: { timeout?: number }) {
-      // 當未指定 timeout 選項時，使用設定檔的逾時設定。
+      // When no timeout option is specified, use the config timeout.
       const timeout = options?.timeout ?? this.timeout;
       // ... implement the assertion ...
     },
@@ -389,18 +1833,18 @@ await expect(page.locator('body')).toMatchAriaSnapshot(`
   await page.getByLabel('Upload directory').setInputFiles(path.join(__dirname, 'mydir'));
   ```
   
-- 多個方法（如 [locator.click()](/api/class-locator.mdx#locator-click) or [locator.press()](/api/class-locator.mdx#locator-press) 現在支援a `ControlOrMeta` modifier key. 此鍵 對應到 `Meta` on macOS and 對應到 `Control` on Windows and Linux.
+- [locator.click()](/api/class-locator.mdx#locator-click) 或 [locator.press()](/api/class-locator.mdx#locator-press) 等多個方法現在支援 `ControlOrMeta` 修飾鍵。此鍵在 macOS 上對應到 `Meta`，在 Windows 與 Linux 上對應到 `Control`。
   
   ```js
   // Press the common keyboard shortcut Control+S or Meta+S to trigger a "Save" operation.
   await page.keyboard.press('ControlOrMeta+S');
   ```
   
-- 新屬性 `httpCredentials.send` 在 [apiRequest.newContext()](/api/class-apirequest.mdx#api-request-new-context) 中，允許永遠傳送 `Authorization` 標頭或僅在回應 `401 Unauthorized` 時傳送。
-- 新選項 `reason` 在 [apiRequestContext.dispose()](/api/class-apirequestcontext.mdx#api-request-context-dispose) 中，將被包含在因內容處置而中斷的進行中作業的錯誤訊息中。
-- 新選項 `host` 在 [browserType.launchServer()](/api/class-browsertype.mdx#browser-type-launch-server) 中，允許在特定位址上接受 websocket 連線，而不是未指定的 `0.0.0.0`。
-- Playwright 現在支援在 Ubuntu 24.04 上的 Chromium、Firefox 和 WebKit。
-- v1.45 是最後一個接收 macOS 12 Monterey WebKit 更新的版本。請更新 macOS 以繼續使用最新的 WebKit。
+- [apiRequest.newContext()](/api/class-apirequest.mdx#api-request-new-context) 中的新屬性 `httpCredentials.send`，允許永遠傳送 `Authorization` 標頭，或僅在回應 `401 Unauthorized` 時傳送。
+- [apiRequestContext.dispose()](/api/class-apirequestcontext.mdx#api-request-context-dispose) 中的新選項 `reason`，會包含在因情境處置而中斷的進行中操作之錯誤訊息中。
+- [browserType.launchServer()](/api/class-browsertype.mdx#browser-type-launch-server) 中的新選項 `host`，允許在特定位址上接受 websocket 連接，而非未指定的 `0.0.0.0`。
+- Playwright 現在支援 Ubuntu 24.04 上的 Chromium、Firefox 與 WebKit。
+- v1.45 是最後一個為 macOS 12 Monterey 接收 WebKit 更新的版本。請更新 macOS 以繼續使用最新的 WebKit。
 
 ### 瀏覽器版本
 * Chromium 127.0.6533.5
@@ -440,10 +1884,10 @@ await expect(page.locator('body')).toMatchAriaSnapshot(`
   ```
   
 **定位器處理器**
-- 執行透過 [page.addLocatorHandler()](/api/class-page.mdx#page-add-locator-handler) 新增的處理器後，Playwright 現在會等待直到觸發處理器的覆蓋層不再可見。您可以使用新的 `noWaitAfter` 選項退出此行為。
+- 執行使用 [page.addLocatorHandler()](/api/class-page.mdx#page-add-locator-handler) 新增的處理器後，Playwright 現在會等待直到觸發處理器的覆蓋層不再可見。您可以使用新的 `noWaitAfter` 選項退出此行為。
 - 您可以在 [page.addLocatorHandler()](/api/class-page.mdx#page-add-locator-handler) 中使用新的 `times` 選項來指定處理器應執行的最大次數。
-- [page.addLocatorHandler()](/api/class-page.mdx#page-add-locator-handler) 中的處理器現在接受定位器作為參數。
-- 新方法 [page.removeLocatorHandler()](/api/class-page.mdx#page-remove-locator-handler) 用於移除先前新增的定位器處理器。
+- [page.addLocatorHandler()](/api/class-page.mdx#page-add-locator-handler) 中的處理器現在接受 locator 作為參數。
+- 新的 [page.removeLocatorHandler()](/api/class-page.mdx#page-remove-locator-handler) 方法用於移除先前新增的 locator 處理器。
 
 ```js
 const locator = page.getByText('This interstitial covers the button');
@@ -456,7 +1900,7 @@ await page.removeLocatorHandler(locator);
 ```
 
 **其他選項**
-- [`multipart`](./api/class-apirequestcontext#api-request-context-fetch-選項-multipart) 選項在 `apiRequestContext.fetch()` 中現在接受 [`FormData`](https://developer.mozilla.org/en-US/docs/Web/API/FormData) 並支援具有相同名稱的重複欄位。
+- [`multipart`](./api/class-apirequestcontext#api-request-context-fetch-option-multipart) 選項在 `apiRequestContext.fetch()` 中現在接受 [`FormData`](https://developer.mozilla.org/en-US/docs/Web/API/FormData) 並支援具有相同名稱的重複欄位。
   
   ```js
   const formData = new FormData();
@@ -468,18 +1912,18 @@ await page.removeLocatorHandler(locator);
   ```
   
 - `expect(callback).toPass({ intervals })` 現在可以透過 `expect.toPass.intervals` 選項在 [testConfig.expect](/api/class-testconfig.mdx#test-config-expect) 中全域配置或在 [testProject.expect](/api/class-testproject.mdx#test-project-expect) 中按專案配置。
-- `expect(page).toHaveURL(url)` 現在支援 `ignoreCase` [選項](./api/class-pageassertions#page-assertions-to-have-url-選項-ignore-case).
+- `expect(page).toHaveURL(url)` 現在支援 `ignoreCase` [選項](./api/class-pageassertions#page-assertions-to-have-url-option-ignore-case).
 - [testProject.ignoreSnapshots](./api/class-testproject#test-project-ignore-snapshots) 允許按專案配置是否跳過截圖預期。
 
 **報告器 API**
-- 新方法 [suite.entries()](/api/class-suite.mdx#suite-entries) 按宣告順序回傳子測試套件和測試案例。[suite.type](/api/class-suite.mdx#suite-type) 和 [testCase.type](/api/class-testcase.mdx#test-case-type) 可以用來區分清單中的測試案例和套件。
-- [Blob](./test-reporters#blob-reporter) 報告器現在允許使用單一選項 `outputFile` 覆寫報告檔案路徑。相同的選項也可以指定為 `PLAYWRIGHT_BLOB_OUTPUT_FILE` 環境變數，這在 CI/CD 上可能更方便。
-- [JUnit](./test-reporters#junit-reporter) reporter 現在支援 `includeProjectInTestName` 選項.
+- 新方法 [suite.entries()](/api/class-suite.mdx#suite-entries) 按照宣告順序回傳子測試套件和測試案例。[suite.type](/api/class-suite.mdx#suite-type) 和 [testCase.type](/api/class-testcase.mdx#test-case-type) 可以用來在清單中區分測試案例和套件。
+- [Blob](./test-reporters#blob-reporter) 報告器現在允許使用單一選項 `outputFile` 覆寫報告檔案路徑。同一選項也可以指定為 `PLAYWRIGHT_BLOB_OUTPUT_FILE` 環境變數，這在 CI/CD 上可能更方便。
+- [JUnit](./test-reporters#junit-reporter) 報告器現在支援 `includeProjectInTestName` 選項。
 
 **命令列**
-- `--last-failed` CLI 選項，用於僅執行上次執行中失敗的測試。
+- `--last-failed` CLI 選項用於僅執行上次執行中失敗的測試。
   
-  First run all tests:
+  首先執行所有測試：
   
   ```sh
   $ npx playwright test
@@ -513,7 +1957,7 @@ await page.removeLocatorHandler(locator);
 ## 版本 1.43
 
 ### 新的 API
-- 方法 [browserContext.clearCookies()](/api/class-browsercontext.mdx#browser-context-clear-cookies) 現在支援篩選器 to remove only some cookies.
+- 方法 [browserContext.clearCookies()](/api/class-browsercontext.mdx#browser-context-clear-cookies) 現在支援篩選器以僅移除部分 cookies。
   
   ```js
   // Clear all cookies.
@@ -524,7 +1968,7 @@ await page.removeLocatorHandler(locator);
   await context.clearCookies({ domain: 'my-origin.com' });
   ```
   
-- [testOptions.trace](/api/class-testoptions.mdx#test-options-trace) 的新模式 `retain-on-first-failure`。在此模式下，會記錄每個測試的首次執行追蹤，但不記錄重試。當測試執行失敗時，保留追蹤檔案，否則移除。
+- 新模式 `retain-on-first-failure` 用於 [testOptions.trace](/api/class-testoptions.mdx#test-options-trace)。在此模式下，追蹤會為每個測試的第一次執行進行記錄，但不會為重試記錄。當測試執行失敗時，追蹤檔案會被保留，否則會被移除。
   
   ```js
   import { defineConfig } from '@playwright/test';
@@ -544,7 +1988,7 @@ await page.removeLocatorHandler(locator);
   });
   ```
   
-- 新方法 [locator.contentFrame()](/api/class-locator.mdx#locator-content-frame) 將 [Locator] 物件轉換為 [FrameLocator]。當您在某處獲得 [Locator] 物件，然後想要與框架內的內容互動時，這會很有用。
+- 新方法 [locator.contentFrame()](/api/class-locator.mdx#locator-content-frame) 將 [Locator] 物件轉換為 [FrameLocator]。當您在某處取得 [Locator] 物件，稍後想要與框架內的內容互動時，這會很有用。
   
   ```js
   const locator = page.locator('iframe[name="embedded"]');
@@ -553,7 +1997,7 @@ await page.removeLocatorHandler(locator);
   await frameLocator.getByRole('button').click();
   ```
   
-- 新方法 [frameLocator.owner()](/api/class-framelocator.mdx#frame-locator-owner) 將 [FrameLocator] 物件轉換為 [Locator]。當您在某處獲得 [FrameLocator] 物件，然後想要與 `iframe` 元素互動時，這會很有用。
+- 新方法 [frameLocator.owner()](/api/class-framelocator.mdx#frame-locator-owner) 將 [FrameLocator] 物件轉換為 [Locator]。當您在某處取得 [FrameLocator] 物件，稍後想要與 `iframe` 元素互動時，這會很有用。
   
   ```js
   const frameLocator = page.frameLocator('iframe[name="embedded"]');
@@ -564,10 +2008,10 @@ await page.removeLocatorHandler(locator);
   
 ### UI 模式更新
 
-![Playwright UI Mode](https://github.com/microsoft/playwright/assets/9881434/61ca7cfc-eb7a-4305-8b62-b6c9f098f300)
+<img src="https://github.com/microsoft/playwright/assets/9881434/61ca7cfc-eb7a-4305-8b62-b6c9f098f300" alt="Playwright UI Mode" width="2304" height="1492" />
 * 在測試清單中查看標籤。
-* 透過輸入 `@fast` 或點擊標籤本身來按標籤篩選。
-* 新的快捷鍵：
+* 透過輸入 `@fast` 或點選標籤本身來按標籤篩選。
+* 新的快速鍵：
   - "F5" 執行測試。
   - "Shift F5" 停止執行測試。
   - "Ctrl `" 切換測試輸出。
@@ -586,7 +2030,7 @@ await page.removeLocatorHandler(locator);
 <LiteYouTube id="KjSaIQLlgns" title="Playwright 1.41 & 1.42" />
 
 ### 新的 API
-- 新方法 [page.addLocatorHandler()](/api/class-page.mdx#page-add-locator-handler) 註冊一個回呼函數，當指定元素變為可見且可能阻止 Playwright 動作時會被呼叫。回呼函數可以移除覆蓋層。以下是一個在 cookie 對話方塊出現時關閉它的範例：
+- 新方法 [page.addLocatorHandler()](/api/class-page.mdx#page-add-locator-handler) 註冊一個回呼函數，當指定元素變為可見且可能阻擋 Playwright 動作時會被調用。回呼函數可以移除覆蓋層。以下是一個當 cookie 對話框出現時關閉它的範例：
 
 ```js
 // Setup the handler.
@@ -614,7 +2058,7 @@ electronApp.on('console', async msg => {
 await electronApp.evaluate(() => console.log('hello', 5, { foo: 'bar' }));
 ```
 
-- [新語法](./test-annotations#tag-tests) 用於為測試新增標籤（測試標題中的 @-token 仍然支援）：
+- [新語法](./test-annotations#tag-tests) 用於為測試新增標籤（仍支援標題中的 @-token）：
 
 ```js
 test('test customer login', {
@@ -624,7 +2068,7 @@ test('test customer login', {
 });
 ```
 
-使用 `--grep` 命令列選項僅執行具有特定標籤的測試。
+使用 `--grep` 指令列選項僅執行具有特定標籤的測試。
 
 ```sh
 npx playwright test --grep @fast
@@ -649,10 +2093,10 @@ test('test full report', {
 });
 ```
 
-- [page.pdf()](/api/class-page.mdx#page-pdf) 接受兩個新選項 [`tagged`](./api/class-page#page-pdf-選項-tagged) 和 [`outline`](./api/class-page#page-pdf-選項-outline)。
+- [page.pdf()](/api/class-page.mdx#page-pdf) 接受兩個新選項 [`tagged`](./api/class-page#page-pdf-option-tagged) 和 [`outline`](./api/class-page#page-pdf-option-outline)。
 
 ### 公告
-* ⚠️ 不再支援Ubuntu 18。
+* ⚠️ Ubuntu 18 已不再支援。
 
 ### 瀏覽器版本
 * Chromium 123.0.6312.4
@@ -666,11 +2110,11 @@ test('test full report', {
 ## 版本 1.41
 
 ### 新的 API
-- 新方法 [page.unrouteAll()](/api/class-page.mdx#page-unroute-all) 移除由 [page.route()](/api/class-page.mdx#page-route) 和 [page.routeFromHAR()](/api/class-page.mdx#page-route-from-har) 註冊的所有路由。可選擇等待進行中的路由完成，或忽略來自它們的任何錯誤。
-- 新方法 [browserContext.unrouteAll()](/api/class-browsercontext.mdx#browser-context-unroute-all) 移除由 [browserContext.route()](/api/class-browsercontext.mdx#browser-context-route) 和 [browserContext.routeFromHAR()](/api/class-browsercontext.mdx#browser-context-route-from-har) 註冊的所有路由。可選擇等待進行中的路由完成，或忽略來自它們的任何錯誤。
-- 新選項s [style](/api/class-page.mdx#page-screenshot-選項-style) in [page.screenshot()](/api/class-page.mdx#page-screenshot) 和 [style](/api/class-locator.mdx#locator-screenshot-選項-style) in [locator.screenshot()](/api/class-locator.mdx#locator-screenshot)以新增custom CSS to the page在執行...之前a screenshot.
-- 新選項 `stylePath`用於方法[expect(page).toHaveScreenshot()](/api/class-pageassertions.mdx#page-assertions-to-have-screenshot-1) 和 [expect(locator).toHaveScreenshot()](/api/class-locatorassertions.mdx#locator-assertions-to-have-screenshot-1)以套用a custom stylesheet在製作...時the screenshot.
-- [Blob reporter](./test-reporters#blob-reporter) 的新 `fileName` 選項，用於指定要建立的報告名稱。
+- 新方法 [page.unrouteAll()](/api/class-page.mdx#page-unroute-all) 移除所有由 [page.route()](/api/class-page.mdx#page-route) 和 [page.routeFromHAR()](/api/class-page.mdx#page-route-from-har) 註冊的路由。可選擇等待正在進行的路由完成，或忽略來自它們的任何錯誤。
+- 新方法 [browserContext.unrouteAll()](/api/class-browsercontext.mdx#browser-context-unroute-all) 移除所有由 [browserContext.route()](/api/class-browsercontext.mdx#browser-context-route) 和 [browserContext.routeFromHAR()](/api/class-browsercontext.mdx#browser-context-route-from-har) 註冊的路由。可選擇等待正在進行的路由完成，或忽略來自它們的任何錯誤。
+- 新選項 [style](/api/class-page.mdx#page-screenshot-option-style) 在 [page.screenshot()](/api/class-page.mdx#page-screenshot) 和 [style](/api/class-locator.mdx#locator-screenshot-option-style) 在 [locator.screenshot()](/api/class-locator.mdx#locator-screenshot) 中，以在截圖前為頁面新增自訂 CSS。
+- 新選項 `stylePath` 用於方法 [expect(page).toHaveScreenshot()](/api/class-pageassertions.mdx#page-assertions-to-have-screenshot-1) 和 [expect(locator).toHaveScreenshot()](/api/class-locatorassertions.mdx#locator-assertions-to-have-screenshot-1) 在截圖時套用自訂樣式表。
+- 新的 `fileName` 選項用於 [Blob reporter](./test-reporters#blob-reporter)，以指定要建立的報告名稱。
 
 ### 瀏覽器版本
 * Chromium 121.0.6167.57
@@ -687,14 +2131,14 @@ test('test full report', {
 
 ### 測試產生器更新
 
-![Playwright Test Generator](https://github.com/microsoft/playwright/assets/9881434/e8d67e2e-f36d-4301-8631-023948d3e190)
+<img src="https://github.com/microsoft/playwright/assets/9881434/e8d67e2e-f36d-4301-8631-023948d3e190" alt="Playwright Test Generator" width="2788" height="1824" />
 
 新的產生斷言工具：
 - "Assert visibility" 工具產生 [expect(locator).toBeVisible()](/api/class-locatorassertions.mdx#locator-assertions-to-be-visible)。
 - "Assert value" 工具產生 [expect(locator).toHaveValue()](/api/class-locatorassertions.mdx#locator-assertions-to-have-value)。
 - "Assert text" 工具產生 [expect(locator).toContainText()](/api/class-locatorassertions.mdx#locator-assertions-to-contain-text)。
 
-以下是產生的測試與斷言範例：
+以下是產生的測試與斷言的範例：
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -711,8 +2155,8 @@ test('test', async ({ page }) => {
 ```
 
 ### 新的 API
-- [page.close()](/api/class-page.mdx#page-close) 中的選項 [reason](/api/class-page.mdx#page-close-選項-reason)、[browserContext.close()](/api/class-browsercontext.mdx#browser-context-close) 中的選項 [reason](/api/class-browsercontext.mdx#browser-context-close-選項-reason) 和 [browser.close()](/api/class-browser.mdx#browser-close) 中的選項 [reason](/api/class-browser.mdx#browser-close-選項-reason)。關閉原因會回報給所有因關閉而中斷的操作。
-- 選項 [firefoxUserPrefs](/api/class-browsertype.mdx#browser-type-launch-persistent-context-選項-firefox-user-prefs) in [browserType.launchPersistentContext()](/api/class-browsertype.mdx#browser-type-launch-persistent-context).
+- [page.close()](/api/class-page.mdx#page-close) 中的選項 [reason](/api/class-page.mdx#page-close-option-reason)、[browserContext.close()](/api/class-browsercontext.mdx#browser-context-close) 中的選項 [reason](/api/class-browsercontext.mdx#browser-context-close-option-reason) 和 [browser.close()](/api/class-browser.mdx#browser-close) 中的選項 [reason](/api/class-browser.mdx#browser-close-option-reason)。關閉原因會回報給所有因關閉而中斷的操作。
+- 選項 [firefoxUserPrefs](/api/class-browsertype.mdx#browser-type-launch-persistent-context-option-firefox-user-prefs) in [browserType.launchPersistentContext()](/api/class-browsertype.mdx#browser-type-launch-persistent-context).
 
 ### 其他變更
 - 方法 [download.path()](/api/class-download.mdx#download-path) 和 [download.createReadStream()](/api/class-download.mdx#download-create-read-stream) 在失敗和取消的下載時會拋出錯誤。
@@ -731,9 +2175,9 @@ test('test', async ({ page }) => {
 
 <LiteYouTube id="KqVuRAlOkm0" title="Playwright 1.39" />
 
-### 為您的 expect 新增自定義比對器
+### 為您的 expect 新增自訂比對器
 
-您可以透過提供自定義匹配器來擴展 Playwright 斷言。這些匹配器將在 expect 物件上可用。
+您可以透過提供自訂匹配器來擴展 Playwright 斷言。這些匹配器將可在 expect 物件上使用。
 
 ```js title="test.spec.ts"
 import { expect as baseExpect } from '@playwright/test';
@@ -748,7 +2192,7 @@ test('pass', async ({ page }) => {
 });
 ```
 
-查看[完整範例](./test-assertions#add-custom-matchers-using-expectextend)的文件。
+請參閱文件[完整範例](./test-assertions#add-custom-matchers-using-expectextend)。
 
 ### 合併測試佈置
 
@@ -770,9 +2214,9 @@ test('passes', async ({ database, page, a11y }) => {
 });
 ```
 
-### 合併自定義 expect 比對器
+### 合併自訂 expect 比對器
 
-您現在可以從多個檔案或模組合併自訂的 expect 比對器：
+您現在可以合併來自多個檔案或模組的自訂 expect 匹配器：
 
 ```js title="fixtures.ts"
 import { mergeTests, mergeExpects } from '@playwright/test';
@@ -794,7 +2238,7 @@ test('passes', async ({ page, database }) => {
 
 ### 隱藏實作細節：框架測試步驟
 
-您可以mark a [test.step()](/api/class-test.mdx#test-step) as "boxed" so that errors inside it point to the step call site.
+您可以將 [test.step()](/api/class-test.mdx#test-step) 標記為「boxed」，這樣其中的錯誤會指向步驟呼叫位置。
 
 ```js
 async function login(page) {
@@ -834,7 +2278,7 @@ Error: Timed out 5000ms waiting for expect(locator).toBeVisible()
 
 ### UI 模式更新
 
-![Playwright UI Mode](https://github.com/microsoft/playwright/assets/746130/8ba27be0-58fd-4f62-8561-950480610369)
+<img src="https://github.com/microsoft/playwright/assets/746130/8ba27be0-58fd-4f62-8561-950480610369" alt="Playwright UI Mode" width="1230" height="722" />
 1. 放大到時間範圍。
 1. 網路面板重新設計。
 
@@ -844,36 +2288,36 @@ Error: Timed out 5000ms waiting for expect(locator).toBeVisible()
 - [reporter.onEnd()](/api/class-reporter.mdx#reporter-on-end) 現在回報 `startTime` 和總執行 `duration`。
 
 ### 棄用
-* 以下方法已棄用：[page.type()](/api/class-page.mdx#page-type)、[frame.type()](/api/class-frame.mdx#frame-type)、[locator.type()](/api/class-locator.mdx#locator-type) 和 [elementHandle.type()](/api/class-elementhandle.mdx#element-handle-type)。請改用速度更快的 [locator.fill()](/api/class-locator.mdx#locator-fill)。只有在頁面有特殊的鍵盤處理需求，需要逐一按鍵時，才使用 [locator.pressSequentially()](/api/class-locator.mdx#locator-press-sequentially)。
+* 以下方法已棄用：[page.type()](/api/class-page.mdx#page-type)、[frame.type()](/api/class-frame.mdx#frame-type)、[locator.type()](/api/class-locator.mdx#locator-type) 和 [elementHandle.type()](/api/class-elementhandle.mdx#element-handle-type)。請改用 [locator.fill()](/api/class-locator.mdx#locator-fill)，它快得多。只有當頁面上有特殊的鍵盤處理，並且您需要逐個按鍵時，才使用 [locator.pressSequentially()](/api/class-locator.mdx#locator-press-sequentially)。
 
 ### 重大變更：Playwright 不再自動下載瀏覽器
 
-> **Note**: If you are using `@playwright/test` package, this change does not affect you.
+> **注意**：如果您使用 `@playwright/test` 套件，此變更不會影響您。
 
-Playwright 建議使用 `@playwright/test` 套件，並透過 `npx playwright install` 命令下載瀏覽器。如果您遵循此建議，則沒有任何變更會影響您。
+Playwright 建議使用 `@playwright/test` 套件並透過 `npx playwright install` 命令下載瀏覽器。如果您遵循此建議，對您來說沒有任何變化。
 
-然而，在 v1.38 之前，安裝 `playwright` 套件而非 `@playwright/test` 會自動下載瀏覽器。這已不再如此，我們建議透過 `npx playwright install` 命令明確下載瀏覽器。
+然而，到 v1.38 之前，安裝 `playwright` 套件而不是 `@playwright/test` 會自動下載瀏覽器。現在不再如此，我們建議透過 `npx playwright install` 命令明確下載瀏覽器。
 
-**v1.37 and earlier**
+**v1.37 及更早版本**
 
-`playwright` package was downloading browsers during `npm install`, while `@playwright/test` was not.
+`playwright` 套件在 `npm install` 期間下載瀏覽器，而 `@playwright/test` 則不會。
 
-**v1.38 and later**
+**v1.38 及更新版本**
 
-`playwright` and `@playwright/test` packages do not download browsers during `npm install`.
+`playwright` 和 `@playwright/test` 套件在 `npm install` 期間都不會下載瀏覽器。
 
-**Recommended migration**
+**建議的遷移**
 
-在 `npm install` 後執行 `npx playwright install` 來下載瀏覽器。例如，在您的 CI 配置中：
+在 `npm install` 之後執行 `npx playwright install` 來下載瀏覽器。例如，在您的 CI 配置中：
 
 ```yml
 - run: npm ci
 - run: npx playwright install --with-deps
 ```
 
-**Alternative migration 選項 - not recommended**
+**替代遷移選項 - 不建議**
 
-新增 `@playwright/browser-chromium`、`@playwright/browser-firefox` 和 `@playwright/browser-webkit` 作為相依性。這些套件會在 `npm install` 期間下載相應的瀏覽器。請確保所有 playwright 套件的版本保持同步：
+新增 `@playwright/browser-chromium`、`@playwright/browser-firefox` 和 `@playwright/browser-webkit` 作為依賴項。這些套件在 `npm install` 期間下載對應的瀏覽器。確保您保持所有 playwright 套件版本同步：
 
 ```json
 // package.json
@@ -905,7 +2349,7 @@ Playwright 建議使用 `@playwright/test` 套件，並透過 `npx playwright in
 如果您在多個分片上執行測試，您現在可以使用新的 `merge-reports` CLI 工具將所有報告合併為單一 HTML 報告（或任何其他報告）。
 
 使用 `merge-reports` 工具需要以下步驟：
-1. Adding a new "blob" reporter to the config when running on CI:
+1. 在 CI 上執行時將新的「blob」報告器新增至配置：
    
    ```js title="playwright.config.ts"
    export default defineConfig({
@@ -914,9 +2358,9 @@ Playwright 建議使用 `@playwright/test` 套件，並透過 `npx playwright in
    });
    ```
    
-   The "blob" reporter will produce ".zip" files that contain all the information about the test run.
+   「blob」報告器會產生包含測試執行所有資訊的「.zip」檔案。
 
-2. Copying all "blob" reports in a single shared location and running `npx playwright merge-reports`:
+2. 將所有「blob」報告複製到單一共享位置並執行 `npx playwright merge-reports`：
 
 ```bash
 npx playwright merge-reports --reporter html ./all-blob-reports
@@ -928,7 +2372,7 @@ npx playwright merge-reports --reporter html ./all-blob-reports
 
 Playwright 現在支援 Debian 12 Bookworm 在 x86_64 和 arm64 上的 Chromium、Firefox 和 WebKit。如果您遇到任何問題，請告訴我們！
 
-Linux 支援如下：
+Linux 支援如下所示：
 
 |          | Ubuntu 20.04 | Ubuntu 22.04 | Debian 11 | Debian 12 |
 | :--- | :---: | :---: | :---: | :---: |
@@ -938,7 +2382,7 @@ Linux 支援如下：
 
 ### UI 模式更新
 - UI 模式現在遵循專案依賴性。您可以透過在專案清單中勾選/取消勾選來控制要遵循哪些依賴性。
-- 來自測試的控制台日誌現在會顯示在控制台標籤中。
+- 測試的主控台日誌現在顯示在 Console 頁籤中。
 
 ### 瀏覽器版本
 * Chromium 116.0.5845.82
@@ -969,10 +2413,10 @@ Linux 支援如下：
 ### 重點
 * UI mode 現在可用 在 VSCode Playwright extension via a new "Show trace viewer" button:
   
-  ![Playwright UI Mode](https://github.com/microsoft/playwright/assets/746130/13094128-259b-477a-8bbb-c1181178e8a2)
-* UI mode and trace viewer mark network requests handled with [page.route()](/api/class-page.mdx#page-route) 和 [browserContext.route()](/api/class-browsercontext.mdx#browser-context-route) handlers, as well as those issued via the [API testing](./api-testing):
+  <img src="https://github.com/microsoft/playwright/assets/746130/13094128-259b-477a-8bbb-c1181178e8a2" alt="Playwright UI Mode" width="1274" height="722" />
+* UI 模式和追蹤檢視器會標記由 [page.route()](/api/class-page.mdx#page-route) 和 [browserContext.route()](/api/class-browsercontext.mdx#browser-context-route) 處理器處理的網路請求，以及透過 [API testing](./api-testing) 發出的請求：
   
-  ![Trace Viewer](https://github.com/microsoft/playwright/assets/746130/0df2d4b6-faa3-465c-aff3-c435b430bfe1)
+  <img src="https://github.com/microsoft/playwright/assets/746130/0df2d4b6-faa3-465c-aff3-c435b430bfe1" alt="Trace Viewer" width="1970" height="1204" />
 * 新選項 `maskColor`用於方法[page.screenshot()](/api/class-page.mdx#page-screenshot), [locator.screenshot()](/api/class-locator.mdx#locator-screenshot), [expect(page).toHaveScreenshot()](/api/class-pageassertions.mdx#page-assertions-to-have-screenshot-1) 和 [expect(locator).toHaveScreenshot()](/api/class-locatorassertions.mdx#locator-assertions-to-have-screenshot-1) 以變更預設遮罩顏色：
   
   ```js
@@ -983,7 +2427,7 @@ Linux 支援如下：
   });
   ```
   
-* 新的 `uninstall` CLI 命令用於解除安裝瀏覽器二進位檔：
+* 新的 `uninstall` CLI 指令用於解除安裝瀏覽器二進位檔：
   
   ```bash
   $ npx playwright uninstall # remove browsers installed by this installation
@@ -997,14 +2441,14 @@ Linux 支援如下：
   $ npx playwright show-trace --port 0 # open trace viewer in tab on a random port
   ```
   
-### ⚠️ 重大變更s
-* `playwright-core` binary got renamed from `playwright` to `playwright-core`. So if you use `playwright-core` CLI, make sure to update the name:
+### ⚠️ 重大變更
+* `playwright-core` 執行檔已從 `playwright` 重新命名為 `playwright-core`。因此，如果您使用 `playwright-core` CLI，請務必更新名稱：
   
   ```bash
   $ npx playwright-core install # the new way to install browsers when using playwright-core
   ```
   
-  This change **does not** affect `@playwright/test` and `playwright` package users.
+  此變更**不會**影響 `@playwright/test` 和 `playwright` 套件使用者。
 
 ### 瀏覽器版本
 * Chromium 115.0.5790.13
@@ -1020,10 +2464,12 @@ Linux 支援如下：
 <LiteYouTube id="JeFD6rqDbBo" title="Playwright 1.34" />
 
 ### 重點
-* UI 模式現在顯示步驟、固定裝置和附件： ![UI Mode attachments](https://github.com/microsoft/playwright/assets/746130/1d280419-d79a-4a56-b2dc-54d631281d56)
-* 新屬性 [testProject.teardown](/api/class-testproject.mdx#test-project-teardown)，用於指定在此專案和所有相依專案完成後需要執行的專案。Teardown 對於清理此專案獲取的任何資源很有用。
+* UI 模式現在顯示步驟、佈置和附件：
   
-  常見的模式是 `setup` 相依性與對應的 `teardown`：
+  <img src="https://github.com/microsoft/playwright/assets/746130/1d280419-d79a-4a56-b2dc-54d631281d56" alt="UI Mode attachments" width="2306" height="1754" />
+* 新屬性 [testProject.teardown](/api/class-testproject.mdx#test-project-teardown) 用於指定在此專案和所有相依專案完成後需要執行的專案。清理對於清理此專案取得的任何資源很有用。
+  
+  常見的模式是 `setup` 相依性搭配對應的 `teardown`：
   
   ```js title="playwright.config.ts"
   import { defineConfig } from '@playwright/test';
@@ -1058,7 +2504,7 @@ Linux 支援如下：
   });
   ```
   
-* 新方法 [`expect.configure`](./test-assertions.mdx#expectconfigure) 以建立具有自己預設值（如 `timeout` 和 `soft`）的預配置 expect 實例。
+* 新方法 [`expect.configure`](./test-assertions.mdx#expectconfigure) 用於建立具有自己預設值（如 `timeout` 和 `soft`）的預配置 expect 實例。
   
   ```js
   const slowExpect = expect.configure({ timeout: 10000 });
@@ -1074,7 +2520,7 @@ Linux 支援如下：
   import { defineConfig } from '@playwright/test';
   
   export default defineConfig({
-    // 在開始測試前執行您的本地開發伺服器
+    // Run your local dev server before starting the tests
     webServer: {
       command: 'npm run start',
       url: 'http://127.0.0.1:3000',
@@ -1085,23 +2531,23 @@ Linux 支援如下：
   });
   ```
   
-* 新的 [locator.and()](/api/class-locator.mdx#locator-and) 用於建立符合兩個定位器的定位器。
+* 新方法 [locator.and()](/api/class-locator.mdx#locator-and) 用於建立一個符合兩個定位器的定位器。
   
   ```js
   const button = page.getByRole('button').and(page.getByTitle('Subscribe'));
   ```
   
-* 新事件 [browserContext.on('console')](/api/class-browsercontext.mdx#browser-context-event-console) 和 [browserContext.on('dialog')](/api/class-browsercontext.mdx#browser-context-event-dialog) 用於訂閱來自給定瀏覽器上下文中任何頁面的對話框和主控台訊息。使用新方法 [consoleMessage.page()](/api/class-consolemessage.mdx#console-message-page) 和 [dialog.page()](/api/class-dialog.mdx#dialog-page) 精確定位事件來源。
+* 新事件 [browserContext.on('console')](/api/class-browsercontext.mdx#browser-context-event-console) 和 [browserContext.on('dialog')](/api/class-browsercontext.mdx#browser-context-event-dialog) 用於訂閱來自指定瀏覽器上下文中任何頁面的任何對話框和控制台訊息。使用新方法 [consoleMessage.page()](/api/class-consolemessage.mdx#console-message-page) 和 [dialog.page()](/api/class-dialog.mdx#dialog-page) 來精確定位事件來源。
 
-### ⚠️ 重大變更s
-* `npx playwright test` no longer works if you install both `playwright` and `@playwright/test`. There's no need to install both, since you can always import browser automation APIs from `@playwright/test` directly:
+### ⚠️ 重大變更
+* `npx playwright test` 如果您同時安裝 `playwright` 和 `@playwright/test` 將不再有效。沒有必要同時安裝兩者，因為您總是可以直接從 `@playwright/test` 匯入瀏覽器自動化 API：
   
   ```js title="automation.ts"
   import { chromium, firefox, webkit } from '@playwright/test';
   /* ... */
   ```
   
-* Node.js 14 is no longer supported since it [reached its end-of-life](https://nodejs.dev/en/about/releases/) on April 30, 2023.
+* Node.js 14 不再受支援，因為它在 2023 年 4 月 30 日[達到了生命週期結束](https://nodejs.dev/en/about/releases/)。
 
 ### 瀏覽器版本
 * Chromium 114.0.5735.26
@@ -1117,7 +2563,7 @@ Linux 支援如下：
 <LiteYouTube id="JeFD6rqDbBo" title="Playwright 1.33" />
 
 ### 定位器更新
-* 使用 [locator.or()](/api/class-locator.mdx#locator-or) 建立符合兩個定位器其中之一的定位器。考慮這樣的場景：您想要點選「New email」按鈕，但有時會出現安全設定對話框。在這種情況下，您可以等待「New email」按鈕或對話框，並相應地採取行動：
+* 使用 [locator.or()](/api/class-locator.mdx#locator-or) 建立符合兩個定位器中任一個的定位器。考慮一個情境，您想要點擊「新郵件」按鈕，但有時會顯示安全設定對話框。在這種情況下，您可以等待「新郵件」按鈕或對話框，並據此採取相應的動作：
   
   ```js
   const newEmail = page.getByRole('button', { name: 'New email' });
@@ -1128,7 +2574,7 @@ Linux 支援如下：
   await newEmail.click();
   ```
   
-* 在 [locator.filter()](/api/class-locator.mdx#locator-filter) 中使用新選項 [hasNot](/api/class-locator.mdx#locator-filter-選項-has-not) 和 [hasNotText](/api/class-locator.mdx#locator-filter-選項-has-not-text) 來尋找**不符合**特定條件的元素。
+* 在 [locator.filter()](/api/class-locator.mdx#locator-filter) 中使用新選項 [hasNot](/api/class-locator.mdx#locator-filter-option-has-not) 和 [hasNotText](/api/class-locator.mdx#locator-filter-option-has-not-text) 來尋找**不符合**特定條件的元素。
   
   ```js
   const rowLocator = page.locator('tr');
@@ -1138,14 +2584,14 @@ Linux 支援如下：
       .screenshot();
   ```
   
-* 使用新的網頁優先斷言 [expect(locator).toBeAttached()](/api/class-locatorassertions.mdx#locator-assertions-to-be-attached) 確保元素存在於頁面的 DOM 中。不要與 [expect(locator).toBeVisible()](/api/class-locatorassertions.mdx#locator-assertions-to-be-visible) 混淆，後者確保元素既附加又可見。
+* 使用新的 web-first 斷言 [expect(locator).toBeAttached()](/api/class-locatorassertions.mdx#locator-assertions-to-be-attached) 確保元素存在於頁面的 DOM 中。不要與 [expect(locator).toBeVisible()](/api/class-locatorassertions.mdx#locator-assertions-to-be-visible) 混淆，後者確保元素既已附加又可見。
 
 ### 新的 API
 - [locator.or()](/api/class-locator.mdx#locator-or)
-- 新選項 [hasNot](/api/class-locator.mdx#locator-filter-選項-has-not) in [locator.filter()](/api/class-locator.mdx#locator-filter)
-- 新選項 [hasNotText](/api/class-locator.mdx#locator-filter-選項-has-not-text) in [locator.filter()](/api/class-locator.mdx#locator-filter)
+- 新選項 [hasNot](/api/class-locator.mdx#locator-filter-option-has-not) in [locator.filter()](/api/class-locator.mdx#locator-filter)
+- 新選項 [hasNotText](/api/class-locator.mdx#locator-filter-option-has-not-text) in [locator.filter()](/api/class-locator.mdx#locator-filter)
 - [expect(locator).toBeAttached()](/api/class-locatorassertions.mdx#locator-assertions-to-be-attached)
-- 新選項 [timeout](/api/class-route.mdx#route-fetch-選項-timeout) in [route.fetch()](/api/class-route.mdx#route-fetch)
+- 新選項 [timeout](/api/class-route.mdx#route-fetch-option-timeout) in [route.fetch()](/api/class-route.mdx#route-fetch)
 - [reporter.onExit()](/api/class-reporter.mdx#reporter-on-exit)
 
 ### ⚠️ 重大變更
@@ -1168,7 +2614,7 @@ Linux 支援如下：
 
 新的 [UI 模式](./test-ui-mode.mdx) 讓您可以探索、執行和除錯測試。內建觀察模式。
 
-![Playwright UI Mode](https://user-images.githubusercontent.com/746130/227004851-3901a691-4f8e-43d6-8d6b-cbfeafaeb999.png)
+<img src="https://user-images.githubusercontent.com/746130/227004851-3901a691-4f8e-43d6-8d6b-cbfeafaeb999.png" alt="Playwright UI Mode" width="2784" height="1824" />
 
 使用新的旗標 `--ui` 啟用：
 
@@ -1177,12 +2623,12 @@ npx playwright test --ui
 ```
 
 ### 新的 API
-- 新選項s [updateMode](/api/class-page.mdx#page-route-from-har-選項-update-mode) 和 [updateContent](/api/class-page.mdx#page-route-from-har-選項-update-content) in [page.routeFromHAR()](/api/class-page.mdx#page-route-from-har) 和 [browserContext.routeFromHAR()](/api/class-browsercontext.mdx#browser-context-route-from-har).
-- Chaining existing locator objects, see [locator docs](./locators.mdx#matching-inside-a-locator) for details.
+- 新選項 [updateMode](/api/class-page.mdx#page-route-from-har-option-update-mode) 和 [updateContent](/api/class-page.mdx#page-route-from-har-option-update-content) in [page.routeFromHAR()](/api/class-page.mdx#page-route-from-har) 和 [browserContext.routeFromHAR()](/api/class-browsercontext.mdx#browser-context-route-from-har).
+- 串連現有的定位器物件，請參閱[定位器文件](./locators.mdx#matching-inside-a-locator)以瞭解詳細資訊。
 - 新屬性 [testInfo.testId](/api/class-testinfo.mdx#test-info-test-id).
-- 新選項 [name](/api/class-tracing.mdx#tracing-start-chunk-選項-name) in 方法 [tracing.startChunk()](/api/class-tracing.mdx#tracing-start-chunk).
+- 新選項 [name](/api/class-tracing.mdx#tracing-start-chunk-option-name) in 方法 [tracing.startChunk()](/api/class-tracing.mdx#tracing-start-chunk).
 
-### ⚠️ 重大變更 in component tests
+### ⚠️ 元件測試的重大變更
 
 注意：**僅適用於元件測試**，不影響端對端測試。
 * `@playwright/experimental-ct-react` 現在支援 **React 18 only**.
@@ -1204,7 +2650,7 @@ npx playwright test --ui
 ### 新的 API
 - 新屬性 [testProject.dependencies](/api/class-testproject.mdx#test-project-dependencies) 以配置專案之間的依賴性。
   
-  使用相依性允許全域設定產生追蹤和其他工件，在測試報告中查看設定步驟等。
+  使用依賴項允許全域設定產生追蹤和其他工件，請查看測試報告中的設定步驟等等。
   
   ```js title="playwright.config.ts"
   import { defineConfig } from '@playwright/test';
@@ -1234,7 +2680,7 @@ npx playwright test --ui
   });
   ```
   
-- 新的 assertion [expect(locator).toBeInViewport()](/api/class-locatorassertions.mdx#locator-assertions-to-be-in-viewport) ensures that locator points to an element that intersects viewport, according to the [intersection observer API](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API).
+- 新斷言 [expect(locator).toBeInViewport()](/api/class-locatorassertions.mdx#locator-assertions-to-be-in-viewport) 確保定位器指向與視窗相交的元素，根據 [intersection observer API](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API)。
   
   ```js
   const button = page.getByRole('button');
@@ -1251,12 +2697,12 @@ npx playwright test --ui
   
 ### 其他
 - 追蹤檢視器中的 DOM 快照現在可以在單獨的視窗中開啟。
-- 新方法 `defineConfig` to be used in `playwright.config`.
-- 新選項 [maxRedirects](/api/class-route.mdx#route-fetch-選項-max-redirects) 用於方法 [route.fetch()](/api/class-route.mdx#route-fetch).
+- 新方法 `defineConfig` 用於 `playwright.config`。
+- 新選項 [maxRedirects](/api/class-route.mdx#route-fetch-option-max-redirects) 用於方法 [route.fetch()](/api/class-route.mdx#route-fetch).
 - Playwright 現在支援 Debian 11 arm64.
-- Official [docker images](./docker.mdx)現在include Node 18 instead of Node 16.
+- 官方 [docker images](./docker.mdx) 現在包含 Node 18 而非 Node 16。
 
-### ⚠️ 重大變更 in component tests
+### ⚠️ 元件測試的重大變更
 
 注意：**僅適用於元件測試**，不影響端對端測試。
 
@@ -1324,7 +2770,7 @@ export default defineConfig({
   });
   ```
   
-- 新方法 [locator.all()](/api/class-locator.mdx#locator-all) to iterate over all matching elements:
+- 新方法 [locator.all()](/api/class-locator.mdx#locator-all) 用於遍歷所有符合的元素：
   
   ```js
   // Check all checkboxes!
@@ -1333,7 +2779,7 @@ export default defineConfig({
     await checkbox.check();
   ```
   
-- [locator.selectOption()](/api/class-locator.mdx#locator-select-選項) matches現在by value or label:
+- [locator.selectOption()](/api/class-locator.mdx#locator-select-option) 現在可以依據值或標籤進行匹配：
   
   ```html
   <select multiple>
@@ -1347,7 +2793,7 @@ export default defineConfig({
   await element.selectOption('Red');
   ```
   
-- Retry blocks of code until all assertions pass:
+- 重試程式碼區塊直到所有斷言都通過：
   
   ```js
   await expect(async () => {
@@ -1356,8 +2802,8 @@ export default defineConfig({
   }).toPass();
   ```
   
-  在[我們的文件](./test-assertions.mdx#expecttopass)中閱讀更多。
-- Automatically capture **full page screenshot** on test failure:
+在[我們的文件](./test-assertions.mdx#expecttopass)中閱讀更多。
+- 在測試失敗時自動擷取**完整頁面螢幕截圖**：
   
   ```js title="playwright.config.ts"
   import { defineConfig } from '@playwright/test';
@@ -1372,8 +2818,8 @@ export default defineConfig({
   ```
   
 ### 其他
-- Playwright Test現在respects [`jsconfig.json`](https://code.visualstudio.com/docs/languages/jsconfig).
-- 新選項s `args` and `proxy` for [androidDevice.launchBrowser()](/api/class-androiddevice.mdx#android-device-launch-browser).
+- Playwright Test 現在遵循 [`jsconfig.json`](https://code.visualstudio.com/docs/languages/jsconfig)。
+- 新選項 `args` and `proxy` for [androidDevice.launchBrowser()](/api/class-androiddevice.mdx#android-device-launch-browser).
 - 選項 `postData` in 方法 [route.continue()](/api/class-route.mdx#route-continue) 現在支援 [Serializable] values.
 
 ### 瀏覽器版本
@@ -1390,22 +2836,22 @@ export default defineConfig({
 <LiteYouTube id="tVSq-0n-TY4" title="Playwright 1.28" />
 
 ### Playwright 工具
-* **Record at Cursor in VSCode.** 您可以run the test, position the cursor at the end of the test and continue generating the test.
+* **在 VSCode 中游標處錄製。** 您可以執行測試，將游標置於測試末尾並繼續產生測試。
 
-![New VSCode Extension](https://user-images.githubusercontent.com/746130/202005839-aba2eeba-217b-424d-8496-8b4f5fa72f41.png)
-* **Live Locators in VSCode.** 您可以hover and edit locators in VSCode to get them  highlighted in the opened browser.
+<img src="https://user-images.githubusercontent.com/746130/202005839-aba2eeba-217b-424d-8496-8b4f5fa72f41.png" alt="New VSCode Extension" width="2704" height="1814" />
+* **VSCode 中的即時定位器。** 您可以在 VSCode 中懸停並編輯定位器，使其在開啟的瀏覽器中被突顯顯示。
 * **Live Locators in CodeGen.** Generate a locator for any element on the page using "Explore" tool.
 
-![Locator Explorer](https://user-images.githubusercontent.com/746130/201796876-01567a0b-ca61-4a9d-b12b-04786c471671.png)
+<img src="https://user-images.githubusercontent.com/746130/201796876-01567a0b-ca61-4a9d-b12b-04786c471671.png" alt="Locator Explorer" width="1382" height="1090" />
 * **Codegen and Trace Viewer Dark Theme.** Automatically picked up from operating system settings.
 
-![Dark Theme](https://user-images.githubusercontent.com/746130/201797969-603f74df-d7cf-4c56-befd-798dbd269796.png)
+<img src="https://user-images.githubusercontent.com/746130/201797969-603f74df-d7cf-4c56-befd-798dbd269796.png" alt="Dark Theme" width="2418" height="1726" />
 
 ### 測試執行器
-* 配置重試次數和測試逾時 for a file or a test with [test.describe.configure()](/api/class-test.mdx#test-describe-configure).
+* 使用 [test.describe.configure()](/api/class-test.mdx#test-describe-configure) 為檔案或測試配置重試次數和測試逾時。
   
   ```js
-  // Each test in the file will be retried twice and have a timeout of 20 seconds.
+  // 檔案中的每個測試都會重試兩次，並具有 20 秒的逾時。
   test.describe.configure({ retries: 2, timeout: 20_000 });
   test('runs first', async ({ page }) => {});
   test('runs second', async ({ page }) => {});
@@ -1442,11 +2888,11 @@ export default defineConfig({
 
 ### 定位器
 
-使用這些新 API 撰寫定位器是一種樂趣：
+有了這些新的 API，撰寫定位器變得很愉快：
 - [page.getByText()](/api/class-page.mdx#page-get-by-text) 透過文字內容定位。
 - [page.getByRole()](/api/class-page.mdx#page-get-by-role) 透過 [ARIA role](https://www.w3.org/TR/wai-aria-1.2/#roles)、[ARIA attributes](https://www.w3.org/TR/wai-aria-1.2/#aria-attributes) 和 [accessible name](https://w3c.github.io/accname/#dfn-accessible-name) 定位。
 - [page.getByLabel()](/api/class-page.mdx#page-get-by-label)以定位a form control by associated label's text.
-- [page.getByTestId()](/api/class-page.mdx#page-get-by-test-id) 用於根據其 `data-testid` 屬性定位元素（可配置其他屬性）。
+- [page.getByTestId()](/api/class-page.mdx#page-get-by-test-id) 根據其 `data-testid` 屬性定位元素（可配置其他屬性）。
 - [page.getByPlaceholder()](/api/class-page.mdx#page-get-by-placeholder)以定位an input by placeholder.
 - [page.getByAltText()](/api/class-page.mdx#page-get-by-alt-text)以定位an element, usually image, by its text alternative.
 - [page.getByTitle()](/api/class-page.mdx#page-get-by-title)以定位an element by its title.
@@ -1461,16 +2907,16 @@ await page.getByRole('button', { name: 'Sign in' }).click();
 await expect(page.getByText('Welcome, John!')).toBeVisible();
 ```
 
-[Locator]、[FrameLocator] 和 [Frame] 類別也都提供相同的方法。
+所有相同的方法也可以在 [Locator]、[FrameLocator] 和 [Frame] 類別上使用。
 
 ### 其他重點
-- `workers` 選項在 `playwright.config.ts` 中現在接受百分比字串以使用部分可用的 CPU。您也可以在命令列中傳遞它：
+- `playwright.config.ts` 中的 `workers` 選項現在接受百分比字串以使用一些可用的 CPU。您也可以在命令列中傳遞它：
   
   ```bash
   npx playwright test --workers=20%
   ```
   
-- 新選項s `host` and `port` for the html reporter.
+- 新選項 `host` and `port` for the html reporter.
   
   ```js
   import { defineConfig } from '@playwright/test';
@@ -1480,17 +2926,17 @@ await expect(page.getByText('Welcome, John!')).toBeVisible();
   });
   ```
   
-- 新欄位 `FullConfig.configFile` 可用於測試報告器，用於指定設定檔的路徑（如果有的話）。
-- 如 v1.25 中所宣布，Ubuntu 18 將在 2022 年 12 月起不再受支援。除此之外，從下一個 Playwright 版本開始，Ubuntu 18 上將不會有 WebKit 更新。
+- 新欄位 `FullConfig.configFile` 可用於測試報告器，指定配置檔案的路徑（如果有的話）。
+- 如 v1.25 中宣布的，Ubuntu 18 將從 2022 年 12 月起不再受支援。除此之外，從下一個 Playwright 版本開始，Ubuntu 18 上將不會有 WebKit 更新。
 
 ### 行為變更
-- [expect(locator).toHaveAttribute()](/api/class-locatorassertions.mdx#locator-assertions-to-have-attribute) 使用空值不再比對缺少的屬性。例如，當 `button` **沒有** `disabled` 屬性時，以下程式碼片段將會成功。
+- [expect(locator).toHaveAttribute()](/api/class-locatorassertions.mdx#locator-assertions-to-have-attribute) 具有空值時不再匹配缺少的屬性。例如，當 `button` **沒有** `disabled` 屬性時，以下程式碼片段將成功。
   
   ```js
   await expect(page.getByRole('button')).toHaveAttribute('disabled', '');
   ```
   
-- 命令列選項 `--grep` 和 `--grep-invert` 先前錯誤地忽略了設定中指定的 `grep` 和 `grepInvert` 選項。現在它們會一起套用。
+- 命令列選項 `--grep` 和 `--grep-invert` 先前錯誤地忽略了配置中指定的 `grep` 和 `grepInvert` 選項。現在所有選項都會一起套用。
 
 ### 瀏覽器版本
 * Chromium 107.0.5304.18
@@ -1507,13 +2953,13 @@ await expect(page.getByText('Welcome, John!')).toBeVisible();
 
 ### 斷言
 - 新選項 `enabled` for [expect(locator).toBeEnabled()](/api/class-locatorassertions.mdx#locator-assertions-to-be-enabled).
-- [expect(locator).toHaveText()](/api/class-locatorassertions.mdx#locator-assertions-to-have-text)現在pierces open shadow roots.
+- [expect(locator).toHaveText()](/api/class-locatorassertions.mdx#locator-assertions-to-have-text) 現在可以穿透開放的陰影根。
 - 新選項 `editable` for [expect(locator).toBeEditable()](/api/class-locatorassertions.mdx#locator-assertions-to-be-editable).
 - 新選項 `visible` for [expect(locator).toBeVisible()](/api/class-locatorassertions.mdx#locator-assertions-to-be-visible).
 
 ### 其他重點
-- 新選項 `maxRedirects` for [apiRequestContext.get()](/api/class-apirequestcontext.mdx#api-request-context-get)和其他方法以limit redirect count.
-- 新的命令列旗標 `--pass-with-no-tests`，允許在找不到檔案時讓測試套件通過。
+- 新選項 `maxRedirects` 用於 [apiRequestContext.get()](/api/class-apirequestcontext.mdx#api-request-context-get) 和其他方法以限制重新導向次數。
+- 新的命令列旗標 `--pass-with-no-tests` 允許測試套件在找不到檔案時通過。
 - 新的命令列旗標 `--ignore-snapshots` 用於跳過快照預期，例如 `expect(value).toMatchSnapshot()` 和 `expect(page).toHaveScreenshot()`。
 
 ### 行為變更
@@ -1526,9 +2972,9 @@ await page.goto('https://playwright.dev', {
 });
 ```
 
-在 1.26 之前，這將等待所有 iframe 觸發 `DOMContentLoaded` 事件。
+在 1.26 之前，這會等待所有 iframe 觸發 `DOMContentLoaded` 事件。
 
-為了與網頁規範保持一致，`'domcontentloaded'` 值只會等待目標框架觸發 `'DOMContentLoaded'` 事件。使用 `waitUntil: 'load'` 來等待所有 iframe。
+為了與網頁規範保持一致，`'domcontentloaded'` 值僅等待目標框架觸發 `'DOMContentLoaded'` 事件。使用 `waitUntil: 'load'` 來等待所有 iframe。
 
 ### 瀏覽器版本
 * Chromium 106.0.5249.30
@@ -1548,7 +2994,7 @@ await page.goto('https://playwright.dev', {
 * Pick selector.
 * Record new test from current page state.
 
-![vscode extension screenshot](https://user-images.githubusercontent.com/746130/183781999-1b9fdbc5-cfae-47d6-b4f7-5d4ae89716a8.jpg)
+<img src="https://user-images.githubusercontent.com/746130/183781999-1b9fdbc5-cfae-47d6-b4f7-5d4ae89716a8.jpg" alt="vscode extension screenshot" width="2560" height="1039" />
 
 ### 測試執行器
 * [test.step()](/api/class-test.mdx#test-step) now 回傳 the value of the step function:
@@ -1564,13 +3010,13 @@ await page.goto('https://playwright.dev', {
   ```
   
 * Added [test.describe.fixme()](/api/class-test.mdx#test-describe-fixme).
-* New `'interrupted'` test status.
+* 新的 `'interrupted'` 測試狀態。
 * Enable tracing via CLI flag: `npx playwright test --trace=on`.
 
 ### 公告
-* 🎁 我們現在發佈 Ubuntu 22.04 Jammy Jellyfish docker 映像：`mcr.microsoft.com/playwright:v1.34.0-jammy`。
+* 🎁 我們現在提供Ubuntu 22.04 Jammy Jellyfish docker 映像：`mcr.microsoft.com/playwright:v1.34.0-jammy`。
 * 🪦 這是最後一個支援macOS 10.15 的版本（自 1.21 起已棄用）。
-* 🪦 這是最後一個支援Node.js 12 的版本，我們建議升級到 Node.js LTS (16)。
+* 🪦 這是最後一個支援Node.js 12 的版本，我們建議升級到 Node.js LTS（16）。
 * ⚠️ Ubuntu 18 現已棄用，將從 2022 年 12 月起不再受支援。
 
 ### 瀏覽器版本
@@ -1617,7 +3063,7 @@ export default defineConfig({
 
 Playwright 現在支援 Debian 11 Bullseye 在 x86_64 上的 Chromium、Firefox 和 WebKit。如果您遇到任何問題，請告訴我們！
 
-Linux support looks like this:
+Linux 支援如下所示：
 
 |          | Ubuntu 20.04 | Ubuntu 22.04 | Debian 11
 | :--- | :---: | :---: | :---: | :---: |
@@ -1645,9 +3091,9 @@ test.describe(() => {
 
 ### 🧩 Component Tests Update
 
-Playwright 1.24 組件測試引入了 `beforeMount` 和 `afterMount` 鉤子。使用這些來為測試配置您的應用程式。
+Playwright 1.24 組件測試引入 `beforeMount` 和 `afterMount` 鉤子。使用這些來為測試配置您的應用程式。
 
-例如，這可以用來在 Vue.js 中設定 App router：
+例如，這可以用來在 Vue.js 中設定 App 路由器：
 
 ```js title="src/component.spec.ts"
 import { test } from '@playwright/experimental-ct-vue';
@@ -1724,7 +3170,7 @@ const context = await browser.newContext({
 await context.close();
 ```
 
-使用新方法 [page.routeFromHAR()](/api/class-page.mdx#page-route-from-har) 或 [browserContext.routeFromHAR()](/api/class-browsercontext.mdx#browser-context-route-from-har) 從 [HAR](http://www.softwareishard.com/blog/har-12-spec/) 檔案提供符合的回應：
+使用新方法 [page.routeFromHAR()](/api/class-page.mdx#page-route-from-har) 或 [browserContext.routeFromHAR()](/api/class-browsercontext.mdx#browser-context-route-from-har) 從 [HAR](http://www.softwareishard.com/blog/har-12-spec/) 檔案提供匹配的回應：
 
 ```js
 await context.routeFromHAR('github.har.zip');
@@ -1734,9 +3180,9 @@ await context.routeFromHAR('github.har.zip');
 
 ### 進階路由
 
-您現在可以使用 [route.fallback()](/api/class-route.mdx#route-fallback) 將路由委派給其他處理器。
+您現在可以使用 [route.fallback()](/api/class-route.mdx#route-fallback) 將路由轉交給其他處理器。
 
-請考慮以下範例：
+考慮以下範例：
 
 ```js
 // Remove a header from all requests.
@@ -1758,7 +3204,7 @@ test('should work', async ({ page }) => {
 });
 ```
 
-請注意，新方法 [page.routeFromHAR()](/api/class-page.mdx#page-route-from-har) 和 [browserContext.routeFromHAR()](/api/class-browsercontext.mdx#browser-context-route-from-har) 也會參與路由處理，並且可以被延遲。
+請注意，新方法 [page.routeFromHAR()](/api/class-page.mdx#page-route-from-har) 和 [browserContext.routeFromHAR()](/api/class-browsercontext.mdx#browser-context-route-from-har) 也參與路由，可以延後處理。
 
 ### Web-First 斷言更新
 * 新方法 [expect(locator).toHaveValues()](/api/class-locatorassertions.mdx#locator-assertions-to-have-values) 用於斷言 `<select multiple>` 元素的所有選取值。
@@ -1768,7 +3214,7 @@ test('should work', async ({ page }) => {
 * 支援Vue2 via the [`@playwright/experimental-ct-vue2`](https://www.npmjs.com/package/@playwright/experimental-ct-vue2) package.
 * 支援與在 `.js` 檔案中包含元件的 [create-react-app](https://www.npmjs.com/package/create-react-app) 進行元件測試。
 
-在[component testing with Playwright](./test-components).
+在[使用 Playwright 進行元件測試](./test-components)中閱讀更多。
 
 ### 其他
 * 如果有阻礙您的 Service Worker，您現在可以透過新的上下文選項 `serviceWorkers` 輕鬆停用它：
@@ -1804,7 +3250,7 @@ test('should work', async ({ page }) => {
   
 * Playwright 現在在 Ubuntu 22 amd64 和 Ubuntu 22 arm64 上執行。我們也發佈了新的 Docker 映像 `mcr.microsoft.com/playwright:v1.34.0-jammy`。
 
-### ⚠️ 重大變更s ⚠️
+### ⚠️ 重大變更 ⚠️
 
 WebServer 現在如果對指定 URL 的請求具有以下任一 HTTP 狀態碼，就被視為「準備就緒」：
 * `200-299`
@@ -1818,9 +3264,9 @@ WebServer 現在如果對指定 URL 的請求具有以下任一 HTTP 狀態碼�
 ### 重點
 - 元件測試（預覽）
   
-  Playwright Test 現在可以 test your [React](https://reactjs.org/), [Vue.js](https://vuejs.org/) or [Svelte](https://svelte.dev/) components. 您可以use all the features of Playwright Test (such as parallelization, emulation & debugging) while running components 在 real browsers.
+  Playwright Test 現在可以測試您的 [React](https://reactjs.org/) 或 [Vue.js](https://vuejs.org/) 元件。您可以在真實瀏覽器中運行元件時使用 Playwright Test 的所有功能（如並行化、模擬和除錯）。
   
-  以下是典型的元件測試範例：
+  以下是典型元件測試的樣子：
   
   ```js title="App.spec.tsx"
   import { test, expect } from '@playwright/experimental-ct-react';
@@ -1849,8 +3295,8 @@ WebServer 現在如果對指定 URL 的請求具有以下任一 HTTP 狀態碼�
   await page.locator('role=button[name="log in"]').click();
   ```
   
-  在[我們的文件](./locators.mdx#locate-by-role)中閱讀更多。
-- 新的 [locator.filter()](/api/class-locator.mdx#locator-filter) API 用於篩選現有定位器
+  在我們的[文件](./locators.mdx#locate-by-role)中閱讀更多。
+- 新方法 [locator.filter()](/api/class-locator.mdx#locator-filter) API 用於過濾現有定位器
   
   ```js
   const buttons = page.locator('role=button');
@@ -1859,9 +3305,9 @@ WebServer 現在如果對指定 URL 的請求具有以下任一 HTTP 狀態碼�
   await submitButton.click();
   ```
   
-- 新的網頁優先斷言 [expect(page).toHaveScreenshot()](/api/class-pageassertions.mdx#page-assertions-to-have-screenshot-1) 和 [expect(locator).toHaveScreenshot()](/api/class-locatorassertions.mdx#locator-assertions-to-have-screenshot-1)，等待螢幕截圖穩定並增強測試可靠性。
+- 新的網頁優先斷言 [expect(page).toHaveScreenshot()](/api/class-pageassertions.mdx#page-assertions-to-have-screenshot-1) 和 [expect(locator).toHaveScreenshot()](/api/class-locatorassertions.mdx#locator-assertions-to-have-screenshot-1) 等待螢幕截圖穩定並增強測試可靠性。
   
-  The new assertions has screenshot-specific defaults, such as:
+  新的斷言具有螢幕截圖特定的預設值，例如：
   * disables animations
   * uses CSS scale 選項
   
@@ -1870,24 +3316,24 @@ WebServer 現在如果對指定 URL 的請求具有以下任一 HTTP 狀態碼�
   await expect(page).toHaveScreenshot();
   ```
   
-  The new [expect(page).toHaveScreenshot()](/api/class-pageassertions.mdx#page-assertions-to-have-screenshot-1) saves screenshots at the same location as [expect(value).toMatchSnapshot()](/api/class-snapshotassertions.mdx#snapshot-assertions-to-match-snapshot-1).
+  新的 [expect(page).toHaveScreenshot()](/api/class-pageassertions.mdx#page-assertions-to-have-screenshot-1) 會將螢幕截圖儲存在與 [expect(value).toMatchSnapshot()](/api/class-snapshotassertions.mdx#snapshot-assertions-to-match-snapshot-1) 相同的位置。
 
 ## 版本 1.21
 
 <LiteYouTube id="45HZdbmgEw8" title="Playwright 1.21" />
 
 ### 重點
-- 新的角色選擇器，允許依據其 [ARIA role](https://www.w3.org/TR/wai-aria-1.2/#roles)、[ARIA attributes](https://www.w3.org/TR/wai-aria-1.2/#aria-attributes) 和[無障礙名稱](https://w3c.github.io/accname/#dfn-accessible-name)選取元素。
+- 新的角色選擇器允許透過 [ARIA 角色](https://www.w3.org/TR/wai-aria-1.2/#roles)、[ARIA 屬性](https://www.w3.org/TR/wai-aria-1.2/#aria-attributes) 和 [可存取的名稱](https://w3c.github.io/accname/#dfn-accessible-name) 來選取元素。
   
   ```js
   // Click a button with accessible name "log in"
   await page.locator('role=button[name="log in"]').click();
   ```
   
-  在[我們的文件](./locators.mdx#locate-by-role)中閱讀更多。
-- [page.screenshot()](/api/class-page.mdx#page-screenshot) 中的新 `scale` 選項，用於產生較小尺寸的螢幕截圖。
-- [page.screenshot()](/api/class-page.mdx#page-screenshot) 中的新 `caret` 選項控制文字游標。預設為 `"hide"`。
-- 新方法 `expect.poll` to wait for an arbitrary condition:
+  在我們的[文件](./locators.mdx#locate-by-role)中閱讀更多。
+- 新 `scale` 選項 in [page.screenshot()](/api/class-page.mdx#page-screenshot) 用於產生較小的螢幕截圖。
+- 新 `caret` 選項 in [page.screenshot()](/api/class-page.mdx#page-screenshot) 用於控制文字游標。預設為 `"hide"`。
+- 新方法 `expect.poll` 用於等待任意條件：
   
   ```js
   // Poll the 方法 until it 回傳 an expected result.
@@ -1897,11 +3343,11 @@ WebServer 現在如果對指定 URL 的請求具有以下任一 HTTP 狀態碼�
   }).toBe(200);
   ```
   
-  `expect.poll` supports most synchronous matchers, like `.toBe()`, `.toContain()`, etc. 在[我們的文件](./test-assertions.mdx#expectpoll)中閱讀更多。
+  `expect.poll` 支援大多數同步匹配器，如 `.toBe()`、`.toContain()` 等。在我們的[文件](./test-assertions.mdx#expectpoll)中閱讀更多。
 
 ### 行為變更
 - 在執行 TypeScript 測試時，ESM 支援現在預設啟用。不再需要 `PLAYWRIGHT_EXPERIMENTAL_TS_ESM` 環境變數。
-- `mcr.microsoft.com/playwright` docker 映像不再包含 Python。請使用 `mcr.microsoft.com/playwright/python` 作為預先安裝 Python 的 Playwright-ready docker 映像。
+- `mcr.microsoft.com/playwright` docker 映像不再包含 Python。請使用 `mcr.microsoft.com/playwright/python` 作為預先安裝 Python 的 Playwright 就緒 docker 映像。
 - Playwright 現在透過 [locator.setInputFiles()](/api/class-locator.mdx#locator-set-input-files) API 支援大型檔案上傳（數百 MB）。
 
 ### 瀏覽器版本
@@ -1918,16 +3364,16 @@ WebServer 現在如果對指定 URL 的請求具有以下任一 HTTP 狀態碼�
 <LiteYouTube id="6vV-XXKsrbA" title="Playwright 1.20" />
 
 ### 重點
-- 新選項s用於方法[page.screenshot()](/api/class-page.mdx#page-screenshot), [locator.screenshot()](/api/class-locator.mdx#locator-screenshot) 和 [elementHandle.screenshot()](/api/class-elementhandle.mdx#element-handle-screenshot):
+- 新選項用於方法 [page.screenshot()](/api/class-page.mdx#page-screenshot)、[locator.screenshot()](/api/class-locator.mdx#locator-screenshot) 和 [elementHandle.screenshot()](/api/class-elementhandle.mdx#element-handle-screenshot)：
   * 選項 `animations: "disabled"` 將所有 CSS 動畫和轉場重置為一致狀態
   * 選項 `mask: Locator[]` 遮罩指定的元素，在其上方覆蓋粉色 `#FF00FF` 方框。
-- `expect().toMatchSnapshot()` 現在支援anonymous snapshots: 當快照名稱缺少時, Playwright Test 將自動產生一個:
+- `expect().toMatchSnapshot()` 現在支援匿名快照：當快照名稱缺少時，Playwright Test 將自動產生一個：
   
   ```js
   expect('Web is Awesome <3').toMatchSnapshot();
   ```
   
-- New `maxDiffPixels` and `maxDiffPixelRatio` options for fine-grained screenshot comparison using `expect().toMatchSnapshot()`:
+- 新的 `maxDiffPixels` 和 `maxDiffPixelRatio` 選項用於使用 `expect().toMatchSnapshot()` 進行細粒度螢幕截圖比較：
   
   ```js
   expect(await page.screenshot()).toMatchSnapshot({
@@ -1935,8 +3381,8 @@ WebServer 現在如果對指定 URL 的請求具有以下任一 HTTP 狀態碼�
   });
   ```
   
-  在 [testConfig.expect](/api/class-testconfig.mdx#test-config-expect) 中指定一次 `maxDiffPixels` 或 `maxDiffPixelRatio` 是最方便的。
-- Playwright Test 現在新增 [testConfig.fullyParallel](/api/class-testconfig.mdx#test-config-fully-parallel) 模式。預設情況下，Playwright Test 在檔案之間平行化。在完全平行模式中，單一檔案內的測試也會平行執行。您也可以使用 `--fully-parallel` 命令列標誌。
+  最便利的方式是在 [testConfig.expect](/api/class-testconfig.mdx#test-config-expect) 中一次指定 `maxDiffPixels` 或 `maxDiffPixelRatio`。
+- Playwright Test 現在新增 [testConfig.fullyParallel](/api/class-testconfig.mdx#test-config-fully-parallel) 模式。預設情況下，Playwright Test 在檔案間平行化。在完全平行模式中，單一檔案內的測試也會平行執行。您也可以使用 `--fully-parallel` 命令列旗標。
   
   ```js title="playwright.config.ts"
   export default {
@@ -1957,12 +3403,12 @@ WebServer 現在如果對指定 URL 的請求具有以下任一 HTTP 狀態碼�
   };
   ```
   
-- [Trace Viewer](./trace-viewer)現在shows [API testing requests](./api-testing).
+- [追蹤檢視器](./trace-viewer) 現在顯示 [API 測試請求](./api-testing)。
 - [locator.highlight()](/api/class-locator.mdx#locator-highlight)視覺化地顯示element(s)以便更輕鬆地debugging.
 
 ### 公告
-- 我們現在發佈專用的 Python docker 映像 `mcr.microsoft.com/playwright/python`。如果您使用 Python，請切換到該映像。這是最後一個在我們的 javascript `mcr.microsoft.com/playwright` docker 映像中包含 Python 的版本。
-- v1.20 是最後一個為 macOS 10.15 Catalina 接收 WebKit 更新的版本。請更新 macOS 以繼續使用最新的 WebKit！
+- 我們現在提供專用的 Python Docker 映像 `mcr.microsoft.com/playwright/python`。如果您使用 Python，請切換到此映像。這是最後一個在我們的 JavaScript `mcr.microsoft.com/playwright` Docker 映像中包含 Python 的版本。
+- v1.20 是最後一個接收 macOS 10.15 Catalina WebKit 更新的版本。請更新 macOS 以繼續使用最新最好的 WebKit！
 
 ### 瀏覽器版本
 - Chromium 101.0.4921.0
@@ -1992,14 +3438,14 @@ WebServer 現在如果對指定 URL 的請求具有以下任一 HTTP 狀態碼�
   await expect.soft(page.locator('#title')).toHaveText('Make another order');
   ```
   
-  在[我們的文件](./test-assertions#soft-assertions)中閱讀更多
-- 您現在可以指定**自定義期望訊息**作為 `expect` 和 `expect.soft` 函數的第二個參數，例如：
+  在我們的[文件](./test-assertions#soft-assertions)中閱讀更多
+- 您現在可以指定**自訂 expect 訊息**作為 `expect` 和 `expect.soft` 函數的第二個參數，例如：
   
   ```js
-  await expect(page.locator('text=Name'), 'should be logged in').toBeVisible();
+  await expect(page.locator('text=Name'), '應該已登入').toBeVisible();
   ```
   
-  The error would look like this:
+  錯誤會看起來像這樣：
   
   ```bash
       Error: should be logged in
@@ -2017,11 +3463,11 @@ WebServer 現在如果對指定 URL 的請求具有以下任一 HTTP 狀態碼�
         6 |
   ```
   
-  在[我們的文件](./test-assertions#custom-expect-message)中閱讀更多
+  在我們的[文件](./test-assertions#custom-expect-message)中閱讀更多
 - 預設情況下，單一檔案中的測試會依序執行。如果您在單一檔案中有許多獨立的測試，您現在可以使用 [test.describe.configure()](/api/class-test.mdx#test-describe-configure) 平行執行它們。
 
 ### 其他更新
-- Locator 現在支援 `has` 選項，確保它在內部包含另一個定位器：
+- Locator 現在支援 `has` 選項，確保它在內部包含另一個 locator：
   
   ```js
   await page.locator('article', {
@@ -2030,15 +3476,15 @@ WebServer 現在如果對指定 URL 的請求具有以下任一 HTTP 狀態碼�
   ```
   
   在[定位器文件](./api/class-locator#locator-locator)中閱讀更多
-- 新的 [locator.page()](/api/class-locator.mdx#locator-page)
-- [page.screenshot()](/api/class-page.mdx#page-screenshot) 和 [locator.screenshot()](/api/class-locator.mdx#locator-screenshot) 現在會自動隐藏閃爍的游標
-- Playwright 錄製器現在會產生定位器和框架定位器
+- 新方法 [locator.page()](/api/class-locator.mdx#locator-page)
+- [page.screenshot()](/api/class-page.mdx#page-screenshot) 和 [locator.screenshot()](/api/class-locator.mdx#locator-screenshot) 現在會自動隱藏閃爍的游標
+- Playwright Codegen 現在會產生定位器和框架定位器
 - 新選項 `url` 在 [testConfig.webServer](/api/class-testconfig.mdx#test-config-web-server) 中，確保您的網頁伺服器在執行測試前已準備就緒
-- 新的 [testInfo.errors](/api/class-testinfo.mdx#test-info-errors) 和 [testResult.errors](/api/class-testresult.mdx#test-result-errors)，包含所有失敗的斷言和軟斷言。
+- 新屬性 [testInfo.errors](/api/class-testinfo.mdx#test-info-errors) 和 [testResult.errors](/api/class-testresult.mdx#test-result-errors) 包含所有失敗的斷言和軟斷言。
 
 ### Playwright Test 全域設定中的潛在重大變更
 
-此變更不太可能影響您，如果您的測試持續運作如常，則無需採取任何動作。
+這項變更不太可能影響您，如果您的測試持續正常運行，則無需採取任何行動。
 
 我們注意到在極少數情況下，要執行的測試集合是透過環境變數在全域設定中配置的。我們也注意到一些應用程式在全域清理中對報告器的輸出進行後處理。如果您正在執行其中一項，[了解更多](https://github.com/microsoft/playwright/issues/12018)
 
@@ -2058,7 +3504,7 @@ WebServer 現在如果對指定 URL 的請求具有以下任一 HTTP 狀態碼�
 ### 定位器改進
 - [locator.dragTo()](/api/class-locator.mdx#locator-drag-to)
 - [`expect(locator).toBeChecked({ checked })`](./api/class-locatorassertions#locator-assertions-to-be-checked)
-- 每個定位器現在可以選擇性地依其包含的文字進行篩選：
+- 每個定位器現在可以選擇性地依據其包含的文字進行篩選：
   
   ```js
   await page.locator('li', { hasText: 'my item' }).locator('button').click();
@@ -2072,8 +3518,8 @@ WebServer 現在如果對指定 URL 的請求具有以下任一 HTTP 狀態碼�
 - [`test.info()`](./api/class-test#test-info)
 
 ### 改進的 TypeScript 支援
-1. Playwright 測試現在遵循 `tsconfig.json` 的 [`baseUrl`](https://www.typescriptlang.org/tsconfig#baseUrl) 和 [`paths`](https://www.typescriptlang.org/tsconfig#paths)，因此您可以使用別名
-1. 有一個新的環境變數 `PW_EXPERIMENTAL_TS_ESM`，允許在您的 TS 程式碼中匯入 ESM 模組，無需編譯步驟。在匯入 ESM 模組時，不要忘記 `.js` 後綴。如下執行您的測試：
+1. Playwright Test 現在遵循 `tsconfig.json` 的 [`baseUrl`](https://www.typescriptlang.org/tsconfig#baseUrl) 和 [`paths`](https://www.typescriptlang.org/tsconfig#paths)，因此您可以使用別名
+1. 有一個新的環境變數 `PW_EXPERIMENTAL_TS_ESM` 允許在您的 TS 程式碼中匯入 ESM 模組，無需編譯步驟。當您匯入 esm 模組時，請不要忘記 `.js` 後綴。執行測試如下：
 
 ```bash
 npm i --save-dev @playwright/test@1.18.0-rc1
@@ -2082,7 +3528,7 @@ PW_EXPERIMENTAL_TS_ESM=1 npx playwright test
 
 ### 建立 Playwright
 
-The `npm init playwright` command is now generally available for your use:
+`npm init playwright` 指令現在普遍可供您使用：
 
 ```sh
 # Run from your project's root directory
@@ -2091,17 +3537,17 @@ npm init playwright@latest
 npm init playwright@latest new-project
 ```
 
-這將建立 Playwright 測試配置檔案，可選擇性地新增範例、GitHub Action 工作流程和第一個測試 `example.spec.ts`。
+這將建立一個 Playwright Test 配置檔案，可選擇新增範例、GitHub Action 工作流程和第一個測試 `example.spec.ts`。
 
 ### 新的 API 與變更
-- new [`testCase.repeatEachIndex`](./api/class-testcase#test-case-repeat-each-index) API
-- [`acceptDownloads`](./api/class-browser#browser-new-context-選項-accept-downloads) 選項現在預設為 `true`
+- 新的 [`testCase.repeatEachIndex`](./api/class-testcase#test-case-repeat-each-index) API
+- [`acceptDownloads`](./api/class-browser#browser-new-context-option-accept-downloads) 選項現在預設為 `true`
 
-### 重大變更：自定義配置選項
+### 重大變更：自訂配置選項
 
-自定義配置選項是用不同值參數化專案的便利方式。在[此指南](./test-parameterize#parameterized-projects)中了解更多。
+自訂配置選項是使用不同值來參數化專案的便利方法。在[此指南](./test-parameterize#parameterized-projects)中了解更多。
 
-以前，透過 [test.extend()](/api/class-test.mdx#test-extend) 引入的任何固件都可以在 [testProject.use](/api/class-testproject.mdx#test-project-use) 配置區段中覆寫。例如，
+以前，透過 [test.extend()](/api/class-test.mdx#test-extend) 引入的任何佈置都可以在 [testProject.use](/api/class-testproject.mdx#test-project-use) 配置區段中覆寫。例如，
 
 ```js
 // WRONG: THIS SNIPPET DOES NOT WORK SINCE v1.18.
@@ -2119,16 +3565,16 @@ module.exports = {
 };
 ```
 
-在配置檔中使佈置參數化的正確方式是在定義佈置時指定 `選項: true`。例如：
+在配置檔案中使裝置參數化的正確方法是在定義裝置時指定 `option: true`。例如，
 
 ```js
 // CORRECT: THIS SNIPPET WORKS SINCE v1.18.
 
 // fixtures.js
 const test = base.extend({
-  // 標記為「選項: true」的 Fixtures 將取得在配置中指定的值，
-  // or fallback to the default value.
-  myParameter: ['default', { 選項: true }],
+  // 標記為「option: true」的 fixture 將取得在配置中指定的值，
+  // 或回到預設值。
+  myParameter: ['default', { option: true }],
 });
 
 // playwright.config.js
@@ -2154,9 +3600,9 @@ module.exports = {
 
 ### 框架定位器
 
-Playwright 1.17 引入了[框架定位器](./api/class-framelocator) - 用於頁面上 iframe 的定位器。框架定位器捕獲足以擷取 `iframe` 然後在該 iframe 中定位元素的邏輯。框架定位器預設為嚴格模式，會等待 `iframe` 出現，並可用於 Web-First 斷言。
+Playwright 1.17 介紹了[框架定位器](./api/class-framelocator) - 頁面上 iframe 的定位器。框架定位器擷取足以檢索 `iframe` 然後在該 iframe 中定位元素的邏輯。框架定位器預設是嚴格的，會等待 `iframe` 出現，並且可以在 Web-First 斷言中使用。
 
-![Graphics](https://user-images.githubusercontent.com/746130/142082759-2170db38-370d-43ec-8d41-5f9941f57d83.png)
+<img src="https://user-images.githubusercontent.com/746130/142082759-2170db38-370d-43ec-8d41-5f9941f57d83.png" alt="Graphics" width="600" height="237" />
 
 框架定位器可以使用 [page.frameLocator()](/api/class-page.mdx#page-frame-locator) 或 [locator.frameLocator()](/api/class-locator.mdx#locator-frame-locator) 方法建立。
 
@@ -2165,43 +3611,43 @@ const locator = page.frameLocator('#my-iframe').locator('text=Submit');
 await locator.click();
 ```
 
-在[我們的文件](./api/class-framelocator)中閱讀更多。
+在我們的[文件](./api/class-framelocator)中閱讀更多。
 
 ### 追蹤檢視器更新
 
-Playwright 追蹤檢視器現在**可在線上使用**於 https://trace.playwright.dev！只需拖放您的 `trace.zip` 檔案即可檢查其內容。
+Playwright 追蹤檢視器現在**可在線上使用**，網址為 https://trace.playwright.dev！只需拖放您的 `trace.zip` 檔案即可檢查其內容。
 
 > **NOTE**: trace files are not uploaded anywhere; [trace.playwright.dev](https://trace.playwright.dev) is a [progressive web application](https://web.dev/progressive-web-apps/) that processes traces locally.
-- Playwright 測試追蹤現在預設包含原始碼（這些可以透過追蹤選項關閉）
+- Playwright Test 追蹤現在預設包含來源（這些可以透過追蹤選項關閉）
 - 追蹤檢視器現在顯示測試名稱
-- 新的追蹤中繼資料頁籤，包含瀏覽器詳細資訊
-- 快照現在有 URL 列
+- 新的追蹤中繼資料標籤頁，包含瀏覽器詳細資訊
+- 快照現在具有 URL 列
 
-![image](https://user-images.githubusercontent.com/746130/141877831-29e37cd1-e574-4bd9-aab5-b13a463bb4ae.png)
+<img src="https://user-images.githubusercontent.com/746130/141877831-29e37cd1-e574-4bd9-aab5-b13a463bb4ae.png" alt="image" width="2230" height="1562" />
 
 ### HTML Report Update
-- HTML 報告現在支援動態篩選
-- 報告現在是**單一靜態 HTML 檔案**，可以透過電子郵件或作為 slack 附件傳送。
+- HTML report 現在支援dynamic filtering
+- 報告現在是**單一靜態 HTML 檔案**，可透過電子郵件傳送或作為 slack 附件。
 
-![image](https://user-images.githubusercontent.com/746130/141877402-e486643d-72c7-4db3-8844-ed2072c5d676.png)
+<img src="https://user-images.githubusercontent.com/746130/141877402-e486643d-72c7-4db3-8844-ed2072c5d676.png" alt="image" width="2494" height="1624" />
 
 ### Ubuntu ARM64 支援與更多功能
-- Playwright 現在支援 **Ubuntu 20.04 ARM64**. You 現在可以 run Playwright tests inside Docker on Apple M1 and on Raspberry Pi.
-- You 現在可以 use Playwright to install stable version of Edge on Linux:
+- Playwright 現在支援 **Ubuntu 20.04 ARM64**。您現在可以在 Apple M1 和 Raspberry Pi 上的 Docker 內執行 Playwright 測試。
+- 您現在可以使用 Playwright 在 Linux 上安裝穩定版本的 Edge：
   
   ```bash
   npx playwright install msedge
   ```
   
 ### 新的 API
-- Tracing 現在支援a [`'title'`](./api/class-tracing#tracing-start-選項-title) 選項
-- Page navigations support a new [`'commit'`](./api/class-page#page-goto) waiting 選項
-- HTML reporter got [new configuration options](./test-reporters#html-reporter)
+- 追蹤現在支援 [`'title'`](./api/class-tracing#tracing-start-option-title) 選項
+- 頁面導覽支援新的 [`'commit'`](./api/class-page#page-goto) 等待選項
+- HTML 報告獲得了[新的配置選項](./test-reporters#html-reporter)
 - [`testConfig.snapshotDir` 選項](./api/class-testconfig#test-config-snapshot-dir)
 - [`testInfo.parallelIndex`](./api/class-testinfo#test-info-parallel-index)
 - [`testInfo.titlePath`](./api/class-testinfo#test-info-title-path)
-- [`testOptions.trace`](./api/class-testoptions#test-options-trace) has new options
-- [`expect.toMatchSnapshot`](./api/class-genericassertions.mdx) supports subdirectories
+- [`testOptions.trace`](./api/class-testoptions#test-options-trace) 具有新選項
+- [`expect.toMatchSnapshot`](./api/class-genericassertions.mdx) 支援子目錄
 - [`reporter.printsToStdio()`](./api/class-reporter#reporter-prints-to-stdio)
 
 ## 版本 1.16
@@ -2217,7 +3663,7 @@ Playwright 1.16 引入新的 [API 測試](./api/class-apirequestcontext)，讓�
 - prepare server side state before visiting the web application in a test
 - validate server side post-conditions after running some actions in the browser
 
-To do a request on behalf of Playwright's Page, use **new [page.request](/api/class-page.mdx#page-request) API**:
+要代表 Playwright 的頁面發出請求，請使用**新的 [page.request](/api/class-page.mdx#page-request) API**：
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -2229,7 +3675,7 @@ test('context fetch', async ({ page }) => {
 });
 ```
 
-To do a stand-alone request from node.js to an API endpoint, use **new [`request` fixture](./api/class-fixtures#fixtures-request)**:
+要從 node.js 向 API 端點發出獨立請求，請使用**新的 [`request` 裝置](./api/class-fixtures#fixtures-request)**：
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -2245,7 +3691,7 @@ test('context fetch', async ({ request }) => {
 
 #### Response Interception
 
-現在可以透過結合 [API 測試](./api-testing)與[請求攔截](./network#modify-requests)來執行回應攔截。
+現在可以透過結合 [API 測試](./api-testing) 與[請求攔截](./network#modify-requests)來進行回應攔截。
 
 例如，我們可以模糊頁面上的所有圖片：
 
@@ -2268,21 +3714,21 @@ test('response interception', async ({ page }) => {
 });
 ```
 
-在[response interception](./network#modify-responses).
+在[回應攔截](./network#modify-responses)中閱讀更多。
 
-#### New HTML reporter
+#### 新的 HTML 報告
 
-使用 `--reporter=html` 或在 `playwright.config.ts` 檔案中的 `reporter` 項目來試用新的 HTML 報告器：
+嘗試新的 HTML 報告，使用 `--reporter=html` 或在 `playwright.config.ts` 檔案中新增 `reporter` 項目：
 
 ```bash
 $ npx playwright test --reporter=html
 ```
 
-HTML 報告器具有關於測試及其失敗的所有資訊，包括呈現追蹤和圖片檔案。
+HTML 報告器包含關於測試及其失敗的所有資訊，包括顯示追蹤和圖像工件。
 
-![html reporter](https://user-images.githubusercontent.com/746130/138324311-94e68b39-b51a-4776-a446-f60037a77f32.png)
+<img src="https://user-images.githubusercontent.com/746130/138324311-94e68b39-b51a-4776-a446-f60037a77f32.png" alt="html reporter" width="720" height="1536" />
 
-在[our reporters](./test-reporters#html-reporter).
+在[我們的報告](./test-reporters#html-reporter)中閱讀更多。
 
 ### 🎭 Playwright Library
 
@@ -2302,28 +3748,28 @@ test('context fetch', async ({ page }) => {
 });
 ```
 
-在[locator.waitFor()](/api/class-locator.mdx#locator-wait-for).
+在 [locator.waitFor()](/api/class-locator.mdx#locator-wait-for) 中閱讀更多。
 
-### Docker support for Arm64
+### Arm64 的 Docker 支援
 
-Playwright Docker 映像現已針對 Arm64 發佈，因此可以在 Apple Silicon 上使用。
+Playwright Docker 映像現在發佈用於 Arm64，因此可以在 Apple Silicon 上使用。
 
-在[Docker integration](./docker).
+在 [Docker 整合](./docker)中閱讀更多。
 
 ### 🎭 Playwright Trace Viewer
 - web-first assertions inside trace viewer
-- run trace viewer with `npx playwright show-trace` and drop trace files to the trace viewer PWA
-- API testing is integrated with trace viewer
+- 使用 `npx playwright show-trace` 執行追蹤檢視器並將追蹤檔案拖放到追蹤檢視器 PWA
+- API 測試與追蹤檢視器整合
 - better visual attribution of action targets
 
-在[Trace Viewer](./trace-viewer).
+在[追蹤檢視器](./trace-viewer)中閱讀更多。
 
 ### 瀏覽器版本
 - Chromium 97.0.4666.0
 - Mozilla Firefox 93.0
 - WebKit 15.4
 
-此版本也對以下穩定頻道進行了測試：
+此版本的 Playwright 也已針對以下穩定通道進行測試：
 - Google Chrome 94
 - Microsoft Edge 94
 
@@ -2339,7 +3785,7 @@ Playwright Docker 映像現已針對 Arm64 發佈，因此可以在 Apple Silico
 
 #### 📜 新的 Headers API
 
-以前無法取得回應的多個標頭值。現在這是可能的，並且有額外的輔助函數可用：
+以前無法取得回應的多個標頭值。現在這是可能的，並且提供了額外的輔助函數：
 - [request.allHeaders()](/api/class-request.mdx#request-all-headers)
 - [request.headersArray()](/api/class-request.mdx#request-headers-array)
 - [request.headerValue()](/api/class-request.mdx#request-header-value)
@@ -2353,11 +3799,11 @@ Playwright Docker 映像現已針對 Arm64 發佈，因此可以在 Apple Silico
 現在可以透過在 [browser.newContext()](/api/class-browser.mdx#browser-new-context) 中傳遞它或呼叫 [page.emulateMedia()](/api/class-page.mdx#page-emulate-media) 來模擬 `forced-colors` CSS 媒體功能。
 
 #### 新的 API
-- [page.route()](/api/class-page.mdx#page-route) 接受新的 `times` 選項，以指定此路由應匹配多少次。
-- [page.setChecked()](/api/class-page.mdx#page-set-checked) 和 [locator.setChecked()](/api/class-locator.mdx#locator-set-checked) 被引入以設定the checked state of a checkbox.
-- [request.sizes()](/api/class-request.mdx#request-sizes) 回傳 resource size information for given http request.
-- [tracing.startChunk()](/api/class-tracing.mdx#tracing-start-chunk) - Start a new trace chunk.
-- [tracing.stopChunk()](/api/class-tracing.mdx#tracing-stop-chunk) - Stops a new trace chunk.
+- [page.route()](/api/class-page.mdx#page-route) 接受新的 `times` 選項來指定此路由應匹配多少次。
+- [page.setChecked()](/api/class-page.mdx#page-set-checked) 和 [locator.setChecked()](/api/class-locator.mdx#locator-set-checked) 被引入以設定核取方塊的已選取狀態。
+- [request.sizes()](/api/class-request.mdx#request-sizes) 回傳給定 HTTP 要求的資源大小資訊。
+- [tracing.startChunk()](/api/class-tracing.mdx#tracing-start-chunk) - 開始新的追蹤區塊。
+- [tracing.stopChunk()](/api/class-tracing.mdx#tracing-stop-chunk) - 停止新的追蹤區塊。
 
 ### 🎭 Playwright Test
 
@@ -2372,11 +3818,11 @@ test.describe.parallel('group', () => {
 });
 ```
 
-預設情況下，單一檔案中的測試按順序執行。如果您在單一檔案中有許多獨立測試，您現在可以使用 [test.describe.parallel(title, callback)](./api/class-test#test-describe-parallel) 平行執行它們。
+預設情況下，單一檔案中的測試會按順序執行。如果您在單一檔案中有許多獨立測試，您現在可以使用 [test.describe.parallel(title, callback)](./api/class-test#test-describe-parallel) 平行執行它們。
 
 #### 🛠 Add `--debug` CLI flag
 
-透過使用 `npx playwright test --debug`，它將為您啟用 [Playwright Inspector](./debug#playwright-inspector) 來偵錯您的測試。
+透過使用 `npx playwright test --debug`，它將為您啟用 [Playwright Inspector](./debug#playwright-inspector) 來除錯您的測試。
 
 ### 瀏覽器版本
 - Chromium 96.0.4641.0
@@ -2389,24 +3835,24 @@ test.describe.parallel('group', () => {
 
 ### 🎭 Playwright Library
 
-#### ⚡️ New "strict" mode
+#### ⚡️ 新的「嚴格」模式
 
 選擇器歧義是自動化測試中的常見問題。**「嚴格」模式**確保您的選擇器指向單一元素，否則會拋出例外。
 
-在您的動作呼叫中傳遞 `strict: true` 以啟用。
+在您的動作呼叫中傳遞 `strict: true` 以啟用此功能。
 
 ```js
-// This will throw if you have more than one button!
+// 如果您有超過一個按鈕，這會拋出例外！
 await page.click('button', { strict: true });
 ```
 
-#### 📍 新的 [**Locators API**](./api/class-locator)
+#### 📍 新的 [**定位器 API**](./api/class-locator)
 
-Locator 代表頁面上元素的檢視。它捕獲在任何時刻擷取元素所需的邏輯。
+定位器代表頁面上元素的檢視。它擷取在任何給定時刻檢索元素所需的邏輯。
 
-[Locator](./api/class-locator) 和 [ElementHandle](./api/class-elementhandle) 之間的差異在於，後者指向特定元素，而 [Locator](./api/class-locator) 捕獲如何擷取該元素的邏輯。
+[Locator](./api/class-locator) 和 [ElementHandle](./api/class-elementhandle) 之間的差異在於後者指向特定元素，而 [Locator](./api/class-locator) 捕獲如何檢索該元素的邏輯。
 
-Also, locators are **"strict" by default**!
+此外，定位器**預設為「嚴格」模式**！
 
 ```js
 const locator = page.locator('button');
@@ -2415,7 +3861,7 @@ await locator.click();
 
 在[文件](./api/class-locator)中了解更多。
 
-#### 🧩 Experimental [**React**](./other-locators.mdx#react-locator) 和 [**Vue**](./other-locators.mdx#vue-locator) selector engines
+#### 🧩 Experimental [**React**](./other-locators.mdx) 和 [**Vue**](./other-locators.mdx) selector engines
 
 React 和 Vue 選擇器允許透過元件名稱和/或屬性值來選擇元素。語法與[屬性選擇器](https://developer.mozilla.org/en-US/docs/Web/CSS/Attribute_selectors)非常相似，並支援所有屬性選擇器運算子。
 
@@ -2424,11 +3870,11 @@ await page.locator('_react=SubmitButton[enabled=true]').click();
 await page.locator('_vue=submit-button[enabled=true]').click();
 ```
 
-在 [react 選擇器文件](./other-locators.mdx#react-locator) 和 [vue 選擇器文件](./other-locators.mdx#vue-locator) 中了解更多。
+在 [react 選擇器文件](./other-locators.mdx)和 [vue 選擇器文件](./other-locators.mdx)中了解更多。
 
-#### ✨ New [**`nth`**](./other-locators.mdx#n-th-element-locator) 和 [**`visible`**](./other-locators.mdx#css-matching-only-visible-elements) selector engines
-- [`nth`](./other-locators.mdx#n-th-element-locator) selector engine is equivalent to the `:nth-match` pseudo class, but could be combined with other selector engines.
-- [`visible`](./other-locators.mdx#css-matching-only-visible-elements) selector engine is equivalent to the `:visible` pseudo class, but could be combined with other selector engines.
+#### ✨ 新的 [**`nth`**](./other-locators.mdx#n-th-element-locator) 和 [**`visible`**](./other-locators.mdx#css-matching-only-visible-elements) 選擇器引擎
+- [`nth`](./other-locators.mdx#n-th-element-locator) 選擇器引擎等同於 `:nth-match` 偽類別，但可以與其他選擇器引擎結合使用。
+- [`visible`](./other-locators.mdx#css-matching-only-visible-elements) 選擇器引擎等同於 `:visible` 偽類別，但可以與其他選擇器引擎結合使用。
 
 ```js
 // select the first button among all buttons
@@ -2444,9 +3890,9 @@ await button.click('button >> visible=true');
 
 #### ✅ Web-First Assertions
 
-`expect` 現在支援lots of new web-first assertions.
+`expect` 現在支援許多新的網頁優先斷言。
 
-請考慮以下範例：
+考慮以下範例：
 
 ```js
 await expect(page.locator('.status')).toHaveText('Submitted');
@@ -2454,9 +3900,9 @@ await expect(page.locator('.status')).toHaveText('Submitted');
 
 Playwright Test 會重複測試具有選擇器 `.status` 的節點，直到取得的節點具有 `"Submitted"` 文字為止。它會不斷重新取得節點並檢查，直到滿足條件或達到逾時為止。您可以傳遞此逾時或透過測試配置中的 [`testProject.expect`](./api/class-testproject#test-project-expect) 值一次性配置它。
 
-預設情況下，斷言的超時時間未設定，因此會無限等待，直到整個測試超時。
+預設情況下，斷言的逾時未設定，因此會永遠等待，直到整個測試逾時。
 
-List of all new assertions:
+所有新斷言的清單：
 - [`expect(locator).toBeChecked()`](./api/class-locatorassertions#locator-assertions-to-be-checked)
 - [`expect(locator).toBeDisabled()`](./api/class-locatorassertions#locator-assertions-to-be-disabled)
 - [`expect(locator).toBeEditable()`](./api/class-locatorassertions#locator-assertions-to-be-editable)
@@ -2471,7 +3917,7 @@ List of all new assertions:
 - [`expect(locator).toHaveCount(count)`](./api/class-locatorassertions#locator-assertions-to-have-count)
 - [`expect(locator).toHaveCSS(name, value)`](./api/class-locatorassertions#locator-assertions-to-have-css)
 - [`expect(locator).toHaveId(id)`](./api/class-locatorassertions#locator-assertions-to-have-id)
-- [`expect(locator).toHaveJSProperty(name, value)`](./api/class-locatorassertions#locator-assertions-to-have-js-屬性)
+- [`expect(locator).toHaveJSProperty(name, value)`](./api/class-locatorassertions#locator-assertions-to-have-js-property)
 - [`expect(locator).toHaveText(expected, options)`](./api/class-locatorassertions#locator-assertions-to-have-text)
 - [`expect(page).toHaveTitle(title)`](./api/class-pageassertions#page-assertions-to-have-title)
 - [`expect(page).toHaveURL(url)`](./api/class-pageassertions#page-assertions-to-have-url)
@@ -2479,7 +3925,7 @@ List of all new assertions:
 
 #### ⛓ Serial mode with [`describe.serial`](./api/class-test#test-describe-serial)
 
-宣告應始終循序執行的測試群組。如果其中一個測試失敗，則跳過所有後續測試。群組中的所有測試會一起重試。
+宣告一組應該始終序列執行的測試。如果其中一個測試失敗，所有後續測試都會被跳過。群組中的所有測試會一起重試。
 
 ```js
 test.describe.serial('group', () => {
@@ -2492,7 +3938,7 @@ test.describe.serial('group', () => {
 
 #### 🐾 Steps API with [`test.step`](./api/class-test#test-step)
 
-Split long tests into multiple steps using `test.step()` API:
+使用 `test.step()` API 將長測試分割為多個步驟：
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -2507,11 +3953,11 @@ test('test', async ({ page }) => {
 });
 ```
 
-步驟資訊在報告器 API 中公開。
+步驟資訊會在報告 API 中公開。
 
 #### 🌎 Launch web server before running tests
 
-要在測試期間啟動伺服器，請在配置檔案中使用 [`webServer`](./test-webserver) 選項。伺服器會等待指定的 URL 可用後再執行測試，並且該 URL 會在建立情境時作為 [`baseURL`](./api/class-testoptions#test-options-base-url) 傳遞給 Playwright。
+要在測試期間啟動伺服器，請在配置檔案中使用 [`webServer`](./test-webserver) 選項。伺服器會等待指定的 URL 可用後才執行測試，並且該 URL 會在建立情境時作為 [`baseURL`](./api/class-testoptions#test-options-base-url) 傳遞給 Playwright。
 
 ```js title="playwright.config.ts"
 import { defineConfig } from '@playwright/test';
@@ -2535,16 +3981,16 @@ export default defineConfig({
 ## 版本 1.13
 
 #### Playwright Test
-- **⚡️ Introducing [Reporter API](https://github.com/microsoft/playwright/blob/65a9037461ffc15d70cdc2055832a0c5512b227c/packages/playwright-test/types/testReporter.d.ts)** which is already used to create an [Allure Playwright reporter](https://github.com/allure-framework/allure-js/pull/297).
-- **⛺️ New [`baseURL` fixture](./test-configuration#basic-configuration)** to support relative paths in tests.
+- **⚡️ 介紹 [Reporter API](https://github.com/microsoft/playwright/blob/65a9037461ffc15d70cdc2055832a0c5512b227c/packages/playwright-test/types/testReporter.d.ts)**，已用於建立 [Allure Playwright reporter](https://github.com/allure-framework/allure-js/pull/297)。
+- **⛺️ 新的 [`baseURL` 佈置](./test-configuration#basic-configuration)** 以支援測試中的相對路徑。
 
 #### Playwright
 - **🖖 Programmatic drag-and-drop support** via the [page.dragAndDrop()](/api/class-page.mdx#page-drag-and-drop) API.
-- **🔎 Enhanced HAR**具有請求和回應的主體大小. 透過 `recordHar` 選項 in [browser.newContext()](/api/class-browser.mdx#browser-new-context). 使用
+- **🔎 Enhanced HAR** 具有請求和回應的主體大小。透過 [browser.newContext()](/api/class-browser.mdx#browser-new-context) 中的 `recordHar` 選項使用。
 
 #### 工具
 - Playwright 追蹤檢視器現在顯示參數、回傳值和 `console.log()` 呼叫。
-- Playwright 檢查器可以產生 Playwright 測試。
+- Playwright 檢查器可以產生 Playwright Test 測試。
 
 #### 新增與重新編寫的指南
 - [Intro](./intro.mdx)
@@ -2560,32 +4006,32 @@ export default defineConfig({
 - WebKit 14.2
 
 #### 新的 Playwright API
-- new `baseURL` 選項 in [browser.newContext()](/api/class-browser.mdx#browser-new-context) 和 [browser.newPage()](/api/class-browser.mdx#browser-new-page)
+- 新的 `baseURL` 選項在 [browser.newContext()](/api/class-browser.mdx#browser-new-context) 和 [browser.newPage()](/api/class-browser.mdx#browser-new-page) 中
 - [response.securityDetails()](/api/class-response.mdx#response-security-details) 和 [response.serverAddr()](/api/class-response.mdx#response-server-addr)
 - [page.dragAndDrop()](/api/class-page.mdx#page-drag-and-drop) 和 [frame.dragAndDrop()](/api/class-frame.mdx#frame-drag-and-drop)
 - [download.cancel()](/api/class-download.mdx#download-cancel)
 - [page.inputValue()](/api/class-page.mdx#page-input-value), [frame.inputValue()](/api/class-frame.mdx#frame-input-value) 和 [elementHandle.inputValue()](/api/class-elementhandle.mdx#element-handle-input-value)
 - new `force` 選項 in [page.fill()](/api/class-page.mdx#page-fill), [frame.fill()](/api/class-frame.mdx#frame-fill), 和 [elementHandle.fill()](/api/class-elementhandle.mdx#element-handle-fill)
-- new `force` 選項 in [page.selectOption()](/api/class-page.mdx#page-select-選項), [frame.selectOption()](/api/class-frame.mdx#frame-select-選項), 和 [elementHandle.selectOption()](/api/class-elementhandle.mdx#element-handle-select-選項)
+- new `force` 選項 in [page.selectOption()](/api/class-page.mdx#page-select-option), [frame.selectOption()](/api/class-frame.mdx#frame-select-option), 和 [elementHandle.selectOption()](/api/class-elementhandle.mdx#element-handle-select-option)
 
 ## 版本 1.12
 
 #### ⚡️ Introducing Playwright Test
 
-[Playwright Test](./intro.mdx) 是 Playwright 團隊從頭開始建立的**新測試執行器**，專門為滿足端到端測試需求而設計：
-- 在所有瀏覽器中執行測試。
-- 並行執行測試。
-- 享受開箱即用的上下文隔離和合理預設值。
+[Playwright Test](./intro.mdx) is a **new test runner** built from scratch by Playwright team specifically to accommodate end-to-end testing needs:
+- 跨所有瀏覽器執行測試。
+- 平行執行測試。
+- 享受現成的情境隔離和明智的預設值。
 - 在失敗時擷取影片、螢幕截圖和其他製品。
-- 將您的 POM 整合為可擴充的設備。
+- 將您的 POM 整合為可擴充的佈置。
 
-Installation:
+安裝：
 
 ```bash
 npm i -D @playwright/test
 ```
 
-Simple test `tests/foo.spec.ts`:
+簡單測試 `tests/foo.spec.ts`：
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -2597,13 +4043,13 @@ test('basic test', async ({ page }) => {
 });
 ```
 
-Running:
+執行：
 
 ```bash
 npx playwright test
 ```
 
-👉  在 [Playwright 測試文件](./intro.mdx)中閱讀更多。
+👉  在 [Playwright Test 文件](./intro.mdx) 中閱讀更多。
 
 #### 🧟‍♂️ Introducing Playwright Trace Viewer
 
@@ -2612,7 +4058,7 @@ npx playwright test
 - page rendering before and after each Playwright action
 - browser network during script execution
 
-Traces are recorded using the new [browserContext.tracing](/api/class-browsercontext.mdx#browser-context-tracing) API:
+使用新的 [browserContext.tracing](/api/class-browsercontext.mdx#browser-context-tracing) API 錄製追蹤：
 
 ```js
 const browser = await chromium.launch();
@@ -2628,15 +4074,15 @@ await page.goto('https://playwright.dev');
 await context.tracing.stop({ path: 'trace.zip' });
 ```
 
-Traces are examined later with the Playwright CLI:
+稍後使用 Playwright CLI 檢查追蹤：
 
 ```sh
 npx playwright show-trace trace.zip
 ```
 
-That will open the following GUI:
+這將開啟以下 GUI：
 
-![image](https://user-images.githubusercontent.com/746130/121109654-d66c4480-c7c0-11eb-8d4d-eb70d2b03811.png)
+<img src="https://user-images.githubusercontent.com/746130/121109654-d66c4480-c7c0-11eb-8d4d-eb70d2b03811.png" alt="image" width="2424" height="1544" />
 
 👉 在[追蹤檢視器文件](./trace-viewer.mdx)中閱讀更多。
 
@@ -2661,11 +4107,11 @@ That will open the following GUI:
 
 ## 版本 1.11
 
-🎥  New video: [Playwright: A New Test Automation Framework for the Modern Web](https://youtu.be/_Jla6DyuEu4) ([slides](https://docs.google.com/presentation/d/1xFhZIJrdHkVe2CuMKOrni92HoG2SWslo0DhJJQMR1DI/edit?usp=sharing))
-- We talked about Playwright
-- Showed engineering work behind the scenes
-- Did live demos with new features ✨
-- **特別感謝** [applitools](http://applitools.com/) 主辦活動並邀請我們!
+🎥  新影片：[Playwright: A New Test Automation Framework for the Modern Web](https://youtu.be/_Jla6DyuEu4) ([投影片](https://docs.google.com/presentation/d/1xFhZIJrdHkVe2CuMKOrni92HoG2SWslo0DhJJQMR1DI/edit?usp=sharing))
+- 我們談論 Playwright
+- 展示幕後的工程工作
+- 使用新功能進行實時演示 ✨
+- **特別感謝** [applitools](http://applitools.com/) 主辦活動並邀請我們！
 
 #### 瀏覽器版本
 - Chromium 92.0.4498.0
@@ -2673,19 +4119,19 @@ That will open the following GUI:
 - WebKit 14.2
 
 #### 新的 API
-- support for **async predicates** across the API in methods such as [page.waitForRequest()](/api/class-page.mdx#page-wait-for-request) and others
-- new **emulation devices**: Galaxy S8, Galaxy S9+, Galaxy Tab S4, Pixel 3, Pixel 4
-- new methods:
-  * [page.waitForURL()](/api/class-page.mdx#page-wait-for-url) to await navigations to URL
-  * [video.delete()](/api/class-video.mdx#video-delete) 和 [video.saveAs()](/api/class-video.mdx#video-save-as) to manage screen recording
-- new options:
-  * `screen` 選項 in the [browser.newContext()](/api/class-browser.mdx#browser-new-context) 方法 to emulate `window.screen` dimensions
-  * `position` 選項 in [page.check()](/api/class-page.mdx#page-check) 和 [page.uncheck()](/api/class-page.mdx#page-uncheck) methods
-  * `trial` 選項 to dry-run actions in [page.check()](/api/class-page.mdx#page-check), [page.uncheck()](/api/class-page.mdx#page-uncheck), [page.click()](/api/class-page.mdx#page-click), [page.dblclick()](/api/class-page.mdx#page-dblclick), [page.hover()](/api/class-page.mdx#page-hover) 和 [page.tap()](/api/class-page.mdx#page-tap)
+- 在整個 API 中支援 **非同步謂詞**，例如在 [page.waitForRequest()](/api/class-page.mdx#page-wait-for-request) 和其他方法中
+- 新的 **模擬裝置**：Galaxy S8、Galaxy S9+、Galaxy Tab S4、Pixel 3、Pixel 4
+- 新方法：
+  * [page.waitForURL()](/api/class-page.mdx#page-wait-for-url) 以等待導航至 URL
+  * [video.delete()](/api/class-video.mdx#video-delete) 和 [video.saveAs()](/api/class-video.mdx#video-save-as) 以管理螢幕錄製
+- 新選項：
+  * `screen` 選項在 [browser.newContext()](/api/class-browser.mdx#browser-new-context) 方法中以模擬 `window.screen` 尺寸
+  * `position` 選項在 [page.check()](/api/class-page.mdx#page-check) 和 [page.uncheck()](/api/class-page.mdx#page-uncheck) 方法中
+  * `trial` 選項以在 [page.check()](/api/class-page.mdx#page-check)、[page.uncheck()](/api/class-page.mdx#page-uncheck)、[page.click()](/api/class-page.mdx#page-click)、[page.dblclick()](/api/class-page.mdx#page-dblclick)、[page.hover()](/api/class-page.mdx#page-hover) 和 [page.tap()](/api/class-page.mdx#page-tap) 中執行乾運行動作
 
 ## 版本 1.10
-- [Playwright for Java v1.10](https://github.com/microsoft/playwright-java) is **now stable**!
-- Run Playwright against **Google Chrome** and **Microsoft Edge** stable channels with the [new channels API](./browsers).
+- [Playwright for Java v1.10](https://github.com/microsoft/playwright-java) 現在**穩定**！
+- 使用[新的頻道 API](./browsers) 在 **Google Chrome** 和 **Microsoft Edge** 穩定頻道上執行 Playwright。
 - Chromium 截圖在 Mac 和 Windows 上**快速**。
 
 #### Bundled Browser Versions
@@ -2701,15 +4147,15 @@ That will open the following GUI:
 - [browserType.launch()](/api/class-browsertype.mdx#browser-type-launch) 現在接受新的 `'channel'` 選項。在[我們的文件](./browsers)中閱讀更多。
 
 ## 版本 1.9
-- [Playwright Inspector](./debug.mdx) 是一個**新的 GUI 工具**，用於編寫和偵錯您的測試。
-  - **逐行偵錯**您的 Playwright 腳本，支援播放、暫停和逐步執行。
+- [Playwright Inspector](./debug.mdx) 是一個**新的 GUI 工具**，用於編寫和除錯您的測試。
+  - **逐行除錯**您的 Playwright 腳本，包含播放、暫停和逐步執行。
   - 透過**錄製使用者操作**編寫新腳本。
   - 透過滑鼠懸停在元素上為您的腳本**產生元素選擇器**。
-  - Set the `PWDEBUG=1` environment variable to launch the Inspector
-- **Pause script execution** with [page.pause()](/api/class-page.mdx#page-pause) in headed mode. Pausing the page launches [Playwright Inspector](./debug.mdx) for debugging.
-- **New has-text pseudo-class** for CSS selectors. `:has-text("example")` matches any element containing `"example"` somewhere inside, possibly in a child or a descendant element. See [more examples](./other-locators.mdx#css-matching-by-text).
-- **頁面對話框現在自動關閉**：除非配置了 `dialog` 事件的監聽器，否則在執行過程中會自動關閉頁面對話框。[了解更多](./dialogs.mdx)相關資訊。
-- [Playwright for Python](https://github.com/microsoft/playwright-python) 現在**穩定**，具有慣用的 snake case API 和預建的 [Docker 映像](./docker.mdx)，可在 CI/CD 中執行測試。
+  - 設定 `PWDEBUG=1` 環境變數以啟動檢查器
+- 在有頭模式中使用 [page.pause()](/api/class-page.mdx#page-pause) **暫停腳本執行**。暫停頁面會啟動 [Playwright Inspector](./debug.mdx) 進行除錯。
+- **新的 has-text 偽類**用於 CSS 選擇器。`:has-text("example")` 匹配任何在內部包含 `"example"` 的元素，可能在子元素或後代元素中。請參閱[更多範例](./other-locators.mdx#css-matching-by-text)。
+- **頁面對話框現在會自動關閉**在執行期間，除非為 `dialog` 事件配置了監聽器。[了解更多](./dialogs.mdx)相關資訊。
+- [Playwright for Python](https://github.com/microsoft/playwright-python) 現在**穩定**，具有符合慣用語的 snake case API 和預建的 [Docker 映像](./docker.mdx) 以在 CI/CD 中執行測試。
 
 #### 瀏覽器版本
 - Chromium 90.0.4421.0
@@ -2720,15 +4166,15 @@ That will open the following GUI:
 - [page.pause()](/api/class-page.mdx#page-pause).
 
 ## 版本 1.8
-- [基於佈局選擇元素](./other-locators.mdx#css-matching-elements-based-on-layout)，使用 `:left-of()`、`:right-of()`、`:above()` 和 `:below()`。
-- Playwright現在includes [command line interface](./test-cli.mdx), former playwright-cli.
+- 使用 `:left-of()`、`:right-of()`、`:above()` 和 `:below()` 進行[基於佈局的元素選擇](./other-locators.mdx#css-matching-elements-based-on-layout)。
+- Playwright 現在包含[命令列介面](./test-cli.mdx)，以前稱為 playwright-cli。
   
   ```bash
   npx playwright --help
   ```
   
-- [page.selectOption()](/api/class-page.mdx#page-select-選項) 現在會等待選項出現。
-- 新方法s to [assert element state](./actionability#assertions) like [page.isEditable()](/api/class-page.mdx#page-is-editable).
+- [page.selectOption()](/api/class-page.mdx#page-select-option) 現在會等待選項出現。
+- 新方法用於[斷言元素狀態](./actionability#assertions)，如 [page.isEditable()](/api/class-page.mdx#page-is-editable)。
 
 #### 新的 API
 - [elementHandle.isChecked()](/api/class-elementhandle.mdx#element-handle-is-checked).
@@ -2751,15 +4197,15 @@ That will open the following GUI:
 - WebKit 14.1
 
 ## 版本 1.7
-- **New Java SDK**: [Playwright for Java](https://github.com/microsoft/playwright-java) is現在on par with [JavaScript](https://github.com/microsoft/playwright), [Python](https://github.com/microsoft/playwright-python) 和 [.NET bindings](https://github.com/microsoft/playwright-dotnet).
-- **Browser storage API**: 新的 convenience APIs to save and load browser storage state (cookies, local storage) to simplify automation scenarios with authentication.
-- **新的 CSS 選擇器**：我們聽到了您對更靈活選擇器的回饋意見，並改良了選擇器實作。Playwright 1.7 引入了[新的 CSS 擴充功能](./other-locators.mdx#css-locator)，更多功能即將推出。
+- **新 Java SDK**：[Playwright for Java](https://github.com/microsoft/playwright-java) 現在與 [JavaScript](https://github.com/microsoft/playwright)、[Python](https://github.com/microsoft/playwright-python) 和 [.NET 綁定](https://github.com/microsoft/playwright-dotnet)同步。
+- **瀏覽器儲存 API**：新的便利 API 用於儲存和載入瀏覽器儲存狀態（cookies、本機儲存），以簡化需要驗證的自動化情境。
+- **新的 CSS 選擇器**：我們聽取了您對更靈活選擇器的回饋，並重新設計了選擇器實作。Playwright 1.7 引入[新的 CSS 擴充功能](./other-locators.mdx#css-locator)，更多功能即將推出。
 - **新網站**：[playwright.dev](https://playwright.tw/) 的文件網站已更新，現在使用 [Docusaurus](https://v2.docusaurus.io/) 建置。
-- **支援Apple Silicon**：WebKit 和 Chromium 的 Playwright 瀏覽器二進位檔現在為 Apple Silicon 建置。
+- **Apple Silicon 支援**：WebKit 和 Chromium 的 Playwright 瀏覽器二進位檔案現在為 Apple Silicon 建置。
 
 #### 新的 API
 - [browserContext.storageState()](/api/class-browsercontext.mdx#browser-context-storage-state) 用於取得目前狀態以供稍後重複使用。
-- `storageState` 選項 in [browser.newContext()](/api/class-browser.mdx#browser-new-context) 和 [browser.newPage()](/api/class-browser.mdx#browser-new-page) to setup browser context state.
+- `storageState` 選項在 [browser.newContext()](/api/class-browser.mdx#browser-new-context) 和 [browser.newPage()](/api/class-browser.mdx#browser-new-page) 中用於設定瀏覽器上下文狀態。
 
 #### 瀏覽器版本
 - Chromium 89.0.4344.0
@@ -2767,12 +4213,6 @@ That will open the following GUI:
 - WebKit 14.1
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -2785,10 +4225,11 @@ That will open the following GUI:
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
-[Download]: /api/class-download.mdx "下載"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Disposable]: /api/class-disposable.mdx "Disposable"
+[Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -2807,6 +4248,7 @@ That will open the following GUI:
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -2814,9 +4256,18 @@ That will open the following GUI:
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -2834,6 +4285,7 @@ That will open the following GUI:
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -2846,6 +4298,7 @@ That will open the following GUI:
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -2867,6 +4320,7 @@ That will open the following GUI:
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

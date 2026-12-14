@@ -5,11 +5,10 @@ title: "Selenium Grid (實驗性)"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
-Playwright 可以連接到執行 Selenium 4 的 [Selenium Grid Hub](https://www.selenium.dev/documentation/grid/) 來啟動 **Google Chrome** 或 **Microsoft Edge** 瀏覽器，而不是在本地機器上執行瀏覽器。請注意，此功能是**實驗性**的，並且會相應地優先處理。
+Playwright 可以連接到執行 Selenium 4 的 [Selenium Grid Hub](https://www.selenium.dev/documentation/grid/) 來啟動 **Google Chrome** 或 **Microsoft Edge** 瀏覽器，而不是在本機上執行瀏覽器。請注意，此功能是**實驗性**的，並且會相應地優先處理。
 
 :::warning
 
@@ -28,11 +27,11 @@ Playwright 與 Selenium Grid Hub 的整合在未來有中斷的風險。在使�
 </details>
 :::
 
-在將 Playwright 連接到你的 Selenium Grid 之前，請確保該 grid 能夠與 [Selenium WebDriver](https://www.selenium.dev/documentation/webdriver/) 一起工作。例如，執行[其中一個範例](https://github.com/SeleniumHQ/selenium/tree/trunk/javascript/selenium-webdriver/example)並傳遞 `SELENIUM_REMOTE_URL` 環境變數。如果 webdriver 範例無法執行，請查看你的 Selenium hub/node/standalone 輸出中的任何錯誤，並搜索 [Selenium issues](https://github.com/SeleniumHQ/selenium/issues) 以尋找可能的解決方案。
+在將 Playwright 連接到你的 Selenium Grid 之前，請確保該 grid 能夠與 [Selenium WebDriver](https://www.selenium.dev/documentation/webdriver/) 一起工作。例如，執行[其中一個範例](https://github.com/SeleniumHQ/selenium/tree/trunk/javascript/selenium-webdriver/example)並傳遞 `SELENIUM_REMOTE_URL` 環境變數。如果 webdriver 範例無法執行，請查看你的 Selenium hub/node/standalone 輸出中的任何錯誤，並搜尋 [Selenium issues](https://github.com/SeleniumHQ/selenium/issues) 以尋找可能的解決方案。
 
 ## 開始 Selenium Grid
 
-如果你執行分散式 Selenium Grid，Playwright 需要將 selenium 節點註冊到可訪問的地址，以便它能夠連接到瀏覽器。為了確保它按預期工作，請在執行 selenium 節點時設置 `SE_NODE_GRID_URL` 環境變數指向 hub。
+如果你執行分散式 Selenium Grid，Playwright 需要將 selenium 節點註冊到可存取的位址，以便它能夠連接到瀏覽器。為了確保它按預期工作，請在執行 selenium 節點時設定 `SE_NODE_GRID_URL` 環境變數指向 hub。
 
 ```bash
 # Start selenium node
@@ -41,7 +40,7 @@ SE_NODE_GRID_URL="http://<selenium-hub-ip>:4444" java -jar selenium-server-<vers
 
 ## 連接 Playwright 到 Selenium Grid
 
-要將 Playwright 連接到 **Selenium Grid 4**，請設置 `SELENIUM_REMOTE_URL` 環境變數指向你的 Selenium Grid Hub。請注意，這僅適用於 Google Chrome 和 Microsoft Edge。
+要將 Playwright 連接到 **Selenium Grid 4**，請設定 `SELENIUM_REMOTE_URL` 環境變數指向你的 Selenium Grid Hub。請注意，這僅適用於 Google Chrome 和 Microsoft Edge。
 
 ```bash
 SELENIUM_REMOTE_URL=http://<selenium-hub-ip>:4444 npx playwright test
@@ -59,13 +58,13 @@ SELENIUM_REMOTE_URL=http://<selenium-hub-ip>:4444 SELENIUM_REMOTE_CAPABILITIES="
 
 ### 傳遞額外的標頭
 
-如果你的網格需要設定額外的標頭（例如，你應該提供授權令牌以在雲端中使用瀏覽器），你可以設定 `SELENIUM_REMOTE_HEADERS` 環境變數來提供 JSON 序列化的標頭。
+如果你的網格需要設定額外的標頭（例如，你應該提供授權權杖以在雲端中使用瀏覽器），你可以設定 `SELENIUM_REMOTE_HEADERS` 環境變數來提供 JSON 序列化的標頭。
 
 ```bash
 SELENIUM_REMOTE_URL=http://<selenium-hub-ip>:4444 SELENIUM_REMOTE_HEADERS="{'Authorization':'Basic b64enc'}" npx playwright test
 ```
 
-### 詳細日誌
+### 詳細記錄
 
 使用 `DEBUG=pw:browser*` 環境變數執行，以查看 Playwright 如何連接到 Selenium Grid。
 
@@ -73,7 +72,7 @@ SELENIUM_REMOTE_URL=http://<selenium-hub-ip>:4444 SELENIUM_REMOTE_HEADERS="{'Aut
 DEBUG=pw:browser* SELENIUM_REMOTE_URL=http://internal.grid:4444 npx playwright test
 ```
 
-如果你提交問題，請包含此日誌。
+如果您提交議題，請附上此記錄。
 
 ## 使用 Selenium Docker
 
@@ -97,7 +96,7 @@ SELENIUM_REMOTE_URL=http://localhost:4444 npx playwright test
 
 ### Hub 和節點模式
 
-以下是執行 selenium hub 和單個 selenium 節點，並將 Playwright 連接到 hub 的範例。請注意，hub 和 node 有不同的 IP，我們在啟動節點容器時傳遞 `SE_NODE_GRID_URL` 環境變數指向 hub。
+以下是執行 selenium hub 和單一 selenium 節點，並將 Playwright 連接到 hub 的範例。請注意，hub 和 node 有不同的 IP，我們在啟動節點容器時傳遞 `SE_NODE_GRID_URL` 環境變數指向 hub。
 
 首先啟動 hub 容器和一個或多個節點容器。
 
@@ -122,15 +121,9 @@ SELENIUM_REMOTE_URL=http://<selenium-hub-ip>:4444 npx playwright test
 
 在內部，Playwright 使用 [Chrome DevTools Protocol](https://chromedevtools.github.io/devtools-protocol/) websocket 連接到瀏覽器。Selenium 4 公開此功能，而 Selenium 3 則沒有。
 
-這意味著 Selenium 3 以盡力而為的方式支援，其中 Playwright 嘗試直接連接到網格節點。網格節點必須可以從執行 Playwright 的機器直接訪問。
+這意味著 Selenium 3 以盡力而為的方式支援，其中 Playwright 嘗試直接連接到網格節點。網格節點必須能從執行 Playwright 的機器直接存取。
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -143,10 +136,11 @@ SELENIUM_REMOTE_URL=http://<selenium-hub-ip>:4444 npx playwright test
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -165,6 +159,7 @@ SELENIUM_REMOTE_URL=http://<selenium-hub-ip>:4444 npx playwright test
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -172,9 +167,18 @@ SELENIUM_REMOTE_URL=http://<selenium-hub-ip>:4444 npx playwright test
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -192,6 +196,7 @@ SELENIUM_REMOTE_URL=http://<selenium-hub-ip>:4444 npx playwright test
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -204,6 +209,7 @@ SELENIUM_REMOTE_URL=http://<selenium-hub-ip>:4444 npx playwright test
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -225,6 +231,7 @@ SELENIUM_REMOTE_URL=http://<selenium-hub-ip>:4444 npx playwright test
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

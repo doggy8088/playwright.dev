@@ -5,37 +5,36 @@ title: "測試執行器"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
-雖然 Playwright for .NET 並不綁定特定的測試執行器或測試框架，但根據我們的經驗，最簡單的入門方式是使用我們為 MSTest、NUnit、xUnit 或 xUnit v3 提供的基底類別。這些類別支援在多個瀏覽器引擎上執行測試、調整啟動/情境選項，並為每個測試提供 [Page]/[BrowserContext] 實例。
+雖然 Playwright for .NET 並不綁定特定的測試執行器或測試框架，但根據我們的經驗，最簡單的入門方式是使用我們為 MSTest、NUnit、xUnit 或 xUnit v3 提供的基底類別。這些類別支援在多個瀏覽器引擎上執行測試、調整啟動／情境選項，並為每個測試提供 [Page]／[BrowserContext] 執行個體。
 
-Playwright 和 Browser 實例將在測試之間重複使用以獲得更好的效能。我們建議在新的 BrowserContext 中執行每個測試案例，這樣瀏覽器狀態就會在測試之間被隔離。
+Playwright 與 Browser 執行個體將在測試之間重複使用，以獲得更好的效能。我們建議在新的 BrowserContext 中執行每個測試案例，這樣瀏覽器狀態就會在測試之間隔離。
 
 <Tabs groupId="test-runners" defaultValue="mstest" values={[ {label: 'MSTest', value: 'mstest'}, {label: 'NUnit', value: 'nunit'}, {label: 'xUnit', value: 'xunit'}, {label: 'xUnit v3', value: 'xunit-v3'}, ] }>
 
 <TabItem value="nunit">
 
-Playwright 透過 [`Microsoft.Playwright.NUnit`](https://www.nuget.org/packages/Microsoft.Playwright.NUnit) 套件提供基底類別來撰寫 NUnit 測試。
+Playwright 透過 [`Microsoft.Playwright.NUnit`](https://www.nuget.org/packages/Microsoft.Playwright.NUnit) 套件提供基底類別，讓您使用 NUnit 撰寫測試。
 
 </TabItem>
 
 <TabItem value="mstest">
 
-Playwright 透過 [`Microsoft.Playwright.MSTest`](https://www.nuget.org/packages/Microsoft.Playwright.MSTest) 套件提供基底類別來撰寫 MSTest 測試。
+Playwright 透過 [`Microsoft.Playwright.MSTest`](https://www.nuget.org/packages/Microsoft.Playwright.MSTest) 套件提供基底類別，讓您使用 MSTest 撰寫測試。
 
 </TabItem>
 
 <TabItem value="xunit">
 
-Playwright 透過 [`Microsoft.Playwright.Xunit`](https://www.nuget.org/packages/Microsoft.Playwright.Xunit) 套件提供基底類別來撰寫 xUnit 測試。
+Playwright 透過 [`Microsoft.Playwright.Xunit`](https://www.nuget.org/packages/Microsoft.Playwright.Xunit) 套件提供基底類別，讓您使用 xUnit 撰寫測試。
 
 </TabItem>
 
 <TabItem value="xunit-v3">
 
-Playwright 透過 [`Microsoft.Playwright.Xunit.v3`](https://www.nuget.org/packages/Microsoft.Playwright.Xunit.v3) 套件提供基底類別來撰寫 xUnit v3 測試。
+Playwright 透過 [`Microsoft.Playwright.Xunit.v3`](https://www.nuget.org/packages/Microsoft.Playwright.Xunit.v3) 套件提供基底類別，讓您使用 xUnit v3 撰寫測試。
 
 </TabItem>
 
@@ -61,7 +60,7 @@ dotnet test -- NUnit.NumberOfTestWorkers=5
 
 <TabItem value="mstest">
 
-預設情況下，MSTest 會平行執行所有類別，而在每個類別內循序執行測試（`ExecutionScope.ClassLevel`）。它會建立與主機系統核心數相同的工作程序。您可以使用以下 CLI 參數或使用 `.runsettings` 檔案來調整此行為，請參見下文。不支援在方法層級平行執行測試（`ExecutionScope.MethodLevel`）。
+預設情況下，MSTest 會平行執行所有類別，而在每個類別內循序執行測試（`ExecutionScope.ClassLevel`）。它會建立與主機系統核心數相同的工作程序。您可以使用下列 CLI 參數或使用 `.runsettings` 檔案來調整此行為，請參閱下文。不支援在方法層級平行執行測試（`ExecutionScope.MethodLevel`）。
 
 ```bash
 dotnet test --settings:.runsettings -- MSTest.Parallelize.Workers=4
@@ -71,41 +70,41 @@ dotnet test --settings:.runsettings -- MSTest.Parallelize.Workers=4
 
 <TabItem value="xunit">
 
-By default xUnit will run all classes in parallel, while running tests inside each class sequentially. It will create by default as many processes as there are cores on the system. You can adjust this behavior by using the following CLI parameter or using a `.runsettings` file, see below.
+預設情況下，xUnit 會平行執行所有類別，而在每個類別內循序執行測試。預設會建立與系統核心數相同的工作程序。您可以使用下列 CLI 參數或使用 `.runsettings` 檔案來調整此行為，請參閱下文。
 
 ```bash
 dotnet test -- xUnit.MaxParallelThreads=5
 ```
 
 :::note
-We recommend xUnit 2.8+ which uses the [`conservative` parallelism algorithm](https://xunit.net/docs/running-tests-in-parallel.html#algorithms) by default.
+我們建議使用 xUnit 2.8+，它預設使用[`conservative` 平行演算法](https://xunit.net/docs/running-tests-in-parallel.html#algorithms)。
 :::
 
 </TabItem>
 
 <TabItem value="xunit-v3">
 
-By default xUnit v3 will run all classes in parallel, while running tests inside each class sequentially. It will create by default as many processes as there are cores on the system. You can adjust this behavior by using the following CLI parameter or using a `.runsettings` file, see below.
+預設情況下，xUnit v3 會平行執行所有類別，而在每個類別內循序執行測試。預設會建立與系統核心數相同的工作程序。您可以使用下列 CLI 參數或使用 `.runsettings` 檔案來調整此行為，請參閱下文。
 
 ```bash
 dotnet test -- xUnit.MaxParallelThreads=5
 ```
 
 :::note
-xUnit v3 uses the [`conservative` parallelism algorithm](https://xunit.net/docs/running-tests-in-parallel.html#algorithms) by default.
+xUnit v3 預設使用[`conservative` 平行演算法](https://xunit.net/docs/running-tests-in-parallel.html#algorithms)。
 :::
 
 </TabItem>
 
 </Tabs>
 
-## Customizing [BrowserContext] options
+## 自訂 [BrowserContext] 選項
 
 <Tabs groupId="test-runners" defaultValue="mstest" values={[ {label: 'MSTest', value: 'mstest'}, {label: 'NUnit', value: 'nunit'}, {label: 'xUnit', value: 'xunit'}, {label: 'xUnit v3', value: 'xunit-v3'}, ] }>
 
 <TabItem value="nunit">
 
-To customize context options, you can override the `ContextOptions` method of your test class derived from `Microsoft.Playwright.MSTest.PageTest` or `Microsoft.Playwright.MSTest.ContextTest`. See the following example:
+要自訂情境選項，您可以覆寫繼承自 `Microsoft.Playwright.NUnit.PageTest` 或 `Microsoft.Playwright.NUnit.ContextTest` 測試類別的 `ContextOptions` 方法。請參閱以下範例：
 
 ```csharp
 using Microsoft.Playwright.NUnit;
@@ -143,7 +142,7 @@ public class MyTest : PageTest
 
 <TabItem value="mstest">
 
-To customize context options, you can override the `ContextOptions` method of your test class derived from `Microsoft.Playwright.MSTest.PageTest` or `Microsoft.Playwright.MSTest.ContextTest`. See the following example:
+要自訂情境選項，您可以覆寫繼承自 `Microsoft.Playwright.MSTest.PageTest` 或 `Microsoft.Playwright.MSTest.ContextTest` 測試類別的 `ContextOptions` 方法。請參閱以下範例：
 
 ```csharp
 using System.Threading.Tasks;
@@ -184,7 +183,7 @@ public class ExampleTest : PageTest
 
 <TabItem value="xunit">
 
-To customize context options, you can override the `ContextOptions` method of your test class derived from `Microsoft.Playwright.Xunit.PageTest` or `Microsoft.Playwright.Xunit.ContextTest`. See the following example:
+要自訂情境選項，您可以覆寫繼承自 `Microsoft.Playwright.Xunit.PageTest` 或 `Microsoft.Playwright.Xunit.ContextTest` 測試類別的 `ContextOptions` 方法。請參閱以下範例：
 
 ```csharp
 using Microsoft.Playwright;
@@ -220,7 +219,7 @@ public class UnitTest1 : PageTest
 
 <TabItem value="xunit-v3">
 
-To customize context options, you can override the `ContextOptions` method of your test class derived from `Microsoft.Playwright.Xunit.v3.PageTest` or `Microsoft.Playwright.Xunit.v3.ContextTest`. See the following example:
+要自訂情境選項，您可以覆寫繼承自 `Microsoft.Playwright.Xunit.v3.PageTest` 或 `Microsoft.Playwright.Xunit.v3.ContextTest` 測試類別的 `ContextOptions` 方法。請參閱以下範例：
 
 ```csharp
 using Microsoft.Playwright;
@@ -256,9 +255,9 @@ public class UnitTest1 : PageTest
 
 </Tabs>
 
-## Customizing [Browser]/launch options
+## 自訂 [Browser]／啟動選項
 
-[Browser]/launch options can be overridden either using a run settings file or by setting the run settings options directly via the CLI. See the following example:
+[Browser]／啟動選項可使用執行設定檔，或直接透過 CLI 設定執行設定選項來覆寫。請參閱下列範例：
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -277,24 +276,200 @@ public class UnitTest1 : PageTest
 dotnet test -- Playwright.BrowserName=chromium Playwright.LaunchOptions.Headless=false Playwright.LaunchOptions.Channel=msedge
 ```
 
-## Using Verbose API Logs
+測試類別可以有自己的啟動選項：覆寫基底類別的 `LaunchOptionsAsync` 方法。每個工作程序預設保留一個瀏覽器，並將它重複用於具有相同選項的測試。當測試需要使用其他選項的瀏覽器時，工作程序會先關閉其瀏覽器，然後啟動新的瀏覽器。
 
-When you have enabled the [verbose API log](./debug.mdx#verbose-api-logs), via the `DEBUG` environment variable, you will see the messages in the standard error stream. Within Visual Studio, that will be the `Tests` pane of the `Output` window. It will also be displayed in the `Test Log` for each test.
+如果您的測試使用許多不同的啟動選項，而且您的電腦有足夠的記憶體與 CPU，請將 `MaxBrowsersPerWorker` 設定為較大的值。每個工作程序接著會保留該數量的瀏覽器，並關閉最久未使用的那一個。如此一來，測試整體啟動的瀏覽器較少，執行速度也較快：
 
-## Using the .runsettings file
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <Playwright>
+    <MaxBrowsersPerWorker>4</MaxBrowsersPerWorker>
+  </Playwright>
+</RunSettings>
+```
 
-When running tests from Visual Studio, you can take advantage of the `.runsettings` file. The following shows a reference of the supported values.
+## 重試失敗的測試
+
+Playwright for .NET 本身不會重試失敗的測試，請使用測試執行器的重試功能。NUnit 與 MSTest 都有可重試單一測試的屬性，而 [Microsoft.Testing.Platform](#retrying-with-microsofttestingplatform) 則可重試一次執行中所有失敗的測試。每一次嘗試都會取得新的 [BrowserContext] 與 [Page]。
 
 <Tabs groupId="test-runners" defaultValue="mstest" values={[ {label: 'MSTest', value: 'mstest'}, {label: 'NUnit', value: 'nunit'}, {label: 'xUnit', value: 'xunit'}, {label: 'xUnit v3', value: 'xunit-v3'}, ] }>
 
 <TabItem value="nunit">
 
-For example, to specify the number of workers you can use `NUnit.NumberOfTestWorkers` or to enable `DEBUG` logs `RunConfiguration.EnvironmentVariables`.
+將 [`Retry`](https://docs.nunit.org/articles/nunit/writing-tests/attributes/retry.html) 屬性加入測試方法。其引數是嘗試的總次數，因此 `[Retry(3)]` 最多會重試失敗的測試兩次。
+
+預設情況下，NUnit 只會重試因 NUnit 斷言失敗而失敗的測試。Playwright 斷言會擲回 [PlaywrightAssertionException]，其他 Playwright 錯誤會擲回 [PlaywrightException]，而逾時的動作會擲回 `TimeoutException`，因此請將它們全部傳入 `RetryExceptions`。此屬性需要 NUnit 4.5 或更新版本。
+
+```csharp
+using Microsoft.Playwright;
+using Microsoft.Playwright.NUnit;
+
+namespace PlaywrightTests;
+
+[Parallelizable(ParallelScope.Self)]
+[TestFixture]
+public class MyTest : PageTest
+{
+    [Test]
+    [Retry(3, RetryExceptions = [typeof(PlaywrightException), typeof(PlaywrightAssertionException), typeof(TimeoutException)])]
+    public async Task TestWithRetries()
+    {
+        await Page.GotoAsync("https://playwright.dev");
+        await Expect(Page.GetByRole(AriaRole.Link, new() { Name = "Get started" })).ToBeVisibleAsync();
+    }
+}
+```
+
+</TabItem>
+
+<TabItem value="mstest">
+
+將 [`Retry`](https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-mstest-writing-tests-controlling-execution) 屬性加入測試方法。這需要 MSTest 3.8 或更新版本。其引數是重試次數，因此 `[Retry(2)]` 最多會執行失敗的測試三次。MSTest 會在任何失敗後重試，包括 Playwright 斷言失敗與逾時。
+
+```csharp
+using System.Threading.Tasks;
+using Microsoft.Playwright;
+using Microsoft.Playwright.MSTest;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+namespace PlaywrightTests;
+
+[TestClass]
+public class ExampleTest : PageTest
+{
+    [TestMethod]
+    [Retry(2)]
+    public async Task TestWithRetries()
+    {
+        await Page.GotoAsync("https://playwright.dev");
+        await Expect(Page.GetByRole(AriaRole.Link, new() { Name = "Get started" })).ToBeVisibleAsync();
+    }
+}
+```
+
+</TabItem>
+
+<TabItem value="xunit">
+
+xUnit v2 沒有內建的重試失敗測試方式。重試需要 xUnit v3，它在 [Microsoft.Testing.Platform](#retrying-with-microsofttestingplatform) 上執行。
+
+</TabItem>
+
+<TabItem value="xunit-v3">
+
+xUnit v3 沒有重試屬性。請使用 [Microsoft.Testing.Platform](#retrying-with-microsofttestingplatform) 重試失敗的測試。
+
+</TabItem>
+
+</Tabs>
+
+### 使用 Microsoft.Testing.Platform 重試
+
+Microsoft.Testing.Platform 的[重試擴充功能](https://learn.microsoft.com/en-us/dotnet/core/testing/microsoft-testing-platform-retry)會在新的處理序中重新執行一次執行中失敗的測試，無需修改測試。它適用於 MSTest、NUnit 與 xUnit v3，但不適用於 xUnit v2。
+
+首先，請在 Microsoft.Testing.Platform 上執行您的測試。xUnit v3 [原生支援它](https://xunit.net/docs/getting-started/v3/microsoft-testing-platform)。對於 MSTest，請在專案檔中設定 `EnableMSTestRunner`，對於 NUnit 則設定 `EnableNUnitRunner`：
+
+```xml
+<PropertyGroup>
+  <OutputType>Exe</OutputType>
+  <EnableMSTestRunner>true</EnableMSTestRunner>
+</PropertyGroup>
+```
+
+使用 .NET 10 SDK 時，`dotnet test` 也需要下列 `global.json` 檔案：
+
+```json
+{
+  "test": {
+    "runner": "Microsoft.Testing.Platform"
+  }
+}
+```
+
+接著將擴充功能加入測試專案：
+
+```bash
+dotnet add package Microsoft.Testing.Extensions.Retry
+```
+
+:::note
+套件的主要版本必須與您的測試執行器所使用的 Microsoft.Testing.Platform 版本相符，否則不會執行任何測試。例如，xUnit v3 3.x 需要套件的 1.x 版，而 xUnit v3 4.x 需要 2.x 版。
+:::
+
+現在，您最多可以將每個失敗的測試重試兩次：
+
+```bash
+dotnet test --retry-failed-tests 2
+```
+
+## 使用詳細 API 記錄
+
+當您透過 `DEBUG` 環境變數啟用[詳細 API 記錄](./debug.mdx#verbose-api-logs)時，您會在標準錯誤串流中看到訊息。在 Visual Studio 中，這會是 `Output` 視窗的 `Tests` 窗格。它也會顯示在每個測試的 `Test Log` 中。
+
+## 測試 ASP.NET Core 應用程式
+
+Playwright for .NET 不會啟動您的 Web 應用程式。若要測試 ASP.NET Core 應用程式，請使用 [`WebApplicationFactory`](https://learn.microsoft.com/aspnet/core/test/integration-tests) 在測試處理序中啟動它。預設情況下，factory 使用瀏覽器無法存取的記憶體內伺服器。自 ASP.NET Core 10 起，factory 的 `UseKestrel` 方法會在實際的連接埠上啟動應用程式。
+
+在測試專案中，加入 `Microsoft.AspNetCore.Mvc.Testing` 套件與您應用程式專案的參考：
+
+```bash
+dotnet add package Microsoft.AspNetCore.Mvc.Testing
+dotnet add reference ../MyApp/MyApp.csproj
+```
+
+加入一個類別，在第一次有測試需要時，為該次測試執行啟動應用程式一次：
+
+```csharp
+using Microsoft.AspNetCore.Mvc.Testing;
+
+namespace PlaywrightTests;
+
+public static class TestApp
+{
+    private static readonly Lazy<WebApplicationFactory<Program>> _factory = new(() =>
+    {
+        var factory = new WebApplicationFactory<Program>();
+        // Port 0 selects a free port.
+        factory.UseKestrel(0);
+        factory.StartServer();
+        return factory;
+    });
+
+    public static string BaseURL => _factory.Value.ClientOptions.BaseAddress.ToString();
+}
+```
+
+接著，將應用程式的位址用作測試類別 `ContextOptions` 方法中的 `BaseURL`，請參閱[上方](#customizing-browsercontext-options)：
+
+```csharp
+public override BrowserNewContextOptions ContextOptions()
+{
+    return new BrowserNewContextOptions()
+    {
+        BaseURL = TestApp.BaseURL,
+    };
+}
+```
+
+現在，測試可以使用相對 URL 導航，例如 `await Page.GotoAsync("/login")`。應用程式在測試處理序中執行，並在測試執行結束時停止。
+
+若要為測試變更應用程式的服務或組態設定，請建立衍生自 `WebApplicationFactory<Program>` 的類別，並覆寫其 `ConfigureWebHost` 方法。
+
+## 使用 .runsettings 檔案
+
+在 Visual Studio 中執行測試時，您可以使用 `.runsettings` 檔案。以下為支援值的參考。
+
+<Tabs groupId="test-runners" defaultValue="mstest" values={[ {label: 'MSTest', value: 'mstest'}, {label: 'NUnit', value: 'nunit'}, {label: 'xUnit', value: 'xunit'}, {label: 'xUnit v3', value: 'xunit-v3'}, ] }>
+
+<TabItem value="nunit">
+
+例如，若要指定工作程序數量，您可以使用 `NUnit.NumberOfTestWorkers`，或若要啟用 `DEBUG` 記錄，可使用 `RunConfiguration.EnvironmentVariables`。
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <RunSettings>
-  <!-- NUnit adapter -->  
+  <!-- NUnit adapter -->
   <NUnit>
     <NumberOfTestWorkers>24</NumberOfTestWorkers>
   </NUnit>
@@ -305,10 +480,11 @@ For example, to specify the number of workers you can use `NUnit.NumberOfTestWor
       <DEBUG>pw:api</DEBUG>
     </EnvironmentVariables>
   </RunConfiguration>
-  <!-- Playwright -->  
+  <!-- Playwright -->
   <Playwright>
     <BrowserName>chromium</BrowserName>
     <ExpectTimeout>5000</ExpectTimeout>
+    <MaxBrowsersPerWorker>1</MaxBrowsersPerWorker>
     <LaunchOptions>
       <Headless>false</Headless>
       <Channel>msedge</Channel>
@@ -321,11 +497,11 @@ For example, to specify the number of workers you can use `NUnit.NumberOfTestWor
 
 <TabItem value="mstest">
 
-For example, to specify the number of workers, you can use `MSTest.Parallelize.Workers`. You can also enable `DEBUG` logs using `RunConfiguration.EnvironmentVariables`.
+例如，若要指定工作程序數量，您可以使用 `MSTest.Parallelize.Workers`。您也可以使用 `RunConfiguration.EnvironmentVariables` 啟用 `DEBUG` 記錄。
 
 ```xml
 <RunSettings>
-  <!-- MSTest adapter -->  
+  <!-- MSTest adapter -->
   <MSTest>
     <Parallelize>
       <Workers>4</Workers>
@@ -339,10 +515,11 @@ For example, to specify the number of workers, you can use `MSTest.Parallelize.W
       <DEBUG>pw:api</DEBUG>
     </EnvironmentVariables>
   </RunConfiguration>
-  <!-- Playwright -->  
+  <!-- Playwright -->
   <Playwright>
     <BrowserName>chromium</BrowserName>
     <ExpectTimeout>5000</ExpectTimeout>
+    <MaxBrowsersPerWorker>1</MaxBrowsersPerWorker>
     <LaunchOptions>
       <Headless>false</Headless>
       <Channel>msedge</Channel>
@@ -355,7 +532,7 @@ For example, to specify the number of workers, you can use `MSTest.Parallelize.W
 
 <TabItem value="xunit">
 
-For example, to specify the number of workers, you can use `xUnit.MaxParallelThreads`. You can also enable `DEBUG` logs using `RunConfiguration.EnvironmentVariables`.
+例如，若要指定工作程序數量，您可以使用 `xUnit.MaxParallelThreads`。您也可以使用 `RunConfiguration.EnvironmentVariables` 啟用 `DEBUG` 記錄。
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -371,10 +548,11 @@ For example, to specify the number of workers, you can use `xUnit.MaxParallelThr
       <DEBUG>pw:api</DEBUG>
     </EnvironmentVariables>
   </RunConfiguration>
-  <!-- Playwright -->  
+  <!-- Playwright -->
   <Playwright>
     <BrowserName>chromium</BrowserName>
     <ExpectTimeout>5000</ExpectTimeout>
+    <MaxBrowsersPerWorker>1</MaxBrowsersPerWorker>
     <LaunchOptions>
       <Headless>false</Headless>
       <Channel>msedge</Channel>
@@ -387,7 +565,7 @@ For example, to specify the number of workers, you can use `xUnit.MaxParallelThr
 
 <TabItem value="xunit-v3">
 
-For example, to specify the number of workers, you can use `xUnit.MaxParallelThreads`. You can also enable `DEBUG` logs using `RunConfiguration.EnvironmentVariables`.
+例如，若要指定工作程序數量，您可以使用 `xUnit.MaxParallelThreads`。您也可以使用 `RunConfiguration.EnvironmentVariables` 啟用 `DEBUG` 記錄。
 
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -403,10 +581,11 @@ For example, to specify the number of workers, you can use `xUnit.MaxParallelThr
       <DEBUG>pw:api</DEBUG>
     </EnvironmentVariables>
   </RunConfiguration>
-  <!-- Playwright -->  
+  <!-- Playwright -->
   <Playwright>
     <BrowserName>chromium</BrowserName>
     <ExpectTimeout>5000</ExpectTimeout>
+    <MaxBrowsersPerWorker>1</MaxBrowsersPerWorker>
     <LaunchOptions>
       <Headless>false</Headless>
       <Channel>msedge</Channel>
@@ -419,45 +598,44 @@ For example, to specify the number of workers, you can use `xUnit.MaxParallelThr
 
 </Tabs>
 
-## Base classes for Playwright
+## Playwright 的基底類別
 
 <Tabs groupId="test-runners" defaultValue="mstest" values={[ {label: 'MSTest', value: 'mstest'}, {label: 'NUnit', value: 'nunit'}, {label: 'xUnit', value: 'xunit'}, {label: 'xUnit v3', value: 'xunit-v3'}, ] }>
 
 <TabItem value="nunit">
 
-There are a few base classes available to you in `Microsoft.Playwright.NUnit` namespace:
+在 `Microsoft.Playwright.NUnit` 命名空間中，有下列基底類別可供使用：
 
 </TabItem>
 
 <TabItem value="mstest">
 
-There are a few base classes available to you in `Microsoft.Playwright.MSTest` namespace:
+在 `Microsoft.Playwright.MSTest` 命名空間中，有下列基底類別可供使用：
 
 </TabItem>
 
 <TabItem value="xunit">
 
-There are a few base classes available to you in `Microsoft.Playwright.Xunit` namespace:
+在 `Microsoft.Playwright.Xunit` 命名空間中，有下列基底類別可供使用：
 
 </TabItem>
 
 <TabItem value="xunit-v3">
 
-There are a few base classes available to you in `Microsoft.Playwright.Xunit.v3` namespace:
+在 `Microsoft.Playwright.Xunit.v3` 命名空間中，有下列基底類別可供使用：
 
 </TabItem>
 
 </Tabs>
 
-|Test          |Description|
+|Test          |說明|
 |--------------|-----------|
-|PageTest      |Each test gets a fresh copy of a web [Page] created in its own unique [BrowserContext]. Extending this class is the simplest way of writing a fully-functional Playwright test.<br></br><br></br>Note: You can override the `ContextOptions` method in each test file to control context options, the ones typically passed into the [Browser.NewContextAsync()](/api/class-browser.mdx#browser-new-context) method. That way you can specify all kinds of emulation options for your test file individually.|
-|ContextTest   |Each test will get a fresh copy of a [BrowserContext]. You can create as many pages in this context as you'd like. Using this test is the easiest way to test multi-page scenarios where you need more than one tab.<br></br><br></br>Note: You can override the `ContextOptions` method in each test file to control context options, the ones typically passed into the [Browser.NewContextAsync()](/api/class-browser.mdx#browser-new-context) method. That way you can specify all kinds of emulation options for your test file individually.|
-|BrowserTest   |Each test will get a browser and can create as many contexts as it likes. Each test is responsible for cleaning up all the contexts it created.|
-|PlaywrightTest|This gives each test a Playwright object so that the test could start and stop as many browsers as it likes.|
+|PageTest      |每個測試都會取得一個全新的網頁 [Page]，建立在其專屬的 [BrowserContext] 中。擴充此類別是撰寫功能完整 Playwright 測試最簡單的方式。<br></br><br></br>注意：您可以在每個測試檔中覆寫 `ContextOptions` 方法來控制情境選項，也就是通常傳入 [Browser.NewContextAsync()](/api/class-browser.mdx#browser-new-context) 方法的選項。如此一來，您就能為每個測試檔個別指定各種模擬選項。|
+|ContextTest   |每個測試都會取得一個全新的 [BrowserContext]。您可以在此情境中建立任意數量的頁面。當您需要多個分頁時，使用此測試是測試多頁面情境最簡單的方式。<br></br><br></br>注意：您可以在每個測試檔中覆寫 `ContextOptions` 方法來控制情境選項，也就是通常傳入 [Browser.NewContextAsync()](/api/class-browser.mdx#browser-new-context) 方法的選項。如此一來，您就能為每個測試檔個別指定各種模擬選項。|
+|BrowserTest   |每個測試都會取得一個瀏覽器，並可建立任意數量的情境。每個測試負責清理它建立的所有情境。|
+|PlaywrightTest|這會為每個測試提供一個 Playwright 物件，讓測試可以啟動與停止任意數量的瀏覽器。|
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -469,6 +647,8 @@ There are a few base classes available to you in `Microsoft.Playwright.Xunit.v3`
 [CDPSessionEvent]: /api/class-cdpsessionevent.mdx "CDPSessionEvent"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -476,6 +656,7 @@ There are a few base classes available to you in `Microsoft.Playwright.Xunit.v3`
 [FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
+[FunctionAssertions]: /api/class-functionassertions.mdx "FunctionAssertions"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
 [Keyboard]: /api/class-keyboard.mdx "Keyboard"
 [Locator]: /api/class-locator.mdx "Locator"
@@ -484,19 +665,24 @@ There are a few base classes available to you in `Microsoft.Playwright.Xunit.v3`
 [Page]: /api/class-page.mdx "Page"
 [PageAssertions]: /api/class-pageassertions.mdx "PageAssertions"
 [Playwright]: /api/class-playwright.mdx "Playwright"
+[PlaywrightAssertionException]: /api/class-playwrightassertionexception.mdx "PlaywrightAssertionException"
 [PlaywrightAssertions]: /api/class-playwrightassertions.mdx "PlaywrightAssertions"
+[PlaywrightException]: /api/class-playwrightexception.mdx "PlaywrightException"
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

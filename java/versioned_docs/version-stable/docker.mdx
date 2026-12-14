@@ -5,7 +5,6 @@ title: "Docker"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -20,30 +19,30 @@ import ProgressiveImage from '@theme/ProgressiveImage';
 此 Docker 映像檔僅供測試與開發用途使用。不建議使用此 Docker 映像檔造訪不受信任的網站。
 :::
 
-### 拉取映像檔
+### 提取映像檔
 
 ```bash
-docker pull mcr.microsoft.com/playwright/java:v1.54.0-noble
+docker pull mcr.microsoft.com/playwright/java:v1.65.2-noble
 ```
 
 ### 執行映像檔
 
-預設情況下，Docker 映像檔會使用 `root` 使用者執行瀏覽器。這會停用 Chromium 沙盒，因為 root 無法使用沙盒。如果您執行受信任的程式碼（例如端對端測試）並想要避免管理不同使用者的麻煩，那麼 root 使用者可能沒問題。對於網頁爬取或抓取，我們建議在 Docker 容器內建立獨立的使用者並使用 seccomp 設定檔。
+預設情況下，Docker 映像檔會使用 `root` 使用者執行瀏覽器。這會停用 Chromium 沙盒，因為 root 無法使用沙盒。如果您執行受信任的程式碼（例如端對端測試）並想要避免管理不同使用者的麻煩，那麼 root 使用者可能沒問題。對於網頁爬取或擷取，我們建議在 Docker 容器內建立獨立的使用者並使用 seccomp 設定檔。
 
 #### 端對端測試
 
 在受信任的網站上，您可以避免建立獨立使用者並使用 root，因為您信任將在瀏覽器上執行的程式碼。
 
 ```bash
-docker run -it --rm --ipc=host mcr.microsoft.com/playwright/java:v1.54.0-noble /bin/bash
+docker run -it --rm --ipc=host mcr.microsoft.com/playwright/java:v1.65.2-noble /bin/bash
 ```
 
-#### 爬取和抓取
+#### 網頁爬取與擷取
 
 在不受信任的網站上，建議使用獨立使用者搭配 seccomp 設定檔來啟動瀏覽器。在容器內部或如果您使用 Docker 映像檔作為基礎映像檔，您必須使用 `adduser` 來建立使用者。
 
 ```bash
-docker run -it --rm --ipc=host --user pwuser --security-opt seccomp=seccomp_profile.json mcr.microsoft.com/playwright/java:v1.54.0-noble /bin/bash
+docker run -it --rm --ipc=host --user pwuser --security-opt seccomp=seccomp_profile.json mcr.microsoft.com/playwright/java:v1.65.2-noble /bin/bash
 ```
 
 [`seccomp_profile.json`](https://github.com/microsoft/playwright/blob/main/utils/docker/seccomp_profile.json) 是執行 Chromium 沙盒所需的檔案。這是具有額外使用者命名空間複製權限的[預設 Docker seccomp 設定檔](https://github.com/docker/engine/blob/d0d99b04cf6e00ed3fc27e81fc3d94e7eda70af3/profiles/seccomp/default.json)：
@@ -63,16 +62,16 @@ docker run -it --rm --ipc=host --user pwuser --security-opt seccomp=seccomp_prof
 }
 ```
 
-### 建議的 Docker 配置
+### 建議的 Docker 設定
 
-在 Docker 中執行 Playwright 時，建議以下配置：
+在 Docker 中執行 Playwright 時，建議以下設定：
 1. **使用 [`--init`](https://docs.docker.com/reference/cli/docker/container/run/#init)** Docker 旗標建議避免對 PID=1 的行程進行特殊處理。這是僵屍行程的常見原因。
 1. **使用 `--ipc=host`** 在使用 Chromium 時建議使用。沒有此選項，Chromium 可能會耗盡記憶體並當機。在 [Docker 文件](https://docs.docker.com/reference/cli/docker/container/run/#ipc)中了解更多關於此選項的資訊。
 1. **如果在啟動 Chromium 時看到奇怪的錯誤**，在本機開發時嘗試使用 `docker run --cap-add=SYS_ADMIN` 執行您的容器。
 
 ### 在 CI 上使用
 
-請參閱我們的[持續整合指南](./ci.mdx)以獲取範例配置。
+請參閱我們的[持續整合指南](./ci.mdx)以取得範例設定。
 
 ### 遠端連線
 
@@ -83,8 +82,14 @@ docker run -it --rm --ipc=host --user pwuser --security-opt seccomp=seccomp_prof
 在 Docker 中啟動 Playwright Server：
 
 ```bash
-docker run -p 3000:3000 --rm --init -it --workdir /home/pwuser --user pwuser mcr.microsoft.com/playwright:v1.54.0-noble /bin/sh -c "npx -y playwright@1.54.0 run-server --port 3000 --host 0.0.0.0"
+docker run -p 3000:3000 --rm --init -it --workdir /home/pwuser --user pwuser mcr.microsoft.com/playwright:v1.65.2-noble /bin/sh -c "npx -y playwright@1.65.2 run-server --port 3000 --host 0.0.0.0"
 ```
+
+:::warning
+Playwright Server 沒有身份驗證機制。任何能連到該連接埠的用戶端都能完全控制瀏覽器，並能以執行伺服器的使用者身分操作。此伺服器應在網路組態設定會限制連接埠存取的環境中執行。請只將連接埠發布給受信任的用戶端，例如測試在同一台機器上執行時使用 `-p 127.0.0.1:3000:3000`，其他情況則使用防火牆、私人網路或具身份驗證功能的代理伺服器。
+
+如果必須防止其他本機使用者或程序連線，例如在共用開發機器上，請使用 `--path /<secret>` 在無法猜測的路徑上提供端點，並連線到 `ws://127.0.0.1:3000/<secret>`。
+:::
 
 #### 連線到 Server
 
@@ -103,12 +108,12 @@ public class App {
 }
 ```
 
-#### 網路配置
+#### 網路設定
 
 如果您需要從 Docker 容器內部存取本機伺服器：
 
 ```bash
-docker run --add-host=hostmachine:host-gateway -p 3000:3000 --rm --init -it --workdir /home/pwuser --user pwuser mcr.microsoft.com/playwright:v1.54.0-noble /bin/sh -c "npx -y playwright@1.54.0 run-server --port 3000 --host 0.0.0.0"
+docker run --add-host=hostmachine:host-gateway -p 3000:3000 --rm --init -it --workdir /home/pwuser --user pwuser mcr.microsoft.com/playwright:v1.65.2-noble /bin/sh -c "npx -y playwright@1.65.2 run-server --port 3000 --host 0.0.0.0"
 ```
 
 這使 `hostmachine` 指向主機的 localhost。當存取本機伺服器時，您的測試應該使用 `hostmachine` 而不是 `localhost`。
@@ -118,14 +123,33 @@ docker run --add-host=hostmachine:host-gateway -p 3000:3000 --rm --init -it --wo
 當遠端執行測試時，請確保您測試中的 Playwright 版本與 Docker 容器中執行的版本相符。
 :::
 
+### 使用 noVNC 與 GitHub Codespaces 連線
+
+在 Docker 與 GitHub Codespaces 環境中，您可以使用 Docker 映像檔內建的 `noVNC` 檢視器來檢視及產生測試。若要讓 VNC 網頁檢視器能從容器外部存取，您可以在 `.devcontainer/devcontainer.json` 檔案中啟用 `desktop-lite` 功能並指定 `webPort`：
+
+```json
+{
+  "image": "mcr.microsoft.com/playwright:v1.65.2-noble",
+  "forwardPorts": [6080],
+  "features": {
+    "desktop-lite": {
+      "webPort": "6080"
+    }
+  }
+}
+```
+
+啟用後，您可以在新的瀏覽器分頁中開啟所指定的連接埠，存取 `noVNC` 網頁檢視器。如此一來，您就能直接在容器上錄製測試、挑選選擇器，並使用 codegen。
+
 ## 映像檔標籤
 
 請參閱[所有可用的映像檔標籤]。
 
 我們目前發布具有以下標籤的映像檔：
-- `:v1.54.0` - 基於 Ubuntu 24.04 LTS (Noble Numbat) 的 Playwright v1.54.0 發行版 docker 映像檔。
-- `:v1.54.0-noble` - 基於 Ubuntu 24.04 LTS (Noble Numbat) 的 Playwright v1.54.0 發行版 docker 映像檔。
-- `:v1.54.0-jammy` - 基於 Ubuntu 22.04 LTS (Jammy Jellyfish) 的 Playwright v1.54.0 發行版 docker 映像檔。
+- `:v1.65.2` - 基於 Ubuntu 24.04 LTS (Noble Numbat) 的 Playwright v1.65.2 發行版 docker 映像檔。
+- `:v1.65.2-noble` - 基於 Ubuntu 24.04 LTS (Noble Numbat) 的 Playwright v1.65.2 發行版 docker 映像檔。
+- `:v1.65.2-jammy` - 基於 Ubuntu 22.04 LTS (Jammy Jellyfish) 的 Playwright v1.65.2 發行版 docker 映像檔。
+- `:v1.65.2-resolute` - 基於 Ubuntu 26.04 LTS (Resolute Raccoon) 的 Playwright v1.65.2 發行版 docker 映像檔。
 
 :::note
 
@@ -135,6 +159,7 @@ docker run --add-host=hostmachine:host-gateway -p 3000:3000 --rm --init -it --wo
 ### 基礎映像檔
 
 我們目前基於以下 [Ubuntu](https://hub.docker.com/_/ubuntu) 版本發布映像檔：
+- **Ubuntu 26.04 LTS** (Resolute Raccoon)，映像檔標籤包含 `resolute`
 - **Ubuntu 24.04 LTS** (Noble Numbat)，映像檔標籤包含 `noble`
 - **Ubuntu 22.04 LTS** (Jammy Jellyfish)，映像檔標籤包含 `jammy`
 
@@ -153,6 +178,8 @@ Firefox 與 WebKit 的瀏覽器建置是為 [glibc](https://en.wikipedia.org/wik
 [CDPSession]: /api/class-cdpsession.mdx "CDPSession"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -174,15 +201,18 @@ Firefox 與 WebKit 的瀏覽器建置是為 [glibc](https://en.wikipedia.org/wik
 [RequestOptions]: /api/class-requestoptions.mdx "RequestOptions"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -195,6 +225,7 @@ Firefox 與 WebKit 的瀏覽器建置是為 [glibc](https://en.wikipedia.org/wik
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[BiConsumer]: https://docs.oracle.com/javase/8/docs/api/java/util/function/BiConsumer.html "BiConsumer"
 [boolean]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "boolean"
 [byte&#91;&#93;]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "byte[]"
 [Consumer]: https://docs.oracle.com/javase/8/docs/api/java/util/function/Consumer.html "Consumer"
@@ -202,6 +233,7 @@ Firefox 與 WebKit 的瀏覽器建置是為 [glibc](https://en.wikipedia.org/wik
 [double]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "double"
 [InputStream]: https://docs.oracle.com/javase/8/docs/api/java/io/InputStream.html "InputStream"
 [int]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "int"
+[Integer]: https://docs.oracle.com/javase/8/docs/api/java/lang/Integer.html "Integer"
 [long]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "long"
 [JsonObject]: https://www.javadoc.io/doc/com.google.code.gson/gson/latest/com.google.gson/com/google/gson/JsonObject.html "JsonObject"
 [List]: https://docs.oracle.com/javase/8/docs/api/java/util/List.html "List"

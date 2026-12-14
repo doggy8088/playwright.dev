@@ -6,7 +6,701 @@ toc_max_heading_level: 2
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
+
+import LiteYouTube from '@site/src/components/LiteYouTube';
+
+## 版本 1.66
+
+### 🔁 重試一段斷言
+
+新的 [Expect()](/api/class-playwrightassertions.mdx#playwright-assertions-expect-function) 與 [Expect(Callback).ToPassAsync()](/api/class-functionassertions.mdx#function-assertions-to-pass) 會重試回呼，直到它不擲出例外地完成為止：
+
+```csharp
+await Expect(async () =>
+{
+    var response = await page.APIRequest.GetAsync("https://example.com/status");
+    await Expect(response).ToBeOKAsync();
+}).ToPassAsync(new() { Timeout = 60_000 });
+```
+
+非同步回呼與同步 `Action` 回呼都支援。預設逾時為 30 秒；可用 `SetDefaultExpectToPassTimeout` 變更，或用 [Timeout](/api/class-functionassertions.mdx#function-assertions-to-pass-option-timeout) 為單次呼叫設定。用 [Intervals](/api/class-functionassertions.mdx#function-assertions-to-pass-option-intervals) 控制各次嘗試之間的延遲。`SetDefaultExpectTimeout` 不會變更這個逾時。
+
+### 🔌 連線到瀏覽器設定檔
+
+[BrowserType.ConnectOverCDPAsync()](/api/class-browsertype.mdx#browser-type-connect-over-cdp) 現在接受 `extension://` URL，透過 [Playwright Extension](https://chromewebstore.google.com/detail/playwright-extension/mmlmfjhmonkocbjadbfplnigmagldckm) 連線。瀏覽器會開啟擴充功能的連線頁面，讓你在那裡選取要分享的分頁：
+
+```csharp
+var browser = await playwright.Chromium.ConnectOverCDPAsync("extension://chrome",
+    new() { Timeout = 120_000 });
+var context = browser.Contexts[0];
+foreach (var page in context.Pages)
+    Console.WriteLine(page.Url);
+```
+
+用 `extension://chrome/Profile 1` 選取其他設定檔。新的 `remote-debugging://` URL 可連線到已啟用遠端除錯的瀏覽器，例如 `remote-debugging://msedge`。兩種形式都接受 URL 編碼的 `userDataDir` 查詢參數，以指定非預設的使用者資料目錄。
+
+### 🎬 Chromium 中的 MP4 錄影
+
+當路徑以 `.mp4` 結尾時，[Screencast.StartAsync()](/api/class-screencast.mdx#screencast-start) 現在會將 AV1 影片錄製成 MP4 檔案。Chromium 使用內建編碼器，不需要外部 FFmpeg 程序：
+
+```csharp
+await page.Screencast.StartAsync(new() { Path = "video.mp4" });
+await page.GotoAsync("https://example.com");
+await page.Screencast.StopAsync();
+```
+
+MP4 錄影僅限 Chromium。任何瀏覽器都可用 `.webm` 錄製 VP9。[Quality](/api/class-screencast.mdx#screencast-start-option-quality) 選項不適用於 MP4 錄影。
+
+### 新的 API
+
+#### 瀏覽器連線
+- 新的 [LaunchOptions](/api/class-browsertype.mdx#browser-type-connect-option-launch-options) 將瀏覽器啟動選項傳給為每個連線啟動瀏覽器的伺服器。伺服器會忽略它不允許的選項。
+
+#### 頁面與定位器
+- 新的 [Background](/api/class-browsercontext.mdx#browser-context-new-page-option-background) 開啟頁面時不選取它，也不將它帶到前景。
+- [Page.GetByLabel()](/api/class-page.mdx#page-get-by-label)、[Frame.GetByLabel()](/api/class-frame.mdx#frame-get-by-label) 與 [Locator.GetByLabel()](/api/class-locator.mdx#locator-get-by-label) 現在支援表單相關聯自訂元素上的關聯標籤。
+
+#### 測試執行器整合
+- NUnit、MSTest、xUnit 與 xUnit v3 基底類別現在會讀取 `PLAYWRIGHT_BROWSER`，選取 `chromium`、`firefox` 或 `webkit`。它的優先順序高於 `BROWSER` 與 `BrowserName` 執行設定。當 `BROWSER` 命名的是受支援的瀏覽器時仍可運作；其他值現在會被忽略。
+- 重用瀏覽器時，[測試執行器基底類別](./test-runners.mdx) 現在會遵守每個測試類別的啟動與連線選項。覆寫 `LaunchOptionsAsync` 可讓類別擁有自己的啟動選項。新的 `MaxBrowsersPerWorker` 執行設定控制每個工作程序保留多少個使用不同選項的瀏覽器；預設為 `1`。
+
+### 重大變更 ⚠️
+- [Locator.WaitForFunctionAsync()](/api/class-locator.mdx#locator-wait-for-function) 現在會先等待 JavaScript 述詞傳回的 promise，再檢查它的值。解析為 `false` 的非同步述詞會繼續等待，不再立即成功；被拒絕的 promise 現在會讓呼叫失敗。
+- [Aria 快照](./aria-snapshots.mdx) 現在會為具有原生 `required` 或 `aria-required="true"` 的控制項加上 `[required]`。這可能需要更新快照預期。`<option>` 與 `<optgroup>` 元素的無障礙名稱現在會在有 `label` 屬性時使用該屬性。
+- AI 模式的 aria 快照現在會盡可能將連結 URL 相對於文件的基底 URI 縮短，並在 iframe 節點上加上 `/baseURI`。請將印出的連結對應到該文件的 `document.baseURI` 解析，不要把每個連結都當成絕對 URL。
+- 用 `Url` 新增的 cookie 現在使用 RFC 6265 預設路徑，不含最後的斜線。例如 `https://example.com/api/login` 產生的 cookie 路徑為 `/api`，而非 `/api/`。若需要特定範圍，請明確設定 `Path` 與 `Domain`。
+- 事件處理器、路由處理器、繫結與等待述詞現在會在每個連線的專用執行緒上啟動。不要用 Playwright 呼叫的 `.Result`、`.Wait()` 或 `GetAwaiter().GetResult()` 封鎖這個執行緒；請改用 `await`。這個執行緒不繼承呼叫端的 `ExecutionContext`，因此註冊處理器前，請先擷取 `AsyncLocal` 狀態或 NUnit 的 `TestContext` 等值。
+- 未使用的 `IPlaywrightAssertions` 介面已移除。請改用現有的靜態 `Assertions.Expect` 方法。
+
+### 公告
+- `Microsoft.Playwright.MSTest.v4` 現在相依於穩定版 MSTest 4.0.0，不再相依於其已棄用的預覽版。
+- [Google Chrome](./browsers.mdx#google-chrome--microsoft-edge) 現在可安裝在 Linux arm64 上：
+  
+  ```bash
+  pwsh bin/Debug/netX/playwright.ps1 install chrome
+  ```
+  
+### 瀏覽器版本
+- Chromium 160.0.8195.19
+- Mozilla Firefox 162.0
+- WebKit 27.2
+
+這個版本也已用下列穩定頻道測試：
+- Google Chrome 159
+- Microsoft Edge 159
+
+## 版本 1.65
+
+### 🧾 C# 定位器程式碼
+
+由 [Locator.NormalizeAsync()](/api/class-locator.mdx#locator-normalize) 取得的定位器，現在轉換為字串時會呈現為 C# 程式碼。搭配 [Page.GetByRef()](/api/class-page.mdx#page-get-by-ref)，即可把代理程式從 `"ai"` 模式的 [Page.AriaSnapshotAsync()](/api/class-page.mdx#page-aria-snapshot) 中挑選的元素，轉成測試可用的程式碼：
+
+```csharp
+var normalized = await page.GetByRef("e2").NormalizeAsync();
+Console.WriteLine(normalized.ToString());
+// GetByRole(AriaRole.Button, new() { Name = "Submit" })
+```
+
+### 新的 API
+- [CdpSession.SendAsync()](/api/class-cdpsession.mdx#cdp-session-send) 新增 [Timeout](/api/class-cdpsession.mdx#cdp-session-send-option-timeout) 選項。
+- 新增 [PlaywrightAssertionException]：Playwright 斷言未成立時會擲出此例外。它繼承自 [PlaywrightException]，因此 `catch (PlaywrightException)` 區塊也能捕捉它。
+- 新增 `ActionTimeout` 與 `NavigationTimeout` 執行設定，可設定 NUnit、MSTest、xUnit 與 xUnit v3 基底類別所建立之每個情境的預設逾時。請在 [`.runsettings` 檔案](./test-runners.mdx#using-the-runsettings-file) 中設定，或透過命令列指定：
+  
+  ```xml
+  <RunSettings>
+    <Playwright>
+      <ActionTimeout>10000</ActionTimeout>
+      <NavigationTimeout>60000</NavigationTimeout>
+    </Playwright>
+  </RunSettings>
+  ```
+  
+  ```bash
+  dotnet test -- Playwright.ActionTimeout=10000 Playwright.NavigationTimeout=60000
+  ```
+  
+### 重大變更 ⚠️
+- [Locator.ClickAsync()](/api/class-locator.mdx#locator-click)、[Locator.CheckAsync()](/api/class-locator.mdx#locator-check)、[Locator.TapAsync()](/api/class-locator.mdx#locator-tap)、[Locator.FillAsync()](/api/class-locator.mdx#locator-fill)、[Locator.ClearAsync()](/api/class-locator.mdx#locator-clear) 與 [Locator.SelectOptionAsync()](/api/class-locator.mdx#locator-select-option) 等動作，現在會等待元素處於[非 inert](./actionability.mdx#not-inert) 狀態。若對帶有 `inert` 屬性、或位於此類元素內部的元素執行動作，且該元素持續保持 inert，動作現在將會逾時。
+- Cookie 比對現在遵循 RFC 6265。指定 URL 時，[BrowserContext.CookiesAsync()](/api/class-browsercontext.mdx#browser-context-cookies) 與 [ApiRequestContext.CookiesAsync()](/api/class-apirequestcontext.mdx#api-request-context-cookies) 不再為子網域傳回僅限主機（host-only）的 cookie，也不再為 `/apiv2` 傳回 `Path=/api` 的 cookie，且 `Path=/foo/` 的 cookie 不會比對到 `/foo`。[APIRequestContext] 會將無名稱的 cookie 以 `Cookie: x`（而非 `Cookie: =x`）送出，並將 `Set-Cookie: token` 儲存為無名稱的 cookie。
+- Proxy 憑證不再傳送給網站。[Proxy](/api/class-browsertype.mdx#browser-type-launch-option-proxy) 選項中的憑證現在僅用於回應 proxy 的驗證要求。若要在網站上進行身份驗證，請改用 [HttpCredentials|HttpCredentialsList](/api/class-browser.mdx#browser-new-context-option-http-credentials)。
+- 瀏覽器未呈現的文字（例如未指派到 slot 的文字，或直接位於已關閉的 `<details>` 內的文字）不再屬於無障礙名稱與 aria 快照的一部分。這可能改變附帶名稱的 [Page.GetByRole()](/api/class-page.mdx#page-get-by-role)、[Locator.AriaSnapshotAsync()](/api/class-locator.mdx#locator-aria-snapshot) 與 [Expect(Locator).ToMatchAriaSnapshotAsync()](/api/class-locatorassertions.mdx#locator-assertions-to-match-aria-snapshot) 的結果。
+- [APIRequestContext] 請求中的 `ParamsString` 選項現在會附加到 URL 既有的查詢字串之後，而非取代它。
+
+### 公告
+* ⚠️ Playwright for .NET 現在內附 Node.js 26（取代 Node.js 24）。在 Linux 上，Node.js 26 需要 `libatomic1` 函式庫。
+
+### 瀏覽器版本
+- Chromium 158.0.8127.18
+- Mozilla Firefox 159.0
+- WebKit 27.2
+
+此版本也對以下穩定頻道進行了測試：
+- Google Chrome 157
+- Microsoft Edge 156
+
+## 版本 1.64
+
+### 🧰 WebMCP
+
+新增的 [Page.Webmcp](/api/class-page.mdx#page-webmcp) 與 [Frame.Webmcp](/api/class-frame.mdx#frame-webmcp) 可存取頁面透過實驗性的 [WebMCP](https://webmachinelearning.github.io/webmcp/) 瀏覽器 API 註冊的工具，讓您可以像測試應用程式的其他部分一樣測試它們：
+
+```csharp
+var browser = await playwright.Chromium.LaunchAsync(new() { Args = new[] { "--enable-features=WebMCP" } });
+var page = await browser.NewPageAsync();
+await page.GotoAsync("https://example.com");
+
+foreach (var tool in await page.Webmcp.ToolsAsync())
+    Console.WriteLine($"{tool.Name}: {tool.Description}");
+
+var result = await page.Webmcp.CallToolAsync("add", new { a = 2, b = 40 });
+Console.WriteLine(result?.GetProperty("content")[0].GetProperty("text")); // "42"
+```
+
+[Playwright MCP](https://playwright.dev/mcp/introduction) 預設也支援 WebMCP，會將頁面定義的工具以 `webmcp_<tool>` 的形式提供給代理程式。傳入 `--no-webmcp` 可停用此功能。
+
+[`playwright-cli`](https://playwright.dev/agent-cli/introduction) 同樣會公開這些工具：
+
+```bash
+playwright-cli webmcp-list
+playwright-cli webmcp-call search_catalog --params '{"query":"cats"}'
+```
+
+### 🎬 更出色的影片
+
+現在可以自訂影格率錄製影片，動作的裝飾標記也改以純 CSS 設定樣式：
+
+```csharp
+await page.Screencast.StartAsync(new()
+{
+    Path = "video.webm",
+    Size = new() { Width = 1920, Height = 1080 },
+    Fps = 60,
+});
+await page.Screencast.ShowActionsAsync(new()
+{
+    Style = new()
+    {
+        Point = "width: 20px; height: 20px; border-radius: 50%; background: red",
+        Highlight = "outline: 2px solid #333; background: rgba(0, 128, 255, .15)",
+        Title = "font-size: 16px",
+    },
+});
+```
+
+- 新增 [RecordVideoFps](/api/class-browser.mdx#browser-new-context-option-record-video-fps) 選項，以及 [Screencast.StartAsync()](/api/class-screencast.mdx#screencast-start) 的新 [Fps](/api/class-screencast.mdx#screencast-start-option-fps) 選項。Firefox 與 WebKit 目前最高可擷取每秒 25 個影格。
+- 新增的 [Style](/api/class-screencast.mdx#screencast-show-actions-option-style) 選項可接受 `point` 標記、目標 `highlight` 與動作 `title` 的 CSS 宣告。它取代了現已棄用的 `FontSize` 選項。
+- 游標會停留在最後一個動作位置保持可見，跨頁面導航後仍會保留，並沿著自然、緩動的路徑移動。
+- 影片改以 VP9（而非 VP8）編碼，佔用較少 CPU，並在相同或更佳的品質下產生較小的檔案。
+- 所有影片選項也可在 [Playwright MCP](https://playwright.dev/mcp/introduction) 與 [`playwright-cli`](https://playwright.dev/agent-cli/introduction) 中使用。
+
+### 🪆 Locator.within()
+
+新增的 [Locator.Within()](/api/class-locator.mdx#locator-within) 可結合您已有的兩個定位器，讀起來符合自然語序——「這個按鈕，位於那個對話框內」：
+
+```csharp
+var saveButton = page.GetByRole(AriaRole.Button, new() { Name = "Save" });
+var dialog = page.GetByTestId("settings-dialog");
+
+await saveButton.Within(dialog).ClickAsync();
+```
+
+[Locator.Nth()](/api/class-locator.mdx#locator-nth) 或 [Locator.First](/api/class-locator.mdx#locator-first) 等相對定位器，會在每個父元素內分別解析，讓類似欄位的查詢變得簡單明瞭：
+
+```csharp
+// The third cell of every row, not the third cell in the table.
+var thirdColumn = page.GetByRole(AriaRole.Cell).Nth(2).Within(page.GetByRole(AriaRole.Row));
+await Expect(thirdColumn).ToHaveTextAsync(new[] { "Apple", "Banana", "Cherry" });
+```
+
+### 新的 API
+- 新增的 [Page.GetByRef()](/api/class-page.mdx#page-get-by-ref) 可依 aria ref（例如 `e2`）定位元素，該 ref 由 `"ai"` 模式的 [Page.AriaSnapshotAsync()](/api/class-page.mdx#page-aria-snapshot) 回報。
+- [Page.ContentAsync()](/api/class-page.mdx#page-content) 與 [Frame.ContentAsync()](/api/class-frame.mdx#frame-content) 新增 [IncludeShadow](/api/class-page.mdx#page-content-option-include-shadow) 選項，可將開放的 shadow root 序列化為[宣告式 shadow DOM](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_shadow_DOM#declaratively_with_html)。
+- 新增的 [SignCount](/api/class-credentials.mdx#credentials-create-option-sign-count) 選項可設定虛擬認證的初始簽章計數器。[Credentials.CreateAsync()](/api/class-credentials.mdx#credentials-create) 與 [Credentials.GetAsync()](/api/class-credentials.mdx#credentials-get) 會傳回目前的 `SignCount`，它也會與儲存狀態中的認證一併儲存與還原。
+- 新增的 [ApiRequestContext.AddCookiesAsync()](/api/class-apirequestcontext.mdx#api-request-context-add-cookies)、[ApiRequestContext.CookiesAsync()](/api/class-apirequestcontext.mdx#api-request-context-cookies) 與 [ApiRequestContext.ClearCookiesAsync()](/api/class-apirequestcontext.mdx#api-request-context-clear-cookies) 可管理請求情境的 cookie，與 [BrowserContext] 的方法相對應：
+  
+  ```csharp
+  await request.AddCookiesAsync(new[]
+  {
+      new Cookie { Name = "session-id", Value = "42", Url = "https://example.com" },
+  });
+  Console.WriteLine(await request.CookiesAsync("https://example.com"));
+  await request.ClearCookiesAsync(new() { Name = "session-id" });
+  ```
+  
+### 重大變更 ⚠️
+- 位於隱藏 iframe 內的元素會被視為隱藏。位於不可見 iframe（例如 `visibility: hidden`）內的元素，現在會被動作、[Locator.IsVisibleAsync()](/api/class-locator.mdx#locator-is-visible) 與 [Expect(Locator).ToBeVisibleAsync()](/api/class-locatorassertions.mdx#locator-assertions-to-be-visible) 視為隱藏。
+
+### 瀏覽器版本
+- Chromium 156.0.8078.4
+- Mozilla Firefox 157.0
+- WebKit 27.2
+
+此版本也對以下穩定頻道進行了測試：
+- Google Chrome 155
+- Microsoft Edge 155
+
+## 版本 1.63
+
+### 🪟 跨框架定位
+
+不帶選擇器呼叫 [Page.FrameLocator()](/api/class-page.mdx#page-frame-locator) 與 [Frame.FrameLocator()](/api/class-frame.mdx#frame-frame-locator) 時，會在子樹的任一框架中搜尋，因此您不必再先定位 iframe：
+
+```csharp
+// Finds the button in any frame on the page.
+await page.FrameLocator().GetByRole(AriaRole.Button).ClickAsync();
+```
+
+定位器的其餘部分會在單一框架內解析，如同一般定位器；若它比對到多個框架中的元素，則會擲出錯誤。
+
+### 👁️ 僅限可見元素的定位器
+
+新增的 [Locator.Visible](/api/class-locator.mdx#locator-visible) 會傳回僅比對可見元素的定位器。它是 `:visible` CSS 虛擬類別的建議替代方案：
+
+```csharp
+await page.Locator("button").Visible.ClickAsync();
+```
+
+### 🖼️ 追蹤中的 aria 與畫面快照
+
+[Tracing.StartAsync()](/api/class-tracing.mdx#tracing-start) 新增的 [AriaSnapshots](/api/class-tracing.mdx#tracing-start-option-aria-snapshots) 與 [ScreenSnapshots](/api/class-tracing.mdx#tracing-start-option-screen-snapshots) 選項，會在每個動作時擷取頁面的 aria 快照與螢幕截圖：
+
+```csharp
+await context.Tracing.StartAsync(new()
+{
+  Snapshots = true,
+  AriaSnapshots = true,
+  ScreenSnapshots = true
+});
+```
+
+記錄了 aria 與畫面快照後，追蹤檢視器中新增的 **Display Aria** 模式會並排顯示動作的螢幕截圖與 aria 快照，將滑鼠懸停在 aria 節點上時，還會在螢幕截圖上醒目提示該節點。
+
+### 新的 API
+
+#### 瀏覽器與情境
+- [HttpCredentials|HttpCredentialsList](/api/class-browser.mdx#browser-new-context-option-http-credentials) 現在也接受認證陣列。系統會使用第一個與請求來源相符的項目，而沒有來源的項目則可比對任何請求。
+- 新增的 [Opfs](/api/class-browsercontext.mdx#browser-context-storage-state-option-opfs) 選項會將[來源私有檔案系統](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system)納入儲存狀態，以便保存並還原到之後的情境。
+- 新增 [Page.DialogClosed](/api/class-page.mdx#page-event-dialog-closed) 與 [BrowserContext.DialogClosed](/api/class-browsercontext.mdx#browser-context-event-dialog-closed) 事件：當 JavaScript 對話框被使用者接受、關閉或取消時，會發出這些事件。
+
+#### 命令列
+- `pwsh bin/Debug/netX/playwright.ps1 install --no-remove` 會保留其他 Playwright 安裝的瀏覽器，而非將其移除。
+- `pwsh bin/Debug/netX/playwright.ps1 codegen --http-credentials` 可對位於 HTTP 身份驗證之後的頁面進行錄製。
+
+### 公告
+* ⚠️ 不再支援 Ubuntu 20.04。
+* 🐧 在 Linux arm64 上，Playwright 現在會下載 Chromium 的 [Chrome for Testing](https://developer.chrome.com/blog/chrome-for-testing) 版本，與其他所有平台使用的版本相同。
+
+### 瀏覽器版本
+- Chromium 153.0.8010.12
+- Mozilla Firefox 155.0
+- WebKit 26.6
+
+此版本也對以下穩定頻道進行了測試：
+- Google Chrome 153
+- Microsoft Edge 153
+
+## 版本 1.62
+
+### 🖼️ WebP 螢幕截圖
+
+[Page.ScreenshotAsync()](/api/class-page.mdx#page-screenshot) 與 [Locator.ScreenshotAsync()](/api/class-locator.mdx#locator-screenshot) 現在可以 WebP 格式擷取螢幕截圖——Playwright 會從 `.webp` 副檔名推斷格式，您也可以明確設定 `type`。品質 `100`（預設值）為無損壓縮，較低的值則使用失真壓縮：
+
+```csharp
+await page.ScreenshotAsync(new() { Path = "homepage.webp", Quality = 50 });
+```
+
+### 新的 API
+- 動作新增 `scroll` 選項（`"auto"` | `"none"`），可停用 Playwright 自動捲動到檢視範圍內的功能。
+- 新增的 [Locator.WaitForFunctionAsync()](/api/class-locator.mdx#locator-wait-for-function) 會等待某個函式——以比對到的元素呼叫——傳回真值（truthy）。
+- 新增的 [ApiResponse.Timing](/api/class-apiresponse.mdx#api-response-timing) 會傳回 API 回應的資源計時資訊。
+
+### 公告
+* 📋 在無頭模式下，剪貼簿現在與作業系統隔離，因此使用 `navigator.clipboard` 的測試不會再讀取或覆寫執行測試之機器的剪貼簿。
+* ⚠️ 不再支援 Debian 11。
+
+### 瀏覽器版本
+- Chromium 151.0.7922.34
+- Mozilla Firefox 153.0
+- WebKit 26.5
+
+此版本也對以下穩定頻道進行了測試：
+- Google Chrome 151
+- Microsoft Edge 151
+
+## 版本 1.61
+
+### 🔑 WebAuthn passkey
+
+新增的 [Credentials] 虛擬驗證器可透過 [BrowserContext.Credentials](/api/class-browsercontext.mdx#browser-context-credentials) 使用，讓測試能註冊 passkey，並回應頁面中的 `navigator.credentials.create()` / `navigator.credentials.get()` 儀式——不需要真實的硬體金鑰，且在所有瀏覽器中皆可運作：
+
+```csharp
+var context = await browser.NewContextAsync();
+
+// Seed a passkey your backend provisioned for a test user.
+await context.Credentials.CreateAsync("example.com", new()
+{
+    Id = credentialId,
+    UserHandle = userHandle,
+    PrivateKey = privateKey,
+    PublicKey = publicKey,
+});
+await context.Credentials.InstallAsync();
+
+var page = await context.NewPageAsync();
+await page.GotoAsync("https://example.com/login");
+// The page's navigator.credentials.get() is answered with the seeded passkey.
+```
+
+您也可以讓應用程式在設定測試中註冊一次 passkey，再以 [Credentials.GetAsync()](/api/class-credentials.mdx#credentials-get) 讀回，並植入後續測試——詳情請參閱 [Credentials]。
+
+### 🗃️ Web Storage
+
+新增的 [WebStorage] API 可透過 [Page.LocalStorage](/api/class-page.mdx#page-local-storage) 與 [Page.SessionStorage](/api/class-page.mdx#page-session-storage) 使用，能讀寫頁面在目前來源下的儲存空間：
+
+```csharp
+await page.LocalStorage.SetItemAsync("token", "abc");
+var token = await page.LocalStorage.GetItemAsync("token");
+var items = await page.SessionStorage.ItemsAsync();
+```
+
+### 新的 API
+- [ApiResponse.SecurityDetailsAsync()](/api/class-apiresponse.mdx#api-response-security-details) 與 [ApiResponse.ServerAddrAsync()](/api/class-apiresponse.mdx#api-response-server-addr) 與瀏覽器端的 [Response.SecurityDetailsAsync()](/api/class-response.mdx#response-security-details) 及 [Response.ServerAddrAsync()](/api/class-response.mdx#response-server-addr) 相對應。
+- [BrowserType.ConnectOverCDPAsync()](/api/class-browsertype.mdx#browser-type-connect-over-cdp) 新增 `ArtifactsDir` 選項，可控制附加至既有瀏覽器時，追蹤與下載等工件的儲存位置。
+- [Screencast.ShowActionsAsync()](/api/class-screencast.mdx#screencast-show-actions) 新增 `Cursor` 選項，可控制為指標動作呈現的游標裝飾。
+- [Screencast.StartAsync()](/api/class-screencast.mdx#screencast-start) 的 `OnFrame` 回呼現在會收到瀏覽器呈現該影格時的 `Timestamp`。
+
+### 🛠️ 其他改進
+- Playwright 現在支援 Ubuntu 26.04。
+- HAR 與追蹤錄製現在包含 WebSocket 請求。
+
+### 瀏覽器版本
+- Chromium 149.0.7827.55
+- Mozilla Firefox 151.0
+- WebKit 26.5
+
+此版本也對以下穩定頻道進行了測試：
+- Google Chrome 149
+- Microsoft Edge 149
+
+## 版本 1.60
+
+### 🌐 Tracing 上的 HAR 錄製
+
+[Tracing.StartHarAsync()](/api/class-tracing.mdx#tracing-start-har) / [Tracing.StopHarAsync()](/api/class-tracing.mdx#tracing-stop-har) 將 HAR 錄製公開為一級的追蹤 API，具備與 `RecordHar` 相同的 `Content`、`Mode` 與 `UrlFilter` 選項：
+
+```csharp
+await context.Tracing.StartHarAsync("trace.har");
+var page = await context.NewPageAsync();
+await page.GotoAsync("https://playwright.dev");
+await context.Tracing.StopHarAsync();
+```
+
+### 🪝 Drop API
+
+新增的 [Locator.DropAsync()](/api/class-locator.mdx#locator-drop) 可模擬將檔案或類似剪貼簿的資料從外部拖放到元素上。Playwright 會在頁面情境中以合成的 [DataTransfer] 發送 `dragenter`、`dragover` 與 `drop`——跨瀏覽器皆可運作，非常適合測試上傳區域：
+
+```csharp
+await page.Locator("#dropzone").DropAsync(new() {
+    Files = new FilePayload() {
+        Name = "note.txt",
+        MimeType = "text/plain",
+        Buffer = Encoding.UTF8.GetBytes("hello"),
+    },
+});
+
+await page.Locator("#dropzone").DropAsync(new() {
+    Data = new Dictionary<string, string> {
+        ["text/plain"] = "hello world",
+        ["text/uri-list"] = "https://example.com",
+    },
+});
+```
+
+### 🎯 Aria 快照
+- [Expect(Page).ToMatchAriaSnapshotAsync()](/api/class-pageassertions.mdx#page-assertions-to-match-aria-snapshot) 現在除了 [Locator] 之外，也可在 [Page] 上運作——等同於對 `Page.Locator("body")` 進行斷言。
+- [Locator.AriaSnapshotAsync()](/api/class-locator.mdx#locator-aria-snapshot) / [Page.AriaSnapshotAsync()](/api/class-page.mdx#page-aria-snapshot) 新增 `Boxes` 選項，會將每個元素的邊界框以 `[box=x,y,width,height]` 的形式附加其後，方便 AI 使用。
+
+### 新的 API
+
+#### 瀏覽器、情境與頁面
+- [Browser.Context](/api/class-browser.mdx#browser-event-context) 事件——在瀏覽器上建立新情境時發出。
+- [BrowserContext] 現在會鏡射其頁面的生命週期事件：[BrowserContext.Download](/api/class-browsercontext.mdx#browser-context-event-download)、[BrowserContext.FrameAttached](/api/class-browsercontext.mdx#browser-context-event-frame-attached)、[BrowserContext.FrameDetached](/api/class-browsercontext.mdx#browser-context-event-frame-detached)、[BrowserContext.FrameNavigated](/api/class-browsercontext.mdx#browser-context-event-frame-navigated)、[BrowserContext.PageClose](/api/class-browsercontext.mdx#browser-context-event-page-close)、[BrowserContext.PageLoad](/api/class-browsercontext.mdx#browser-context-event-page-load)。
+
+#### 定位器與斷言
+- [Page.GetByRole()](/api/class-page.mdx#page-get-by-role) / [Locator.GetByRole()](/api/class-locator.mdx#locator-get-by-role) / [Frame.GetByRole()](/api/class-frame.mdx#frame-get-by-role) / [FrameLocator.GetByRole()](/api/class-framelocator.mdx#frame-locator-get-by-role) 新增 `Description` 選項，用於比對[無障礙描述](https://www.w3.org/TR/wai-aria-1.2/#dfn-accessible-description)。
+- [Expect(Locator).ToHaveCSSAsync()](/api/class-locatorassertions.mdx#locator-assertions-to-have-css) 新增 `Pseudo` 選項，可從 `::before` 或 `::after` 讀取計算後的樣式。
+- [Locator.HighlightAsync()](/api/class-locator.mdx#locator-highlight) 新增 `Style` 選項，可將額外的內嵌 CSS 套用到醒目提示覆蓋層；另新增 [Page.HideHighlightAsync()](/api/class-page.mdx#page-hide-highlight)，可清除所有醒目提示。
+
+#### 網路
+- [WebSocketRoute.Protocols](/api/class-websocketroute.mdx#web-socket-route-protocols) 會傳回頁面要求的 WebSocket 子協定。
+- [BrowserType.ConnectOverCDPAsync()](/api/class-browsertype.mdx#browser-type-connect-over-cdp) 新增 `NoDefaults` 選項，可停用 Playwright 對預設情境的預設覆寫（下載行為、焦點模擬、媒體模擬），因此附加到使用者日常使用的瀏覽器時，不會干擾其狀態。
+
+#### 錯誤
+- 新增的 [WebError.Location](/api/class-weberror.mdx#web-error-location) 與 [ConsoleMessage.Location](/api/class-consolemessage.mdx#console-message-location) 相對應。
+
+### 🛠️ 其他改進
+- 追蹤檢視器在網路詳細資料面板中新增了美化列印（pretty-print）切換功能，可格式化 JSON / 表單的請求與回應主體。
+
+### 重大變更 ⚠️
+- 移除了早已棄用的 `BrowserContext.ExposeBindingAsync` 與 `Page.ExposeBindingAsync` 上的 `Handle` 選項。
+
+### 瀏覽器版本
+- Chromium 148.0.7778.96
+- Mozilla Firefox 150.0.2
+- WebKit 26.4
+
+此版本也對以下穩定頻道進行了測試：
+- Google Chrome 147
+- Microsoft Edge 147
+
+## 版本 1.59
+
+### 🎬 Screencast
+
+新增的 [Page.Screencast](/api/class-page.mdx#page-screencast) API 為擷取頁面內容提供了統一介面，包含：
+- Screencast 錄製
+- 動作標註
+- 視覺覆蓋層
+- 即時影格擷取
+- 代理程式影片收據
+
+<center>
+
+<img src="https://raw.githubusercontent.com/microsoft/playwright/main/docs/src/images/release-notes-1.59-screencast-demo.gif" alt="Demo" width="500" height="313" />
+
+</center>
+
+**Screencast 錄製**——以精確的開始／停止控制錄製影片，作為 [RecordVideoDir](/api/class-browser.mdx#browser-new-context-option-record-video-dir) 選項的替代方案：
+
+```csharp
+await page.Screencast.StartAsync(new() { Path = "video.webm" });
+// ... perform actions ...
+await page.Screencast.StopAsync();
+```
+
+**動作標註**——啟用內建的視覺標註，在錄製期間醒目提示互動過的元素並顯示動作標題：
+
+```csharp
+await page.Screencast.ShowActionsAsync(new() { Position = "top-right" });
+```
+
+`ShowActionsAsync` 接受 `Position`（`"top-left"`、`"top"`、`"top-right"`、`"bottom-left"`、`"bottom"`、`"bottom-right"`）、`Duration`（每個標註的毫秒數）與 `FontSize`（像素）。它會傳回一個可釋放物件，用於停止顯示動作。
+
+**視覺覆蓋層**——在頁面上方加入章節標題與自訂 HTML 覆蓋層，豐富敘事內容：
+
+```csharp
+await page.Screencast.ShowChapterAsync("Adding TODOs", new() {
+    Description = "Type and press enter for each TODO",
+    Duration = 1000,
+});
+
+await page.Screencast.ShowOverlayAsync("<div style=\"color: red\">Recording</div>");
+```
+
+**即時影格擷取**——串流以 JPEG 編碼的影格，供縮圖、即時預覽、AI 視覺等自訂處理使用：
+
+```csharp
+await page.Screencast.StartAsync(new() {
+    OnFrame = frame => SendToVisionModel(frame.Data),
+});
+```
+
+**代理程式影片收據**——程式開發代理程式可以產生其工作的影片證據。完成任務後，代理程式可以錄製附有豐富標註的示範影片，供人工檢視：
+
+```csharp
+await page.Screencast.StartAsync(new() { Path = "receipt.webm" });
+await page.Screencast.ShowActionsAsync(new() { Position = "top-right" });
+
+await page.Screencast.ShowChapterAsync("Verifying checkout flow", new() {
+    Description = "Added coupon code support per ticket #1234",
+});
+
+// Agent performs the verification steps...
+await page.Locator("#coupon").FillAsync("SAVE20");
+await page.Locator("#apply-coupon").ClickAsync();
+await Expect(page.Locator(".discount")).ToContainTextAsync("20%");
+
+await page.Screencast.ShowChapterAsync("Done", new() {
+    Description = "Coupon applied, discount reflected in total",
+});
+
+await page.Screencast.StopAsync();
+```
+
+產生的影片可作為收據：章節標題提供上下文，動作標註醒目提示每次互動，視覺示範也比文字記錄更快檢視。
+
+### 🔍 快照與定位器
+- [Page.AriaSnapshotAsync()](/api/class-page.mdx#page-aria-snapshot) 方法可擷取頁面的 aria 快照——等同於 `Page.Locator("body").AriaSnapshotAsync()`。
+- [Locator.AriaSnapshotAsync()](/api/class-locator.mdx#locator-aria-snapshot) 的 `Depth` 與 `Mode` 選項。
+- [Locator.NormalizeAsync()](/api/class-locator.mdx#locator-normalize) 方法可將定位器轉換為遵循最佳實務的形式，例如使用測試 id 與 aria 角色。
+- [Page.PickLocatorAsync()](/api/class-page.mdx#page-pick-locator) 方法會進入互動模式，將滑鼠懸停在元素上時會醒目提示該元素並顯示對應的定位器。點選元素即可取回其 [Locator]。使用 [Page.CancelPickLocatorAsync()](/api/class-page.mdx#page-cancel-pick-locator) 可取消。
+
+### 新的 API
+
+#### Screencast
+- [Page.Screencast](/api/class-page.mdx#page-screencast) 提供影片錄製、即時影格串流與覆蓋層管理。
+- [Screencast.StartAsync()](/api/class-screencast.mdx#screencast-start) 與 [Screencast.StopAsync()](/api/class-screencast.mdx#screencast-stop) 方法，用於錄製與影格擷取。
+- [Screencast.ShowActionsAsync()](/api/class-screencast.mdx#screencast-show-actions) 與 [Screencast.HideActionsAsync()](/api/class-screencast.mdx#screencast-hide-actions) 方法，用於動作標註。
+- [Screencast.ShowChapterAsync()](/api/class-screencast.mdx#screencast-show-chapter) 與 [Screencast.ShowOverlayAsync()](/api/class-screencast.mdx#screencast-show-overlay) 方法，用於視覺覆蓋層。
+- [Screencast.ShowOverlaysAsync()](/api/class-screencast.mdx#screencast-show-overlays) 與 [Screencast.HideOverlaysAsync()](/api/class-screencast.mdx#screencast-hide-overlays) 方法，用於控制覆蓋層的可見性。
+
+#### 儲存、主控台與錯誤
+- [BrowserContext.SetStorageStateAsync()](/api/class-browsercontext.mdx#browser-context-set-storage-state) 方法會清除所有來源既有的 cookie、本機儲存空間與 IndexedDB，並設定新的儲存狀態——無需建立新情境。
+- [Page.ClearConsoleMessagesAsync()](/api/class-page.mdx#page-clear-console-messages) 與 [Page.ClearPageErrorsAsync()](/api/class-page.mdx#page-clear-page-errors) 方法，可清除儲存的訊息與錯誤。
+- [Page.ConsoleMessagesAsync()](/api/class-page.mdx#page-console-messages) 與 [Page.PageErrorsAsync()](/api/class-page.mdx#page-page-errors) 的 `Filter` 選項，可控制傳回哪些訊息。
+- [ConsoleMessage.Timestamp](/api/class-consolemessage.mdx#console-message-timestamp) 方法。
+
+#### 其他
+- [BrowserContext.Debugger](/api/class-browsercontext.mdx#browser-context-debugger) 提供對 Playwright 除錯器的程式化控制。
+- [BrowserContext.IsClosed](/api/class-browsercontext.mdx#browser-context-is-closed) 方法。
+- [Request.ExistingResponse](/api/class-request.mdx#request-existing-response) 方法會傳回回應，無需等待。
+- [Response.HttpVersionAsync()](/api/class-response.mdx#response-http-version) 方法會傳回回應使用的 HTTP 版本。
+- [Tracing.StartAsync()](/api/class-tracing.mdx#tracing-start) 的 `Live` 選項，用於即時追蹤更新。
+- [BrowserType.LaunchAsync()](/api/class-browsertype.mdx#browser-type-launch) 的 `ArtifactsDir` 選項，用於設定工件目錄。
+
+### 🔗 互通性
+
+新增的 [Browser.BindAsync()](/api/class-browser.mdx#browser-bind) API 可讓已啟動的瀏覽器供 `playwright-cli`、`@playwright/mcp` 與其他用戶端連線。
+
+**繫結瀏覽器**——啟動瀏覽器並加以繫結，讓其他程式可以連線：
+
+```csharp
+var serverInfo = await browser.BindAsync("my-session", new() {
+    WorkspaceDir = "/my/project",
+});
+```
+
+**從 playwright-cli 連線**——從您慣用的程式開發代理程式連線到執行中的瀏覽器。
+
+```bash
+playwright-cli attach my-session
+playwright-cli -s my-session snapshot
+```
+
+**從 @playwright/mcp 連線**——或將您的 MCP 伺服器指向執行中的瀏覽器。
+
+```bash
+@playwright/mcp --endpoint=my-session
+```
+
+**從 Playwright 用戶端連線**——使用 API 連線到瀏覽器。支援同時多個用戶端！
+
+```csharp
+var browser = await chromium.ConnectAsync(serverInfo.Endpoint);
+```
+
+傳入 `Host` 與 `Port` 選項，可透過 WebSocket（而非具名管道）進行繫結：
+
+```csharp
+var serverInfo = await browser.BindAsync("my-session", new() {
+    Host = "localhost",
+    Port = 0,
+});
+// serverInfo.Endpoint is a ws:// URL
+```
+
+呼叫 [Browser.UnbindAsync()](/api/class-browser.mdx#browser-unbind) 可停止接受新的連線。
+
+### 📊 可觀測性
+
+執行 `playwright-cli show` 可開啟儀表板，列出所有已繫結的瀏覽器及其狀態，並可與之互動：
+- 查看您的代理程式在背景瀏覽器中正在做什麼
+- 點進工作階段進行手動介入
+- 開啟 DevTools 檢查背景瀏覽器中的頁面。
+
+<center>
+
+<img src="https://raw.githubusercontent.com/microsoft/playwright/main/docs/src/images/release-notes-1.59-dashboard.png" alt="Demo" width="1169" height="835" />
+
+</center>
+- `playwright-cli` 會自動繫結其所有瀏覽器，因此您可以查看代理程式正在做什麼。
+- 傳入 `PLAYWRIGHT_DASHBOARD=1` 環境變數，即可在儀表板中查看所有 `@playwright/test` 瀏覽器。
+
+### 重大變更 ⚠️
+- 移除了 WebKit 對 macOS 14 的支援。我們建議升級您的 macOS 版本，或保留較舊的 Playwright 版本。
+
+### 瀏覽器版本
+- Chromium 147.0.7727.15
+- Mozilla Firefox 148.0.2
+- WebKit 26.4
+
+此版本也對以下穩定頻道進行了測試：
+- Google Chrome 146
+- Microsoft Edge 146
+
+## 版本 1.58
+
+### UI 模式與追蹤檢視器改進
+- 新增的 'system' 主題選項會遵循您作業系統的深色／淺色模式偏好
+- 程式碼編輯器現在提供搜尋功能（Cmd/Ctrl+F）
+- 網路詳細資料面板已重新組織，提升易用性
+- JSON 回應現在會自動格式化，提升可讀性
+
+感謝 [@cpAdm](https://github.com/cpAdm) 貢獻這些改進！
+
+### 其他
+
+[BrowserType.ConnectOverCDPAsync()](/api/class-browsertype.mdx#browser-type-connect-over-cdp) 現在接受 `IsLocal` 選項。設為 `true` 時，它會告訴 Playwright 它與 CDP 伺服器執行在同一台主機上，從而啟用檔案系統最佳化。
+
+### 重大變更 ⚠️
+- 移除了 `_react` 與 `_vue` 選擇器。替代方案請參閱[定位器指南](./locators.mdx)。
+- 移除了 `:light` 選擇器引擎尾碼。請改用標準 CSS 選擇器。
+- [BrowserType.LaunchAsync()](/api/class-browsertype.mdx#browser-type-launch) 的 `Devtools` 選項已被移除。請改用 `Args = new[] { "--auto-open-devtools-for-tabs" }`。
+- 移除了 WebKit 對 macOS 13 的支援。我們建議升級您的 macOS 版本，或繼續使用較舊的 Playwright 版本。
+
+### 瀏覽器版本
+- Chromium 145.0.7632.6
+- Mozilla Firefox 146.0.1
+- WebKit 26.0
+
+此版本也對以下穩定頻道進行了測試：
+- Google Chrome 144
+- Microsoft Edge 144
+
+## 版本 1.57
+
+### Chrome for Testing
+
+Playwright 現在執行於 [Chrome for Testing](https://googlechromelabs.github.io/chrome-for-testing/) 版本，而非 Chromium。有頭模式使用 `chrome`；無頭模式使用 `chrome-headless-shell`。升級至 v1.57 後，既有測試應可繼續通過。
+
+我們預期此切換不會帶來功能上的變化。最大的改變是工具列中新的圖示與標題。
+
+![新舊標誌](../images/cft-logo-change.png)
+
+如果您仍發現意外的行為變化，請[提交議題](https://github.com/microsoft/playwright/issues/new)。
+
+在 Arm64 Linux 上，Playwright 繼續使用 Chromium。
+
+### 重大變更
+
+在淘汰 3 年之後，我們已從 API 中移除 `Page.Accessibility`。如果您需要測試頁面的無障礙功能，請使用 [Axe](https://www.deque.com/axe/) 等其他函式庫。與 Axe 整合的方式請參閱我們的 Node.js [指南](https://playwright.dev/docs/accessibility-testing)。
+
+### 新的 API
+- [Worker.Console](/api/class-worker.mdx#worker-event-console) 事件會在工作程序內的 JavaScript 呼叫任一主控台 API 方法（例如 console.log 或 console.dir）時發出。
+- [Locator.Description](/api/class-locator.mdx#locator-description) 會傳回先前以 [Locator.Describe()](/api/class-locator.mdx#locator-describe) 設定的定位器描述。
+- [Locator.ClickAsync()](/api/class-locator.mdx#locator-click) 與 [Locator.DragToAsync()](/api/class-locator.mdx#locator-drag-to) 新增 [Steps](/api/class-locator.mdx#locator-click-option-steps) 選項，可設定將滑鼠指標移動到目標元素時發出的 `mousemove` 事件數量。
+
+### 瀏覽器版本
+- Chromium 143.0.7499.4
+- Mozilla Firefox 144.0.2
+- WebKit 26.0
+
+## 版本 1.56
+
+### 新的 API
+- 新增 [Page.ConsoleMessagesAsync()](/api/class-page.mdx#page-console-messages) 與 [Page.PageErrorsAsync()](/api/class-page.mdx#page-page-errors) 方法，用於擷取頁面最近的主控台訊息
+- 新增 [Page.RequestsAsync()](/api/class-page.mdx#page-requests) 方法，用於擷取頁面最近的網路請求
+
+### 重大變更
+- [BrowserContext.BackgroundPage](/api/class-browsercontext.mdx#browser-context-event-background-page) 事件已被淘汰，將不再發出。[BrowserContext.BackgroundPages](/api/class-browsercontext.mdx#browser-context-background-pages) 方法將傳回空清單
+
+### 其他
+- Aria 快照會呈現並比對 `input` 的 `placeholder`
+
+### 瀏覽器版本
+- Chromium 141.0.7390.37
+- Mozilla Firefox 142.0.1
+- WebKit 26.0
 
 ## 版本 1.55
 
@@ -54,7 +748,9 @@ import ProgressiveImage from '@theme/ProgressiveImage';
 ## 版本 1.53
 
 ### 追蹤檢視器和 HTML 報告器更新
-- 追蹤檢視器中的新步驟：![新的追蹤檢視器步驟](https://github.com/user-attachments/assets/1963ff7d-4070-41be-a79b-4333176921a2)
+- 追蹤檢視器中的新步驟：
+  
+  <img src="https://github.com/user-attachments/assets/1963ff7d-4070-41be-a79b-4333176921a2" alt="New Trace Viewer Steps" width="1562" height="1364" />
 - 新方法 [Locator.Describe()](/api/class-locator.mdx#locator-describe) 用於描述定位器，在追蹤檢視器中使用。
   
   ```csharp
@@ -82,7 +778,7 @@ import ProgressiveImage from '@theme/ProgressiveImage';
     await Expect(Page.GetByRole(AriaRole.Listitem, new() { Name = "Ship v1.52" })).ToContainClassAsync("done");
   ```
   
-- [Aria Snapshots](./aria-snapshots.mdx) 獲得兩個新屬性：[`/children`](./aria-snapshots.mdx#strict-matching) 用於嚴格匹配和 `/url` 用於連結。
+- [Aria Snapshots](./aria-snapshots.mdx) 獲得兩個新屬性：[`/children`](./aria-snapshots.mdx#strict-matching) 用於嚴格匹配和 [`/url`](./aria-snapshots.mdx#links) 用於連結。
   
   ```csharp
   await Expect(locator).ToMatchAriaSnapshotAsync(@"
@@ -96,11 +792,11 @@ import ProgressiveImage from '@theme/ProgressiveImage';
   ```
   
 ### 其他
-- [ApiRequest.NewContextAsync()](/api/class-apirequest.mdx#api-request-new-context) 中的新選項 [MaxRedirects](/api/class-apirequest.mdx#api-request-new-context-選項-max-redirects) 用於控制重定向的最大次數。
+- [ApiRequest.NewContextAsync()](/api/class-apirequest.mdx#api-request-new-context) 中的新選項 [MaxRedirects](/api/class-apirequest.mdx#api-request-new-context-option-max-redirects) 用於控制重新導向的最大次數。
 
 ### 重大變更
-- [Page.RouteAsync()](/api/class-page.mdx#page-route) 等方法中的 Glob URL 模式不再支援 `?` 和 `[]`。我們建議改用正規表示式。
-- 方法 [Route.ContinueAsync()](/api/class-route.mdx#route-continue) 不再允許覆寫 `Cookie` 標頭。如果提供了 `Cookie` 標頭，它將被忽略，cookie 將從瀏覽器的 cookie 儲存區載入。若要設定自訂 cookie，請使用 [BrowserContext.AddCookiesAsync()](/api/class-browsercontext.mdx#browser-context-add-cookies)。
+- 像 [Page.RouteAsync()](/api/class-page.mdx#page-route) 這樣的方法中的全域 URL 模式不再支援 `?` 和 `[]`。我們建議改用正規表達式。
+- 方法 [Route.ContinueAsync()](/api/class-route.mdx#route-continue) 不再允許覆寫 `Cookie` 標頭。如果提供了 `Cookie` 標頭，它將被忽略，cookie 將從瀏覽器的 cookie 儲存中載入。要設定自訂 cookies，請使用 [BrowserContext.AddCookiesAsync()](/api/class-browsercontext.mdx#browser-context-add-cookies)。
 - macOS 13 現已棄用，將不再接收 WebKit 更新。請升級到更新的 macOS 版本以繼續受益於最新的 WebKit 改進。
 
 ### 瀏覽器版本
@@ -115,9 +811,9 @@ import ProgressiveImage from '@theme/ProgressiveImage';
 ## 版本 1.51
 
 ### 重點
-* 新選項 [IndexedDB](/api/class-browsercontext.mdx#browser-context-storage-state-選項-indexed-db) 用於 [BrowserContext.StorageStateAsync()](/api/class-browsercontext.mdx#browser-context-storage-state) 允許儲存和還原 IndexedDB 內容。當您的應用程式使用 [IndexedDB API](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API) 儲存身份驗證權杖（如 Firebase Authentication）時很有用。
+* [BrowserContext.StorageStateAsync()](/api/class-browsercontext.mdx#browser-context-storage-state) 的新選項 [IndexedDB](/api/class-browsercontext.mdx#browser-context-storage-state-option-indexed-db) 允許儲存和還原 IndexedDB 內容。當您的應用程式使用 [IndexedDB API](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API) 儲存驗證權杖時很有用，例如 Firebase Authentication。
   
-  以下是遵循[身份驗證指南](./auth.mdx#reusing-signed-in-state)的範例：
+  以下是遵循[驗證指南](./auth.mdx#reusing-signed-in-state)的範例：
   
   ```csharp
   // Save storage state into the file. Make sure to include IndexedDB.
@@ -134,7 +830,7 @@ import ProgressiveImage from '@theme/ProgressiveImage';
   });
   ```
   
-* 新選項 [Visible](/api/class-locator.mdx#locator-filter-選項-visible) 用於 [Locator.Filter()](/api/class-locator.mdx#locator-filter) 允許只匹配可見元素。
+* 新選項 [Visible](/api/class-locator.mdx#locator-filter-option-visible) 用於 [Locator.Filter()](/api/class-locator.mdx#locator-filter) 允許僅匹配可見元素。
   
   ```csharp
   // Ignore invisible todo items.
@@ -144,7 +840,7 @@ import ProgressiveImage from '@theme/ProgressiveImage';
   ```
   
 * 新選項 `Contrast` 用於方法 [Page.EmulateMediaAsync()](/api/class-page.mdx#page-emulate-media) 和 [Browser.NewContextAsync()](/api/class-browser.mdx#browser-new-context) 允許模擬 `prefers-contrast` 媒體功能。
-* 新選項 [FailOnStatusCode](/api/class-apirequest.mdx#api-request-new-context-選項-fail-on-status-code) 讓所有透過 [APIRequestContext] 發出的 fetch 請求在回應代碼不是 2xx 和 3xx 時拋出例外。
+* 新選項 [FailOnStatusCode](/api/class-apirequest.mdx#api-request-new-context-option-fail-on-status-code) 讓所有透過 [APIRequestContext] 發出的 fetch 請求在回應代碼不是 2xx 和 3xx 時拋出例外。
 
 ### 瀏覽器版本
 * Chromium 134.0.6998.35
@@ -161,16 +857,16 @@ import ProgressiveImage from '@theme/ProgressiveImage';
 * 透過 [Microsoft.Playwright.Xunit](https://www.nuget.org/packages/Microsoft.Playwright.Xunit) 支援xUnit 2.8+。請參考我們的[開始使用](./intro.mdx)指南以了解更多。
 
 ### 其他
-* Added 方法 [Expect(Locator).ToHaveAccessibleErrorMessageAsync()](/api/class-locatorassertions.mdx#locator-assertions-to-have-accessible-error-message) to assert the Locator points to an element with a given [aria errormessage](https://w3c.github.io/aria/#aria-errormessage).
+* 新增 [Expect(Locator).ToHaveAccessibleErrorMessageAsync()](/api/class-locatorassertions.mdx#locator-assertions-to-have-accessible-error-message) 方法，可斷言定位器指向具有指定 [aria errormessage](https://w3c.github.io/aria/#aria-errormessage) 的元素。
 
 ### UI 更新
-* Codegen 中用於選取元素以產生 aria 快照的新按鈕。
-* 其他詳細資訊（如按下的按鍵）現在會與追蹤中的動作 API 呼叫一起顯示。
+* Codegen 中用於選擇元素以產生 aria 快照的新按鈕。
+* 現在在追蹤中的動作 API 呼叫旁邊顯示額外的詳細資訊（例如按下的按鍵）。
 * 在追蹤中顯示 `canvas` 內容容易出錯。顯示功能現在預設停用，可透過 `Display canvas content` UI 設定啟用。
-* `Call` 和 `Network` 面板現在顯示其他時間資訊。
+* `Call` 和 `Network` 面板現在顯示額外的時間資訊。
 
 ### 重大變更
-* [Expect(Locator).ToBeEditableAsync()](/api/class-locatorassertions.mdx#locator-assertions-to-be-editable) 和 [Locator.IsEditableAsync()](/api/class-locator.mdx#locator-is-editable) 現在在目標元素不是 `<input>`、`<select>` 或其他可編輯元素時會拋出例外。
+* [Expect(Locator).ToBeEditableAsync()](/api/class-locatorassertions.mdx#locator-assertions-to-be-editable) 和 [Locator.IsEditableAsync()](/api/class-locator.mdx#locator-is-editable) 現在在目標元素不是 `<input>`、`<select>` 或其他許多可編輯元素時會拋出例外。
 
 ### 瀏覽器版本
 * Chromium 133.0.6943.16
@@ -185,7 +881,7 @@ import ProgressiveImage from '@theme/ProgressiveImage';
 
 ### Aria 快照
 
-新斷言 [Expect(Locator).ToMatchAriaSnapshotAsync()](/api/class-locatorassertions.mdx#locator-assertions-to-match-aria-snapshot) 透過與預期的無障礙樹狀結構（以 YAML 表示）進行比較來驗證頁面結構。
+新斷言 [Expect(Locator).ToMatchAriaSnapshotAsync()](/api/class-locatorassertions.mdx#locator-assertions-to-match-aria-snapshot) 透過與預期的可存取性樹狀結構（以 YAML 表示）進行比較來驗證頁面結構。
 
 ```csharp
 await page.GotoAsync("https://playwright.dev");
@@ -202,7 +898,7 @@ await Expect(page.Locator("body")).ToMatchAriaSnapshotAsync(@"
 
 您可以使用 [測試產生器](./codegen) 或呼叫 [Locator.AriaSnapshotAsync()](/api/class-locator.mdx#locator-aria-snapshot) 來產生此斷言。
 
-在 [aria 快照指南](./aria-snapshots) 中了解更多。
+在 [aria snapshots 指南](./aria-snapshots) 中了解更多。
 
 ### 追蹤群組
 
@@ -219,11 +915,11 @@ await Page.Context.Tracing.GroupEndAsync();
 
 ### Breaking: `chrome` 和 `msedge` 頻道切換到新的無頭模式
 
-如果您在 `playwright.config.ts` 中使用以下任一頻道，此變更會影響您：
-- `chrome`, `chrome-dev`, `chrome-beta`, or `chrome-canary`
-- `msedge`, `msedge-dev`, `msedge-beta`, or `msedge-canary`
+如果您在 `playwright.config.ts` 中使用以下任一通道，此變更會影響您：
+- `chrome`、`chrome-dev`、`chrome-beta` 或 `chrome-canary`
+- `msedge`、`msedge-dev`、`msedge-beta` 或 `msedge-canary`
 
-更新到 Playwright v1.49 後，執行您的測試套件。如果仍然通過，您就可以繼續使用。如果不是，您可能需要更新您的快照，並調整一些關於 PDF 檢視器和擴充功能的測試程式碼。 請參閱...以取得更多詳細資訊.
+更新到 Playwright v1.49 後，執行您的測試套件。如果仍然通過，您就可以繼續使用。如果不是，您可能需要更新您的快照，並調整一些關於 PDF 檢視器和擴充功能的測試程式碼。請參閱 [issue #33566](https://github.com/microsoft/playwright/issues/33566) 以取得更多詳細資訊。
 
 ### 嘗試新的 Chromium 無頭模式
 
@@ -250,8 +946,8 @@ dotnet test -- Playwright.BrowserName=chromium Playwright.LaunchOptions.Channel=
 ```
 
 ### 其他
-- Ubuntu 20.04 和 Debian 11 上的 WebKit 將不再有更新。我們建議將您的作業系統更新到較新版本。
-- `<canvas>` 元素在快照內現在會繪製預覽。
+- 將不再提供WebKit 在 Ubuntu 20.04 和 Debian 11 上的更新。我們建議將您的作業系統更新到較新版本。
+- 快照中的 `<canvas>` 元素現在會繪製預覽。
 
 ### 瀏覽器版本
 - Chromium 131.0.6778.33
@@ -266,7 +962,7 @@ dotnet test -- Playwright.BrowserName=chromium Playwright.LaunchOptions.Channel=
 
 ### WebSocket 路由
 
-新方法s [Page.RouteWebSocketAsync()](/api/class-page.mdx#page-route-web-socket) 和 [BrowserContext.RouteWebSocketAsync()](/api/class-browsercontext.mdx#browser-context-route-web-socket) 允許intercept, modify and mock WebSocket connections initiated in the page. Below is a simple example that mocks WebSocket communication by responding to a `"request"` with a `"response"`.
+新方法 [Page.RouteWebSocketAsync()](/api/class-page.mdx#page-route-web-socket) 和 [BrowserContext.RouteWebSocketAsync()](/api/class-browsercontext.mdx#browser-context-route-web-socket) 允許攔截、修改和模擬頁面中發起的 WebSocket 連線。以下是一個簡單範例，透過回應 `"request"` 訊息來模擬 WebSocket 通訊並回傳 `"response"`。
 
 ```csharp
 await page.RouteWebSocketAsync("/ws", ws => {
@@ -280,9 +976,9 @@ await page.RouteWebSocketAsync("/ws", ws => {
 請參閱 [WebSocketRoute] 以取得更多詳細資訊。
 
 ### UI 更新
-- HTML 報告中註釋和測試位置的新「複製」按鈕。
+- HTML 報告中新增用於註釋和測試位置的「複製」按鈕。
 - 路由方法呼叫（如 [Route.FulfillAsync()](/api/class-route.mdx#route-fulfill)）不再顯示在報告和追蹤檢視器中。您可以在網路標籤中查看哪些網路請求被路由。
-- 網路標籤中請求的新「複製為 cURL」和「複製為 fetch」按鈕。
+- 網路分頁中新增用於請求的「複製為 cURL」和「複製為 fetch」按鈕。
 
 ### 其他
 - 新方法 [Page.RequestGCAsync()](/api/class-page.mdx#page-request-gc) may help detect memory leaks.
@@ -301,19 +997,19 @@ await page.RouteWebSocketAsync("/ws", ws => {
 
 ### 網路分頁改進
 
-追蹤檢視器中的網路頁籤有幾項不錯的改進：
-- filtering by asset type and URL
-- better display of query string parameters
+追蹤檢視器中的網路索引標籤有幾項良好的改進：
+- 按資產類型和 URL 篩選
+- 更好地顯示查詢字串參數
 - preview of font assets
 
-![網路頁籤現在有篩選器](https://github.com/user-attachments/assets/4bd1b67d-90bd-438b-a227-00b9e86872e2)
+<img src="https://github.com/user-attachments/assets/4bd1b67d-90bd-438b-a227-00b9e86872e2" alt="Network tab now has filters" width="1712" height="418" />
 
 ### 其他
-- `mcr.microsoft.com/playwright/dotnet:v1.47.0` 現在提供基於 Ubuntu 24.04 Noble 的 Playwright 映像。要使用基於 22.04 jammy 的映像，請改用 `mcr.microsoft.com/playwright/dotnet:v1.47.0-jammy`。
-- Playwright Docker 映像的 `:latest`/`:focal`/`:jammy` 標籤不再發布。請固定到特定版本以獲得更好的穩定性和可重現性。
-- TLS 用戶端憑證現在可以透過傳遞 [ClientCertificates.Cert](/api/class-browser.mdx#browser-new-context-選項-client-certificates) 和 [ClientCertificates.Key](/api/class-browser.mdx#browser-new-context-選項-client-certificates) 作為位元組陣列而非檔案路徑從記憶體傳遞。
-- [Locator.SelectOptionAsync()](/api/class-locator.mdx#locator-select-選項) 中的 [NoWaitAfter](/api/class-locator.mdx#locator-select-選項-選項-no-wait-after) 已被棄用。
-- 我們已看到 WebKit 中的 WebGL 在 GitHub Actions `macos-13` 上運作異常的回報。我們建議將 GitHub Actions 升級到 `macos-14`。
+- `mcr.microsoft.com/playwright/dotnet:v1.47.0` 現在提供基於 Ubuntu 24.04 Noble 的 Playwright 映像。若要使用基於 22.04 jammy 的映像，請改用 `mcr.microsoft.com/playwright/dotnet:v1.47.0-jammy`。
+- Playwright Docker 映像的 `:latest`/`:focal`/`:jammy` 標籤不再發布。為了更好的穩定性和可重現性，請固定到特定版本。
+- TLS 用戶端憑證現在可以透過傳遞 [ClientCertificates.Cert](/api/class-browser.mdx#browser-new-context-option-client-certificates) 和 [ClientCertificates.Key](/api/class-browser.mdx#browser-new-context-option-client-certificates) 作為位元組陣列而非檔案路徑從記憶體傳遞。
+- [Locator.SelectOptionAsync()](/api/class-locator.mdx#locator-select-option) 中的 [NoWaitAfter](/api/class-locator.mdx#locator-select-option-option-no-wait-after) 已被棄用。
+- 我們在 GitHub Actions `macos-13` 上看到了 Webkit 中 WebGL 的異常行為報告。我們建議將 GitHub Actions 升級到 `macos-14`。
 
 ### 瀏覽器版本
 - Chromium 129.0.6668.29
@@ -326,11 +1022,11 @@ await page.RouteWebSocketAsync("/ws", ws => {
 
 ## 版本 1.46
 
-### TLS Client Certificates
+### TLS 用戶端憑證
 
 Playwright 現在允許提供用戶端憑證，以便伺服器可以根據 TLS 用戶端驗證的規定來驗證它們。
 
-您可以將用戶端憑證作為 [Browser.NewContextAsync()](/api/class-browser.mdx#browser-new-context) 和 [ApiRequest.NewContextAsync()](/api/class-apirequest.mdx#api-request-new-context) 的參數提供。以下程式碼片段設定 `https://example.com` 的用戶端憑證：
+您可以提供用戶端憑證作為 [Browser.NewContextAsync()](/api/class-browser.mdx#browser-new-context) 和 [ApiRequest.NewContextAsync()](/api/class-apirequest.mdx#api-request-new-context) 的參數。以下程式碼片段為 `https://example.com` 設定用戶端憑證：
 
 ```csharp
 var context = await Browser.NewContextAsync(new() {
@@ -345,14 +1041,14 @@ var context = await Browser.NewContextAsync(new() {
 ```
 
 ### 追蹤檢視器更新
-- 文字附件的內容現在會在附件窗格中內嵌呈現。
-- 新設定以顯示/隱藏路由動作，如 [Route.ContinueAsync()](/api/class-route.mdx#route-continue)。
-- Request 方法 and status are shown in the network details tab.
-- 複製源檔案位置到剪貼簿的新按鈕。
-- Metadata pane 現在顯示 `BaseURL`。
+- 文字附件的內容現在在附件窗格中以行內方式呈現。
+- 顯示/隱藏路由動作（如 [Route.ContinueAsync()](/api/class-route.mdx#route-continue)）的新設定。
+- 請求方法和狀態顯示在網路詳細資訊標籤中。
+- 複製來源檔案位置到剪貼簿的新按鈕。
+- 中繼資料窗格現在顯示 `BaseURL`。
 
 ### 其他
-- [ApiRequestContext.FetchAsync()](/api/class-apirequestcontext.mdx#api-request-context-fetch) 中的新 `maxRetries` 選項，在 `ECONNRESET` 網路錯誤時重試。
+- [ApiRequestContext.FetchAsync()](/api/class-apirequestcontext.mdx#api-request-context-fetch) 中新的 `maxRetries` 選項，在 `ECONNRESET` 網路錯誤時重試。
 
 ### 瀏覽器版本
 - Chromium 128.0.6613.18
@@ -367,7 +1063,7 @@ var context = await Browser.NewContextAsync(new() {
 
 ### 時鐘
 
-利用新的 [Clock] API 允許在測試中操控和控制時間以驗證與時間相關的行為。此 API 涵蓋許多常見場景，包括：
+利用新的 [Clock] API 允許在測試中操控和控制時間，以驗證與時間相關的行為。此 API 涵蓋許多常見情境，包括：
 * 使用預定義的時間進行測試；
 * 保持一致的時間和計時器；
 * 監控不活動；
@@ -397,13 +1093,13 @@ await Expect(Page.GetByTestId("current-time")).ToHaveTextAsync("2/2/2024, 10:30:
 請參閱 [時鐘指南](./clock.mdx) 以取得更多詳細資訊。
 
 ### 其他
-- 方法 [Locator.SetInputFilesAsync()](/api/class-locator.mdx#locator-set-input-files) 現在支援uploading a directory for `<input type=file webkitdirectory>` elements.
+- 方法 [Locator.SetInputFilesAsync()](/api/class-locator.mdx#locator-set-input-files) 現在支援為 `<input type=file webkitdirectory>` 元素上傳目錄。
   
   ```csharp
   await page.GetByLabel("Upload directory").SetInputFilesAsync("mydir");
   ```
   
-- 多個方法（如 [Locator.ClickAsync()](/api/class-locator.mdx#locator-click) or [Locator.PressAsync()](/api/class-locator.mdx#locator-press) 現在支援a `ControlOrMeta` modifier key. 此鍵 對應到 `Meta` on macOS and 對應到 `Control` on Windows and Linux.
+- 多個方法（如 [Locator.ClickAsync()](/api/class-locator.mdx#locator-click) 或 [Locator.PressAsync()](/api/class-locator.mdx#locator-press)）現在支援 `ControlOrMeta` 修飾鍵。此鍵在 macOS 上對應到 `Meta`，在 Windows 和 Linux 上對應到 `Control`。
   
   ```csharp
   // Press the common keyboard shortcut Control+S or Meta+S to trigger a "Save" operation.
@@ -411,8 +1107,8 @@ await Expect(Page.GetByTestId("current-time")).ToHaveTextAsync("2/2/2024, 10:30:
   ```
   
 - 新屬性 `httpCredentials.send` 在 [ApiRequest.NewContextAsync()](/api/class-apirequest.mdx#api-request-new-context) 中，允許永遠傳送 `Authorization` 標頭或僅在回應 `401 Unauthorized` 時傳送。
-- Playwright 現在支援在 Ubuntu 24.04 上的 Chromium、Firefox 和 WebKit。
-- v1.45是最後一個接收receive WebKit update for macOS 12 Monterey. 請更新macOS以繼續使用the latest WebKit.
+- Playwright 現在支援在 Ubuntu 24.04 上使用 Chromium、Firefox 和 WebKit。
+- v1.45 是最後一個接收 macOS 12 Monterey WebKit 更新的版本。請更新 macOS 以繼續使用最新的 WebKit。
 
 ### 瀏覽器版本
 * Chromium 127.0.6533.5
@@ -450,10 +1146,10 @@ await Expect(Page.GetByTestId("current-time")).ToHaveTextAsync("2/2/2024, 10:30:
   ```
   
 **定位器處理器**
-- 執行透過 [Page.AddLocatorHandlerAsync()](/api/class-page.mdx#page-add-locator-handler) 新增的處理器後，Playwright 現在會等待直到觸發處理器的覆蓋層不再可見。您可以使用新的 `NoWaitAfter` 選項來選擇退出此行為。
+- 執行使用 [Page.AddLocatorHandlerAsync()](/api/class-page.mdx#page-add-locator-handler) 新增的處理器後，Playwright 現在會等待直到觸發處理器的覆蓋層不再可見。您可以使用新的 `NoWaitAfter` 選項來選擇退出此行為。
 - 您可以在 [Page.AddLocatorHandlerAsync()](/api/class-page.mdx#page-add-locator-handler) 中使用新的 `Times` 選項來指定處理器應執行的最大次數。
 - [Page.AddLocatorHandlerAsync()](/api/class-page.mdx#page-add-locator-handler) 中的處理器現在接受定位器作為參數。
-- 新的 [Page.RemoveLocatorHandlerAsync()](/api/class-page.mdx#page-remove-locator-handler) 方法用於移除先前新增的定位器處理器。
+- 新的 [Page.RemoveLocatorHandlerAsync()](/api/class-page.mdx#page-remove-locator-handler) 方法，用於移除先前新增的定位器處理器。
 
 ```csharp
 var locator = Page.GetByText("This interstitial covers the button");
@@ -467,7 +1163,7 @@ await Page.RemoveLocatorHandlerAsync(locator);
 ```
 
 **其他選項**
-- 新方法 [FormData.Append()](/api/class-formdata.mdx#form-data-append) 允許在 `APIRequestContext.FetchAsync()` 的 [`Multipart`](./api/class-apirequestcontext#api-request-context-fetch-選項-multipart) 選項中指定相同名稱的重複欄位：
+- 新方法 [FormData.Append()](/api/class-formdata.mdx#form-data-append) 允許在 `APIRequestContext.FetchAsync()` 的 [`Multipart`](./api/class-apirequestcontext#api-request-context-fetch-option-multipart) 選項中指定具有相同名稱的重複欄位：
   
   ```csharp
   var formData = Context.APIRequest.CreateFormData();
@@ -486,7 +1182,7 @@ await Page.RemoveLocatorHandlerAsync(locator);
   var response = await Context.APIRequest.PostAsync("https://example.com/uploadFiles", new() { Multipart = formData });
   ```
   
-- [Expect(Page).ToHaveURLAsync()](/api/class-pageassertions.mdx#page-assertions-to-have-url) 現在支援 `IgnoreCase` [選項](./api/class-pageassertions#page-assertions-to-have-url-選項-ignore-case).
+- [Expect(Page).ToHaveURLAsync()](/api/class-pageassertions.mdx#page-assertions-to-have-url) 現在支援 `IgnoreCase` [選項](./api/class-pageassertions#page-assertions-to-have-url-option-ignore-case).
 
 ### 瀏覽器版本
 * Chromium 125.0.6422.14
@@ -500,7 +1196,7 @@ await Page.RemoveLocatorHandlerAsync(locator);
 ## 版本 1.43
 
 ### 新的 API
-- 方法 [BrowserContext.ClearCookiesAsync()](/api/class-browsercontext.mdx#browser-context-clear-cookies) 現在支援篩選器 to remove only some cookies.
+- 方法 [BrowserContext.ClearCookiesAsync()](/api/class-browsercontext.mdx#browser-context-clear-cookies) 現在支援篩選器，僅移除部分 cookies。
   
   ```csharp
   // Clear all cookies.
@@ -511,7 +1207,7 @@ await Page.RemoveLocatorHandlerAsync(locator);
   await Context.ClearCookiesAsync(new() { Domain = "my-origin.com" });
   ```
   
-- 新屬性 [Locator.ContentFrame](/api/class-locator.mdx#locator-content-frame) 將 [Locator] 物件轉換為 [FrameLocator]。當您在某處獲得 [Locator] 物件，然後想要與框架內的內容互動時，這會很有用。
+- 新屬性 [Locator.ContentFrame](/api/class-locator.mdx#locator-content-frame) 將 [Locator] 物件轉換為 [FrameLocator]。當您在某處取得 [Locator] 物件，稍後想要與框架內的內容互動時，這會很有用。
   
   ```csharp
   var locator = Page.Locator("iframe[name='embedded']");
@@ -520,7 +1216,7 @@ await Page.RemoveLocatorHandlerAsync(locator);
   await frameLocator.GetByRole(AriaRole.Button).ClickAsync();
   ```
   
-- 新屬性 [FrameLocator.Owner](/api/class-framelocator.mdx#frame-locator-owner) 將 [FrameLocator] 物件轉換為 [Locator]。當您在某處獲得 [FrameLocator] 物件，然後想要與 `iframe` 元素互動時，這會很有用。
+- 新屬性 [FrameLocator.Owner](/api/class-framelocator.mdx#frame-locator-owner) 將 [FrameLocator] 物件轉換為 [Locator]。當您在某處取得 [FrameLocator] 物件，稍後想要與 `iframe` 元素互動時，這會很有用。
   
   ```csharp
   var frameLocator = page.FrameLocator("iframe[name='embedded']");
@@ -559,7 +1255,7 @@ await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Light and easy" })
 ```
 
 ### 新的 API
-- [Page.PdfAsync()](/api/class-page.mdx#page-pdf) 接受兩個新選項 [Tagged](/api/class-page.mdx#page-pdf-選項-tagged) 和 [Outline](/api/class-page.mdx#page-pdf-選項-outline)。
+- [Page.PdfAsync()](/api/class-page.mdx#page-pdf) 接受兩個新選項 [Tagged](/api/class-page.mdx#page-pdf-option-tagged) 和 [Outline](/api/class-page.mdx#page-pdf-option-outline)。
 
 ### 公告
 * ⚠️ 不再支援Ubuntu 18。
@@ -576,9 +1272,9 @@ await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Light and easy" })
 ## 版本 1.41
 
 ### 新的 API
-- 新方法 [Page.UnrouteAllAsync()](/api/class-page.mdx#page-unroute-all) 移除由 [Page.RouteAsync()](/api/class-page.mdx#page-route) 和 [Page.RouteFromHARAsync()](/api/class-page.mdx#page-route-from-har) 註冊的所有路由。可選擇等待進行中的路由完成，或忽略來自它們的任何錯誤。
-- 新方法 [BrowserContext.UnrouteAllAsync()](/api/class-browsercontext.mdx#browser-context-unroute-all) 移除由 [BrowserContext.RouteAsync()](/api/class-browsercontext.mdx#browser-context-route) 和 [BrowserContext.RouteFromHARAsync()](/api/class-browsercontext.mdx#browser-context-route-from-har) 註冊的所有路由。可選擇等待進行中的路由完成，或忽略來自它們的任何錯誤。
-- 新選項s [Style](/api/class-page.mdx#page-screenshot-選項-style) in [Page.ScreenshotAsync()](/api/class-page.mdx#page-screenshot) 和 [Style](/api/class-locator.mdx#locator-screenshot-選項-style) in [Locator.ScreenshotAsync()](/api/class-locator.mdx#locator-screenshot)以新增custom CSS to the page在執行...之前a screenshot.
+- 新方法 [Page.UnrouteAllAsync()](/api/class-page.mdx#page-unroute-all) 移除所有由 [Page.RouteAsync()](/api/class-page.mdx#page-route) 和 [Page.RouteFromHARAsync()](/api/class-page.mdx#page-route-from-har) 註冊的路由。可選擇等待正在進行的路由完成，或忽略來自它們的任何錯誤。
+- 新方法 [BrowserContext.UnrouteAllAsync()](/api/class-browsercontext.mdx#browser-context-unroute-all) 移除所有由 [BrowserContext.RouteAsync()](/api/class-browsercontext.mdx#browser-context-route) 和 [BrowserContext.RouteFromHARAsync()](/api/class-browsercontext.mdx#browser-context-route-from-har) 註冊的路由。可選擇等待正在進行的路由完成，或忽略來自它們的任何錯誤。
+- [Page.ScreenshotAsync()](/api/class-page.mdx#page-screenshot) 中的新選項 [Style](/api/class-page.mdx#page-screenshot-option-style) 和 [Locator.ScreenshotAsync()](/api/class-locator.mdx#locator-screenshot) 中的 [Style](/api/class-locator.mdx#locator-screenshot-option-style)，用於在執行螢幕截圖前新增自訂 CSS 到頁面。
 
 ### 瀏覽器版本
 * Chromium 121.0.6167.57
@@ -593,7 +1289,7 @@ await Expect(Page.GetByRole(AriaRole.Heading, new() { Name = "Light and easy" })
 
 ### 測試產生器更新
 
-![Playwright Test Generator](https://github.com/microsoft/playwright/assets/9881434/e8d67e2e-f36d-4301-8631-023948d3e190)
+<img src="https://github.com/microsoft/playwright/assets/9881434/e8d67e2e-f36d-4301-8631-023948d3e190" alt="Playwright Test Generator" width="2788" height="1824" />
 
 新的產生斷言工具：
 - "Assert visibility" 工具產生 [Expect(Locator).ToBeVisibleAsync()](/api/class-locatorassertions.mdx#locator-assertions-to-be-visible)。
@@ -613,12 +1309,12 @@ await Expect(Page.GetByPlaceholder("Search docs")).ToHaveValueAsync("locator");
 ```
 
 ### 新的 API
-- Options [Reason](/api/class-page.mdx#page-close-選項-reason) in [Page.CloseAsync()](/api/class-page.mdx#page-close), [Reason](/api/class-browsercontext.mdx#browser-context-close-選項-reason) in [BrowserContext.CloseAsync()](/api/class-browsercontext.mdx#browser-context-close) 和 [Reason](/api/class-browser.mdx#browser-close-選項-reason) in [Browser.CloseAsync()](/api/class-browser.mdx#browser-close). Close reason is reported for all operations interrupted by the closure.
-- 選項 [FirefoxUserPrefs](/api/class-browsertype.mdx#browser-type-launch-persistent-context-選項-firefox-user-prefs) in [BrowserType.LaunchPersistentContextAsync()](/api/class-browsertype.mdx#browser-type-launch-persistent-context).
+- [Page.CloseAsync()](/api/class-page.mdx#page-close) 中的選項 [Reason](/api/class-page.mdx#page-close-option-reason)、[BrowserContext.CloseAsync()](/api/class-browsercontext.mdx#browser-context-close) 中的 [Reason](/api/class-browsercontext.mdx#browser-context-close-option-reason) 和 [Browser.CloseAsync()](/api/class-browser.mdx#browser-close) 中的 [Reason](/api/class-browser.mdx#browser-close-option-reason)。關閉原因會報告所有因關閉而中斷的操作。
+- [BrowserType.LaunchPersistentContextAsync()](/api/class-browsertype.mdx#browser-type-launch-persistent-context) 中的選項 [FirefoxUserPrefs](/api/class-browsertype.mdx#browser-type-launch-persistent-context-option-firefox-user-prefs)。
 
 ### 其他變更
-- Methods [Download.PathAsync()](/api/class-download.mdx#download-path) 和 [Download.CreateReadStreamAsync()](/api/class-download.mdx#download-create-read-stream) throw an error for failed and cancelled downloads.
-- Playwright [docker image](./docker.mdx)現在comes with .NET 8 (new LTS).
+- 方法 [Download.PathAsync()](/api/class-download.mdx#download-path) 和 [Download.CreateReadStreamAsync()](/api/class-download.mdx#download-create-read-stream) 在失敗和取消的下載時會拋出錯誤。
+- Playwright [docker image](./docker.mdx) 現在包含 .NET 8（新的 LTS）。
 
 ### 瀏覽器版本
 * Chromium 120.0.6099.28
@@ -646,7 +1342,7 @@ await Expect(Page.GetByPlaceholder("Search docs")).ToHaveValueAsync("locator");
 
 ### 追蹤檢視器更新
 
-![Playwright Trace Viewer](https://github.com/microsoft/playwright/assets/746130/0c41e20d-c54b-4600-8ca8-1cbb6393ddef)
+<img src="https://github.com/microsoft/playwright/assets/746130/0c41e20d-c54b-4600-8ca8-1cbb6393ddef" alt="Playwright Trace Viewer" width="1091" height="722" />
 1. 放大到時間範圍。
 1. 網路面板重新設計。
 
@@ -672,7 +1368,7 @@ await Expect(Page.GetByPlaceholder("Search docs")).ToHaveValueAsync("locator");
 
 Playwright 現在支援 Debian 12 Bookworm 在 x86_64 和 arm64 上的 Chromium、Firefox 和 WebKit。如果您遇到任何問題，請告訴我們！
 
-Linux 支援如下：
+Linux 支援情況如下：
 
 |          | Ubuntu 20.04 | Ubuntu 22.04 | Debian 11 | Debian 12 |
 | :--- | :---: | :---: | :---: | :---: |
@@ -731,7 +1427,7 @@ Linux 支援如下：
   var button = page.GetByRole(AriaRole.BUTTON).And(page.GetByTitle("Subscribe"));
   ```
   
-* 新事件 [BrowserContext.Console](/api/class-browsercontext.mdx#browser-context-event-console) 和 [BrowserContext.Dialog](/api/class-browsercontext.mdx#browser-context-event-dialog) 用於訂閱來自給定瀏覽器上下文中任何頁面的對話框和主控台訊息。使用新方法 [ConsoleMessage.Page](/api/class-consolemessage.mdx#console-message-page) 和 [Dialog.Page](/api/class-dialog.mdx#dialog-page) 精確定位事件來源。
+* 新事件 [BrowserContext.Console](/api/class-browsercontext.mdx#browser-context-event-console) 和 [BrowserContext.Dialog](/api/class-browsercontext.mdx#browser-context-event-dialog) 用於訂閱來自指定瀏覽器上下文中任何頁面的對話框和控制台訊息。使用新方法 [ConsoleMessage.Page](/api/class-consolemessage.mdx#console-message-page) 和 [Dialog.Page](/api/class-dialog.mdx#dialog-page) 來精確定位事件來源。
 
 ### 瀏覽器版本
 * Chromium 114.0.5735.26
@@ -756,7 +1452,7 @@ Linux 支援如下：
   await newEmail.ClickAsync();
   ```
   
-* 在 [Locator.Filter()](/api/class-locator.mdx#locator-filter) 中使用新選項 [HasNot](/api/class-locator.mdx#locator-filter-選項-has-not) 和 [HasNotText|HasNotTextRegex](/api/class-locator.mdx#locator-filter-選項-has-not-text) 來尋找**不符合**特定條件的元素。
+* 在 [Locator.Filter()](/api/class-locator.mdx#locator-filter) 中使用新選項 [HasNot](/api/class-locator.mdx#locator-filter-option-has-not) 和 [HasNotText|HasNotTextRegex](/api/class-locator.mdx#locator-filter-option-has-not-text) 來尋找**不符合**特定條件的元素。
   
   ```csharp
   var rowLocator = Page.Locator("tr");
@@ -766,14 +1462,14 @@ Linux 支援如下：
       .ScreenshotAsync();
   ```
   
-* 使用新的網頁優先斷言 [Expect(Locator).ToBeAttachedAsync()](/api/class-locatorassertions.mdx#locator-assertions-to-be-attached) 確保元素存在於頁面的 DOM 中。不要與 [Expect(Locator).ToBeVisibleAsync()](/api/class-locatorassertions.mdx#locator-assertions-to-be-visible) 混淆，後者確保元素既附加又可見。
+* 使用新的 web-first 斷言 [Expect(Locator).ToBeAttachedAsync()](/api/class-locatorassertions.mdx#locator-assertions-to-be-attached) 確保元素存在於頁面的 DOM 中。不要與 [Expect(Locator).ToBeVisibleAsync()](/api/class-locatorassertions.mdx#locator-assertions-to-be-visible) 混淆，後者確保元素既已附加又可見。
 
 ### 新的 API
 - [Locator.Or()](/api/class-locator.mdx#locator-or)
-- 新選項 [HasNot](/api/class-locator.mdx#locator-filter-選項-has-not) in [Locator.Filter()](/api/class-locator.mdx#locator-filter)
-- 新選項 [HasNotText|HasNotTextRegex](/api/class-locator.mdx#locator-filter-選項-has-not-text) in [Locator.Filter()](/api/class-locator.mdx#locator-filter)
+- 新選項 [HasNot](/api/class-locator.mdx#locator-filter-option-has-not) in [Locator.Filter()](/api/class-locator.mdx#locator-filter)
+- 新選項 [HasNotText|HasNotTextRegex](/api/class-locator.mdx#locator-filter-option-has-not-text) in [Locator.Filter()](/api/class-locator.mdx#locator-filter)
 - [Expect(Locator).ToBeAttachedAsync()](/api/class-locatorassertions.mdx#locator-assertions-to-be-attached)
-- 新選項 [Timeout](/api/class-route.mdx#route-fetch-選項-timeout) in [Route.FetchAsync()](/api/class-route.mdx#route-fetch)
+- 新選項 [Timeout](/api/class-route.mdx#route-fetch-option-timeout) in [Route.FetchAsync()](/api/class-route.mdx#route-fetch)
 
 ### ⚠️ 重大變更
 * `mcr.microsoft.com/playwright/dotnet:v1.33.0` 現在提供基於 Ubuntu Jammy 的 Playwright 映像。若要使用基於 focal 的映像，請改用 `mcr.microsoft.com/playwright/dotnet:v1.33.0-focal`。
@@ -790,9 +1486,9 @@ Linux 支援如下：
 ## 版本 1.32
 
 ### 新的 API
-- 新選項s [UpdateMode](/api/class-page.mdx#page-route-from-har-選項-update-mode) 和 [UpdateContent](/api/class-page.mdx#page-route-from-har-選項-update-content) in [Page.RouteFromHARAsync()](/api/class-page.mdx#page-route-from-har) 和 [BrowserContext.RouteFromHARAsync()](/api/class-browsercontext.mdx#browser-context-route-from-har).
-- Chaining existing locator objects, see [locator docs](./locators.mdx#matching-inside-a-locator) for details.
-- 新選項 [Name](/api/class-tracing.mdx#tracing-start-chunk-選項-name) in 方法 [Tracing.StartChunkAsync()](/api/class-tracing.mdx#tracing-start-chunk).
+- 新選項s [UpdateMode](/api/class-page.mdx#page-route-from-har-option-update-mode) 和 [UpdateContent](/api/class-page.mdx#page-route-from-har-option-update-content) in [Page.RouteFromHARAsync()](/api/class-page.mdx#page-route-from-har) 和 [BrowserContext.RouteFromHARAsync()](/api/class-browsercontext.mdx#browser-context-route-from-har).
+- 鏈接既有的定位器物件，詳情請參閱[定位器文件](./locators.mdx#matching-inside-a-locator)。
+- 新選項 [Name](/api/class-tracing.mdx#tracing-start-chunk-option-name) in 方法 [Tracing.StartChunkAsync()](/api/class-tracing.mdx#tracing-start-chunk).
 
 ### 瀏覽器版本
 * Chromium 112.0.5615.29
@@ -806,7 +1502,7 @@ Linux 支援如下：
 ## 版本 1.31
 
 ### 新的 API
-- 新的斷言 [Expect(Locator).ToBeInViewportAsync()](/api/class-locatorassertions.mdx#locator-assertions-to-be-in-viewport) 確保定位器指向與視埠相交的元素，根據[交集觀察器 API](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API)。
+- 新斷言 [Expect(Locator).ToBeInViewportAsync()](/api/class-locatorassertions.mdx#locator-assertions-to-be-in-viewport) 確保定位器指向與視窗相交的元素，根據 [intersection observer API](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API)。
   
   ```csharp
   var locator = Page.GetByRole(AriaRole.Button);
@@ -821,13 +1517,13 @@ Linux 支援如下：
   await Expect(locator).ToBeInViewportAsync(new() { Ratio = 0.5 });
   ```
   
-- 新方法s [BrowserContext.NewCDPSessionAsync()](/api/class-browsercontext.mdx#browser-context-new-cdp-session) 和 [Browser.NewBrowserCDPSessionAsync()](/api/class-browser.mdx#browser-new-browser-cdp-session) create a [Chrome DevTools Protocol](https://chromedevtools.github.io/devtools-protocol/) session for the page and browser respectively.
+- 新方法 [BrowserContext.NewCDPSessionAsync()](/api/class-browsercontext.mdx#browser-context-new-cdp-session) 和 [Browser.NewBrowserCDPSessionAsync()](/api/class-browser.mdx#browser-new-browser-cdp-session) 分別為頁面和瀏覽器建立 [Chrome DevTools Protocol](https://chromedevtools.github.io/devtools-protocol/) 工作階段。
 
 ### 其他
 - 追蹤檢視器中的 DOM 快照現在可以在單獨的視窗中開啟。
-- 新選項 [MaxRedirects](/api/class-route.mdx#route-fetch-選項-max-redirects) 用於方法 [Route.FetchAsync()](/api/class-route.mdx#route-fetch).
+- 新選項 [MaxRedirects](/api/class-route.mdx#route-fetch-option-max-redirects) 用於方法 [Route.FetchAsync()](/api/class-route.mdx#route-fetch).
 - Playwright 現在支援 Debian 11 arm64.
-- Official [docker images](./docker.mdx)現在include Node 18 instead of Node 16.
+- 官方 [docker images](./docker.mdx) 現在包含 Node 18 而非 Node 16。
 
 ### 瀏覽器版本
 * Chromium 111.0.5563.19
@@ -879,7 +1575,7 @@ Linux 支援如下：
     await checkbox.CheckAsync();
   ```
   
-- [Locator.SelectOptionAsync()](/api/class-locator.mdx#locator-select-選項) matches現在by value or label:
+- [Locator.SelectOptionAsync()](/api/class-locator.mdx#locator-select-option) 現在按值或標籤進行比對：
   
   ```html
   <select multiple>
@@ -907,7 +1603,7 @@ Linux 支援如下：
 ### Playwright 工具
 * **CodeGen 中的即時定位器。** 使用「探索」工具為頁面上的任何元素產生定位器。
 
-![Locator Explorer](https://user-images.githubusercontent.com/9798949/202293757-2e3ec0ac-1feb-4d6f-9935-73e08658b76d.png)
+<img src="https://user-images.githubusercontent.com/9798949/202293757-2e3ec0ac-1feb-4d6f-9935-73e08658b76d.png" alt="Locator Explorer" width="1650" height="1096" />
 
 ### 新的 API
 - [Locator.BlurAsync()](/api/class-locator.mdx#locator-blur)
@@ -929,10 +1625,10 @@ Linux 支援如下：
 使用這些新 API 編寫定位器是一種樂趣：
 - [Page.GetByText()](/api/class-page.mdx#page-get-by-text) 透過文字內容定位。
 - [Page.GetByRole()](/api/class-page.mdx#page-get-by-role) 透過 [ARIA role](https://www.w3.org/TR/wai-aria-1.2/#roles)、[ARIA attributes](https://www.w3.org/TR/wai-aria-1.2/#aria-attributes) 和 [accessible name](https://w3c.github.io/accname/#dfn-accessible-name) 定位。
-- [Page.GetByLabel()](/api/class-page.mdx#page-get-by-label)以定位a form control by associated label's text.
-- [Page.GetByTestId()](/api/class-page.mdx#page-get-by-test-id) 用於根據其 `data-testid` 屬性定位元素（可配置其他屬性）。
-- [Page.GetByPlaceholder()](/api/class-page.mdx#page-get-by-placeholder)以定位an input by placeholder.
-- [Page.GetByAltText()](/api/class-page.mdx#page-get-by-alt-text)以定位an element, usually image, by its text alternative.
+- [Page.GetByLabel()](/api/class-page.mdx#page-get-by-label) 透過關聯標籤的文字定位表單控制項。
+- [Page.GetByTestId()](/api/class-page.mdx#page-get-by-test-id) 以根據元素的 `data-testid` 屬性定位元素（可配置其他屬性）。
+- [Page.GetByPlaceholder()](/api/class-page.mdx#page-get-by-placeholder) 根據預留位置文字定位輸入元素。
+- [Page.GetByAltText()](/api/class-page.mdx#page-get-by-alt-text) 根據替代文字定位元素，通常是圖像。
 - [Page.GetByTitle()](/api/class-page.mdx#page-get-by-title)以定位an element by its title.
 
 ```csharp
@@ -990,7 +1686,7 @@ await Page.GotoAsync("https://playwright.dev", new() { WaitUntil = WaitUntilStat
 
 在 1.26 之前，這將等待所有 iframe 觸發 `DOMContentLoaded` 事件。
 
-為了與網頁規範保持一致，`WaitUntilState.DOMContentLoaded` 值只會等待目標框架觸發 `'DOMContentLoaded'` 事件。使用 `WaitUntil: WaitUntilState.Load` 來等待所有 iframe。
+為了與 Web 規範保持一致，`WaitUntilState.DOMContentLoaded` 值只等待目標框架觸發 `'DOMContentLoaded'` 事件。使用 `WaitUntil: WaitUntilState.Load` 來等待所有 iframe。
 
 ### 瀏覽器版本
 * Chromium 106.0.5249.30
@@ -1003,7 +1699,7 @@ await Page.GotoAsync("https://playwright.dev", new() { WaitUntil = WaitUntilStat
 
 ## 版本 1.25
 
-### New .runsettings file的支援
+### 支援新的 .runsettings 檔案
 
 `Microsoft.Playwright.NUnit` 和 `Microsoft.Playwright.MSTest` 現在會在執行端對端測試時考慮 `.runsettings` 檔案和透過 CLI 傳遞的設定。請參閱[文件](./test-runners)以取得支援設定的完整清單。
 
@@ -1024,7 +1720,7 @@ await Page.GotoAsync("https://playwright.dev", new() { WaitUntil = WaitUntilStat
   <!-- General run configuration -->
   <RunConfiguration>
     <EnvironmentVariables>
-      <!-- For debugging selectors, it's recommend以設定the following environment variable -->
+      <!-- 對於除錯選擇器，建議設定以下環境變數 -->
       <DEBUG>pw:api</DEBUG>
     </EnvironmentVariables>
   </RunConfiguration>
@@ -1033,7 +1729,7 @@ await Page.GotoAsync("https://playwright.dev", new() { WaitUntil = WaitUntilStat
 
 ### 公告
 * 🪦 這是最後一個支援macOS 10.15 的版本（自 1.21 起已棄用）。
-* ⚠️ Ubuntu 18 現已棄用，將從 2022 年 12 月起不再受支援。
+* ⚠️ Ubuntu 18 現已棄用，於 2022 年 12 月起將不再支援。
 
 ### 瀏覽器版本
 * Chromium 105.0.5195.19
@@ -1046,13 +1742,9 @@ await Page.GotoAsync("https://playwright.dev", new() { WaitUntil = WaitUntilStat
 
 ## 版本 1.24
 
-<div className="embed-youtube">
+<LiteYouTube id="9F05o1shxcY" title="Playwright 1.24" />
 
-<iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/9F05o1shxcY" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-
-</div>
-
-### 🐂 Debian 11 Bullseye Support
+### 🐂 支援 Debian 11 Bullseye
 
 Playwright 現在支援 Debian 11 Bullseye 在 x86_64 上的 Chromium、Firefox 和 WebKit。如果您遇到任何問題，請告訴我們！
 
@@ -1066,16 +1758,16 @@ Linux 支援如下：
 
 ### 新的介紹文件
 
-我們重寫了入門文件，使其更專注於端對端測試。請在 [playwright.dev](./intro).
+我們重寫了入門文件，使其更專注於端對端測試。請在 [playwright.dev](./intro) 查看。
 
 ## 版本 1.23
 
 ### API 測試
 
 Playwright for .NET 1.23 引入新的 [API 測試](./api/class-apirequestcontext)，讓您可以直接從 .NET 向伺服器發送請求！現在您可以：
-- test your server API
-- prepare server side state before visiting the web application in a test
-- validate server side post-conditions after running some actions in the browser
+- 測試您的伺服器 API
+- 在測試中造訪 Web 應用程式之前，準備伺服器端狀態
+- 在瀏覽器中執行一些動作之後，驗證伺服器端的後置條件
 
 要代表 Playwright 的 Page 執行請求，請使用**新的 [Page.APIRequest](/api/class-page.mdx#page-request) API**：
 
@@ -1090,13 +1782,13 @@ Console.WriteLine(await response.TextAsync());
 Console.WriteLine((await response.JsonAsync())?.GetProperty("foo").GetString());
 ```
 
-在我們的 [API 測試指南](./api-testing).
+在我們的 [API 測試指南](./api-testing) 中了解更多。
 
 ### 網路重播
 
 現在您可以將網路流量錄製到 HAR 檔案中，並在測試中重複使用此流量。
 
-將網路錄製到 HAR 檔案：
+要將網路錄製到 HAR 檔案：
 
 ```bash
 pwsh bin/Debug/netX/playwright.ps1 open --save-har=example.har --save-har-glob="**/api/**" https://example.com
@@ -1113,23 +1805,23 @@ var context = await browser.NewContextAsync(new()
 
 // ... Perform actions ...
 
-// 關閉上下文以確保 HAR 儲存到磁碟。
+// Close context to ensure HAR is saved to disk.
 context.CloseAsync();
 ```
 
-使用新方法 [Page.RouteFromHARAsync()](/api/class-page.mdx#page-route-from-har) 或 [BrowserContext.RouteFromHARAsync()](/api/class-browsercontext.mdx#browser-context-route-from-har) 從 [HAR](http://www.softwareishard.com/blog/har-12-spec/) 檔案提供符合的回應：
+使用新方法 [Page.RouteFromHARAsync()](/api/class-page.mdx#page-route-from-har) 或 [BrowserContext.RouteFromHARAsync()](/api/class-browsercontext.mdx#browser-context-route-from-har) 來從 [HAR](http://www.softwareishard.com/blog/har-12-spec/) 檔案提供匹配的回應：
 
 ```csharp
 await context.RouteFromHARAsync("example.har");
 ```
 
-在 [我們的文件](./mock.mdx#mocking-with-har-files).
+在 [我們的文件](./mock.mdx#mocking-with-har-files) 中了解更多。
 
 ### 進階路由
 
-您現在可以使用 [Route.FallbackAsync()](/api/class-route.mdx#route-fallback) 將路由移交給其他處理器。
+您現在可以使用 [Route.FallbackAsync()](/api/class-route.mdx#route-fallback) 將路由延遲到其他處理程序。
 
-請考慮以下範例：
+考慮以下範例：
 
 ```csharp
 // Remove a header from all requests.
@@ -1154,7 +1846,7 @@ await page.RouteAsync("**/*", async route =>
 });
 ```
 
-請注意，新方法 [Page.RouteFromHARAsync()](/api/class-page.mdx#page-route-from-har) 和 [BrowserContext.RouteFromHARAsync()](/api/class-browsercontext.mdx#browser-context-route-from-har) 也會參與路由處理，並且可以被延遲。
+請注意，新方法 [Page.RouteFromHARAsync()](/api/class-page.mdx#page-route-from-har) 和 [BrowserContext.RouteFromHARAsync()](/api/class-browsercontext.mdx#browser-context-route-from-har) 也參與路由，並且可以被延遲到。
 
 ### Web-First 斷言更新
 * 新方法 [Expect(Locator).ToHaveValuesAsync()](/api/class-locatorassertions.mdx#locator-assertions-to-have-values) 用於斷言 `<select multiple>` 元素的所有選取值。
@@ -1170,7 +1862,7 @@ await page.RouteAsync("**/*", async route =>
   });
   ```
   
-* Using `.zip` path for `recordHar` context 選項 自動壓縮 the resulting HAR:
+* 為 `recordHar` 情境選項使用 `.zip` 路徑，可自動壓縮產生的 HAR：
   
   ```csharp
   var context = await Browser.NewContextAsync(new() { RecordHarPath = "example.har.zip" });
@@ -1183,20 +1875,20 @@ await page.RouteAsync("**/*", async route =>
   ```
   
 * Playwright 現在在 Ubuntu 22 amd64 和 Ubuntu 22 arm64 上執行。
-* Playwright for .NET 現在支援 **linux-arm64** and provides a **arm64 Ubuntu 20.04 Docker image** for it.
+* Playwright for .NET 現在支援 **linux-arm64** 並提供相應的 **arm64 Ubuntu 20.04 Docker 映像**。
 
 ## 版本 1.22
 
 ### 重點
-- 角色選擇器，允許依據 [ARIA role](https://www.w3.org/TR/wai-aria-1.2/#roles)、[ARIA attributes](https://www.w3.org/TR/wai-aria-1.2/#aria-attributes) 和 [accessible name](https://w3c.github.io/accname/#dfn-accessible-name) 選擇元素。
+- 角色選擇器，允許依據其 [ARIA role](https://www.w3.org/TR/wai-aria-1.2/#roles)、[ARIA attributes](https://www.w3.org/TR/wai-aria-1.2/#aria-attributes) 和[無障礙名稱](https://w3c.github.io/accname/#dfn-accessible-name)選取元素。
   
   ```csharp
   // Click a button with accessible name "log in"
   await page.Locator("role=button[name='log in']").ClickAsync();
   ```
   
-  在 [我們的文件](./locators.mdx#locate-by-role).
-- 新的 [Locator.Filter()](/api/class-locator.mdx#locator-filter) API to filter an existing locator
+  在[我們的文件](./locators.mdx#locate-by-role)中閱讀更多。
+- 新的 [Locator.Filter()](/api/class-locator.mdx#locator-filter) API 用於篩選現有的定位器
   
   ```csharp
   var buttons = page.Locator("role=button");
@@ -1208,17 +1900,17 @@ await page.RouteAsync("**/*", async route =>
 ## 版本 1.21
 
 ### 重點
-- 新的角色選擇器，允許依據 [ARIA role](https://www.w3.org/TR/wai-aria-1.2/#roles)、[ARIA attributes](https://www.w3.org/TR/wai-aria-1.2/#aria-attributes) 和 [accessible name](https://w3c.github.io/accname/#dfn-accessible-name) 選擇元素。
+- 新的角色選擇器，允許依據其 [ARIA role](https://www.w3.org/TR/wai-aria-1.2/#roles)、[ARIA attributes](https://www.w3.org/TR/wai-aria-1.2/#aria-attributes) 和[無障礙名稱](https://w3c.github.io/accname/#dfn-accessible-name)選取元素。
   
   ```csharp
   // Click a button with accessible name "log in"
   await page.Locator("role=button[name='log in']").ClickAsync();
   ```
   
-  在 [我們的文件](./locators.mdx#locate-by-role).
-- New `scale` 選項 in [Page.ScreenshotAsync()](/api/class-page.mdx#page-screenshot) for smaller sized screenshots.
-- New `caret` 選項 in [Page.ScreenshotAsync()](/api/class-page.mdx#page-screenshot) 控制 text caret. Defaults to `"hide"`.
-- We現在ship a designated .NET docker image `mcr.microsoft.com/playwright/dotnet`. 在 [我們的文件](./docker).
+  在[我們的文件](./locators.mdx#locate-by-role)中閱讀更多。
+- [Page.ScreenshotAsync()](/api/class-page.mdx#page-screenshot) 中新的 `scale` 選項，用於較小尺寸的螢幕截圖。
+- [Page.ScreenshotAsync()](/api/class-page.mdx#page-screenshot) 中新的 `caret` 選項，控制文字游標。預設為 `"hide"`。
+- 我們現在提供專用的 .NET docker 映像 `mcr.microsoft.com/playwright/dotnet`。在[我們的文件](./docker)中閱讀更多。
 
 ### 行為變更
 - Playwright 現在透過 [Locator.SetInputFilesAsync()](/api/class-locator.mdx#locator-set-input-files) API 支援大型檔案上傳（數百 MB）。
@@ -1238,7 +1930,7 @@ await page.RouteAsync("**/*", async route =>
 
 Playwright for .NET 1.20 引入了 [Web-First 斷言](./test-assertions)。
 
-請考慮以下範例：
+考慮以下範例：
 
 ```csharp
 using System.Threading.Tasks;
@@ -1258,9 +1950,9 @@ public class ExampleTests : PageTest
 }
 ```
 
-Playwright 將使用選擇器 `.status` 重複測試節點，直到擷取的節點具有 `"Submitted"` 文字。它會重複擷取節點並檢查，直到滿足條件或達到逾時為止。您可以將此逾時作為選項傳遞。
+Playwright 將使用選擇器 `.status` 重新測試節點，直到取得的節點包含 `"Submitted"` 文字。它將重新取得節點並一再檢查，直到滿足條件或達到逾時為止。您可以將此逾時作為選項傳遞。
 
-在 [我們的文件](./test-assertions).
+在 [我們的文件](./test-assertions) 中了解更多。
 
 ### 其他更新
 - 新選項s用於方法[Page.ScreenshotAsync()](/api/class-page.mdx#page-screenshot), [Locator.ScreenshotAsync()](/api/class-locator.mdx#locator-screenshot) 和 [ElementHandle.ScreenshotAsync()](/api/class-elementhandle.mdx#element-handle-screenshot):
@@ -1269,7 +1961,7 @@ Playwright 將使用選擇器 `.status` 重複測試節點，直到擷取的節�
 - [Locator.HighlightAsync()](/api/class-locator.mdx#locator-highlight)視覺化地顯示element(s)以便更輕鬆地debugging.
 
 ### 公告
-- v1.20是最後一個接收receive WebKit update for macOS 10.15 Catalina. 請更新macOS以繼續使用latest & greatest WebKit!
+- v1.20 是最後一個接收 WebKit 更新的 macOS 10.15 Catalina 版本。請更新 macOS 以繼續使用最新且最棒的 WebKit！
 
 ### 瀏覽器版本
 - Chromium 101.0.4921.0
@@ -1283,7 +1975,7 @@ Playwright 將使用選擇器 `.status` 重複測試節點，直到擷取的節�
 ## 版本 1.19
 
 ### 重點
-- Locator 現在支援 `has` 選項，確保它在內部包含另一個定位器：
+- Locator 現在支援 `has` 選項，確保它在內部包含另一個 locator：
   
   ```csharp
   await Page.Locator("article", new() { Has = Page.Locator(".highlight") }).ClickAsync();
@@ -1307,7 +1999,7 @@ Playwright 將使用選擇器 `.status` 重複測試節點，直到擷取的節�
 
 ### 定位器改進
 - [Locator.DragToAsync()](/api/class-locator.mdx#locator-drag-to)
-- 每個定位器現在可以選擇性地依其包含的文字進行篩選：
+- 每個定位器現在可以選擇性地依據其包含的文字進行篩選：
   
   ```csharp
   await Page.Locator("li", new() { HasTextString = "My Item" })
@@ -1317,8 +2009,8 @@ Playwright 將使用選擇器 `.status` 重複測試節點，直到擷取的節�
   在[定位器文件](./api/class-locator#locator-locator)中閱讀更多
 
 ### 新的 API 與變更
-- [`AcceptDownloads`](./api/class-browser#browser-new-context-選項-accept-downloads) 選項現在預設為 `true`。
-- [`Sources`](./api/class-tracing#tracing-start-選項-sources) 選項 to embed sources into traces.
+- [`AcceptDownloads`](./api/class-browser#browser-new-context-option-accept-downloads) 選項現在預設為 `true`。
+- [`Sources`](./api/class-tracing#tracing-start-option-sources) 選項 to embed sources into traces.
 
 ### 瀏覽器版本
 - Chromium 99.0.4812.0
@@ -1333,36 +2025,36 @@ Playwright 將使用選擇器 `.status` 重複測試節點，直到擷取的節�
 
 ### 框架定位器
 
-Playwright 1.17 引入了[框架定位器](./api/class-framelocator) - 用於頁面上 iframe 的定位器。框架定位器捕獲足以擷取 `iframe` 然後在該 iframe 中定位元素的邏輯。框架定位器預設為嚴格模式，會等待 `iframe` 出現，並可用於 Web-First 斷言。
+Playwright 1.17 引入了 [frame locators](./api/class-framelocator) - 頁面上 iframe 的定位器。Frame locators 擷取足夠的邏輯來取得 `iframe` 然後在該 iframe 中定位元素。Frame locators 預設為嚴格模式，將等待 `iframe` 出現，並可用於 Web-First 斷言。
 
-![Graphics](https://user-images.githubusercontent.com/746130/142082759-2170db38-370d-43ec-8d41-5f9941f57d83.png)
+<img src="https://user-images.githubusercontent.com/746130/142082759-2170db38-370d-43ec-8d41-5f9941f57d83.png" alt="Graphics" width="600" height="237" />
 
-框架定位器可以使用 [Page.FrameLocator()](/api/class-page.mdx#page-frame-locator) 或 [Locator.FrameLocator()](/api/class-locator.mdx#locator-frame-locator) 方法建立。
+Frame locators 可以使用 [Page.FrameLocator()](/api/class-page.mdx#page-frame-locator) 或 [Locator.FrameLocator()](/api/class-locator.mdx#locator-frame-locator) 方法建立。
 
 ```csharp
 var locator = page.FrameLocator("#my-frame").Locator("text=Submit");
 await locator.ClickAsync();
 ```
 
-在[我們的文件](./api/class-framelocator)閱讀更多。
+在 [我們的文件](./api/class-framelocator) 中了解更多。
 
 ### 追蹤檢視器更新
 
-Playwright 追蹤檢視器現在**可在線上使用**，網址為 https://trace.playwright.dev！只需拖放您的 `trace.zip` 檔案即可檢查其內容。
+Playwright Trace Viewer 現在 **可在線上使用**，網址為 https://trace.playwright.dev！只需拖放您的 `trace.zip` 檔案即可檢查其內容。
 
-> **NOTE**: trace files are not uploaded anywhere; [trace.playwright.dev](https://trace.playwright.dev) is a [progressive web application](https://web.dev/progressive-web-apps/) that processes traces locally.
-- Playwright 測試追蹤現在預設包含原始碼（這些可以透過追蹤選項關閉）
+> **注意**：追蹤檔案不會上傳到任何地方；[trace.playwright.dev](https://trace.playwright.dev) 是一個在本機處理追蹤的[漸進式 Web 應用程式](https://web.dev/progressive-web-apps/)。
+- Playwright Test 追蹤現在預設包含來源（這些可以透過追蹤選項關閉）
 - 追蹤檢視器現在顯示測試名稱
 - 含有瀏覽器詳細資訊的新追蹤中繼資料標籤
-- 快照現在有 URL 列
+- 快照現在具有 URL 列
 
-![image](https://user-images.githubusercontent.com/746130/141877831-29e37cd1-e574-4bd9-aab5-b13a463bb4ae.png)
+<img src="https://user-images.githubusercontent.com/746130/141877831-29e37cd1-e574-4bd9-aab5-b13a463bb4ae.png" alt="image" width="2230" height="1562" />
 
-### HTML Report Update
-- HTML report 現在支援dynamic filtering
-- 報告現在是**單一靜態 HTML 檔案**，可透過電子郵件傳送或作為 slack 附件。
+### HTML 報告更新
+- HTML 報告現在支援動態篩選
+- 報告現在是**單一靜態 HTML 檔案**，可以透過電子郵件或作為 slack 附件發送。
 
-![image](https://user-images.githubusercontent.com/746130/141877402-e486643d-72c7-4db3-8844-ed2072c5d676.png)
+<img src="https://user-images.githubusercontent.com/746130/141877402-e486643d-72c7-4db3-8844-ed2072c5d676.png" alt="image" width="2494" height="1624" />
 
 ### Ubuntu ARM64 支援與更多功能
 - Playwright 現在支援 **Ubuntu 20.04 ARM64**。您現在可以在 Apple M1 的 Docker 內和 Raspberry Pi 上執行 Playwright 測試。
@@ -1373,29 +2065,29 @@ Playwright 追蹤檢視器現在**可在線上使用**，網址為 https://trace
   ```
   
 ### 新的 API
-- Tracing 現在支援a [`'title'`](./api/class-tracing#tracing-start-選項-title) 選項
-- Page navigations support a new [`'commit'`](./api/class-page#page-goto) waiting 選項
+- Tracing 現在支援a [`'title'`](./api/class-tracing#tracing-start-option-title) 選項
+- 頁面導覽支援新的 [`'commit'`](./api/class-page#page-goto) 等待選項
 
 ## 版本 1.16
 
-### 🎭 Playwright Library
+### 🎭 Playwright 函式庫
 
 #### Locator.WaitForAsync
 
-等待定位器解析為具有給定狀態的單一元素。預設為 `state: 'visible'`。
+等待定位器解析為具有指定狀態的單一元素。預設為 `state: 'visible'`。
 
 ```csharp
 var orderSent = page.Locator("#order-sent");
 orderSent.WaitForAsync();
 ```
 
-在[Locator.WaitForAsync()](/api/class-locator.mdx#locator-wait-for).
+在 [Locator.WaitForAsync()](/api/class-locator.mdx#locator-wait-for) 閱讀更多。
 
-### 🎭 Playwright Trace Viewer
-- run trace viewer with `pwsh bin/Debug/netX/playwright.ps1 show-trace` and drop trace files to the trace viewer PWA
-- better visual attribution of action targets
+### 🎭 Playwright 追蹤檢視器
+- 使用 `pwsh bin/Debug/netX/playwright.ps1 show-trace` 執行追蹤檢視器，並將追蹤檔案拖曳至追蹤檢視器 PWA
+- 改善動作目標的視覺標示
 
-在[Trace Viewer](./trace-viewer).
+在[追蹤檢視器](./trace-viewer)閱讀更多。
 
 ### 瀏覽器版本
 - Chromium 97.0.4666.0
@@ -1408,7 +2100,7 @@ orderSent.WaitForAsync();
 
 ## 版本 1.15
 
-### 🖱️ Mouse Wheel
+### 🖱️ 滑鼠滾輪
 
 透過使用 [Mouse.WheelAsync()](/api/class-mouse.mdx#mouse-wheel)，您現在可以垂直或水平滾動。
 
@@ -1423,19 +2115,19 @@ orderSent.WaitForAsync();
 - [Response.HeaderValueAsync()](/api/class-response.mdx#response-header-value)
 - [Response.HeaderValuesAsync()](/api/class-response.mdx#response-header-values)
 
-### 🌈 Forced-Colors emulation
+### 🌈 強制色彩模擬
 
 現在可以透過在 [Browser.NewContextAsync()](/api/class-browser.mdx#browser-new-context) 中傳遞它或呼叫 [Page.EmulateMediaAsync()](/api/class-page.mdx#page-emulate-media) 來模擬 `forced-colors` CSS 媒體功能。
 
 ### 新的 API
-- [Page.RouteAsync()](/api/class-page.mdx#page-route) 接受新的 `times` 選項，以指定此路由應匹配多少次。
-- [Page.SetCheckedAsync()](/api/class-page.mdx#page-set-checked) 和 [Locator.SetCheckedAsync()](/api/class-locator.mdx#locator-set-checked) 被引入以設定the checked state of a checkbox.
-- [Request.SizesAsync()](/api/class-request.mdx#request-sizes) 回傳 resource size information for given http request.
-- [Tracing.StartChunkAsync()](/api/class-tracing.mdx#tracing-start-chunk) - Start a new trace chunk.
-- [Tracing.StopChunkAsync()](/api/class-tracing.mdx#tracing-stop-chunk) - Stops a new trace chunk.
+- [Page.RouteAsync()](/api/class-page.mdx#page-route) 接受新的 `times` 選項來指定此路由應匹配多少次。
+- [Page.SetCheckedAsync()](/api/class-page.mdx#page-set-checked) 和 [Locator.SetCheckedAsync()](/api/class-locator.mdx#locator-set-checked) 被引入以設定核取方塊的勾選狀態。
+- [Request.SizesAsync()](/api/class-request.mdx#request-sizes) 回傳指定 HTTP 請求的資源大小資訊。
+- [Tracing.StartChunkAsync()](/api/class-tracing.mdx#tracing-start-chunk) - 開始新的追蹤區塊。
+- [Tracing.StopChunkAsync()](/api/class-tracing.mdx#tracing-stop-chunk) - 停止追蹤區塊。
 
-### Important ⚠
-* ⬆ .NET Core Apps 2.1 are **no longer** supported for our CLI tooling. As of August 31st, 2021, .NET Core 2.1 is no [longer supported](https://devblogs.microsoft.com/dotnet/net-core-2-1-will-reach-end-of-support-on-august-21-2021/) and will not receive any security updates. We've decided to move the CLI forward and require .NET Core 3.1 as a minimum.
+### 重要事項 ⚠
+* ⬆ 我們的 CLI 工具**不再**支援 .NET Core Apps 2.1。自 2021 年 8 月 31 日起，.NET Core 2.1 已[不再受支援](https://devblogs.microsoft.com/dotnet/net-core-2-1-will-reach-end-of-support-on-august-21-2021/)，也不會收到任何安全性更新。我們決定推動 CLI 向前發展，要求至少使用 .NET Core 3.1。
 
 ### 瀏覽器版本
 - Chromium 96.0.4641.0
@@ -1446,7 +2138,7 @@ orderSent.WaitForAsync();
 
 #### ⚡️ New "strict" mode
 
-選擇器歧義是自動化測試中的常見問題。**「嚴格」模式**確保您的選擇器指向單一元素，否則會拋出例外。
+選擇器模糊性是自動化測試中的常見問題。**「嚴格」模式**確保您的選擇器指向單一元素，否則會拋出例外。
 
 在您的動作呼叫中設定 `setStrict(true)` 以啟用。
 
@@ -1459,9 +2151,9 @@ await page.Locator("button", new() { Strict = true });
 
 Locator 代表頁面上元素的檢視。它捕獲在任何時刻擷取元素所需的邏輯。
 
-[Locator](./api/class-locator) 和 [ElementHandle](./api/class-elementhandle) 之間的差異在於，後者指向特定元素，而 [Locator](./api/class-locator) 捕獲如何擷取該元素的邏輯。
+[Locator](./api/class-locator) 和 [ElementHandle](./api/class-elementhandle) 之間的差異在於後者指向特定元素，而 [Locator](./api/class-locator) 捕獲如何擷取該元素的邏輯。
 
-Also, locators are **"strict" by default**!
+此外，定位器**預設為「嚴格」模式**！
 
 ```csharp
 var locator = page.Locator("button");
@@ -1470,7 +2162,7 @@ await locator.ClickAsync();
 
 在[文件](./api/class-locator)中了解更多。
 
-#### 🧩 Experimental [**React**](./other-locators.mdx#react-locator) 和 [**Vue**](./other-locators.mdx#vue-locator) selector engines
+#### 🧩 實驗性的 [**React**](./other-locators.mdx) 和 [**Vue**](./other-locators.mdx) 選擇器引擎
 
 React 和 Vue 選擇器允許按組件名稱和/或屬性值選擇元素。語法與[屬性選擇器](https://developer.mozilla.org/en-US/docs/Web/CSS/Attribute_selectors)非常相似，並支援所有屬性選擇器運算子。
 
@@ -1479,11 +2171,11 @@ await page.Locator("_react=SubmitButton[enabled=true]").ClickAsync();
 await page.Locator("_vue=submit-button[enabled=true]").ClickAsync();
 ```
 
-在 [react 選擇器文件](./other-locators.mdx#react-locator) 和 [vue 選擇器文件](./other-locators.mdx#vue-locator) 中了解更多。
+在 [react 選擇器文件](./other-locators.mdx) 和 [vue 選擇器文件](./other-locators.mdx) 中了解更多。
 
-#### ✨ New [**`nth`**](./other-locators.mdx#n-th-element-locator) 和 [**`visible`**](./other-locators.mdx#css-matching-only-visible-elements) selector engines
-- [`nth`](./other-locators.mdx#n-th-element-locator) selector engine is equivalent to the `:nth-match` pseudo class, but could be combined with other selector engines.
-- [`visible`](./other-locators.mdx#css-matching-only-visible-elements) selector engine is equivalent to the `:visible` pseudo class, but could be combined with other selector engines.
+#### ✨ 新的 [**`nth`**](./other-locators.mdx#n-th-element-locator) 和 [**`visible`**](./other-locators.mdx#css-matching-only-visible-elements) 選擇器引擎
+- [`nth`](./other-locators.mdx#n-th-element-locator) 選擇器引擎等同於 `:nth-match` 虛擬類別，但可以與其他選擇器引擎結合。
+- [`visible`](./other-locators.mdx#css-matching-only-visible-elements) 選擇器引擎等同於 `:visible` 虛擬類別，但可以與其他選擇器引擎結合。
 
 ```csharp
 // select the first button among all buttons
@@ -1503,11 +2195,11 @@ await button.ClickAsync("button >> visible=true");
 ## 版本 1.13
 
 #### Playwright
-- **🖖 Programmatic drag-and-drop support** via the [Page.DragAndDropAsync()](/api/class-page.mdx#page-drag-and-drop) API.
-- **🔎 Enhanced HAR**具有請求和回應的主體大小. 透過 `recordHar` 選項 in [Browser.NewContextAsync()](/api/class-browser.mdx#browser-new-context). 使用
+- 透過 [Page.DragAndDropAsync()](/api/class-page.mdx#page-drag-and-drop) API 提供**🖖 程式化拖放支援**。
+- **🔎 增強的 HAR** 具有請求和回應的主體大小。透過 [Browser.NewContextAsync()](/api/class-browser.mdx#browser-new-context) 中的 `recordHar` 選項。使用
 
 #### 工具
-- Playwright Trace Viewer現在shows parameters, returned values and `console.log()` calls.
+- Playwright 追蹤檢視器現在顯示參數、回傳值和 `console.log()` 呼叫。
 
 #### 新增與重新編寫的指南
 - [Intro](./intro.mdx)
@@ -1525,13 +2217,13 @@ await button.ClickAsync("button >> visible=true");
 - [Download.CancelAsync()](/api/class-download.mdx#download-cancel)
 - [Page.InputValueAsync()](/api/class-page.mdx#page-input-value), [Frame.InputValueAsync()](/api/class-frame.mdx#frame-input-value) 和 [ElementHandle.InputValueAsync()](/api/class-elementhandle.mdx#element-handle-input-value)
 - new `force` 選項 in [Page.FillAsync()](/api/class-page.mdx#page-fill), [Frame.FillAsync()](/api/class-frame.mdx#frame-fill), 和 [ElementHandle.FillAsync()](/api/class-elementhandle.mdx#element-handle-fill)
-- new `force` 選項 in [Page.SelectOptionAsync()](/api/class-page.mdx#page-select-選項), [Frame.SelectOptionAsync()](/api/class-frame.mdx#frame-select-選項), 和 [ElementHandle.SelectOptionAsync()](/api/class-elementhandle.mdx#element-handle-select-選項)
+- new `force` 選項 in [Page.SelectOptionAsync()](/api/class-page.mdx#page-select-option), [Frame.SelectOptionAsync()](/api/class-frame.mdx#frame-select-option), 和 [ElementHandle.SelectOptionAsync()](/api/class-elementhandle.mdx#element-handle-select-option)
 
 ## 版本 1.12
 
 #### 重點
-- Playwright for .NET v1.12 is現在stable!
-- Ships with the [codegen](./codegen.mdx) 和 [trace viewer](./trace-viewer.mdx) tools out-of-the-box
+- Playwright for .NET v1.12 現在穩定！
+- 隨附 [codegen](./codegen.mdx) 和 [trace viewer](./trace-viewer.mdx) 工具
 
 #### 瀏覽器版本
 - Chromium 93.0.4530.0
@@ -1543,7 +2235,6 @@ await button.ClickAsync("button >> visible=true");
 - Microsoft Edge 91
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -1555,6 +2246,8 @@ await button.ClickAsync("button >> visible=true");
 [CDPSessionEvent]: /api/class-cdpsessionevent.mdx "CDPSessionEvent"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "下載"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -1562,6 +2255,7 @@ await button.ClickAsync("button >> visible=true");
 [FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
+[FunctionAssertions]: /api/class-functionassertions.mdx "FunctionAssertions"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
 [Keyboard]: /api/class-keyboard.mdx "Keyboard"
 [Locator]: /api/class-locator.mdx "Locator"
@@ -1570,19 +2264,24 @@ await button.ClickAsync("button >> visible=true");
 [Page]: /api/class-page.mdx "Page"
 [PageAssertions]: /api/class-pageassertions.mdx "PageAssertions"
 [Playwright]: /api/class-playwright.mdx "Playwright"
+[PlaywrightAssertionException]: /api/class-playwrightassertionexception.mdx "PlaywrightAssertionException"
 [PlaywrightAssertions]: /api/class-playwrightassertions.mdx "PlaywrightAssertions"
+[PlaywrightException]: /api/class-playwrightexception.mdx "PlaywrightException"
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

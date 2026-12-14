@@ -5,18 +5,19 @@ title: "從 Testing Library 遷移"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 遷移原則
 
-本指南說明如何從 [DOM Testing Library](https://testing-library.com/docs/dom-testing-library/intro/)、[React Testing Library](https://testing-library.com/docs/react-testing-library/intro/)、[Vue Testing Library](https://testing-library.com/docs/vue-testing-library/intro) 和 [Svelte Testing Library](https://testing-library.com/docs/svelte-testing-library/intro) 遷移到 Playwright 的[實驗性元件測試](./test-components)。
+本指南說明如何從 [DOM Testing Library](https://testing-library.com/docs/dom-testing-library/intro/)、[React Testing Library](https://testing-library.com/docs/react-testing-library/intro/) 與 [Vue Testing Library](https://testing-library.com/docs/vue-testing-library/intro) 遷移到 Playwright 的[元件測試](./test-components)。
 
 :::note
 
 若您在瀏覽器中使用 DOM Testing Library（例如，您使用 webpack 來打包端對端測試），您可以直接切換到 Playwright Test。以下範例專注於元件測試，但對於端對端測試，您只需將 `await mount` 替換為 `await page.goto('http://localhost:3000/')` 即可開啟待測頁面。
 :::
 
-## Cheat Sheet
+Playwright 透過 **story** 渲染元件——story 是一個小型包裝，將元件嵌入某個特定情境——並由您自己的開發伺服器從 **gallery** 頁面提供。Testing Library 是在測試中內嵌呼叫 `render()`，而 Playwright 則將這項設定移入 story，測試再以 id 參照它。如何設定 gallery，請參閱[元件測試](./test-components)。
+
+## 速查表
 
 | Testing Library                                                                 | Playwright                                                             |
 | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
@@ -33,9 +34,9 @@ import ProgressiveImage from '@theme/ProgressiveImage';
 | `screen.queryByPlaceholderText('...')`                                          | `component.getByPlaceholder('...')`                                    |
 | `screen.findByText('...')`                                                      | `component.getByText('...')`                                           |
 | `screen.getByTestId('...')`                                                     | `component.getByTestId('...')`                                         |
-| `render(<Component />);`                                                        | `mount(<Component />);`                                                |
-| `const { unmount } = render(<Component />);`                                    | `const { unmount } = await mount(<Component />);`                      |
-| `const { rerender } = render(<Component />);`                                   | `const { update } = await mount(<Component />);`                       |
+| `render(<Component />);`                                                        | 一個 story 匯出 + `await mount('Component/Default');`                   |
+| `const { unmount } = render(<Component />);`                                    | `const component = await mount('...'); await component.unmount();`     |
+| `const { rerender } = render(<Component />);`                                   | `const component = await mount('...'); await component.update(props);` |
 
 ## 範例
 
@@ -61,29 +62,38 @@ test('sign in', async () => {
 });
 ```
 
-逐行遷移到 Playwright Test：
+逐行遷移到 Playwright Test。首先，情境從測試移入元件旁的 story：
+
+```js title="src/pages/SignInPage.story.tsx"
+import { SignInPage } from './SignInPage';
+
+export const Default = () => <SignInPage />; // 1
+```
+
+接著，測試以 id 掛載該 story：
 
 ```js
-const { test, expect } = require('@playwright/experimental-ct-react'); // 1
+const { test, expect } = require('@playwright/test'); // 2
 
-test('sign in', async ({ mount }) => { // 2
+test('sign in', async ({ mount }) => { // 3
   // 設定頁面。
-  const component = await mount(<SignInPage />); // 3
+  const component = await mount('pages/SignInPage/Default'); // 4
 
   // 執行操作。
-  await component.getByLabel('Username').fill('John'); // 4
+  await component.getByLabel('Username').fill('John'); // 5
   await component.getByLabel('Password').fill('secret');
   await component.getByRole('button', { name: 'Sign in' }).click();
 
   // 透過等待「歡迎」訊息出現來驗證登入狀態。
-  await expect(component.getByText('Welcome, John')).toBeVisible(); // 5
+  await expect(component.getByText('Welcome, John')).toBeVisible(); // 6
 });
 ```
 
 遷移重點（請參閱 Playwright Test 程式碼片段中的內嵌註解）：
-1. 對於元件測試，從 `@playwright/experimental-ct-react`（或 -vue、-svelte）匯入所有內容，對於端對端測試，則從 `@playwright/test` 匯入。
-1. 測試函數會收到一個與其他測試隔離的 `page`，以及一個在此頁面中渲染元件的 `mount`。這是 Playwright Test 中兩個[有用的佈置](./api/class-fixtures)。
-1. 將 `render` 替換為會回傳[元件定位器](./locators)的 `mount`。
+1. `render()` 原本內嵌設定的所有內容——props、providers、模擬資料——都成為 story 匯出。Story 在瀏覽器中執行，因此即時物件不再需要跨入測試。
+1. 不論是元件測試或端對端測試，都從 `@playwright/test` 匯入所有內容。
+1. 測試函式會收到一個與其他測試隔離的 `page`，以及一個在此頁面中渲染 story 的 `mount`。這是 Playwright Test 中兩個[有用的佈置](./api/class-fixtures)。
+1. 將 `render` 替換為 [fixtures.mount()](/api/class-fixtures.mdx#fixtures-mount)：它接受 story id，並回傳一個範圍限定於 gallery 根元素的[元件定位器](./locators)。
 1. 使用透過 [locator.locator()](/api/class-locator.mdx#locator-locator) 或 [page.locator()](/api/class-page.mdx#page-locator) 建立的定位器來執行大部分操作。
 1. 使用[斷言](./test-assertions)來驗證狀態。
 
@@ -122,7 +132,7 @@ await expect.poll(async () => {
 
 ```js
 // Testing Library
-const messages = document.getElementById('messages');
+const messages = screen.getByTestId('messages');
 const helloMessage = within(messages).getByText('hello');
 
 // Playwright
@@ -141,27 +151,21 @@ const helloMessage = messages.getByText('hello');
 
 您還能獲得所有這些與 Playwright Test 一同提供的 ✨ 驚人工具 ✨：
 - [Visual Studio Code 整合](./getting-started-vscode.mdx)
-- [UI 模式](./test-ui-mode.mdx)，用於偵錯測試，具備時光倒流體驗和監看模式。
+- [UI 模式](./test-ui-mode.mdx)，用於除錯測試，具備時光旅行體驗和觀看模式。
 - [Playwright Inspector](./debug.mdx#playwright-inspector)
 - [Playwright Test 程式碼產生](./codegen-intro.mdx)
-- [Playwright 追蹤](./trace-viewer.mdx)，用於事後偵錯
+- [Playwright 追蹤](./trace-viewer.mdx)，用於事後除錯
 
 ## 延伸閱讀
 
 了解更多關於 Playwright Test 執行器：
 - [開始使用](./intro)
-- [實驗性元件測試](./test-components)
+- [元件測試](./test-components)
 - [定位器](./locators.mdx)
 - [斷言](./test-assertions)
 - [自動等待](./actionability)
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -174,10 +178,11 @@ const helloMessage = messages.getByText('hello');
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -196,6 +201,7 @@ const helloMessage = messages.getByText('hello');
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -203,9 +209,18 @@ const helloMessage = messages.getByText('hello');
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -223,6 +238,7 @@ const helloMessage = messages.getByText('hello');
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -235,6 +251,7 @@ const helloMessage = messages.getByText('hello');
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -256,6 +273,7 @@ const helloMessage = messages.getByText('hello');
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

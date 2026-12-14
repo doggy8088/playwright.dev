@@ -5,7 +5,6 @@ title: "程式庫"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -138,7 +137,7 @@ Run it with `npx playwright test`.
 | 安裝 | `npm install playwright` | `npm init playwright@latest` - 注意 `install` 與 `init` 的差別 |
 | 安裝瀏覽器 | 安裝 `@playwright/browser-chromium`、`@playwright/browser-firefox` 和/或 `@playwright/browser-webkit` | `npx playwright install` 或 `npx playwright install chromium` 用於單一瀏覽器 |
 | `import` 來源 | `playwright` | `@playwright/test` |
-| 初始化 | 明確需要：<ol><li>選擇要使用的瀏覽器，例如 `chromium`</li><li>使用 [`browserType.launch()`](/api/class-browsertype.mdx#browser-type-launch) 啟動瀏覽器</li><li>使用 [`browser.newContext()`](/api/class-browser.mdx#browser-new-context) 建立情境，<em>並且</em>明確傳遞任何情境選項，例如 `devices['iPhone 11']`</li><li>使用 [`browserContext.newPage()`](/api/class-browsercontext.mdx#browser-context-new-page) 建立頁面</li></ol> | 為每個測試開箱即用地提供隔離的 `page` 和 `context`，以及其他[內建佈置](./test-fixtures.mdx#built-in-fixtures)。無需明確建立。如果測試在其參數中引用它們，測試執行器將為測試建立它們。（即懶惰初始化） |
+| 初始化 | 明確需要：<ol><li>選擇要使用的瀏覽器，例如 `chromium`</li><li>使用 [`browserType.launch()`](/api/class-browsertype.mdx#browser-type-launch) 啟動瀏覽器</li><li>使用 [`browser.newContext()`](/api/class-browser.mdx#browser-new-context) 建立情境，<em>並且</em>明確傳遞任何情境選項，例如 `devices['iPhone 11']`</li><li>使用 [`browserContext.newPage()`](/api/class-browsercontext.mdx#browser-context-new-page) 建立頁面</li></ol> | 為每個測試開箱即用地提供隔離的 `page` 和 `context`，以及其他[內建佈置](./test-fixtures.mdx#built-in-fixtures)。無需明確建立。如果測試在其參數中引用它們，測試執行器將為測試建立它們。（即延遲初始化） |
 | 斷言 | 沒有內建的網頁優先斷言 | [網頁優先斷言](./test-assertions.mdx)，例如：<ul><li>[`expect(page).toHaveTitle()`](/api/class-pageassertions.mdx#page-assertions-to-have-title)</li><li>[`expect(page).toHaveScreenshot()`](/api/class-pageassertions.mdx#page-assertions-to-have-screenshot-1)</li></ul>這些會自動等待並重試，直到滿足條件。|
 | 逾時 | 大多數操作預設為 30 秒。 | 大多數操作不會逾時，但每個測試都有一個逾時時間，使其失敗（預設為 30 秒）。 |
 | 清理 | 明確需要：<ol><li>使用 [`browserContext.close()`](/api/class-browsercontext.mdx#browser-context-close) 關閉情境</li><li>使用 [`browser.close()`](/api/class-browser.mdx#browser-close) 關閉瀏覽器</li></ol> | 無需明確關閉[內建佈置](./test-fixtures.mdx#built-in-fixtures)；測試執行器會處理它。
@@ -185,13 +184,13 @@ const { chromium } = require('playwright');
 })();
 ```
 
-Playwright API 是非同步的並返回 Promise 物件。我們的程式碼範例使用 [async/await 模式](https://developer.mozilla.org/en-US/docs/Learn/JavaScript/Asynchronous/Async_await)來提高可讀性。程式碼包裝在一個未命名的非同步箭頭函式中，該函式正在調用自身。
+Playwright API 是非同步的並返回 Promise 物件。我們的程式碼範例使用 [async/await 模式](https://developer.mozilla.org/en-US/docs/Learn/JavaScript/Asynchronous/Async_await)來提高可讀性。程式碼包裝在一個未命名的非同步箭頭函式中，該函式正在呼叫自身。
 
 ```js
 (async () => { // 非同步箭頭函式的開始
   // 函式程式碼
   // ...
-})(); // 函式的結束和 () 來調用自身
+})(); // 函式的結束和 () 來呼叫自身
 ```
 
 ## 第一個腳本
@@ -210,7 +209,7 @@ const { webkit } = require('playwright');
 })();
 ```
 
-預設情況下，Playwright 在無頭模式下執行瀏覽器。要查看瀏覽器 UI，請在啟動瀏覽器時傳遞 `headless: false` 標誌。您也可以使用 `slowMo` 來減慢執行速度。在偵錯工具[章節](./debug.mdx)中了解更多。
+預設情況下，Playwright 在無頭模式下執行瀏覽器。要查看瀏覽器 UI，請在啟動瀏覽器時傳遞 `headless: false` 標誌。您也可以使用 `slowMo` 來減慢執行速度。在除錯工具[章節](./debug.mdx)中了解更多。
 
 ```js
 firefox.launch({ headless: false, slowMo: 50 });
@@ -396,18 +395,18 @@ npm install
 
 ## TypeScript 支援
 
-Playwright 包含內建的 TypeScript 支援。類型定義將自動匯入。建議使用類型檢查來改善 IDE 體驗。
+Playwright 包含內建的 TypeScript 支援。型別定義將自動匯入。建議使用型別檢查來改善 IDE 體驗。
 
 ### 在 JavaScript 中
 
-在您的 JavaScript 檔案頂部新增以下內容，以在 VS Code 或 WebStorm 中獲得類型檢查。
+在您的 JavaScript 檔案頂部新增以下內容，以在 VS Code 或 WebStorm 中獲得型別檢查。
 
 ```js
 // @ts-check
 // ...
 ```
 
-或者，您可以使用 JSDoc 為變數設定類型。
+或者，您可以使用 JSDoc 為變數設定型別。
 
 ```js
 /** @type {import('playwright').Page} */
@@ -416,19 +415,13 @@ let page;
 
 ### 在 TypeScript 中
 
-TypeScript 支援將開箱即用。類型也可以明確匯入。
+TypeScript 支援將開箱即用。型別也可以明確匯入。
 
 ```js
 let page: import('playwright').Page;
 ```
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -441,10 +434,11 @@ let page: import('playwright').Page;
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -463,6 +457,7 @@ let page: import('playwright').Page;
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -470,9 +465,18 @@ let page: import('playwright').Page;
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -490,6 +494,7 @@ let page: import('playwright').Page;
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -502,6 +507,7 @@ let page: import('playwright').Page;
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -523,6 +529,7 @@ let page: import('playwright').Page;
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

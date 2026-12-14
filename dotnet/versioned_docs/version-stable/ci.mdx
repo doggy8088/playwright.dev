@@ -5,7 +5,6 @@ title: "持續整合"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -45,12 +44,11 @@ on:
     branches: [ main, master ]
 jobs:
   test:
-    timeout-minutes: 60
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v6
     - name: Setup dotnet
-      uses: actions/setup-dotnet@v4
+      uses: actions/setup-dotnet@v5
       with:
         dotnet-version: 8.0.x
     - name: Build & Install
@@ -77,12 +75,12 @@ jobs:
     name: 'Playwright Tests'
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/playwright/dotnet:v1.54.0-noble
+      image: mcr.microsoft.com/playwright/dotnet:v1.65.2-noble
       options: --user 1001
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Setup dotnet
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 8.0.x
       - run: dotnet build
@@ -100,13 +98,12 @@ on:
   deployment_status:
 jobs:
   test:
-    timeout-minutes: 60
     runs-on: ubuntu-latest
     if: github.event.deployment_status.state == 'success'
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v6
     - name: Setup dotnet
-      uses: actions/setup-dotnet@v4
+      uses: actions/setup-dotnet@v5
       with:
         dotnet-version: 8.0.x
     - run: dotnet build
@@ -160,7 +157,7 @@ trigger:
 
 pool:
   vmImage: ubuntu-latest
-container: mcr.microsoft.com/playwright/dotnet:v1.54.0-noble
+container: mcr.microsoft.com/playwright/dotnet:v1.65.2-noble
 
 steps:
 - task: UseDotNet@2
@@ -177,13 +174,13 @@ steps:
 
 ### CircleCI
 
-在 CircleCI 上執行 Playwright 與在 GitHub Actions 上執行非常相似。 為了指定預建的 Playwright [Docker image](./docker.mdx), 只需在您的設定中使用 `docker:` 修改代理定義，如下所示：
+在 CircleCI 上執行 Playwright 與在 GitHub Actions 上執行非常相似。 為了指定預建的 Playwright [Docker 映像檔](./docker.mdx)， 只需在您的設定中使用 `docker:` 修改代理定義，如下所示：
 
 ```yml
 executors:
   pw-noble-development:
     docker:
-      - image: mcr.microsoft.com/playwright/dotnet:v1.54.0-noble
+      - image: mcr.microsoft.com/playwright/dotnet:v1.65.2-noble
 ```
 
 注意：使用 docker 代理定義時，您將 playwright 執行的資源類別指定為 'medium' 級別[這裡](https://circleci.com/docs/configuration-reference?#docker-execution-environment)。Playwright 的預設行為是將 workers 數量設定為偵測到的核心數（在 medium 級別的情況下為 2）。將 workers 數量覆寫為大於此數量將導致不必要的逾時和失敗。
@@ -194,7 +191,7 @@ Jenkins 支援管線的 Docker 代理。 使用 [Playwright Docker 映像](./doc
 
 ```groovy
 pipeline {
-   agent { docker { image 'mcr.microsoft.com/playwright/dotnet:v1.54.0-noble' } }
+   agent { docker { image 'mcr.microsoft.com/playwright/dotnet:v1.65.2-noble' } }
    stages {
       stage('e2e-tests') {
          steps {
@@ -208,25 +205,25 @@ pipeline {
 
 ### Bitbucket Pipelines
 
-Bitbucket Pipelines 可以使用公開的 [Docker 映像作為建置環境](https://confluence.atlassian.com/bitbucket/use-docker-images-as-build-environments-792298897.html). 要在 Bitbucket 上執行 Playwright 測試，請使用我們的公開 Docker 映像 ([see Dockerfile](./docker.mdx)).
+Bitbucket Pipelines 可以使用公開的 [Docker 映像作為建置環境](https://confluence.atlassian.com/bitbucket/use-docker-images-as-build-environments-792298897.html). 要在 Bitbucket 上執行 Playwright 測試，請使用我們的公開 Docker 映像 （[請參閱 Dockerfile](./docker.mdx)）.
 
 ```yml
-image: mcr.microsoft.com/playwright/dotnet:v1.54.0-noble
+image: mcr.microsoft.com/playwright/dotnet:v1.65.2-noble
 ```
 
 ### GitLab CI
 
-要在 GitLab 上執行 Playwright 測試，請使用我們的公開 Docker 映像 ([see Dockerfile](./docker.mdx)).
+要在 GitLab 上執行 Playwright 測試，請使用我們的公開 Docker 映像 （[請參閱 Dockerfile](./docker.mdx)）.
 
 ## 快取瀏覽器
 
-不建議快取瀏覽器執行檔, ，因為還原快取所需的時間與下載執行檔所需的時間相當。 特別是在 Linux 下， [operating system dependencies](./browsers.mdx#install-system-dependencies) 需要安裝，這些相依性無法快取。
+不建議快取瀏覽器執行檔，因為還原快取所需的時間與下載執行檔所需的時間相當。 特別是在 Linux 下， [作業系統相依性](./browsers.mdx#install-system-dependencies) 需要安裝，這些相依性無法快取。
 
 如果您仍想在 CI 執行之間快取瀏覽器執行檔，請在您的 CI 設定中針對 Playwright 版本的雜湊值快取[這些目錄](./browsers.mdx#managing-browser-binaries)。
 
-## 偵錯瀏覽器啟動
+## 除錯瀏覽器啟動
 
-Playwright 支援 `DEBUG` 環境變數以在執行期間輸出偵錯日誌。 將其設定為 `pw:browser` 有助於偵錯 `Error: Failed to launch browser` errors.
+Playwright 支援 `DEBUG` 環境變數以在執行期間輸出除錯日誌。 將其設定為 `pw:browser` 有助於除錯 `Error: Failed to launch browser` errors.
 
 ```bash
 DEBUG=pw:browser dotnet test
@@ -243,7 +240,6 @@ xvfb-run dotnet test
 ```
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -255,6 +251,8 @@ xvfb-run dotnet test
 [CDPSessionEvent]: /api/class-cdpsessionevent.mdx "CDPSessionEvent"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -262,6 +260,7 @@ xvfb-run dotnet test
 [FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
+[FunctionAssertions]: /api/class-functionassertions.mdx "FunctionAssertions"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
 [Keyboard]: /api/class-keyboard.mdx "Keyboard"
 [Locator]: /api/class-locator.mdx "Locator"
@@ -270,19 +269,24 @@ xvfb-run dotnet test
 [Page]: /api/class-page.mdx "Page"
 [PageAssertions]: /api/class-pageassertions.mdx "PageAssertions"
 [Playwright]: /api/class-playwright.mdx "Playwright"
+[PlaywrightAssertionException]: /api/class-playwrightassertionexception.mdx "PlaywrightAssertionException"
 [PlaywrightAssertions]: /api/class-playwrightassertions.mdx "PlaywrightAssertions"
+[PlaywrightException]: /api/class-playwrightexception.mdx "PlaywrightException"
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

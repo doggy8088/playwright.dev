@@ -5,10 +5,9 @@ title: "Playwright Test"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 
-Playwright Test provides a `test` function to declare tests and `expect` function to write assertions.
+Playwright Test 提供 `test` 函式來宣告測試，並提供 `expect` 函式來撰寫斷言。
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -25,11 +24,11 @@ test('basic test', async ({ page }) => {
 
 ## 方法 (Methods)
 
-### test {#test-call}
+### test {/* #test-call */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>test.test</x-search>
 
-Declares a test.
+宣告一個測試。
 * `test(title, body)`
 * `test(title, details, body)`
 
@@ -44,9 +43,9 @@ test('basic test', async ({ page }) => {
 });
 ```
 
-**Tags**
+**標籤 (Tags)**
 
-You can tag tests by providing additional test details. Alternatively, you can include tags in the test title. Note that each tag must start with `@` symbol.
+您可以透過提供額外的測試詳細資訊來為測試加上標籤；或者，也可以將標籤包含在測試標題中。請注意，每個標籤都必須以 `@` 符號開頭。
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -64,17 +63,17 @@ test('another test @smoke', async ({ page }) => {
 });
 ```
 
-Test tags are displayed in the test report, and are available to a custom reporter via `TestCase.tags` property.
+測試標籤會顯示在測試報告中，自訂報告器也可以透過 `TestCase.tags` 屬性取得。
 
-You can also filter tests by their tags during test execution:
-* in the [command line](../test-cli.mdx#all-options);
-* in the config with [testConfig.grep](/api/class-testconfig.mdx#test-config-grep) and [testProject.grep](/api/class-testproject.mdx#test-project-grep);
+您也可以在執行測試時依標籤篩選測試：
+* 在[命令列](../test-cli.mdx#all-options)中；
+* 在組態設定中使用 [testConfig.grep](/api/class-testconfig.mdx#test-config-grep) 與 [testProject.grep](/api/class-testproject.mdx#test-project-grep)；
 
-Learn more about [tagging](../test-annotations.mdx#tag-tests).
+深入了解[標記測試](../test-annotations.mdx#tag-tests)。
 
-**Annotations**
+**註釋 (Annotations)**
 
-You can annotate tests by providing additional test details.
+您可以透過提供額外的測試詳細資訊來為測試加上註釋。
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -90,43 +89,92 @@ test('basic test', {
 });
 ```
 
-Test annotations are displayed in the test report, and are available to a custom reporter via `TestCase.annotations` property.
+測試註釋會顯示在測試報告中，自訂報告器也可以透過 `TestCase.annotations` 屬性取得。
 
-You can also add annotations during runtime by manipulating [testInfo.annotations](/api/class-testinfo.mdx#test-info-annotations).
+您也可以在執行期間透過操作 [testInfo.annotations](/api/class-testinfo.mdx#test-info-annotations) 來新增註釋。
 
-Learn more about [test annotations](../test-annotations.mdx).
+深入了解[測試註釋](../test-annotations.mdx)。
+
+**鎖 (Locks)**
+
+您可以宣告具名鎖，避免特定測試同時執行，同時讓其他所有測試繼續平行執行。共用同一個鎖名稱的測試永遠不會同時執行，即使它們宣告在不同檔案中，或屬於不同的[專案](../test-projects.mdx)。當少數測試需要存取不支援同時存取的共用資源時，這會很有用。
+
+```js
+import { test, expect } from '@playwright/test';
+
+test('update user settings', {
+  lock: 'user-settings',
+}, async ({ page }) => {
+  // This test never runs concurrently with other tests
+  // that declare the 'user-settings' lock.
+});
+```
+
+內建的 `-exclusive-` 鎖只會在沒有其他測試執行時才執行該測試。
+
+深入了解[測試鎖](../test-parallel.mdx#test-locks)。
 
 **參數**
 - `title` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-call-option-title"/><a href="#test-call-option-title" class="list-anchor">#</a>
   
-  Test title.
-- `details` [Object] *(optional)* <font size="2">Added in: v1.42</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-call-option-details"/><a href="#test-call-option-details" class="list-anchor">#</a>
-  - `tag` [string] | [Array]&lt;[string]&gt; *(optional)*
+  測試標題。
+- `details` [Object] *（選填）* <font size="2">新增於 v1.42</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-call-option-details"/><a href="#test-call-option-details" class="list-anchor">#</a>
+  - `tag` [string] | [Array]&lt;[string]&gt; *（選填）*
     
     
-  - `annotation` [Object] | [Array]&lt;[Object]&gt; *(optional)*
+  - `annotation` [Object] | [Array]&lt;[Object]&gt; *（選填）*
     - `type` [string]
       
-      Annotation type, for example `'issue'`.
-    - `description` [string] *(optional)*
+      註釋類型，例如 `'issue'`。
+    - `description` [string] *（選填）*
       
-      Optional annotation description, for example an issue url.
+      選填的註釋說明，例如議題的 URL。
     
     
-  Additional test details.
+  - `lock` [string] | [Array]&lt;[string]&gt; *（選填）*
+    
+    
+  額外的測試詳細資訊。
 - `body` [function]\([Fixtures], [TestInfo]\)<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-call-option-body"/><a href="#test-call-option-body" class="list-anchor">#</a>
   
-  Test body that takes one or two arguments: an object with fixtures and optional [TestInfo].
+  測試主體，接受一或兩個參數：一個包含佈置的物件，以及選填的 [TestInfo]。
 
 ---
 
-### test.afterAll {#test-after-all}
+### test.abort {/* #test-abort */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.afterAll</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.60</font><x-search>test.test.abort</x-search>
 
-Declares an `afterAll` hook that is executed once per worker after all tests.
+透過拋出錯誤來中止目前正在執行的測試。該測試會立即被標記為失敗並停止執行。當您在佈置或路由處理器中偵測到無法復原的誤用，並希望立刻讓測試失敗時，這會很有用。
 
-When called in the scope of a test file, runs after all tests in the file. When called inside a [test.describe()](/api/class-test.mdx#test-describe) group, runs after all tests in the group.
+**使用方式**
+
+```js
+import { test, expect } from '@playwright/test';
+
+test('does not publish to shared page', async ({ page }) => {
+  await page.route('**/publish', route => {
+    test.abort('Tests must not publish to the shared page. Use the `clone` option.');
+    return route.abort();
+  });
+  // ...
+});
+```
+
+**參數**
+- `message` [string] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-abort-option-message"/><a href="#test-abort-option-message" class="list-anchor">#</a>
+  
+  選填的訊息，說明中止的原因。該訊息會包含在失敗錯誤中。
+
+---
+
+### test.afterAll {/* #test-after-all */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>test.test.afterAll</x-search>
+
+宣告一個 `afterAll` 掛勾，在每個工作程序中於所有測試之後執行一次。
+
+在測試檔案的範圍內呼叫時，會在該檔案的所有測試之後執行；在 [test.describe()](/api/class-test.mdx#test-describe) 群組內呼叫時，則會在該群組的所有測試之後執行。
 
 **使用方式**
 
@@ -137,7 +185,7 @@ test.afterAll(async () => {
 });
 ```
 
-Alternatively, you can declare a hook **with a title**.
+或者，您也可以宣告**附標題**的掛勾。
 
 ```js
 test.afterAll('Teardown', async () => {
@@ -147,34 +195,34 @@ test.afterAll('Teardown', async () => {
 ```
 
 **參數**
-- `title` [string] *(optional)* <font size="2">Added in: v1.38</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-after-all-option-title"/><a href="#test-after-all-option-title" class="list-anchor">#</a>
+- `title` [string] *（選填）* <font size="2">新增於 v1.38</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-after-all-option-title"/><a href="#test-after-all-option-title" class="list-anchor">#</a>
   
-  Hook title.
+  掛勾標題。
 - `hookFunction` [function]\([Fixtures], [TestInfo]\)<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-after-all-option-hook-function"/><a href="#test-after-all-option-hook-function" class="list-anchor">#</a>
   
-  Hook function that takes one or two arguments: an object with worker fixtures and optional [TestInfo].
+  掛勾函式，接受一或兩個參數：一個包含工作程序佈置的物件，以及選填的 [TestInfo]。
 
-**Details**
+**詳細說明**
 
-When multiple `afterAll` hooks are added, they will run in the order of their registration.
+當新增多個 `afterAll` 掛勾時，它們會依註冊的順序執行。
 
-Note that worker process is restarted on test failures, and `afterAll` hook runs again in the new worker. Learn more about [workers and failures](../test-retries.mdx).
+請注意，測試失敗時工作程序會重新啟動，`afterAll` 掛勾也會在新的工作程序中再次執行。深入了解[工作程序與失敗](../test-retries.mdx)。
 
-Playwright will continue running all applicable hooks even if some of them have failed.
+即使其中某些掛勾失敗，Playwright 仍會繼續執行所有適用的掛勾。
 * `test.afterAll(hookFunction)`
 * `test.afterAll(title, hookFunction)`
 
 ---
 
-### test.afterEach {#test-after-each}
+### test.afterEach {/* #test-after-each */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.afterEach</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>test.test.afterEach</x-search>
 
-Declares an `afterEach` hook that is executed after each test.
+宣告一個 `afterEach` 掛勾，在每個測試之後執行。
 
-When called in the scope of a test file, runs after each test in the file. When called inside a [test.describe()](/api/class-test.mdx#test-describe) group, runs after each test in the group.
+在測試檔案的範圍內呼叫時，會在該檔案的每個測試之後執行；在 [test.describe()](/api/class-test.mdx#test-describe) 群組內呼叫時，則會在該群組的每個測試之後執行。
 
-You can access all the same [Fixtures] as the test body itself, and also the [TestInfo] object that gives a lot of useful information. For example, you can check whether the test succeeded or failed.
+您可以存取與測試主體本身相同的所有 [Fixtures]，以及提供許多有用資訊的 [TestInfo] 物件。例如，您可以檢查測試是成功還是失敗。
 * `test.afterEach(hookFunction)`
 * `test.afterEach(title, hookFunction)`
 
@@ -195,7 +243,7 @@ test('my test', async ({ page }) => {
 });
 ```
 
-Alternatively, you can declare a hook **with a title**.
+或者，您也可以宣告**附標題**的掛勾。
 
 ```js title="example.spec.ts"
 test.afterEach('Status check', async ({ page }) => {
@@ -205,30 +253,30 @@ test.afterEach('Status check', async ({ page }) => {
 ```
 
 **參數**
-- `title` [string] *(optional)* <font size="2">Added in: v1.38</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-after-each-option-title"/><a href="#test-after-each-option-title" class="list-anchor">#</a>
+- `title` [string] *（選填）* <font size="2">新增於 v1.38</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-after-each-option-title"/><a href="#test-after-each-option-title" class="list-anchor">#</a>
   
-  Hook title.
+  掛勾標題。
 - `hookFunction` [function]\([Fixtures], [TestInfo]\)<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-after-each-option-hook-function"/><a href="#test-after-each-option-hook-function" class="list-anchor">#</a>
   
-  Hook function that takes one or two arguments: an object with fixtures and optional [TestInfo].
+  掛勾函式，接受一或兩個參數：一個包含佈置的物件，以及選填的 [TestInfo]。
 
-**Details**
+**詳細說明**
 
-When multiple `afterEach` hooks are added, they will run in the order of their registration.
+當新增多個 `afterEach` 掛勾時，它們會依註冊的順序執行。
 
-Playwright will continue running all applicable hooks even if some of them have failed.
+即使其中某些掛勾失敗，Playwright 仍會繼續執行所有適用的掛勾。
 
 ---
 
-### test.beforeAll {#test-before-all}
+### test.beforeAll {/* #test-before-all */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.beforeAll</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>test.test.beforeAll</x-search>
 
-Declares a `beforeAll` hook that is executed once per worker process before all tests.
+宣告一個 `beforeAll` 掛勾，在每個工作程序中於所有測試之前執行一次。
 
-When called in the scope of a test file, runs before all tests in the file. When called inside a [test.describe()](/api/class-test.mdx#test-describe) group, runs before all tests in the group.
+在測試檔案的範圍內呼叫時，會在該檔案的所有測試之前執行；在 [test.describe()](/api/class-test.mdx#test-describe) 群組內呼叫時，則會在該群組的所有測試之前執行。
 
-You can use [test.afterAll()](/api/class-test.mdx#test-after-all) to teardown any resources set up in `beforeAll`.
+您可以使用 [test.afterAll()](/api/class-test.mdx#test-after-all) 來拆除在 `beforeAll` 中建立的任何資源。
 * `test.beforeAll(hookFunction)`
 * `test.beforeAll(title, hookFunction)`
 
@@ -250,7 +298,7 @@ test('my test', async ({ page }) => {
 });
 ```
 
-Alternatively, you can declare a hook **with a title**.
+或者，您也可以宣告**附標題**的掛勾。
 
 ```js title="example.spec.ts"
 test.beforeAll('Setup', async () => {
@@ -259,34 +307,34 @@ test.beforeAll('Setup', async () => {
 ```
 
 **參數**
-- `title` [string] *(optional)* <font size="2">Added in: v1.38</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-before-all-option-title"/><a href="#test-before-all-option-title" class="list-anchor">#</a>
+- `title` [string] *（選填）* <font size="2">新增於 v1.38</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-before-all-option-title"/><a href="#test-before-all-option-title" class="list-anchor">#</a>
   
-  Hook title.
+  掛勾標題。
 - `hookFunction` [function]\([Fixtures], [TestInfo]\)<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-before-all-option-hook-function"/><a href="#test-before-all-option-hook-function" class="list-anchor">#</a>
   
-  Hook function that takes one or two arguments: an object with worker fixtures and optional [TestInfo].
+  掛勾函式，接受一或兩個參數：一個包含工作程序佈置的物件，以及選填的 [TestInfo]。
 
-**Details**
+**詳細說明**
 
-When multiple `beforeAll` hooks are added, they will run in the order of their registration.
+當新增多個 `beforeAll` 掛勾時，它們會依註冊的順序執行。
 
-Note that worker process is restarted on test failures, and `beforeAll` hook runs again in the new worker. Learn more about [workers and failures](../test-retries.mdx).
+請注意，測試失敗時工作程序會重新啟動，`beforeAll` 掛勾也會在新的工作程序中再次執行。深入了解[工作程序與失敗](../test-retries.mdx)。
 
-Playwright will continue running all applicable hooks even if some of them have failed.
+即使其中某些掛勾失敗，Playwright 仍會繼續執行所有適用的掛勾。
 
 ---
 
-### test.beforeEach {#test-before-each}
+### test.beforeEach {/* #test-before-each */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.beforeEach</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>test.test.beforeEach</x-search>
 
-Declares a `beforeEach` hook that is executed before each test.
+宣告一個 `beforeEach` 掛勾，在每個測試之前執行。
 
-When called in the scope of a test file, runs before each test in the file. When called inside a [test.describe()](/api/class-test.mdx#test-describe) group, runs before each test in the group.
+在測試檔案的範圍內呼叫時，會在該檔案的每個測試之前執行；在 [test.describe()](/api/class-test.mdx#test-describe) 群組內呼叫時，則會在該群組的每個測試之前執行。
 
-You can access all the same [Fixtures] as the test body itself, and also the [TestInfo] object that gives a lot of useful information. For example, you can navigate the page before starting the test.
+您可以存取與測試主體本身相同的所有 [Fixtures]，以及提供許多有用資訊的 [TestInfo] 物件。例如，您可以在開始測試前先導航頁面。
 
-You can use [test.afterEach()](/api/class-test.mdx#test-after-each) to teardown any resources set up in `beforeEach`.
+您可以使用 [test.afterEach()](/api/class-test.mdx#test-after-each) 來拆除在 `beforeEach` 中建立的任何資源。
 * `test.beforeEach(hookFunction)`
 * `test.beforeEach(title, hookFunction)`
 
@@ -305,7 +353,7 @@ test('my test', async ({ page }) => {
 });
 ```
 
-Alternatively, you can declare a hook **with a title**.
+或者，您也可以宣告**附標題**的掛勾。
 
 ```js title="example.spec.ts"
 test.beforeEach('Open start URL', async ({ page }) => {
@@ -315,33 +363,33 @@ test.beforeEach('Open start URL', async ({ page }) => {
 ```
 
 **參數**
-- `title` [string] *(optional)* <font size="2">Added in: v1.38</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-before-each-option-title"/><a href="#test-before-each-option-title" class="list-anchor">#</a>
+- `title` [string] *（選填）* <font size="2">新增於 v1.38</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-before-each-option-title"/><a href="#test-before-each-option-title" class="list-anchor">#</a>
   
-  Hook title.
+  掛勾標題。
 - `hookFunction` [function]\([Fixtures], [TestInfo]\)<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-before-each-option-hook-function"/><a href="#test-before-each-option-hook-function" class="list-anchor">#</a>
   
-  Hook function that takes one or two arguments: an object with fixtures and optional [TestInfo].
+  掛勾函式，接受一或兩個參數：一個包含佈置的物件，以及選填的 [TestInfo]。
 
-**Details**
+**詳細說明**
 
-When multiple `beforeEach` hooks are added, they will run in the order of their registration.
+當新增多個 `beforeEach` 掛勾時，它們會依註冊的順序執行。
 
-Playwright will continue running all applicable hooks even if some of them have failed.
+即使其中某些掛勾失敗，Playwright 仍會繼續執行所有適用的掛勾。
 
 ---
 
-### test.describe {#test-describe}
+### test.describe {/* #test-describe */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.describe</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>test.test.describe</x-search>
 
-Declares a group of tests.
+宣告一組測試。
 * `test.describe(title, callback)`
 * `test.describe(callback)`
 * `test.describe(title, details, callback)`
 
 **使用方式**
 
-You can declare a group of tests with a title. The title will be visible in the test report as a part of each test's title.
+您可以宣告一組附標題的測試。該標題會作為每個測試標題的一部分，顯示在測試報告中。
 
 ```js
 test.describe('two tests', () => {
@@ -355,9 +403,9 @@ test.describe('two tests', () => {
 });
 ```
 
-**Anonymous group**
+**匿名群組**
 
-You can also declare a test group without a title. This is convenient to give a group of tests a common option with [test.use()](/api/class-test.mdx#test-use).
+您也可以宣告沒有標題的測試群組。當您想透過 [test.use()](/api/class-test.mdx#test-use) 為一組測試指定共同選項時，這會很方便。
 
 ```js
 test.describe(() => {
@@ -373,9 +421,9 @@ test.describe(() => {
 });
 ```
 
-**Tags**
+**標籤 (Tags)**
 
-You can tag all tests in a group by providing additional details. Note that each tag must start with `@` symbol.
+您可以透過提供額外的詳細資訊，為群組中的所有測試加上標籤。請注意，每個標籤都必須以 `@` 符號開頭。
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -393,11 +441,11 @@ test.describe('two tagged tests', {
 });
 ```
 
-Learn more about [tagging](../test-annotations.mdx#tag-tests).
+深入了解[標記測試](../test-annotations.mdx#tag-tests)。
 
-**Annotations**
+**註釋 (Annotations)**
 
-You can annotate all tests in a group by providing additional details.
+您可以透過提供額外的詳細資訊，為群組中的所有測試加上註釋。
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -418,41 +466,64 @@ test.describe('two annotated tests', {
 });
 ```
 
-Learn more about [test annotations](../test-annotations.mdx).
+深入了解[測試註釋](../test-annotations.mdx)。
+
+**鎖 (Locks)**
+
+您可以透過提供額外的詳細資訊，為群組中的所有測試宣告具名鎖。共用同一個鎖名稱的測試永遠不會同時執行。深入了解[測試鎖](../test-parallel.mdx#test-locks)。
+
+```js
+import { test, expect } from '@playwright/test';
+
+test.describe('two tests with a lock', {
+  lock: 'user-settings',
+}, () => {
+  test('one', async ({ page }) => {
+    // ...
+  });
+
+  test('two', async ({ page }) => {
+    // ...
+  });
+});
+```
 
 **參數**
-- `title` [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-option-title"/><a href="#test-describe-option-title" class="list-anchor">#</a>
+- `title` [string] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-option-title"/><a href="#test-describe-option-title" class="list-anchor">#</a>
   
-  Group title.
-- `details` [Object] *(optional)* <font size="2">Added in: v1.42</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-option-details"/><a href="#test-describe-option-details" class="list-anchor">#</a>
-  - `tag` [string] | [Array]&lt;[string]&gt; *(optional)*
+  群組標題。
+- `details` [Object] *（選填）* <font size="2">新增於 v1.42</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-option-details"/><a href="#test-describe-option-details" class="list-anchor">#</a>
+  - `tag` [string] | [Array]&lt;[string]&gt; *（選填）*
     
     
-  - `annotation` [Object] | [Array]&lt;[Object]&gt; *(optional)*
+  - `annotation` [Object] | [Array]&lt;[Object]&gt; *（選填）*
     - `type` [string]
       
       
-    - `description` [string] *(optional)*
+    - `description` [string] *（選填）*
       
       
     
-  Additional details for all tests in the group.
+  - `lock` [string] | [Array]&lt;[string]&gt; *（選填）*
+    
+    
+  群組中所有測試的額外詳細資訊。
 - `callback` [function]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-option-callback"/><a href="#test-describe-option-callback" class="list-anchor">#</a>
   
-  A callback that is run immediately when calling [test.describe()](/api/class-test.mdx#test-describe). Any tests declared in this callback will belong to the group.
+  一個回呼函式，會在呼叫 [test.describe()](/api/class-test.mdx#test-describe) 時立即執行。在此回呼中宣告的任何測試都將屬於該群組。
 
 ---
 
-### test.describe.configure {#test-describe-configure}
+### test.describe.configure {/* #test-describe-configure */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.describe.configure</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>test.test.describe.configure</x-search>
 
-Configures the enclosing scope. Can be executed either on the top level or inside a describe. Configuration applies to the entire scope, regardless of whether it run before or after the test declaration.
+設定外層範圍。可以最上層或在 describe 內執行。無論是在測試宣告之前或之後執行，組態設定都會套用到整個範圍。
 
-Learn more about the execution modes [here](../test-parallel.mdx).
+在[此處](../test-parallel.mdx)深入了解執行模式。
 
 **使用方式**
-* Running tests in parallel.
+* 平行執行測試。
   
   ```js
   // Run all the tests in the file concurrently using parallel workers.
@@ -461,9 +532,9 @@ Learn more about the execution modes [here](../test-parallel.mdx).
   test('runs in parallel 2', async ({ page }) => {});
   ```
   
-* Running tests in order, retrying each failed test independently.
+* 依序執行測試，並各自獨立重試每個失敗的測試。
   
-  This is the default mode. It can be useful to set it explicitly to override project configuration that uses `fullyParallel`.
+  這是預設模式。明確設定它可用來覆寫使用 `fullyParallel` 的專案組態設定，會很有用。
   
   ```js
   // Tests in this file run in order. Retries, if any, run independently.
@@ -472,11 +543,11 @@ Learn more about the execution modes [here](../test-parallel.mdx).
   test('runs second', async ({ page }) => {});
   ```
   
-* Running tests serially, retrying from the start. If one of the serial tests fails, all subsequent tests are skipped.
+* 序列執行測試，並從頭重試。如果序列測試中有一個失敗，後續所有測試都會被跳過。
   
   :::note
   
-  Running serially is not recommended. It is usually better to make your tests isolated, so they can be run independently.
+  不建議序列執行。通常讓測試彼此隔離、能獨立執行會更好。
   :::
   
   ```js
@@ -486,7 +557,7 @@ Learn more about the execution modes [here](../test-parallel.mdx).
   test('runs second', async ({ page }) => {});
   ```
   
-* Configuring retries and timeout for each test.
+* 設定每個測試的重試次數與逾時。
   
   ```js
   // Each test in the file will be retried twice and have a timeout of 20 seconds.
@@ -495,7 +566,15 @@ Learn more about the execution modes [here](../test-parallel.mdx).
   test('runs second', async ({ page }) => {});
   ```
   
-* Run multiple describes in parallel, but tests inside each describe in order.
+* 為範圍內的所有測試宣告鎖。
+  
+  ```js
+  test.describe.configure({ lock: 'user-settings' });
+  test('update user settings', async ({ page }) => {});
+  test('reset user settings', async ({ page }) => {});
+  ```
+  
+* 平行執行多個 describe，但每個 describe 內的測試依序執行。
   
   ```js
   test.describe.configure({ mode: 'parallel' });
@@ -514,30 +593,33 @@ Learn more about the execution modes [here](../test-parallel.mdx).
   ```
   
 **參數**
-- `options` [Object] *(optional)*
-  - `mode` "default" | "parallel" | "serial" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-configure-option-mode"/><a href="#test-describe-configure-option-mode" class="list-anchor">#</a>
+- `options` [Object] *（選填）*
+  - `lock` [string] | [Array]&lt;[string]&gt; *（選填）* <font size="2">新增於 v1.64</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-configure-option-lock"/><a href="#test-describe-configure-option-lock" class="list-anchor">#</a>
     
-    Execution mode. Learn more about the execution modes [here](../test-parallel.mdx).
-  - `retries` [number] | [Array]&lt;[Object]&gt; *(optional)* <font size="2">Added in: v1.28</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-configure-option-retries"/><a href="#test-describe-configure-option-retries" class="list-anchor">#</a>
+    為外層範圍內的所有測試（包括巢狀群組）新增具名鎖。這些鎖會加到 [test.describe()](/api/class-test.mdx#test-describe) 詳細資訊中宣告的鎖，以及先前呼叫 [test.describe.configure()](/api/class-test.mdx#test-describe-configure) 時宣告的鎖之上。
+  - `mode` "default" | "parallel" | "serial" *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-configure-option-mode"/><a href="#test-describe-configure-option-mode" class="list-anchor">#</a>
+    
+    執行模式。在[此處](../test-parallel.mdx)深入了解執行模式。
+  - `retries` [number] | [Array]&lt;[Object]&gt; *（選填）* <font size="2">新增於 v1.28</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-configure-option-retries"/><a href="#test-describe-configure-option-retries" class="list-anchor">#</a>
     - `count` [number]
       
-      The maximum number of retries given to a failed test when this entry applies.
-    - `condition` [RegExp] *(optional)*
+      當此項目適用時，失敗測試可獲得的最大重試次數。
+    - `condition` [RegExp] *（選填）*
       
-      Regular expression matched against the error messages of the failed attempt. An entry without a condition always applies.
+      與失敗嘗試的錯誤訊息比對的正規表示式。沒有條件的項目一律適用。
     
-    The number of retries for each test. Set to a list to make the number of retries depend on the error, see [testConfig.retries](/api/class-testconfig.mdx#test-config-retries).
-  - `timeout` [number] *(optional)* <font size="2">Added in: v1.28</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-configure-option-timeout"/><a href="#test-describe-configure-option-timeout" class="list-anchor">#</a>
+    每個測試的重試次數。設定為清單時，可讓重試次數取決於錯誤，請參閱 [testConfig.retries](/api/class-testconfig.mdx#test-config-retries)。
+  - `timeout` [number] *（選填）* <font size="2">新增於 v1.28</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-configure-option-timeout"/><a href="#test-describe-configure-option-timeout" class="list-anchor">#</a>
     
-    Timeout for each test in milliseconds. Overrides [testProject.timeout](/api/class-testproject.mdx#test-project-timeout) and [testConfig.timeout](/api/class-testconfig.mdx#test-config-timeout).
+    每個測試的逾時（以毫秒為單位）。會覆寫 [testProject.timeout](/api/class-testproject.mdx#test-project-timeout) 與 [testConfig.timeout](/api/class-testconfig.mdx#test-config-timeout)。
 
 ---
 
-### test.describe.fixme {#test-describe-fixme}
+### test.describe.fixme {/* #test-describe-fixme */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.25</font><x-search>test.test.describe.fixme</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.25</font><x-search>test.test.describe.fixme</x-search>
 
-Declares a test group similarly to [test.describe()](/api/class-test.mdx#test-describe). Tests in this group are marked as "fixme" and will not be executed.
+宣告一個測試群組，方式與 [test.describe()](/api/class-test.mdx#test-describe) 類似。此群組中的測試會被標記為「fixme」，且不會被執行。
 * `test.describe.fixme(title, callback)`
 * `test.describe.fixme(callback)`
 * `test.describe.fixme(title, details, callback)`
@@ -552,7 +634,7 @@ test.describe.fixme('broken tests that should be fixed', () => {
 });
 ```
 
-You can also omit the title.
+您也可以省略標題。
 
 ```js
 test.describe.fixme(() => {
@@ -561,33 +643,33 @@ test.describe.fixme(() => {
 ```
 
 **參數**
-- `title` [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-fixme-option-title"/><a href="#test-describe-fixme-option-title" class="list-anchor">#</a>
+- `title` [string] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-fixme-option-title"/><a href="#test-describe-fixme-option-title" class="list-anchor">#</a>
   
-  Group title.
-- `details` [Object] *(optional)* <font size="2">Added in: v1.42</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-fixme-option-details"/><a href="#test-describe-fixme-option-details" class="list-anchor">#</a>
-  - `tag` [string] | [Array]&lt;[string]&gt; *(optional)*
+  群組標題。
+- `details` [Object] *（選填）* <font size="2">新增於 v1.42</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-fixme-option-details"/><a href="#test-describe-fixme-option-details" class="list-anchor">#</a>
+  - `tag` [string] | [Array]&lt;[string]&gt; *（選填）*
     
     
-  - `annotation` [Object] | [Array]&lt;[Object]&gt; *(optional)*
+  - `annotation` [Object] | [Array]&lt;[Object]&gt; *（選填）*
     - `type` [string]
       
       
-    - `description` [string] *(optional)*
+    - `description` [string] *（選填）*
       
       
     
-  See [test.describe()](/api/class-test.mdx#test-describe) for details description.
+  詳細資訊的說明請參閱 [test.describe()](/api/class-test.mdx#test-describe)。
 - `callback` [function]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-fixme-option-callback"/><a href="#test-describe-fixme-option-callback" class="list-anchor">#</a>
   
-  A callback that is run immediately when calling [test.describe.fixme()](/api/class-test.mdx#test-describe-fixme). Any tests added in this callback will belong to the group, and will not be run.
+  一個回呼函式，會在呼叫 [test.describe.fixme()](/api/class-test.mdx#test-describe-fixme) 時立即執行。在此回呼中新增的任何測試都將屬於該群組，且不會被執行。
 
 ---
 
-### test.describe.only {#test-describe-only}
+### test.describe.only {/* #test-describe-only */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.describe.only</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>test.test.describe.only</x-search>
 
-Declares a focused group of tests. If there are some focused tests or suites, all of them will be run but nothing else.
+宣告一組聚焦的測試。如果存在聚焦的測試或測試套件，將只會執行這些測試，其他一律不執行。
 * `test.describe.only(title, callback)`
 * `test.describe.only(callback)`
 * `test.describe.only(title, details, callback)`
@@ -605,7 +687,7 @@ test('not in the focused group', async ({ page }) => {
 });
 ```
 
-You can also omit the title.
+您也可以省略標題。
 
 ```js
 test.describe.only(() => {
@@ -614,33 +696,33 @@ test.describe.only(() => {
 ```
 
 **參數**
-- `title` [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-only-option-title"/><a href="#test-describe-only-option-title" class="list-anchor">#</a>
+- `title` [string] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-only-option-title"/><a href="#test-describe-only-option-title" class="list-anchor">#</a>
   
-  Group title.
-- `details` [Object] *(optional)* <font size="2">Added in: v1.42</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-only-option-details"/><a href="#test-describe-only-option-details" class="list-anchor">#</a>
-  - `tag` [string] | [Array]&lt;[string]&gt; *(optional)*
+  群組標題。
+- `details` [Object] *（選填）* <font size="2">新增於 v1.42</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-only-option-details"/><a href="#test-describe-only-option-details" class="list-anchor">#</a>
+  - `tag` [string] | [Array]&lt;[string]&gt; *（選填）*
     
     
-  - `annotation` [Object] | [Array]&lt;[Object]&gt; *(optional)*
+  - `annotation` [Object] | [Array]&lt;[Object]&gt; *（選填）*
     - `type` [string]
       
       
-    - `description` [string] *(optional)*
+    - `description` [string] *（選填）*
       
       
     
-  See [test.describe()](/api/class-test.mdx#test-describe) for details description.
+  詳細資訊的說明請參閱 [test.describe()](/api/class-test.mdx#test-describe)。
 - `callback` [function]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-only-option-callback"/><a href="#test-describe-only-option-callback" class="list-anchor">#</a>
   
-  A callback that is run immediately when calling [test.describe.only()](/api/class-test.mdx#test-describe-only). Any tests added in this callback will belong to the group.
+  一個回呼函式，會在呼叫 [test.describe.only()](/api/class-test.mdx#test-describe-only) 時立即執行。在此回呼中新增的任何測試都將屬於該群組。
 
 ---
 
-### test.describe.skip {#test-describe-skip}
+### test.describe.skip {/* #test-describe-skip */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.describe.skip</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>test.test.describe.skip</x-search>
 
-Declares a skipped test group, similarly to [test.describe()](/api/class-test.mdx#test-describe). Tests in the skipped group are never run.
+宣告一組被跳過的測試，方式與 [test.describe()](/api/class-test.mdx#test-describe) 類似。被跳過群組中的測試永遠不會被執行。
 * `test.describe.skip(title, callback)`
 * `test.describe.skip(title)`
 * `test.describe.skip(title, details, callback)`
@@ -655,7 +737,7 @@ test.describe.skip('skipped group', () => {
 });
 ```
 
-You can also omit the title.
+您也可以省略標題。
 
 ```js
 test.describe.skip(() => {
@@ -666,35 +748,35 @@ test.describe.skip(() => {
 **參數**
 - `title` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-skip-option-title"/><a href="#test-describe-skip-option-title" class="list-anchor">#</a>
   
-  Group title.
-- `details` [Object] *(optional)* <font size="2">Added in: v1.42</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-skip-option-details"/><a href="#test-describe-skip-option-details" class="list-anchor">#</a>
-  - `tag` [string] | [Array]&lt;[string]&gt; *(optional)*
+  群組標題。
+- `details` [Object] *（選填）* <font size="2">新增於 v1.42</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-skip-option-details"/><a href="#test-describe-skip-option-details" class="list-anchor">#</a>
+  - `tag` [string] | [Array]&lt;[string]&gt; *（選填）*
     
     
-  - `annotation` [Object] | [Array]&lt;[Object]&gt; *(optional)*
+  - `annotation` [Object] | [Array]&lt;[Object]&gt; *（選填）*
     - `type` [string]
       
       
-    - `description` [string] *(optional)*
+    - `description` [string] *（選填）*
       
       
     
-  See [test.describe()](/api/class-test.mdx#test-describe) for details description.
+  詳細資訊的說明請參閱 [test.describe()](/api/class-test.mdx#test-describe)。
 - `callback` [function]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-skip-option-callback"/><a href="#test-describe-skip-option-callback" class="list-anchor">#</a>
   
-  A callback that is run immediately when calling [test.describe.skip()](/api/class-test.mdx#test-describe-skip). Any tests added in this callback will belong to the group, and will not be run.
+  一個回呼函式，會在呼叫 [test.describe.skip()](/api/class-test.mdx#test-describe-skip) 時立即執行。在此回呼中新增的任何測試都將屬於該群組，且不會被執行。
 
 ---
 
-### test.extend {#test-extend}
+### test.extend {/* #test-extend */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.extend</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>test.test.extend</x-search>
 
-Extends the `test` object by defining fixtures and/or options that can be used in the tests.
+透過定義可在測試中使用的佈置及／或選項，來擴充 `test` 物件。
 
 **使用方式**
 
-First define a fixture and/or an option.
+首先定義一個佈置及／或選項。
 
 <Tabs
   groupId="js-flavor"
@@ -758,7 +840,7 @@ exports.test = base.test.extend({
 </TabItem>
 </Tabs>
 
-Then use the fixture in the test.
+接著在測試中使用該佈置。
 
 ```js title="example.spec.ts"
 import { test } from './my-test';
@@ -769,7 +851,7 @@ test('test 1', async ({ todoPage }) => {
 });
 ```
 
-Configure the option in config file.
+在組態設定檔中設定該選項。
 
 <Tabs
   groupId="js-flavor"
@@ -822,36 +904,37 @@ module.exports = defineConfig({
 </TabItem>
 </Tabs>
 
-Learn more about [fixtures](../test-fixtures.mdx) and [parametrizing tests](../test-parameterize.mdx).
+深入了解[佈置](../test-fixtures.mdx)與[參數化測試](../test-parameterize.mdx)。
 
 **參數**
 - `fixtures` [Object]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-extend-option-fixtures"/><a href="#test-extend-option-fixtures" class="list-anchor">#</a>
   
-  An object containing fixtures and/or options. Learn more about [fixtures format](../test-fixtures.mdx).
+  一個包含佈置及／或選項的物件。深入了解[佈置格式](../test-fixtures.mdx)。
 
 **傳回值**
 - [Test]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-extend-return"/><a href="#test-extend-return" class="list-anchor">#</a>
 
 ---
 
-### test.fail {#test-fail}
+### test.fail {/* #test-fail */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.fail</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>test.test.fail</x-search>
 
-Marks a test as "should fail". Playwright runs this test and ensures that it is actually failing. This is useful for documentation purposes to acknowledge that some functionality is broken until it is fixed.
+將測試標記為「應失敗」。Playwright 會執行此測試，並確認它確實失敗。這可用於文件說明，承認某些功能在修復之前處於損壞狀態。
 
-To declare a "failing" test:
+宣告「應失敗」的測試：
 * `test.fail(title, body)`
 * `test.fail(title, details, body)`
 
-To annotate test as "failing" at runtime:
+在執行期間將測試註釋為「應失敗」：
 * `test.fail(condition, description)`
 * `test.fail(callback, description)`
 * `test.fail()`
+* `test.fail(description)`
 
 **使用方式**
 
-You can declare a test as failing, so that Playwright ensures it actually fails.
+您可以將測試宣告為應失敗，讓 Playwright 確認它確實失敗。
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -861,7 +944,7 @@ test.fail('not yet ready', async ({ page }) => {
 });
 ```
 
-If your test fails in some configurations, but not all, you can mark the test as failing inside the test body based on some condition. We recommend passing a `description` argument in this case.
+如果您的測試在某些組態設定下會失敗、但並非全部如此，您可以在測試主體內依某個條件將測試標記為應失敗。在這種情況下，我們建議傳入 `description` 參數。
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -872,7 +955,7 @@ test('fail in WebKit', async ({ page, browserName }) => {
 });
 ```
 
-You can mark all tests in a file or [test.describe()](/api/class-test.mdx#test-describe) group as "should fail" based on some condition with a single `test.fail(callback, description)` call.
+您可以透過單一次 `test.fail(callback, description)` 呼叫，依某個條件將檔案或 [test.describe()](/api/class-test.mdx#test-describe) 群組中的所有測試標記為「應失敗」。
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -887,7 +970,7 @@ test('fail in WebKit 2', async ({ page }) => {
 });
 ```
 
-You can also call `test.fail()` without arguments inside the test body to always mark the test as failed. We recommend declaring a failing test with `test.fail(title, body)` instead.
+您也可以在測試主體內不帶條件地呼叫 `test.fail()`，一律將測試標記為失敗，並可選擇性地附上 `description`。我們建議改用 `test.fail(title, body)` 來宣告應失敗的測試。
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -899,50 +982,50 @@ test('less readable', async ({ page }) => {
 ```
 
 **參數**
-- `title` [string] *(optional)* <font size="2">Added in: v1.42</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-fail-option-title"/><a href="#test-fail-option-title" class="list-anchor">#</a>
+- `title` [string] *（選填）* <font size="2">新增於 v1.42</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-fail-option-title"/><a href="#test-fail-option-title" class="list-anchor">#</a>
   
-  Test title.
-- `details` [Object] *(optional)* <font size="2">Added in: v1.42</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-fail-option-details"/><a href="#test-fail-option-details" class="list-anchor">#</a>
-  - `tag` [string] | [Array]&lt;[string]&gt; *(optional)*
+  測試標題。
+- `details` [Object] *（選填）* <font size="2">新增於 v1.42</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-fail-option-details"/><a href="#test-fail-option-details" class="list-anchor">#</a>
+  - `tag` [string] | [Array]&lt;[string]&gt; *（選填）*
     
     
-  - `annotation` [Object] | [Array]&lt;[Object]&gt; *(optional)*
+  - `annotation` [Object] | [Array]&lt;[Object]&gt; *（選填）*
     - `type` [string]
       
       
-    - `description` [string] *(optional)*
+    - `description` [string] *（選填）*
       
       
     
-  See [test()](/api/class-test.mdx#test-call) for test details description.
-- `body` [function]\([Fixtures], [TestInfo]\) *(optional)* <font size="2">Added in: v1.42</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-fail-option-body"/><a href="#test-fail-option-body" class="list-anchor">#</a>
+  測試詳細資訊的說明請參閱 [test()](/api/class-test.mdx#test-call)。
+- `body` [function]\([Fixtures], [TestInfo]\) *（選填）* <font size="2">新增於 v1.42</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-fail-option-body"/><a href="#test-fail-option-body" class="list-anchor">#</a>
   
-  Test body that takes one or two arguments: an object with fixtures and optional [TestInfo].
-- `condition` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-fail-option-condition"/><a href="#test-fail-option-condition" class="list-anchor">#</a>
+  測試主體，接受一或兩個參數：一個包含佈置的物件，以及選填的 [TestInfo]。
+- `condition` [boolean] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-fail-option-condition"/><a href="#test-fail-option-condition" class="list-anchor">#</a>
   
-  Test is marked as "should fail" when the condition is `true`.
-- `callback` [function]\([Fixtures]\):[boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-fail-option-callback"/><a href="#test-fail-option-callback" class="list-anchor">#</a>
+  當條件為 `true` 時，測試會被標記為「應失敗」。
+- `callback` [function]\([Fixtures]\):[boolean] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-fail-option-callback"/><a href="#test-fail-option-callback" class="list-anchor">#</a>
   
-  A function that returns whether to mark as "should fail", based on test fixtures. Test or tests are marked as "should fail" when the return value is `true`.
-- `description` [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-fail-option-description"/><a href="#test-fail-option-description" class="list-anchor">#</a>
+  一個函式，依測試佈置傳回是否要標記為「應失敗」。當傳回值為 `true` 時，測試會被標記為「應失敗」。
+- `description` [string] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-fail-option-description"/><a href="#test-fail-option-description" class="list-anchor">#</a>
   
-  Optional description that will be reflected in a test report.
+  選填的說明，會反映在測試報告中。
 
 ---
 
-### test.fail.only {#test-fail-only}
+### test.fail.only {/* #test-fail-only */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.49</font><x-search>test.test.fail.only</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.49</font><x-search>test.test.fail.only</x-search>
 
-You can use `test.fail.only` to focus on a specific test that is expected to fail. This is particularly useful when debugging a failing test or working on a specific issue.
+您可以使用 `test.fail.only` 聚焦於某個預期會失敗的特定測試。當您在除錯一個失敗的測試，或處理某個特定議題時，這特別有用。
 
-To declare a focused "failing" test:
+宣告聚焦的「應失敗」測試：
 * `test.fail.only(title, body)`
 * `test.fail.only(title, details, body)`
 
 **使用方式**
 
-You can declare a focused failing test, so that Playwright runs only this test and ensures it actually fails.
+您可以宣告一個聚焦的應失敗測試，讓 Playwright 只執行此測試，並確認它確實失敗。
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -956,46 +1039,47 @@ test('not in the focused group', async ({ page }) => {
 ```
 
 **參數**
-- `title` [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-fail-only-option-title"/><a href="#test-fail-only-option-title" class="list-anchor">#</a>
+- `title` [string] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-fail-only-option-title"/><a href="#test-fail-only-option-title" class="list-anchor">#</a>
   
-  Test title.
-- `details` [Object] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-fail-only-option-details"/><a href="#test-fail-only-option-details" class="list-anchor">#</a>
-  - `tag` [string] | [Array]&lt;[string]&gt; *(optional)*
+  測試標題。
+- `details` [Object] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-fail-only-option-details"/><a href="#test-fail-only-option-details" class="list-anchor">#</a>
+  - `tag` [string] | [Array]&lt;[string]&gt; *（選填）*
     
     
-  - `annotation` [Object] | [Array]&lt;[Object]&gt; *(optional)*
+  - `annotation` [Object] | [Array]&lt;[Object]&gt; *（選填）*
     - `type` [string]
       
       
-    - `description` [string] *(optional)*
+    - `description` [string] *（選填）*
       
       
     
-  See [test.describe()](/api/class-test.mdx#test-describe) for test details description.
-- `body` [function]\([Fixtures], [TestInfo]\) *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-fail-only-option-body"/><a href="#test-fail-only-option-body" class="list-anchor">#</a>
+  測試詳細資訊的說明請參閱 [test.describe()](/api/class-test.mdx#test-describe)。
+- `body` [function]\([Fixtures], [TestInfo]\) *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-fail-only-option-body"/><a href="#test-fail-only-option-body" class="list-anchor">#</a>
   
-  Test body that takes one or two arguments: an object with fixtures and optional [TestInfo].
+  測試主體，接受一或兩個參數：一個包含佈置的物件，以及選填的 [TestInfo]。
 
 ---
 
-### test.fixme {#test-fixme}
+### test.fixme {/* #test-fixme */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.fixme</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>test.test.fixme</x-search>
 
-Mark a test as "fixme", with the intention to fix it. Playwright will not run the test past the `test.fixme()` call.
+將測試標記為「fixme」，表示打算修復它。Playwright 不會執行 `test.fixme()` 呼叫之後的測試內容。
 
-To declare a "fixme" test:
+宣告「fixme」測試：
 * `test.fixme(title, body)`
 * `test.fixme(title, details, body)`
 
-To annotate test as "fixme" at runtime:
+在執行期間將測試註釋為「fixme」：
 * `test.fixme(condition, description)`
 * `test.fixme(callback, description)`
 * `test.fixme()`
+* `test.fixme(description)`
 
 **使用方式**
 
-You can declare a test as to be fixed, and Playwright will not run it.
+您可以將測試宣告為待修復，Playwright 將不會執行它。
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -1005,7 +1089,7 @@ test.fixme('to be fixed', async ({ page }) => {
 });
 ```
 
-If your test should be fixed in some configurations, but not all, you can mark the test as "fixme" inside the test body based on some condition. We recommend passing a `description` argument in this case. Playwright will run the test, but abort it immediately after the `test.fixme` call.
+如果您的測試在某些組態設定下需要修復、但並非全部如此，您可以在測試主體內依某個條件將測試標記為「fixme」。在這種情況下，我們建議傳入 `description` 參數。Playwright 會執行該測試，但在 `test.fixme` 呼叫之後立即中止它。
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -1016,7 +1100,7 @@ test('to be fixed in Safari', async ({ page, browserName }) => {
 });
 ```
 
-You can mark all tests in a file or [test.describe()](/api/class-test.mdx#test-describe) group as "fixme" based on some condition with a single `test.fixme(callback, description)` call.
+您可以透過單一次 `test.fixme(callback, description)` 呼叫，依某個條件將檔案或 [test.describe()](/api/class-test.mdx#test-describe) 群組中的所有測試標記為「fixme」。
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -1031,7 +1115,7 @@ test('to be fixed in Safari 2', async ({ page }) => {
 });
 ```
 
-You can also call `test.fixme()` without arguments inside the test body to always mark the test as failed. We recommend using `test.fixme(title, body)` instead.
+您也可以在測試主體內不帶條件地呼叫 `test.fixme()`，一律將測試標記為「fixme」，並可選擇性地附上 `description`。我們建議改用 `test.fixme(title, body)`。
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -1043,42 +1127,42 @@ test('less readable', async ({ page }) => {
 ```
 
 **參數**
-- `title` [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-fixme-option-title"/><a href="#test-fixme-option-title" class="list-anchor">#</a>
+- `title` [string] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-fixme-option-title"/><a href="#test-fixme-option-title" class="list-anchor">#</a>
   
-  Test title.
-- `details` [Object] *(optional)* <font size="2">Added in: v1.42</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-fixme-option-details"/><a href="#test-fixme-option-details" class="list-anchor">#</a>
-  - `tag` [string] | [Array]&lt;[string]&gt; *(optional)*
+  測試標題。
+- `details` [Object] *（選填）* <font size="2">新增於 v1.42</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-fixme-option-details"/><a href="#test-fixme-option-details" class="list-anchor">#</a>
+  - `tag` [string] | [Array]&lt;[string]&gt; *（選填）*
     
     
-  - `annotation` [Object] | [Array]&lt;[Object]&gt; *(optional)*
+  - `annotation` [Object] | [Array]&lt;[Object]&gt; *（選填）*
     - `type` [string]
       
       
-    - `description` [string] *(optional)*
+    - `description` [string] *（選填）*
       
       
     
-  See [test()](/api/class-test.mdx#test-call) for test details description.
-- `body` [function]\([Fixtures], [TestInfo]\) *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-fixme-option-body"/><a href="#test-fixme-option-body" class="list-anchor">#</a>
+  測試詳細資訊的說明請參閱 [test()](/api/class-test.mdx#test-call)。
+- `body` [function]\([Fixtures], [TestInfo]\) *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-fixme-option-body"/><a href="#test-fixme-option-body" class="list-anchor">#</a>
   
-  Test body that takes one or two arguments: an object with fixtures and optional [TestInfo].
-- `condition` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-fixme-option-condition"/><a href="#test-fixme-option-condition" class="list-anchor">#</a>
+  測試主體，接受一或兩個參數：一個包含佈置的物件，以及選填的 [TestInfo]。
+- `condition` [boolean] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-fixme-option-condition"/><a href="#test-fixme-option-condition" class="list-anchor">#</a>
   
-  Test is marked as "fixme" when the condition is `true`.
-- `callback` [function]\([Fixtures]\):[boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-fixme-option-callback"/><a href="#test-fixme-option-callback" class="list-anchor">#</a>
+  當條件為 `true` 時，測試會被標記為「fixme」。
+- `callback` [function]\([Fixtures]\):[boolean] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-fixme-option-callback"/><a href="#test-fixme-option-callback" class="list-anchor">#</a>
   
-  A function that returns whether to mark as "fixme", based on test fixtures. Test or tests are marked as "fixme" when the return value is `true`.
-- `description` [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-fixme-option-description"/><a href="#test-fixme-option-description" class="list-anchor">#</a>
+  一個函式，依測試佈置傳回是否要標記為「fixme」。當傳回值為 `true` 時，測試會被標記為「fixme」。
+- `description` [string] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-fixme-option-description"/><a href="#test-fixme-option-description" class="list-anchor">#</a>
   
-  Optional description that will be reflected in a test report.
+  選填的說明，會反映在測試報告中。
 
 ---
 
-### test.info {#test-info}
+### test.info {/* #test-info */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.info</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>test.test.info</x-search>
 
-Returns information about the currently running test. This method can only be called during the test execution, otherwise it throws.
+傳回目前正在執行之測試的資訊。此方法只能在測試執行期間呼叫，否則會拋出錯誤。
 
 **使用方式**
 
@@ -1097,11 +1181,11 @@ test('example test', async ({ page }) => {
 
 ---
 
-### test.only {#test-only}
+### test.only {/* #test-only */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.only</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>test.test.only</x-search>
 
-Declares a focused test. If there are some focused tests or suites, all of them will be run but nothing else.
+宣告一個聚焦的測試。如果存在聚焦的測試或測試套件，將只會執行這些測試，其他一律不執行。
 * `test.only(title, body)`
 * `test.only(title, details, body)`
 
@@ -1116,36 +1200,36 @@ test.only('focus this test', async ({ page }) => {
 **參數**
 - `title` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-only-option-title"/><a href="#test-only-option-title" class="list-anchor">#</a>
   
-  Test title.
-- `details` [Object] *(optional)* <font size="2">Added in: v1.42</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-only-option-details"/><a href="#test-only-option-details" class="list-anchor">#</a>
-  - `tag` [string] | [Array]&lt;[string]&gt; *(optional)*
+  測試標題。
+- `details` [Object] *（選填）* <font size="2">新增於 v1.42</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-only-option-details"/><a href="#test-only-option-details" class="list-anchor">#</a>
+  - `tag` [string] | [Array]&lt;[string]&gt; *（選填）*
     
     
-  - `annotation` [Object] | [Array]&lt;[Object]&gt; *(optional)*
+  - `annotation` [Object] | [Array]&lt;[Object]&gt; *（選填）*
     - `type` [string]
       
       
-    - `description` [string] *(optional)*
+    - `description` [string] *（選填）*
       
       
     
-  See [test()](/api/class-test.mdx#test-call) for test details description.
+  測試詳細資訊的說明請參閱 [test()](/api/class-test.mdx#test-call)。
 - `body` [function]\([Fixtures], [TestInfo]\)<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-only-option-body"/><a href="#test-only-option-body" class="list-anchor">#</a>
   
-  Test body that takes one or two arguments: an object with fixtures and optional [TestInfo].
+  測試主體，接受一或兩個參數：一個包含佈置的物件，以及選填的 [TestInfo]。
 
 ---
 
-### test.setTimeout {#test-set-timeout}
+### test.setTimeout {/* #test-set-timeout */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.setTimeout</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>test.test.setTimeout</x-search>
 
-Changes the timeout for the test. Zero means no timeout. Learn more about [various timeouts](../test-timeouts.mdx).
+變更測試的逾時。零表示沒有逾時。深入了解[各種逾時](../test-timeouts.mdx)。
 
-Timeout for the currently running test is available through [testInfo.timeout](/api/class-testinfo.mdx#test-info-timeout).
+目前正在執行之測試的逾時，可透過 [testInfo.timeout](/api/class-testinfo.mdx#test-info-timeout) 取得。
 
 **使用方式**
-* Changing test timeout.
+* 變更測試逾時。
   
   ```js
   test('very slow test', async ({ page }) => {
@@ -1154,7 +1238,7 @@ Timeout for the currently running test is available through [testInfo.timeout](/
   });
   ```
   
-* Changing timeout from a slow `beforeEach` hook. Note that this affects the test timeout that is shared with `beforeEach` hooks.
+* 從一個緩慢的 `beforeEach` 掛勾中變更逾時。請注意，這會影響與 `beforeEach` 掛勾共用的測試逾時。
   
   ```js
   test.beforeEach(async ({ page }, testInfo) => {
@@ -1163,7 +1247,7 @@ Timeout for the currently running test is available through [testInfo.timeout](/
   });
   ```
   
-* Changing timeout for a `beforeAll` or `afterAll` hook. Note this affects the hook's timeout, not the test timeout.
+* 變更 `beforeAll` 或 `afterAll` 掛勾的逾時。請注意，這影響的是掛勾的逾時，而非測試逾時。
   
   ```js
   test.beforeAll(async () => {
@@ -1172,7 +1256,7 @@ Timeout for the currently running test is available through [testInfo.timeout](/
   });
   ```
   
-* Changing timeout for all tests in a [test.describe()](/api/class-test.mdx#test-describe) group.
+* 變更 [test.describe()](/api/class-test.mdx#test-describe) 群組中所有測試的逾時。
   
   ```js
   test.describe('group', () => {
@@ -1188,30 +1272,31 @@ Timeout for the currently running test is available through [testInfo.timeout](/
 **參數**
 - `timeout` [number]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-set-timeout-option-timeout"/><a href="#test-set-timeout-option-timeout" class="list-anchor">#</a>
   
-  Timeout in milliseconds.
+  逾時（以毫秒為單位）。
 
 ---
 
-### test.skip {#test-skip}
+### test.skip {/* #test-skip */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.skip</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>test.test.skip</x-search>
 
-Skip a test. Playwright will not run the test past the `test.skip()` call.
+跳過一個測試。Playwright 不會執行 `test.skip()` 呼叫之後的測試內容。
 
-Skipped tests are not supposed to be ever run. If you intend to fix the test, use [test.fixme()](/api/class-test.mdx#test-fixme) instead.
+被跳過的測試預期永遠不會被執行。如果您打算修復該測試，請改用 [test.fixme()](/api/class-test.mdx#test-fixme)。
 
-To declare a skipped test:
+宣告被跳過的測試：
 * `test.skip(title, body)`
 * `test.skip(title, details, body)`
 
-To skip a test at runtime:
+在執行期間跳過測試：
 * `test.skip(condition, description)`
 * `test.skip(callback, description)`
 * `test.skip()`
+* `test.skip(description)`
 
 **使用方式**
 
-You can declare a skipped test, and Playwright will not run it.
+您可以宣告一個被跳過的測試，Playwright 將不會執行它。
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -1221,7 +1306,7 @@ test.skip('never run', async ({ page }) => {
 });
 ```
 
-If your test should be skipped in some configurations, but not all, you can skip the test inside the test body based on some condition. We recommend passing a `description` argument in this case. Playwright will run the test, but abort it immediately after the `test.skip` call.
+如果您的測試在某些組態設定下需要跳過、但並非全部如此，您可以在測試主體內依某個條件跳過該測試。在這種情況下，我們建議傳入 `description` 參數。Playwright 會執行該測試，但在 `test.skip` 呼叫之後立即中止它。
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -1232,7 +1317,7 @@ test('Safari-only test', async ({ page, browserName }) => {
 });
 ```
 
-You can skip all tests in a file or [test.describe()](/api/class-test.mdx#test-describe) group based on some condition with a single `test.skip(callback, description)` call.
+您可以透過單一次 `test.skip(callback, description)` 呼叫，依某個條件跳過檔案或 [test.describe()](/api/class-test.mdx#test-describe) 群組中的所有測試。
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -1247,63 +1332,64 @@ test('Safari-only test 2', async ({ page }) => {
 });
 ```
 
-You can also call `test.skip()` without arguments inside the test body to always skip the test. However, we recommend using `test.skip(title, body)` instead.
+您也可以在測試主體內不帶條件地呼叫 `test.skip()`，一律跳過該測試，並可選擇性地附上 `description`。不過，我們建議改用 `test.skip(title, body)`。
 
 ```js
 import { test, expect } from '@playwright/test';
 
 test('less readable', async ({ page }) => {
-  test.skip();
+  test.skip('Not implemented yet');
   // ...
 });
 ```
 
 **參數**
-- `title` [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-skip-option-title"/><a href="#test-skip-option-title" class="list-anchor">#</a>
+- `title` [string] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-skip-option-title"/><a href="#test-skip-option-title" class="list-anchor">#</a>
   
-  Test title.
-- `details` [Object] *(optional)* <font size="2">Added in: v1.42</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-skip-option-details"/><a href="#test-skip-option-details" class="list-anchor">#</a>
-  - `tag` [string] | [Array]&lt;[string]&gt; *(optional)*
+  測試標題。
+- `details` [Object] *（選填）* <font size="2">新增於 v1.42</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-skip-option-details"/><a href="#test-skip-option-details" class="list-anchor">#</a>
+  - `tag` [string] | [Array]&lt;[string]&gt; *（選填）*
     
     
-  - `annotation` [Object] | [Array]&lt;[Object]&gt; *(optional)*
+  - `annotation` [Object] | [Array]&lt;[Object]&gt; *（選填）*
     - `type` [string]
       
       
-    - `description` [string] *(optional)*
+    - `description` [string] *（選填）*
       
       
     
-  See [test()](/api/class-test.mdx#test-call) for test details description.
-- `body` [function]\([Fixtures], [TestInfo]\) *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-skip-option-body"/><a href="#test-skip-option-body" class="list-anchor">#</a>
+  測試詳細資訊的說明請參閱 [test()](/api/class-test.mdx#test-call)。
+- `body` [function]\([Fixtures], [TestInfo]\) *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-skip-option-body"/><a href="#test-skip-option-body" class="list-anchor">#</a>
   
-  Test body that takes one or two arguments: an object with fixtures and optional [TestInfo].
-- `condition` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-skip-option-condition"/><a href="#test-skip-option-condition" class="list-anchor">#</a>
+  測試主體，接受一或兩個參數：一個包含佈置的物件，以及選填的 [TestInfo]。
+- `condition` [boolean] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-skip-option-condition"/><a href="#test-skip-option-condition" class="list-anchor">#</a>
   
-  Test is marked as "skipped" when the condition is `true`.
-- `callback` [function]\([Fixtures]\):[boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-skip-option-callback"/><a href="#test-skip-option-callback" class="list-anchor">#</a>
+  當條件為 `true` 時，測試會被標記為「已跳過」。
+- `callback` [function]\([Fixtures]\):[boolean] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-skip-option-callback"/><a href="#test-skip-option-callback" class="list-anchor">#</a>
   
-  A function that returns whether to mark as "skipped", based on test fixtures. Test or tests are marked as "skipped" when the return value is `true`.
-- `description` [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-skip-option-description"/><a href="#test-skip-option-description" class="list-anchor">#</a>
+  一個函式，依測試佈置傳回是否要標記為「已跳過」。當傳回值為 `true` 時，測試會被標記為「已跳過」。
+- `description` [string] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-skip-option-description"/><a href="#test-skip-option-description" class="list-anchor">#</a>
   
-  Optional description that will be reflected in a test report.
+  選填的說明，會反映在測試報告中。
 
 ---
 
-### test.slow {#test-slow}
+### test.slow {/* #test-slow */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.slow</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>test.test.slow</x-search>
 
-Marks a test as "slow". Slow test will be given triple the default timeout.
+將測試標記為「緩慢」。緩慢的測試會獲得三倍的預設逾時。
 
-Note that [test.slow()](/api/class-test.mdx#test-slow) cannot be used in a `beforeAll` or `afterAll` hook. Use [test.setTimeout()](/api/class-test.mdx#test-set-timeout) instead.
+請注意，[test.slow()](/api/class-test.mdx#test-slow) 不能在 `beforeAll` 或 `afterAll` 掛勾中使用，請改用 [test.setTimeout()](/api/class-test.mdx#test-set-timeout)。
 * `test.slow()`
+* `test.slow(description)`
 * `test.slow(condition, description)`
 * `test.slow(callback, description)`
 
 **使用方式**
 
-You can mark a test as slow by calling `test.slow()` inside the test body.
+您可以在測試主體內呼叫 `test.slow()`，將測試標記為緩慢。
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -1314,7 +1400,7 @@ test('slow test', async ({ page }) => {
 });
 ```
 
-If your test is slow in some configurations, but not all, you can mark it as slow based on a condition. We recommend passing a `description` argument in this case.
+如果您的測試在某些組態設定下較緩慢、但並非全部如此，您可以依某個條件將它標記為緩慢。在這種情況下，我們建議傳入 `description` 參數。
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -1325,7 +1411,7 @@ test('slow in Safari', async ({ page, browserName }) => {
 });
 ```
 
-You can mark all tests in a file or [test.describe()](/api/class-test.mdx#test-describe) group as "slow" based on some condition by passing a callback.
+您可以透過傳入回呼函式，依某個條件將檔案或 [test.describe()](/api/class-test.mdx#test-describe) 群組中的所有測試標記為「緩慢」。
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -1341,23 +1427,23 @@ test('fail in Safari 2', async ({ page }) => {
 ```
 
 **參數**
-- `condition` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-slow-option-condition"/><a href="#test-slow-option-condition" class="list-anchor">#</a>
+- `condition` [boolean] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-slow-option-condition"/><a href="#test-slow-option-condition" class="list-anchor">#</a>
   
-  Test is marked as "slow" when the condition is `true`.
-- `callback` [function]\([Fixtures]\):[boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-slow-option-callback"/><a href="#test-slow-option-callback" class="list-anchor">#</a>
+  當條件為 `true` 時，測試會被標記為「緩慢」。
+- `callback` [function]\([Fixtures]\):[boolean] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-slow-option-callback"/><a href="#test-slow-option-callback" class="list-anchor">#</a>
   
-  A function that returns whether to mark as "slow", based on test fixtures. Test or tests are marked as "slow" when the return value is `true`.
-- `description` [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-slow-option-description"/><a href="#test-slow-option-description" class="list-anchor">#</a>
+  一個函式，依測試佈置傳回是否要標記為「緩慢」。當傳回值為 `true` 時，測試會被標記為「緩慢」。
+- `description` [string] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-slow-option-description"/><a href="#test-slow-option-description" class="list-anchor">#</a>
   
-  Optional description that will be reflected in a test report.
+  選填的說明，會反映在測試報告中。
 
 ---
 
-### test.step {#test-step}
+### test.step {/* #test-step */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.step</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>test.test.step</x-search>
 
-Declares a test step that is shown in the report.
+宣告一個會顯示在報告中的測試步驟。
 
 **使用方式**
 
@@ -1382,27 +1468,33 @@ test('test', async ({ page }) => {
 **參數**
 - `title` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-step-option-title"/><a href="#test-step-option-title" class="list-anchor">#</a>
   
-  Step name.
+  步驟名稱。
 - `body` [function]\([TestStepInfo]\):[Promise]&lt;[Object]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-step-option-body"/><a href="#test-step-option-body" class="list-anchor">#</a>
   
-  Step body.
-- `options` [Object] *(optional)*
-  - `box` [boolean] *(optional)* <font size="2">Added in: v1.39</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-step-option-box"/><a href="#test-step-option-box" class="list-anchor">#</a>
+  步驟主體。
+- `options` [Object] *（選填）*
+  - `box` [boolean] *（選填）* <font size="2">新增於 v1.39</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-step-option-box"/><a href="#test-step-option-box" class="list-anchor">#</a>
     
-    Whether to box the step in the report. Defaults to `false`. When the step is boxed, errors thrown from the step internals point to the step call site. See below for more details.
-  - `location` [Location] *(optional)* <font size="2">Added in: v1.48</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-step-option-location"/><a href="#test-step-option-location" class="list-anchor">#</a>
+    是否在報告中封裝該步驟。預設為 `false`。當步驟被封裝時，步驟內部拋出的錯誤會指向步驟的呼叫位置。更多詳細資訊請參閱下方說明。
+  - `location` [Location] *（選填）* <font size="2">新增於 v1.48</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-step-option-location"/><a href="#test-step-option-location" class="list-anchor">#</a>
     
-    Specifies a custom location for the step to be shown in test reports and trace viewer. By default, location of the [test.step()](/api/class-test.mdx#test-step) call is shown.
-  - `timeout` [number] *(optional)* <font size="2">Added in: v1.50</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-step-option-timeout"/><a href="#test-step-option-timeout" class="list-anchor">#</a>
+    指定要在測試報告與追蹤檢視器中顯示的步驟自訂位置。預設會顯示 [test.step()](/api/class-test.mdx#test-step) 呼叫的位置。
+  - `params` [Object]&lt;[string], [Object]&gt; *（選填）* <font size="2">新增於 v1.63</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-step-option-params"/><a href="#test-step-option-params" class="list-anchor">#</a>
     
-    The maximum time, in milliseconds, allowed for the step to complete. If the step does not complete within the specified timeout, the [test.step()](/api/class-test.mdx#test-step) method will throw a [TimeoutError]. Defaults to `0` (no timeout).
+    描述該步驟的任意可序列化參數。它們會以 `testStep.params` 回報給報告器，並顯示在追蹤檢視器中。
+  - `subtitle` [string] *（選填）* <font size="2">新增於 v1.63</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-step-option-subtitle"/><a href="#test-step-option-subtitle" class="list-anchor">#</a>
+    
+    補充標題的步驟副標題，例如步驟的目標。它會以 `testStep.subtitle` 回報給報告器，並在測試報告與追蹤檢視器中顯示在標題旁。
+  - `timeout` [number] *（選填）* <font size="2">新增於 v1.50</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-step-option-timeout"/><a href="#test-step-option-timeout" class="list-anchor">#</a>
+    
+    允許步驟完成的最大時間（以毫秒為單位）。如果步驟未在指定的逾時內完成，[test.step()](/api/class-test.mdx#test-step) 方法會拋出 [TimeoutError]。預設為 `0`（無逾時）。
 
 **傳回值**
 - [Promise]&lt;[Object]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-step-return"/><a href="#test-step-return" class="list-anchor">#</a>
 
-**Details**
+**詳細說明**
 
-The method returns the value returned by the step callback.
+此方法會傳回步驟回呼函式所傳回的值。
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -1416,9 +1508,9 @@ test('test', async ({ page }) => {
 });
 ```
 
-**Decorator**
+**裝飾器 (Decorator)**
 
-You can use TypeScript method decorators to turn a method into a step. Each call to the decorated method will show up as a step in the report.
+您可以使用 TypeScript 方法裝飾器，將方法變成步驟。每次呼叫被裝飾的方法，都會在報告中顯示為一個步驟。
 
 ```js
 function step(target: Function, context: ClassMethodDecoratorContext) {
@@ -1426,7 +1518,7 @@ function step(target: Function, context: ClassMethodDecoratorContext) {
     const name = this.constructor.name + '.' + (context.name as string);
     return test.step(name, async () => {
       return await target.call(this, ...args);
-    });
+    }, { box: true });
   };
 }
 
@@ -1449,9 +1541,9 @@ test('example', async ({ page }) => {
 });
 ```
 
-**Boxing**
+**封裝 (Boxing)**
 
-When something inside a step fails, you would usually see the error pointing to the exact action that failed. For example, consider the following login step:
+當步驟內部的某個環節失敗時，您通常會看到錯誤指向實際失敗的動作。例如，請看以下登入步驟：
 
 ```js
 async function login(page) {
@@ -1480,7 +1572,7 @@ Error: Timed out 5000ms waiting for expect(locator).toBeVisible()
   10 |   });
 ```
 
-As we see above, the test may fail with an error pointing inside the step. If you would like the error to highlight the "login" step instead of its internals, use the `box` option. An error inside a boxed step points to the step call site.
+如上所示，測試可能會失敗，且錯誤指向步驟內部。如果您希望錯誤醒目提示「login」步驟本身、而非其內部，請使用 `box` 選項。封裝步驟內部的錯誤會指向步驟的呼叫位置。
 
 ```js
 async function login(page) {
@@ -1500,7 +1592,7 @@ Error: Timed out 5000ms waiting for expect(locator).toBeVisible()
   16 | });
 ```
 
-You can also create a TypeScript decorator for a boxed step, similar to a regular step decorator above:
+您也可以為封裝步驟建立 TypeScript 裝飾器，方式與上方的一般步驟裝飾器類似：
 
 ```js
 function boxedStep(target: Function, context: ClassMethodDecoratorContext) {
@@ -1529,17 +1621,17 @@ test('example', async ({ page }) => {
 
 ---
 
-### test.step.skip {#test-step-skip}
+### test.step.skip {/* #test-step-skip */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.50</font><x-search>test.test.step.skip</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.50</font><x-search>test.test.step.skip</x-search>
 
-Mark a test step as "skip" to temporarily disable its execution, useful for steps that are currently failing and planned for a near-term fix. Playwright will not run the step. See also [testStepInfo.skip()](/api/class-teststepinfo.mdx#test-step-info-skip-2).
+將測試步驟標記為「skip」以暫時停用其執行，適用於目前失敗、且計畫近期修復的步驟。Playwright 將不會執行該步驟。另請參閱 [testStepInfo.skip()](/api/class-teststepinfo.mdx#test-step-info-skip-2)。
 
-We recommend [testStepInfo.skip()](/api/class-teststepinfo.mdx#test-step-info-skip-1) instead.
+我們建議改用 [testStepInfo.skip()](/api/class-teststepinfo.mdx#test-step-info-skip-1)。
 
 **使用方式**
 
-You can declare a skipped step, and Playwright will not run it.
+您可以宣告一個被跳過的步驟，Playwright 將不會執行它。
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -1555,31 +1647,37 @@ test('my test', async ({ page }) => {
 **參數**
 - `title` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-step-skip-option-title"/><a href="#test-step-skip-option-title" class="list-anchor">#</a>
   
-  Step name.
+  步驟名稱。
 - `body` [function]\(\):[Promise]&lt;[Object]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-step-skip-option-body"/><a href="#test-step-skip-option-body" class="list-anchor">#</a>
   
-  Step body.
-- `options` [Object] *(optional)*
-  - `box` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-step-skip-option-box"/><a href="#test-step-skip-option-box" class="list-anchor">#</a>
+  步驟主體。
+- `options` [Object] *（選填）*
+  - `box` [boolean] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-step-skip-option-box"/><a href="#test-step-skip-option-box" class="list-anchor">#</a>
     
-    Whether to box the step in the report. Defaults to `false`. When the step is boxed, errors thrown from the step internals point to the step call site. See below for more details.
-  - `location` [Location] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-step-skip-option-location"/><a href="#test-step-skip-option-location" class="list-anchor">#</a>
+    是否在報告中封裝該步驟。預設為 `false`。當步驟被封裝時，步驟內部拋出的錯誤會指向步驟的呼叫位置。更多詳細資訊請參閱下方說明。
+  - `location` [Location] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-step-skip-option-location"/><a href="#test-step-skip-option-location" class="list-anchor">#</a>
     
-    Specifies a custom location for the step to be shown in test reports and trace viewer. By default, location of the [test.step()](/api/class-test.mdx#test-step) call is shown.
-  - `timeout` [number] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-step-skip-option-timeout"/><a href="#test-step-skip-option-timeout" class="list-anchor">#</a>
+    指定要在測試報告與追蹤檢視器中顯示的步驟自訂位置。預設會顯示 [test.step()](/api/class-test.mdx#test-step) 呼叫的位置。
+  - `params` [Object]&lt;[string], [Object]&gt; *（選填）* <font size="2">新增於 v1.63</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-step-skip-option-params"/><a href="#test-step-skip-option-params" class="list-anchor">#</a>
     
-    Maximum time in milliseconds for the step to finish. Defaults to `0` (no timeout).
+    描述該步驟的任意可序列化參數。它們會以 `testStep.params` 回報給報告器，並顯示在追蹤檢視器中。
+  - `subtitle` [string] *（選填）* <font size="2">新增於 v1.63</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-step-skip-option-subtitle"/><a href="#test-step-skip-option-subtitle" class="list-anchor">#</a>
+    
+    補充標題的步驟副標題，例如步驟的目標。它會以 `testStep.subtitle` 回報給報告器，並在測試報告與追蹤檢視器中顯示在標題旁。
+  - `timeout` [number] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-step-skip-option-timeout"/><a href="#test-step-skip-option-timeout" class="list-anchor">#</a>
+    
+    步驟完成的最大時間（以毫秒為單位）。預設為 `0`（無逾時）。
 
 **傳回值**
 - [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-step-skip-return"/><a href="#test-step-skip-return" class="list-anchor">#</a>
 
 ---
 
-### test.use {#test-use}
+### test.use {/* #test-use */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.use</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>test.test.use</x-search>
 
-Specifies options or fixtures to use in a single test file or a [test.describe()](/api/class-test.mdx#test-describe) group. Most useful to set an option, for example set `locale` to configure `context` fixture.
+指定要在單一測試檔案或 [test.describe()](/api/class-test.mdx#test-describe) 群組中使用的選項或佈置。最常見的用途是設定選項，例如設定 `locale` 來組態設定 `context` 佈置。
 
 **使用方式**
 
@@ -1596,13 +1694,13 @@ test('test with locale', async ({ page }) => {
 **參數**
 - `options` [TestOptions]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-use-option-fixtures"/><a href="#test-use-option-fixtures" class="list-anchor">#</a>
   
-  An object with local options.
+  一個包含本機選項的物件。
 
-**Details**
+**詳細說明**
 
-`test.use` can be called either in the global scope or inside `test.describe`. It is an error to call it within `beforeEach` or `beforeAll`.
+`test.use` 可以在全域範圍或 `test.describe` 內呼叫。在 `beforeEach` 或 `beforeAll` 內呼叫它會造成錯誤。
 
-It is also possible to override a fixture by providing a function.
+也可以透過提供函式來覆寫佈置。
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -1624,11 +1722,11 @@ test('test with locale', async ({ page }) => {
 
 ## 屬性 (Properties)
 
-### test.expect {#test-expect}
+### test.expect {/* #test-expect */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.expect</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>test.test.expect</x-search>
 
-`expect` function can be used to create test assertions. Read more about [test assertions](../test-assertions.mdx).
+`expect` 函式可用來建立測試斷言。深入了解[測試斷言](../test-assertions.mdx)。
 
 **使用方式**
 
@@ -1645,18 +1743,18 @@ test('example', async ({ page }) => {
 
 ## 已棄用 (Deprecated)
 
-### test.describe.parallel {#test-describe-parallel}
+### test.describe.parallel {/* #test-describe-parallel */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.describe.parallel</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>test.test.describe.parallel</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-See [test.describe.configure()](/api/class-test.mdx#test-describe-configure) for the preferred way of configuring the execution mode.
+設定執行模式的建議方式，請參閱 [test.describe.configure()](/api/class-test.mdx#test-describe-configure)。
 
 :::
 
 
-Declares a group of tests that could be run in parallel. By default, tests in a single test file run one after another, but using [test.describe.parallel()](/api/class-test.mdx#test-describe-parallel) allows them to run in parallel.
+宣告一組可以平行執行的測試。預設情況下，單一測試檔案中的測試會依序執行，但使用 [test.describe.parallel()](/api/class-test.mdx#test-describe-parallel) 可以讓它們平行執行。
 * `test.describe.parallel(title, callback)`
 * `test.describe.parallel(callback)`
 * `test.describe.parallel(title, details, callback)`
@@ -1670,9 +1768,9 @@ test.describe.parallel('group', () => {
 });
 ```
 
-Note that parallel tests are executed in separate processes and cannot share any state or global variables. Each of the parallel tests executes all relevant hooks.
+請注意，平行測試會在不同的程序中執行，無法共用任何狀態或全域變數。每個平行測試都會執行所有相關的掛勾。
 
-You can also omit the title.
+您也可以省略標題。
 
 ```js
 test.describe.parallel(() => {
@@ -1681,40 +1779,40 @@ test.describe.parallel(() => {
 ```
 
 **參數**
-- `title` [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-parallel-option-title"/><a href="#test-describe-parallel-option-title" class="list-anchor">#</a>
+- `title` [string] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-parallel-option-title"/><a href="#test-describe-parallel-option-title" class="list-anchor">#</a>
   
-  Group title.
-- `details` [Object] *(optional)* <font size="2">Added in: v1.42</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-parallel-option-details"/><a href="#test-describe-parallel-option-details" class="list-anchor">#</a>
-  - `tag` [string] | [Array]&lt;[string]&gt; *(optional)*
+  群組標題。
+- `details` [Object] *（選填）* <font size="2">新增於 v1.42</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-parallel-option-details"/><a href="#test-describe-parallel-option-details" class="list-anchor">#</a>
+  - `tag` [string] | [Array]&lt;[string]&gt; *（選填）*
     
     
-  - `annotation` [Object] | [Array]&lt;[Object]&gt; *(optional)*
+  - `annotation` [Object] | [Array]&lt;[Object]&gt; *（選填）*
     - `type` [string]
       
       
-    - `description` [string] *(optional)*
+    - `description` [string] *（選填）*
       
       
     
-  See [test.describe()](/api/class-test.mdx#test-describe) for details description.
+  詳細資訊的說明請參閱 [test.describe()](/api/class-test.mdx#test-describe)。
 - `callback` [function]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-parallel-option-callback"/><a href="#test-describe-parallel-option-callback" class="list-anchor">#</a>
   
-  A callback that is run immediately when calling [test.describe.parallel()](/api/class-test.mdx#test-describe-parallel). Any tests added in this callback will belong to the group.
+  一個回呼函式，會在呼叫 [test.describe.parallel()](/api/class-test.mdx#test-describe-parallel) 時立即執行。在此回呼中新增的任何測試都將屬於該群組。
 
 ---
 
-### test.describe.parallel.only {#test-describe-parallel-only}
+### test.describe.parallel.only {/* #test-describe-parallel-only */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.describe.parallel.only</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>test.test.describe.parallel.only</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-See [test.describe.configure()](/api/class-test.mdx#test-describe-configure) for the preferred way of configuring the execution mode.
+設定執行模式的建議方式，請參閱 [test.describe.configure()](/api/class-test.mdx#test-describe-configure)。
 
 :::
 
 
-Declares a focused group of tests that could be run in parallel. This is similar to [test.describe.parallel()](/api/class-test.mdx#test-describe-parallel), but focuses the group. If there are some focused tests or suites, all of them will be run but nothing else.
+宣告一組聚焦、且可以平行執行的測試。這與 [test.describe.parallel()](/api/class-test.mdx#test-describe-parallel) 類似，但會聚焦該群組。如果存在聚焦的測試或測試套件，將只會執行這些測試，其他一律不執行。
 * `test.describe.parallel.only(title, callback)`
 * `test.describe.parallel.only(callback)`
 * `test.describe.parallel.only(title, details, callback)`
@@ -1728,7 +1826,7 @@ test.describe.parallel.only('group', () => {
 });
 ```
 
-You can also omit the title.
+您也可以省略標題。
 
 ```js
 test.describe.parallel.only(() => {
@@ -1737,44 +1835,44 @@ test.describe.parallel.only(() => {
 ```
 
 **參數**
-- `title` [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-parallel-only-option-title"/><a href="#test-describe-parallel-only-option-title" class="list-anchor">#</a>
+- `title` [string] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-parallel-only-option-title"/><a href="#test-describe-parallel-only-option-title" class="list-anchor">#</a>
   
-  Group title.
-- `details` [Object] *(optional)* <font size="2">Added in: v1.42</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-parallel-only-option-details"/><a href="#test-describe-parallel-only-option-details" class="list-anchor">#</a>
-  - `tag` [string] | [Array]&lt;[string]&gt; *(optional)*
+  群組標題。
+- `details` [Object] *（選填）* <font size="2">新增於 v1.42</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-parallel-only-option-details"/><a href="#test-describe-parallel-only-option-details" class="list-anchor">#</a>
+  - `tag` [string] | [Array]&lt;[string]&gt; *（選填）*
     
     
-  - `annotation` [Object] | [Array]&lt;[Object]&gt; *(optional)*
+  - `annotation` [Object] | [Array]&lt;[Object]&gt; *（選填）*
     - `type` [string]
       
       
-    - `description` [string] *(optional)*
+    - `description` [string] *（選填）*
       
       
     
-  See [test.describe()](/api/class-test.mdx#test-describe) for details description.
+  詳細資訊的說明請參閱 [test.describe()](/api/class-test.mdx#test-describe)。
 - `callback` [function]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-parallel-only-option-callback"/><a href="#test-describe-parallel-only-option-callback" class="list-anchor">#</a>
   
-  A callback that is run immediately when calling [test.describe.parallel.only()](/api/class-test.mdx#test-describe-parallel-only). Any tests added in this callback will belong to the group.
+  一個回呼函式，會在呼叫 [test.describe.parallel.only()](/api/class-test.mdx#test-describe-parallel-only) 時立即執行。在此回呼中新增的任何測試都將屬於該群組。
 
 ---
 
-### test.describe.serial {#test-describe-serial}
+### test.describe.serial {/* #test-describe-serial */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.describe.serial</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>test.test.describe.serial</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-See [test.describe.configure()](/api/class-test.mdx#test-describe-configure) for the preferred way of configuring the execution mode.
+設定執行模式的建議方式，請參閱 [test.describe.configure()](/api/class-test.mdx#test-describe-configure)。
 
 :::
 
 
-Declares a group of tests that should always be run serially. If one of the tests fails, all subsequent tests are skipped. All tests in a group are retried together.
+宣告一組應一律序列執行的測試。如果其中一個測試失敗，後續所有測試都會被跳過。群組中的所有測試會一起重試。
 
 :::note
 
-Using serial is not recommended. It is usually better to make your tests isolated, so they can be run independently.
+不建議使用序列模式。通常讓測試彼此隔離、能獨立執行會更好。
 :::
 
 * `test.describe.serial(title, callback)`
@@ -1790,7 +1888,7 @@ test.describe.serial('group', () => {
 });
 ```
 
-You can also omit the title.
+您也可以省略標題。
 
 ```js
 test.describe.serial(() => {
@@ -1799,44 +1897,44 @@ test.describe.serial(() => {
 ```
 
 **參數**
-- `title` [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-serial-option-title"/><a href="#test-describe-serial-option-title" class="list-anchor">#</a>
+- `title` [string] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-serial-option-title"/><a href="#test-describe-serial-option-title" class="list-anchor">#</a>
   
-  Group title.
-- `details` [Object] *(optional)* <font size="2">Added in: v1.42</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-serial-option-details"/><a href="#test-describe-serial-option-details" class="list-anchor">#</a>
-  - `tag` [string] | [Array]&lt;[string]&gt; *(optional)*
+  群組標題。
+- `details` [Object] *（選填）* <font size="2">新增於 v1.42</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-serial-option-details"/><a href="#test-describe-serial-option-details" class="list-anchor">#</a>
+  - `tag` [string] | [Array]&lt;[string]&gt; *（選填）*
     
     
-  - `annotation` [Object] | [Array]&lt;[Object]&gt; *(optional)*
+  - `annotation` [Object] | [Array]&lt;[Object]&gt; *（選填）*
     - `type` [string]
       
       
-    - `description` [string] *(optional)*
+    - `description` [string] *（選填）*
       
       
     
-  See [test.describe()](/api/class-test.mdx#test-describe) for details description.
+  詳細資訊的說明請參閱 [test.describe()](/api/class-test.mdx#test-describe)。
 - `callback` [function]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-serial-option-callback"/><a href="#test-describe-serial-option-callback" class="list-anchor">#</a>
   
-  A callback that is run immediately when calling [test.describe.serial()](/api/class-test.mdx#test-describe-serial). Any tests added in this callback will belong to the group.
+  一個回呼函式，會在呼叫 [test.describe.serial()](/api/class-test.mdx#test-describe-serial) 時立即執行。在此回呼中新增的任何測試都將屬於該群組。
 
 ---
 
-### test.describe.serial.only {#test-describe-serial-only}
+### test.describe.serial.only {/* #test-describe-serial-only */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>test.test.describe.serial.only</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>test.test.describe.serial.only</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-See [test.describe.configure()](/api/class-test.mdx#test-describe-configure) for the preferred way of configuring the execution mode.
+設定執行模式的建議方式，請參閱 [test.describe.configure()](/api/class-test.mdx#test-describe-configure)。
 
 :::
 
 
-Declares a focused group of tests that should always be run serially. If one of the tests fails, all subsequent tests are skipped. All tests in a group are retried together. If there are some focused tests or suites, all of them will be run but nothing else.
+宣告一組聚焦、且應一律序列執行的測試。如果其中一個測試失敗，後續所有測試都會被跳過。群組中的所有測試會一起重試。如果存在聚焦的測試或測試套件，將只會執行這些測試，其他一律不執行。
 
 :::note
 
-Using serial is not recommended. It is usually better to make your tests isolated, so they can be run independently.
+不建議使用序列模式。通常讓測試彼此隔離、能獨立執行會更好。
 :::
 
 * `test.describe.serial.only(title, callback)`
@@ -1854,7 +1952,7 @@ test.describe.serial.only('group', () => {
 });
 ```
 
-You can also omit the title.
+您也可以省略標題。
 
 ```js
 test.describe.serial.only(() => {
@@ -1865,31 +1963,25 @@ test.describe.serial.only(() => {
 **參數**
 - `title` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-serial-only-option-title"/><a href="#test-describe-serial-only-option-title" class="list-anchor">#</a>
   
-  Group title.
-- `details` [Object] *(optional)* <font size="2">Added in: v1.42</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-serial-only-option-details"/><a href="#test-describe-serial-only-option-details" class="list-anchor">#</a>
-  - `tag` [string] | [Array]&lt;[string]&gt; *(optional)*
+  群組標題。
+- `details` [Object] *（選填）* <font size="2">新增於 v1.42</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-serial-only-option-details"/><a href="#test-describe-serial-only-option-details" class="list-anchor">#</a>
+  - `tag` [string] | [Array]&lt;[string]&gt; *（選填）*
     
     
-  - `annotation` [Object] | [Array]&lt;[Object]&gt; *(optional)*
+  - `annotation` [Object] | [Array]&lt;[Object]&gt; *（選填）*
     - `type` [string]
       
       
-    - `description` [string] *(optional)*
+    - `description` [string] *（選填）*
       
       
     
-  See [test.describe()](/api/class-test.mdx#test-describe) for details description.
+  詳細資訊的說明請參閱 [test.describe()](/api/class-test.mdx#test-describe)。
 - `callback` [function]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-describe-serial-only-option-callback"/><a href="#test-describe-serial-only-option-callback" class="list-anchor">#</a>
   
-  A callback that is run immediately when calling [test.describe.serial.only()](/api/class-test.mdx#test-describe-serial-only). Any tests added in this callback will belong to the group.
+  一個回呼函式，會在呼叫 [test.describe.serial.only()](/api/class-test.mdx#test-describe-serial-only) 時立即執行。在此回呼中新增的任何測試都將屬於該群組。
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -1902,10 +1994,11 @@ test.describe.serial.only(() => {
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -1924,6 +2017,7 @@ test.describe.serial.only(() => {
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -1931,9 +2025,18 @@ test.describe.serial.only(() => {
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -1951,6 +2054,7 @@ test.describe.serial.only(() => {
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -1963,6 +2067,7 @@ test.describe.serial.only(() => {
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -1984,6 +2089,7 @@ test.describe.serial.only(() => {
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

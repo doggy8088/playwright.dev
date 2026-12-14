@@ -5,10 +5,9 @@ title: "FrameLocator"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 
-FrameLocator represents a view to the `iframe` on the page. It captures the logic sufficient to retrieve the `iframe` and locate elements in that iframe. FrameLocator can be created with either [locator.content_frame](/api/class-locator.mdx#locator-content-frame), [page.frame_locator()](/api/class-page.mdx#page-frame-locator) or [locator.frame_locator()](/api/class-locator.mdx#locator-frame-locator) method.
+FrameLocator 代表頁面上 `iframe` 的檢視（view）。它封裝了足以取得該 `iframe` 並在其中定位元素的邏輯。FrameLocator 可透過 [locator.content_frame](/api/class-locator.mdx#locator-content-frame)、[page.frame_locator()](/api/class-page.mdx#page-frame-locator) 或 [locator.frame_locator()](/api/class-locator.mdx#locator-frame-locator) 方法建立。
 
 <Tabs
   groupId="python-flavor"
@@ -36,9 +35,9 @@ await locator.click()
 </TabItem>
 </Tabs>
 
-**Strictness**
+**嚴格性**
 
-Frame locators are strict. This means that all operations on frame locators will throw if more than one element matches a given selector.
+框架定位器（frame locator）是嚴格的。這表示如果有多於一個元素符合給定的選擇器，對框架定位器的所有操作都會擲出錯誤。
 
 <Tabs
   groupId="python-flavor"
@@ -72,24 +71,64 @@ await page.locator('.result-frame').first.content_frame.get_by_role('button').cl
 </TabItem>
 </Tabs>
 
-**Converting Locator to FrameLocator**
+**任意框架**
 
-If you have a [Locator] object pointing to an `iframe` it can be converted to [FrameLocator] using [locator.content_frame](/api/class-locator.mdx#locator-content-frame).
+不帶選擇器呼叫 [page.frame_locator()](/api/class-page.mdx#page-frame-locator) 或 [frame.frame_locator()](/api/class-frame.mdx#frame-frame-locator)，會建立一個從子樹中任意框架開始搜尋的框架定位器——因此您不需要先定位 iframe。
 
-**Converting FrameLocator to Locator**
+<Tabs
+  groupId="python-flavor"
+  defaultValue="sync"
+  values={[
+    {label: 'Sync', value: 'sync'},
+    {label: 'Async', value: 'async'}
+  ]
+}>
+<TabItem value="sync">
 
-If you have a [FrameLocator] object it can be converted to [Locator] pointing to the same `iframe` using [frame_locator.owner](/api/class-framelocator.mdx#frame-locator-owner).
+```py
+# Finds the button in any frame on the page:
+page.frame_locator().get_by_role("button").click()
+
+# Finds the iframe with id "my-frame" anywhere on the page, and clicks the button inside it:
+page.frame_locator().locator("#my-frame").content_frame.get_by_role("button").click()
+```
+
+</TabItem>
+<TabItem value="async">
+
+```py
+# Finds the button in any frame on the page:
+await page.frame_locator().get_by_role("button").click()
+
+# Finds the iframe with id "my-frame" anywhere on the page, and clicks the button inside it:
+await page.frame_locator().locator("#my-frame").content_frame.get_by_role("button").click()
+```
+
+</TabItem>
+</Tabs>
+
+只有搜尋的起點會受影響——定位器的其餘部分會在單一框架內解析，就像其他定位器一樣。依照上述嚴格性規則，當元素在多個框架中被比對到時，會擲出錯誤。
+
+這類框架定位器並不指向特定的 `iframe`，因此不支援 [frame_locator.owner](/api/class-framelocator.mdx#frame-locator-owner)、[frame_locator.first](/api/class-framelocator.mdx#frame-locator-first)、[frame_locator.last](/api/class-framelocator.mdx#frame-locator-last) 與 [frame_locator.nth()](/api/class-framelocator.mdx#frame-locator-nth)。
+
+**將 Locator 轉換為 FrameLocator**
+
+如果您有一個指向 `iframe` 的 [Locator] 物件，可以使用 [locator.content_frame](/api/class-locator.mdx#locator-content-frame) 將它轉換為 [FrameLocator]。
+
+**將 FrameLocator 轉換為 Locator**
+
+如果您有一個 [FrameLocator] 物件，可以使用 [frame_locator.owner](/api/class-framelocator.mdx#frame-locator-owner) 將它轉換為指向同一個 `iframe` 的 [Locator]。
 
 
 ---
 
 ## 方法 (Methods)
 
-### frame_locator {#frame-locator-frame-locator}
+### frame_locator {/* #frame-locator-frame-locator */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.17</font><x-search>frameLocator.frame_locator</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.17</font><x-search>frameLocator.frame_locator</x-search>
 
-When working with iframes, you can create a frame locator that will enter the iframe and allow selecting elements in that iframe.
+處理 iframe 時，您可以建立一個框架定位器，它會進入 iframe，並讓您選取該 iframe 中的元素。
 
 **使用方式**
 
@@ -100,22 +139,22 @@ frame_locator.frame_locator(selector)
 **參數**
 - `selector` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-frame-locator-option-selector"/><a href="#frame-locator-frame-locator-option-selector" class="list-anchor">#</a>
   
-  A selector to use when resolving DOM element.
+  解析 DOM 元素時要使用的選擇器。
 
 **傳回值**
 - [FrameLocator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-frame-locator-return"/><a href="#frame-locator-frame-locator-return" class="list-anchor">#</a>
 
 ---
 
-### get_by_alt_text {#frame-locator-get-by-alt-text}
+### get_by_alt_text {/* #frame-locator-get-by-alt-text */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.27</font><x-search>frameLocator.get_by_alt_text</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.27</font><x-search>frameLocator.get_by_alt_text</x-search>
 
-Allows locating elements by their alt text.
+允許依替代文字（alt text）定位元素。
 
 **使用方式**
 
-For example, this method will find the image by alt text "Playwright logo":
+例如，此方法會依替代文字 "Playwright logo" 找到該圖片：
 
 ```html
 <img alt='Playwright logo'>
@@ -148,25 +187,27 @@ await page.get_by_alt_text("Playwright logo").click()
 **參數**
 - `text` [str] | [Pattern]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-alt-text-option-text"/><a href="#frame-locator-get-by-alt-text-option-text" class="list-anchor">#</a>
   
-  Text to locate the element for.
-- `exact` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-alt-text-option-exact"/><a href="#frame-locator-get-by-alt-text-option-exact" class="list-anchor">#</a>
+  用來定位元素的文字。
+- `exact` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-alt-text-option-exact"/><a href="#frame-locator-get-by-alt-text-option-exact" class="list-anchor">#</a>
   
-  Whether to find an exact match: case-sensitive and whole-string. Default to false. Ignored when locating by a regular expression. Note that exact match still trims whitespace.
+  是否要尋找完全相符的結果：區分大小寫且須整串相符。預設為 false。以正規表示式定位時會忽略此選項。請注意，即使是完全相符，仍會修剪空白字元。
 
 **傳回值**
 - [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-alt-text-return"/><a href="#frame-locator-get-by-alt-text-return" class="list-anchor">#</a>
 
 ---
 
-### get_by_label {#frame-locator-get-by-label}
+### get_by_label {/* #frame-locator-get-by-label */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.27</font><x-search>frameLocator.get_by_label</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.27</font><x-search>frameLocator.get_by_label</x-search>
 
-Allows locating input elements by the text of the associated `<label>` or `aria-labelledby` element, or by the `aria-label` attribute.
+允許依相關聯的 `<label>` 或 `aria-labelledby` 元素的文字，或依 `aria-label` 屬性，定位輸入元素。
+
+與表單相關聯的自訂元素也支援相關聯的 `<label>` 元素。
 
 **使用方式**
 
-For example, this method will find inputs by label "Username" and "Password" in the following DOM:
+例如，此方法會在下列 DOM 中依標籤 "Username" 與 "Password" 找到輸入欄位：
 
 ```html
 <input aria-label="Username">
@@ -203,31 +244,31 @@ await page.get_by_label("Password").fill("secret")
 **參數**
 - `text` [str] | [Pattern]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-label-option-text"/><a href="#frame-locator-get-by-label-option-text" class="list-anchor">#</a>
   
-  Text to locate the element for.
-- `exact` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-label-option-exact"/><a href="#frame-locator-get-by-label-option-exact" class="list-anchor">#</a>
+  用來定位元素的文字。
+- `exact` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-label-option-exact"/><a href="#frame-locator-get-by-label-option-exact" class="list-anchor">#</a>
   
-  Whether to find an exact match: case-sensitive and whole-string. Default to false. Ignored when locating by a regular expression. Note that exact match still trims whitespace.
+  是否要尋找完全相符的結果：區分大小寫且須整串相符。預設為 false。以正規表示式定位時會忽略此選項。請注意，即使是完全相符，仍會修剪空白字元。
 
 **傳回值**
 - [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-label-return"/><a href="#frame-locator-get-by-label-return" class="list-anchor">#</a>
 
 ---
 
-### get_by_placeholder {#frame-locator-get-by-placeholder}
+### get_by_placeholder {/* #frame-locator-get-by-placeholder */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.27</font><x-search>frameLocator.get_by_placeholder</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.27</font><x-search>frameLocator.get_by_placeholder</x-search>
 
-Allows locating input elements by the placeholder text.
+允許依預留位置文字（placeholder）定位輸入元素。
 
 **使用方式**
 
-For example, consider the following DOM structure.
+例如，考慮下列 DOM 結構。
 
 ```html
 <input type="email" placeholder="name@example.com" />
 ```
 
-You can fill the input after locating it by the placeholder text:
+依預留位置文字定位到輸入欄位後，即可填入內容：
 
 <Tabs
   groupId="python-flavor"
@@ -256,25 +297,25 @@ await page.get_by_placeholder("name@example.com").fill("playwright@microsoft.com
 **參數**
 - `text` [str] | [Pattern]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-placeholder-option-text"/><a href="#frame-locator-get-by-placeholder-option-text" class="list-anchor">#</a>
   
-  Text to locate the element for.
-- `exact` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-placeholder-option-exact"/><a href="#frame-locator-get-by-placeholder-option-exact" class="list-anchor">#</a>
+  用來定位元素的文字。
+- `exact` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-placeholder-option-exact"/><a href="#frame-locator-get-by-placeholder-option-exact" class="list-anchor">#</a>
   
-  Whether to find an exact match: case-sensitive and whole-string. Default to false. Ignored when locating by a regular expression. Note that exact match still trims whitespace.
+  是否要尋找完全相符的結果：區分大小寫且須整串相符。預設為 false。以正規表示式定位時會忽略此選項。請注意，即使是完全相符，仍會修剪空白字元。
 
 **傳回值**
 - [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-placeholder-return"/><a href="#frame-locator-get-by-placeholder-return" class="list-anchor">#</a>
 
 ---
 
-### get_by_role {#frame-locator-get-by-role}
+### get_by_role {/* #frame-locator-get-by-role */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.27</font><x-search>frameLocator.get_by_role</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.27</font><x-search>frameLocator.get_by_role</x-search>
 
-Allows locating elements by their [ARIA role](https://www.w3.org/TR/wai-aria-1.2/#roles), [ARIA attributes](https://www.w3.org/TR/wai-aria-1.2/#aria-attributes) and [accessible name](https://w3c.github.io/accname/#dfn-accessible-name).
+允許依 [ARIA 角色](https://www.w3.org/TR/wai-aria-1.2/#roles)、[ARIA 屬性](https://www.w3.org/TR/wai-aria-1.2/#aria-attributes) 與[無障礙名稱](https://w3c.github.io/accname/#dfn-accessible-name)定位元素。
 
 **使用方式**
 
-Consider the following DOM structure.
+考慮下列 DOM 結構。
 
 ```html
 <h3>Sign up</h3>
@@ -285,7 +326,7 @@ Consider the following DOM structure.
 <button>Submit</button>
 ```
 
-You can locate each element by it's implicit role:
+您可以依每個元素的隱含角色來定位它：
 
 <Tabs
   groupId="python-flavor"
@@ -322,81 +363,86 @@ await page.get_by_role("button", name=re.compile("submit", re.IGNORECASE)).click
 **參數**
 - `role` "alert" | "alertdialog" | "application" | "article" | "banner" | "blockquote" | "button" | "caption" | "cell" | "checkbox" | "code" | "columnheader" | "combobox" | "complementary" | "contentinfo" | "definition" | "deletion" | "dialog" | "directory" | "document" | "emphasis" | "feed" | "figure" | "form" | "generic" | "grid" | "gridcell" | "group" | "heading" | "img" | "insertion" | "link" | "list" | "listbox" | "listitem" | "log" | "main" | "marquee" | "math" | "meter" | "menu" | "menubar" | "menuitem" | "menuitemcheckbox" | "menuitemradio" | "navigation" | "none" | "note" | "option" | "paragraph" | "presentation" | "progressbar" | "radio" | "radiogroup" | "region" | "row" | "rowgroup" | "rowheader" | "scrollbar" | "search" | "searchbox" | "separator" | "slider" | "spinbutton" | "status" | "strong" | "subscript" | "superscript" | "switch" | "tab" | "table" | "tablist" | "tabpanel" | "term" | "textbox" | "time" | "timer" | "toolbar" | "tooltip" | "tree" | "treegrid" | "treeitem"<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-role-option-role"/><a href="#frame-locator-get-by-role-option-role" class="list-anchor">#</a>
   
-  Required aria role.
-- `checked` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-role-option-checked"/><a href="#frame-locator-get-by-role-option-checked" class="list-anchor">#</a>
+  必填的 aria 角色。
+- `checked` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-role-option-checked"/><a href="#frame-locator-get-by-role-option-checked" class="list-anchor">#</a>
   
-  An attribute that is usually set by `aria-checked` or native `<input type=checkbox>` controls.
+  通常由 `aria-checked` 或原生的 `<input type=checkbox>` 控制項設定的屬性。
   
-  Learn more about [`aria-checked`](https://www.w3.org/TR/wai-aria-1.2/#aria-checked).
-- `disabled` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-role-option-disabled"/><a href="#frame-locator-get-by-role-option-disabled" class="list-anchor">#</a>
+  深入瞭解 [`aria-checked`](https://www.w3.org/TR/wai-aria-1.2/#aria-checked)。
+- `description` [str] | [Pattern] *(選填)* <font size="2">新增於 v1.60</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-role-option-description"/><a href="#frame-locator-get-by-role-option-description" class="list-anchor">#</a>
   
-  An attribute that is usually set by `aria-disabled` or `disabled`.
+  用來比對[無障礙說明](https://w3c.github.io/accname/#dfn-accessible-description)的選項。預設情況下，比對不區分大小寫且搜尋子字串；使用 [exact](/api/class-framelocator.mdx#frame-locator-get-by-role-option-exact) 可控制此行為。
+  
+  深入瞭解[無障礙說明](https://w3c.github.io/accname/#dfn-accessible-description)。
+- `disabled` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-role-option-disabled"/><a href="#frame-locator-get-by-role-option-disabled" class="list-anchor">#</a>
+  
+  通常由 `aria-disabled` 或 `disabled` 設定的屬性。
   
   :::note
   
-  Unlike most other attributes, `disabled` is inherited through the DOM hierarchy. Learn more about [`aria-disabled`](https://www.w3.org/TR/wai-aria-1.2/#aria-disabled).
+  與大多數其他屬性不同，`disabled` 會透過 DOM 階層繼承。深入瞭解 [`aria-disabled`](https://www.w3.org/TR/wai-aria-1.2/#aria-disabled)。
   :::
   
-- `exact` [bool] *(optional)* <font size="2">Added in: v1.28</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-role-option-exact"/><a href="#frame-locator-get-by-role-option-exact" class="list-anchor">#</a>
+- `exact` [bool] *(選填)* <font size="2">新增於 v1.28</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-role-option-exact"/><a href="#frame-locator-get-by-role-option-exact" class="list-anchor">#</a>
   
-  Whether [name](/api/class-framelocator.mdx#frame-locator-get-by-role-option-name) is matched exactly: case-sensitive and whole-string. Defaults to false. Ignored when [name](/api/class-framelocator.mdx#frame-locator-get-by-role-option-name) is a regular expression. Note that exact match still trims whitespace.
-- `expanded` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-role-option-expanded"/><a href="#frame-locator-get-by-role-option-expanded" class="list-anchor">#</a>
+  是否要完全比對 [name](/api/class-framelocator.mdx#frame-locator-get-by-role-option-name) 與 [description](/api/class-framelocator.mdx#frame-locator-get-by-role-option-description)：區分大小寫且須整串相符。預設為 false。當值為正規表示式時會忽略此選項。請注意，即使是完全相符，仍會修剪空白字元。
+- `expanded` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-role-option-expanded"/><a href="#frame-locator-get-by-role-option-expanded" class="list-anchor">#</a>
   
-  An attribute that is usually set by `aria-expanded`.
+  通常由 `aria-expanded` 設定的屬性。
   
-  Learn more about [`aria-expanded`](https://www.w3.org/TR/wai-aria-1.2/#aria-expanded).
-- `include_hidden` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-role-option-include-hidden"/><a href="#frame-locator-get-by-role-option-include-hidden" class="list-anchor">#</a>
+  深入瞭解 [`aria-expanded`](https://www.w3.org/TR/wai-aria-1.2/#aria-expanded)。
+- `include_hidden` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-role-option-include-hidden"/><a href="#frame-locator-get-by-role-option-include-hidden" class="list-anchor">#</a>
   
-  Option that controls whether hidden elements are matched. By default, only non-hidden elements, as [defined by ARIA](https://www.w3.org/TR/wai-aria-1.2/#tree_exclusion), are matched by role selector.
+  控制是否比對隱藏元素的選項。預設情況下，角色選擇器只會比對非隱藏元素（依 [ARIA 的定義](https://www.w3.org/TR/wai-aria-1.2/#tree_exclusion)）。
   
-  Learn more about [`aria-hidden`](https://www.w3.org/TR/wai-aria-1.2/#aria-hidden).
-- `level` [int] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-role-option-level"/><a href="#frame-locator-get-by-role-option-level" class="list-anchor">#</a>
+  深入瞭解 [`aria-hidden`](https://www.w3.org/TR/wai-aria-1.2/#aria-hidden)。
+- `level` [int] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-role-option-level"/><a href="#frame-locator-get-by-role-option-level" class="list-anchor">#</a>
   
-  A number attribute that is usually present for roles `heading`, `listitem`, `row`, `treeitem`, with default values for `<h1>-<h6>` elements.
+  通常出現在 `heading`、`listitem`、`row`、`treeitem` 角色上的數字屬性，`<h1>-<h6>` 元素則有其預設值。
   
-  Learn more about [`aria-level`](https://www.w3.org/TR/wai-aria-1.2/#aria-level).
-- `name` [str] | [Pattern] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-role-option-name"/><a href="#frame-locator-get-by-role-option-name" class="list-anchor">#</a>
+  深入瞭解 [`aria-level`](https://www.w3.org/TR/wai-aria-1.2/#aria-level)。
+- `name` [str] | [Pattern] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-role-option-name"/><a href="#frame-locator-get-by-role-option-name" class="list-anchor">#</a>
   
-  Option to match the [accessible name](https://w3c.github.io/accname/#dfn-accessible-name). By default, matching is case-insensitive and searches for a substring, use [exact](/api/class-framelocator.mdx#frame-locator-get-by-role-option-exact) to control this behavior.
+  用來比對[無障礙名稱](https://w3c.github.io/accname/#dfn-accessible-name)的選項。預設情況下，比對不區分大小寫且搜尋子字串；使用 [exact](/api/class-framelocator.mdx#frame-locator-get-by-role-option-exact) 可控制此行為。
   
-  Learn more about [accessible name](https://w3c.github.io/accname/#dfn-accessible-name).
-- `pressed` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-role-option-pressed"/><a href="#frame-locator-get-by-role-option-pressed" class="list-anchor">#</a>
+  深入瞭解[無障礙名稱](https://w3c.github.io/accname/#dfn-accessible-name)。
+- `pressed` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-role-option-pressed"/><a href="#frame-locator-get-by-role-option-pressed" class="list-anchor">#</a>
   
-  An attribute that is usually set by `aria-pressed`.
+  通常由 `aria-pressed` 設定的屬性。
   
-  Learn more about [`aria-pressed`](https://www.w3.org/TR/wai-aria-1.2/#aria-pressed).
-- `selected` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-role-option-selected"/><a href="#frame-locator-get-by-role-option-selected" class="list-anchor">#</a>
+  深入瞭解 [`aria-pressed`](https://www.w3.org/TR/wai-aria-1.2/#aria-pressed)。
+- `selected` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-role-option-selected"/><a href="#frame-locator-get-by-role-option-selected" class="list-anchor">#</a>
   
-  An attribute that is usually set by `aria-selected`.
+  通常由 `aria-selected` 設定的屬性。
   
-  Learn more about [`aria-selected`](https://www.w3.org/TR/wai-aria-1.2/#aria-selected).
+  深入瞭解 [`aria-selected`](https://www.w3.org/TR/wai-aria-1.2/#aria-selected)。
 
 **傳回值**
 - [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-role-return"/><a href="#frame-locator-get-by-role-return" class="list-anchor">#</a>
 
-**Details**
+**詳細說明**
 
-Role selector **does not replace** accessibility audits and conformance tests, but rather gives early feedback about the ARIA guidelines.
+角色選擇器**不能取代**無障礙稽核與符合性測試，而是針對 ARIA 準則提供早期回饋。
 
-Many html elements have an implicitly [defined role](https://w3c.github.io/html-aam/#html-element-role-mappings) that is recognized by the role selector. You can find all the [supported roles here](https://www.w3.org/TR/wai-aria-1.2/#role_definitions). ARIA guidelines **do not recommend** duplicating implicit roles and attributes by setting `role` and/or `aria-*` attributes to default values.
+許多 html 元素都有隱含[定義的角色](https://w3c.github.io/html-aam/#html-element-role-mappings)，角色選擇器可辨識這些角色。您可以在[此處找到所有支援的角色](https://www.w3.org/TR/wai-aria-1.2/#role_definitions)。ARIA 準則**不建議**透過將 `role` 及／或 `aria-*` 屬性設定為預設值，來重複隱含的角色與屬性。
 
 ---
 
-### get_by_test_id {#frame-locator-get-by-test-id}
+### get_by_test_id {/* #frame-locator-get-by-test-id */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.27</font><x-search>frameLocator.get_by_test_id</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.27</font><x-search>frameLocator.get_by_test_id</x-search>
 
-Locate element by the test id.
+依測試 id 定位元素。
 
 **使用方式**
 
-Consider the following DOM structure.
+考慮下列 DOM 結構。
 
 ```html
 <button data-testid="directions">Itinéraire</button>
 ```
 
-You can locate the element by it's test id:
+您可以依其測試 id 定位該元素：
 
 <Tabs
   groupId="python-flavor"
@@ -425,35 +471,35 @@ await page.get_by_test_id("directions").click()
 **參數**
 - `test_id` [str] | [Pattern]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-test-id-option-test-id"/><a href="#frame-locator-get-by-test-id-option-test-id" class="list-anchor">#</a>
   
-  Id to locate the element by.
+  用來定位元素的 id。
 
 **傳回值**
 - [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-test-id-return"/><a href="#frame-locator-get-by-test-id-return" class="list-anchor">#</a>
 
-**Details**
+**詳細說明**
 
-By default, the `data-testid` attribute is used as a test id. Use [selectors.set_test_id_attribute()](/api/class-selectors.mdx#selectors-set-test-id-attribute) to configure a different test id attribute if necessary.
+預設情況下，`data-testid` 屬性會用作測試 id。如有需要，可使用 [selectors.set_test_id_attribute()](/api/class-selectors.mdx#selectors-set-test-id-attribute) 設定不同的測試 id 屬性。
 
 ---
 
-### get_by_text {#frame-locator-get-by-text}
+### get_by_text {/* #frame-locator-get-by-text */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.27</font><x-search>frameLocator.get_by_text</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.27</font><x-search>frameLocator.get_by_text</x-search>
 
-Allows locating elements that contain given text.
+允許定位包含給定文字的元素。
 
-See also [locator.filter()](/api/class-locator.mdx#locator-filter) that allows to match by another criteria, like an accessible role, and then filter by the text content.
+另請參閱 [locator.filter()](/api/class-locator.mdx#locator-filter)，它允許先依其他條件（例如無障礙角色）比對，再依文字內容篩選。
 
 **使用方式**
 
-Consider the following DOM structure:
+考慮下列 DOM 結構：
 
 ```html
 <div>Hello <span>world</span></div>
 <div>Hello</div>
 ```
 
-You can locate by text substring, exact string, or a regular expression:
+您可以依文字子字串、完全相符的字串，或正規表示式來定位：
 
 <Tabs
   groupId="python-flavor"
@@ -508,37 +554,37 @@ page.get_by_text(re.compile("^hello$", re.IGNORECASE))
 **參數**
 - `text` [str] | [Pattern]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-text-option-text"/><a href="#frame-locator-get-by-text-option-text" class="list-anchor">#</a>
   
-  Text to locate the element for.
-- `exact` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-text-option-exact"/><a href="#frame-locator-get-by-text-option-exact" class="list-anchor">#</a>
+  用來定位元素的文字。
+- `exact` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-text-option-exact"/><a href="#frame-locator-get-by-text-option-exact" class="list-anchor">#</a>
   
-  Whether to find an exact match: case-sensitive and whole-string. Default to false. Ignored when locating by a regular expression. Note that exact match still trims whitespace.
+  是否要尋找完全相符的結果：區分大小寫且須整串相符。預設為 false。以正規表示式定位時會忽略此選項。請注意，即使是完全相符，仍會修剪空白字元。
 
 **傳回值**
 - [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-text-return"/><a href="#frame-locator-get-by-text-return" class="list-anchor">#</a>
 
-**Details**
+**詳細說明**
 
-Matching by text always normalizes whitespace, even with exact match. For example, it turns multiple spaces into one, turns line breaks into spaces and ignores leading and trailing whitespace.
+依文字比對時一律會正規化空白字元，即使是完全相符也一樣。例如，它會將多個空格變成一個、將換行變成空格，並忽略開頭與結尾的空白字元。
 
-Input elements of the type `button` and `submit` are matched by their `value` instead of the text content. For example, locating by text `"Log in"` matches `<input type=button value="Log in">`.
+類型為 `button` 與 `submit` 的輸入元素是依其 `value` 比對，而不是依文字內容。例如，依文字 `"Log in"` 定位會比對到 `<input type=button value="Log in">`。
 
 ---
 
-### get_by_title {#frame-locator-get-by-title}
+### get_by_title {/* #frame-locator-get-by-title */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.27</font><x-search>frameLocator.get_by_title</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.27</font><x-search>frameLocator.get_by_title</x-search>
 
-Allows locating elements by their title attribute.
+允許依 title 屬性定位元素。
 
 **使用方式**
 
-Consider the following DOM structure.
+考慮下列 DOM 結構。
 
 ```html
 <span title='Issues count'>25 issues</span>
 ```
 
-You can check the issues count after locating it by the title text:
+依 title 文字定位到該元素後，即可檢查議題數量：
 
 <Tabs
   groupId="python-flavor"
@@ -567,23 +613,23 @@ await expect(page.get_by_title("Issues count")).to_have_text("25 issues")
 **參數**
 - `text` [str] | [Pattern]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-title-option-text"/><a href="#frame-locator-get-by-title-option-text" class="list-anchor">#</a>
   
-  Text to locate the element for.
-- `exact` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-title-option-exact"/><a href="#frame-locator-get-by-title-option-exact" class="list-anchor">#</a>
+  用來定位元素的文字。
+- `exact` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-title-option-exact"/><a href="#frame-locator-get-by-title-option-exact" class="list-anchor">#</a>
   
-  Whether to find an exact match: case-sensitive and whole-string. Default to false. Ignored when locating by a regular expression. Note that exact match still trims whitespace.
+  是否要尋找完全相符的結果：區分大小寫且須整串相符。預設為 false。以正規表示式定位時會忽略此選項。請注意，即使是完全相符，仍會修剪空白字元。
 
 **傳回值**
 - [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-get-by-title-return"/><a href="#frame-locator-get-by-title-return" class="list-anchor">#</a>
 
 ---
 
-### locator {#frame-locator-locator}
+### locator {/* #frame-locator-locator */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.17</font><x-search>frameLocator.locator</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.17</font><x-search>frameLocator.locator</x-search>
 
-The method finds an element matching the specified selector in the locator's subtree. It also accepts filter options, similar to [locator.filter()](/api/class-locator.mdx#locator-filter) method.
+此方法會在定位器的子樹中尋找符合指定選擇器的元素。它也接受篩選選項，類似 [locator.filter()](/api/class-locator.mdx#locator-filter) 方法。
 
-[Learn more about locators](../locators.mdx).
+[深入瞭解定位器](../locators.mdx)。
 
 **使用方式**
 
@@ -595,25 +641,25 @@ frame_locator.locator(selector_or_locator, **kwargs)
 **參數**
 - `selector_or_locator` [str] | [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-locator-option-selector-or-locator"/><a href="#frame-locator-locator-option-selector-or-locator" class="list-anchor">#</a>
   
-  A selector or locator to use when resolving DOM element.
-- `has` [Locator] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-locator-option-has"/><a href="#frame-locator-locator-option-has" class="list-anchor">#</a>
+  解析 DOM 元素時要使用的選擇器或定位器。
+- `has` [Locator] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-locator-option-has"/><a href="#frame-locator-locator-option-has" class="list-anchor">#</a>
   
-  Narrows down the results of the method to those which contain elements matching this relative locator. For example, `article` that has `text=Playwright` matches `<article><div>Playwright</div></article>`.
+  將此方法的結果縮小到包含符合此相對定位器之元素的範圍。例如，具有 `text=Playwright` 的 `article` 會比對到 `<article><div>Playwright</div></article>`。
   
-  Inner locator **must be relative** to the outer locator and is queried starting with the outer locator match, not the document root. For example, you can find `content` that has `div` in `<article><content><div>Playwright</div></content></article>`. However, looking for `content` that has `article div` will fail, because the inner locator must be relative and should not use any elements outside the `content`.
+  內部定位器**必須相對於**外部定位器，並從外部定位器的比對結果開始查詢，而不是從文件根目錄開始。例如，您可以在 `<article><content><div>Playwright</div></content></article>` 中找到具有 `div` 的 `content`。不過，尋找具有 `article div` 的 `content` 會失敗，因為內部定位器必須是相對的，不應使用 `content` 以外的任何元素。
   
-  Note that outer and inner locators must belong to the same frame. Inner locator must not contain [FrameLocator]s.
-- `has_not` [Locator] *(optional)* <font size="2">Added in: v1.33</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-locator-option-has-not"/><a href="#frame-locator-locator-option-has-not" class="list-anchor">#</a>
+  請注意，外部與內部定位器必須屬於同一個框架。內部定位器不得包含 [FrameLocator]。
+- `has_not` [Locator] *(選填)* <font size="2">新增於 v1.33</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-locator-option-has-not"/><a href="#frame-locator-locator-option-has-not" class="list-anchor">#</a>
   
-  Matches elements that do not contain an element that matches an inner locator. Inner locator is queried against the outer one. For example, `article` that does not have `div` matches `<article><span>Playwright</span></article>`.
+  比對不包含符合內部定位器之元素的元素。內部定位器是針對外部定位器查詢的。例如，不具有 `div` 的 `article` 會比對到 `<article><span>Playwright</span></article>`。
   
-  Note that outer and inner locators must belong to the same frame. Inner locator must not contain [FrameLocator]s.
-- `has_not_text` [str] | [Pattern] *(optional)* <font size="2">Added in: v1.33</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-locator-option-has-not-text"/><a href="#frame-locator-locator-option-has-not-text" class="list-anchor">#</a>
+  請注意，外部與內部定位器必須屬於同一個框架。內部定位器不得包含 [FrameLocator]。
+- `has_not_text` [str] | [Pattern] *(選填)* <font size="2">新增於 v1.33</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-locator-option-has-not-text"/><a href="#frame-locator-locator-option-has-not-text" class="list-anchor">#</a>
   
-  Matches elements that do not contain specified text somewhere inside, possibly in a child or a descendant element. When passed a [string], matching is case-insensitive and searches for a substring.
-- `has_text` [str] | [Pattern] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-locator-option-has-text"/><a href="#frame-locator-locator-option-has-text" class="list-anchor">#</a>
+  比對內部某處（可能在子元素或後代元素中）不包含指定文字的元素。當傳入 [string] 時，比對不區分大小寫且搜尋子字串。
+- `has_text` [str] | [Pattern] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-locator-option-has-text"/><a href="#frame-locator-locator-option-has-text" class="list-anchor">#</a>
   
-  Matches elements containing specified text somewhere inside, possibly in a child or a descendant element. When passed a [string], matching is case-insensitive and searches for a substring. For example, `"Playwright"` matches `<article><div>Playwright</div></article>`.
+  比對內部某處（可能在子元素或後代元素中）包含指定文字的元素。當傳入 [string] 時，比對不區分大小寫且搜尋子字串。例如，`"Playwright"` 會比對到 `<article><div>Playwright</div></article>`。
 
 **傳回值**
 - [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-locator-return"/><a href="#frame-locator-locator-return" class="list-anchor">#</a>
@@ -622,15 +668,15 @@ frame_locator.locator(selector_or_locator, **kwargs)
 
 ## 屬性 (Properties)
 
-### owner {#frame-locator-owner}
+### owner {/* #frame-locator-owner */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.43</font><x-search>frameLocator.owner</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.43</font><x-search>frameLocator.owner</x-search>
 
-Returns a [Locator] object pointing to the same `iframe` as this frame locator.
+傳回指向與此框架定位器相同 `iframe` 的 [Locator] 物件。
 
-Useful when you have a [FrameLocator] object obtained somewhere, and later on would like to interact with the `iframe` element.
+當您在某處取得 [FrameLocator] 物件，之後想與 `iframe` 元素互動時，這會很有用。
 
-For a reverse operation, use [locator.content_frame](/api/class-locator.mdx#locator-content-frame).
+反向操作請使用 [locator.content_frame](/api/class-locator.mdx#locator-content-frame)。
 
 **使用方式**
 
@@ -671,18 +717,18 @@ await expect(locator).to_be_visible()
 
 ## 已棄用 (Deprecated)
 
-### first {#frame-locator-first}
+### first {/* #frame-locator-first */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.17</font><x-search>frameLocator.first</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.17</font><x-search>frameLocator.first</x-search>
 
-:::warning Deprecated
+:::warning[已棄用]
 
-Use [locator.first](/api/class-locator.mdx#locator-first) followed by [locator.content_frame](/api/class-locator.mdx#locator-content-frame) instead.
+請改用 [locator.first](/api/class-locator.mdx#locator-first)，接著使用 [locator.content_frame](/api/class-locator.mdx#locator-content-frame)。
 
 :::
 
 
-Returns locator to the first matching frame.
+傳回指向第一個符合之框架的定位器。
 
 **使用方式**
 
@@ -695,18 +741,18 @@ frame_locator.first
 
 ---
 
-### last {#frame-locator-last}
+### last {/* #frame-locator-last */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.17</font><x-search>frameLocator.last</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.17</font><x-search>frameLocator.last</x-search>
 
-:::warning Deprecated
+:::warning[已棄用]
 
-Use [locator.last](/api/class-locator.mdx#locator-last) followed by [locator.content_frame](/api/class-locator.mdx#locator-content-frame) instead.
+請改用 [locator.last](/api/class-locator.mdx#locator-last)，接著使用 [locator.content_frame](/api/class-locator.mdx#locator-content-frame)。
 
 :::
 
 
-Returns locator to the last matching frame.
+傳回指向最後一個符合之框架的定位器。
 
 **使用方式**
 
@@ -719,18 +765,18 @@ frame_locator.last
 
 ---
 
-### nth {#frame-locator-nth}
+### nth {/* #frame-locator-nth */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.17</font><x-search>frameLocator.nth</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.17</font><x-search>frameLocator.nth</x-search>
 
-:::warning Deprecated
+:::warning[已棄用]
 
-Use [locator.nth()](/api/class-locator.mdx#locator-nth) followed by [locator.content_frame](/api/class-locator.mdx#locator-content-frame) instead.
+請改用 [locator.nth()](/api/class-locator.mdx#locator-nth)，接著使用 [locator.content_frame](/api/class-locator.mdx#locator-content-frame)。
 
 :::
 
 
-Returns locator to the n-th matching frame. It's zero based, `nth(0)` selects the first frame.
+傳回指向第 n 個符合之框架的定位器。它以零為起始，`nth(0)` 會選取第一個框架。
 
 **使用方式**
 
@@ -745,7 +791,6 @@ frame_locator.nth(index)
 - [FrameLocator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="frame-locator-nth-return"/><a href="#frame-locator-nth-return" class="list-anchor">#</a>
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -756,11 +801,15 @@ frame_locator.nth(index)
 [CDPSession]: /api/class-cdpsession.mdx "CDPSession"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [Error]: /api/class-error.mdx "Error"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
+[FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
@@ -774,14 +823,17 @@ frame_locator.nth(index)
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

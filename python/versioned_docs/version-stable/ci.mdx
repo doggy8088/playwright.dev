@@ -5,7 +5,6 @@ title: "持續整合"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -45,14 +44,13 @@ on:
     branches: [ main, master ]
 jobs:
   test:
-    timeout-minutes: 60
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v6
     - name: Set up Python
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v6
       with:
-        python-version: '3.11'
+        python-version: '3.13'
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
@@ -61,7 +59,7 @@ jobs:
       run: python -m playwright install --with-deps
     - name: Run your tests
       run: pytest --tracing=retain-on-failure
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v5
       if: ${{ !cancelled() }}
       with:
         name: playwright-traces
@@ -84,14 +82,14 @@ jobs:
     name: 'Playwright Tests'
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/playwright/python:v1.55.0-noble
+      image: mcr.microsoft.com/playwright/python:v1.66.0-noble
       options: --user 1001
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v6
         with:
-          python-version: '3.11'
+          python-version: '3.13'
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
@@ -111,14 +109,14 @@ on:
   deployment_status:
 jobs:
   test:
-    timeout-minutes: 60
     runs-on: ubuntu-latest
     if: github.event.deployment_status.state == 'success'
     steps:
-    - uses: actions/checkout@v4
-      uses: actions/setup-python@v4
+    - uses: actions/checkout@v6
+    - name: Set up Python
+      uses: actions/setup-python@v6
       with:
-        python-version: '3.11'
+        python-version: '3.13'
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
@@ -154,7 +152,7 @@ pool:
 steps:
 - task: UsePythonVersion@0
   inputs:
-    versionSpec: '3.11'
+    versionSpec: '3.13'
   displayName: 'Use Python'
 - script: |
     python -m pip install --upgrade pip
@@ -174,12 +172,12 @@ trigger:
 
 pool:
   vmImage: ubuntu-latest
-container: mcr.microsoft.com/playwright/python:v1.55.0-noble
+container: mcr.microsoft.com/playwright/python:v1.66.0-noble
 
 steps:
 - task: UsePythonVersion@0
   inputs:
-    versionSpec: '3.11'
+    versionSpec: '3.13'
   displayName: 'Use Python'
 
 - script: |
@@ -198,7 +196,7 @@ steps:
 executors:
   pw-noble-development:
     docker:
-      - image: mcr.microsoft.com/playwright/python:v1.55.0-noble
+      - image: mcr.microsoft.com/playwright/python:v1.66.0-noble
 ```
 
 注意：使用 docker 代理定義時，您將 playwright 執行的資源類別指定為 'medium' 級別[這裡](https://circleci.com/docs/configuration-reference?#docker-execution-environment)。Playwright 的預設行為是將 workers 數量設定為偵測到的核心數（在 medium 級別的情況下為 2）。將 workers 數量覆寫為大於此數量將導致不必要的逾時和失敗。
@@ -209,7 +207,7 @@ Jenkins 支援管線的 Docker 代理。使用 [Playwright Docker 映像](./dock
 
 ```groovy
 pipeline {
-   agent { docker { image 'mcr.microsoft.com/playwright/python:v1.55.0-noble' } }
+   agent { docker { image 'mcr.microsoft.com/playwright/python:v1.66.0-noble' } }
    stages {
       stage('e2e-tests') {
          steps {
@@ -223,15 +221,15 @@ pipeline {
 
 ### Bitbucket Pipelines
 
-Bitbucket Pipelines 可以使用公開的 [Docker 映像作為建置環境](https://confluence.atlassian.com/bitbucket/use-docker-images-as-build-environments-792298897.html)。要在 Bitbucket 上執行 Playwright 測試，請使用我們的公開 Docker 映像（[請參閱 Dockerfile](./docker.mdx)）。
+Bitbucket Pipelines 可以使用公開的 [Docker 映像檔作為建置環境](https://confluence.atlassian.com/bitbucket/use-docker-images-as-build-environments-792298897.html)。要在 Bitbucket 上執行 Playwright 測試，請使用我們的公開 Docker 映像檔（[請參閱 Dockerfile](./docker.mdx)）。
 
 ```yml
-image: mcr.microsoft.com/playwright/python:v1.55.0-noble
+image: mcr.microsoft.com/playwright/python:v1.66.0-noble
 ```
 
 ### GitLab CI
 
-要在 GitLab 上執行 Playwright 測試，請使用我們的公開 Docker 映像（[請參閱 Dockerfile](./docker.mdx)）。
+要在 GitLab 上執行 Playwright 測試，請使用我們的公開 Docker 映像檔（[請參閱 Dockerfile](./docker.mdx)）。
 
 ```yml
 stages:
@@ -239,37 +237,36 @@ stages:
 
 tests:
   stage: test
-  image: mcr.microsoft.com/playwright/python:v1.55.0-noble
+  image: mcr.microsoft.com/playwright/python:v1.66.0-noble
   script:
   ...
 ```
 
 ## 快取瀏覽器
 
-不建議快取瀏覽器執行檔，因為還原快取所需的時間與下載執行檔所需的時間相當。特別是在 Linux 下，需要安裝[作業系統相依性](./browsers.mdx#install-system-dependencies)，這些相依性無法快取。
+不建議快取瀏覽器二進位檔，因為還原快取所需的時間與下載二進位檔所需的時間相近。尤其在 Linux 下，還需要安裝[作業系統相依性](./browsers.mdx#install-system-dependencies)，而這些無法快取。
 
-如果您仍想在 CI 執行之間快取瀏覽器執行檔，請在您的 CI 設定中針對 Playwright 版本的雜湊值快取[這些目錄](./browsers.mdx#managing-browser-binaries)。
+如果您仍想在 CI 執行之間快取瀏覽器二進位檔，請在 CI 組態設定中，依 Playwright 版本的雜湊值快取[這些目錄](./browsers.mdx#managing-browser-binaries)。
 
-## 偵錯瀏覽器啟動
+## 除錯瀏覽器啟動
 
-Playwright 支援 `DEBUG` 環境變數以在執行期間輸出偵錯日誌。將其設定為 `pw:browser` 有助於偵錯 `Error: Failed to launch browser` 錯誤。
+Playwright 支援 `DEBUG` 環境變數，可在執行期間輸出除錯日誌。將其設定為 `pw:browser`，有助於除錯 `Error: Failed to launch browser` 錯誤。
 
 ```bash
 DEBUG=pw:browser pytest
 ```
 
-## 執行有頭模式
+## 以有頭模式執行
 
-預設情況下，Playwright 以無頭模式啟動瀏覽器。請參閱我們的[執行測試](./running-tests.mdx#run-tests-in-headed-mode)指南以了解如何在有頭模式下執行測試。
+預設情況下，Playwright 會以無頭模式啟動瀏覽器。請參閱我們的[執行測試](./running-tests.mdx#run-tests-in-headed-mode)指南，了解如何以有頭模式執行測試。
 
-在 Linux 代理上，有頭執行需要安裝 [Xvfb](https://en.wikipedia.org/wiki/Xvfb)。我們的 [Docker 映像](./docker.mdx)和 GitHub Action 都預先安裝了 Xvfb。要使用 Xvfb 在有頭模式下執行瀏覽器，請在實際命令前新增 `xvfb-run`。
+在 Linux 代理上，以有頭模式執行需要安裝 [Xvfb](https://en.wikipedia.org/wiki/Xvfb)。我們的 [Docker 映像檔](./docker.mdx)與 GitHub Action 已預先安裝 Xvfb。要使用 Xvfb 以有頭模式執行瀏覽器，請在實際指令前加上 `xvfb-run`。
 
 ```bash
 xvfb-run pytest
 ```
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -280,11 +277,15 @@ xvfb-run pytest
 [CDPSession]: /api/class-cdpsession.mdx "CDPSession"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [Error]: /api/class-error.mdx "Error"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
+[FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
@@ -298,14 +299,17 @@ xvfb-run pytest
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

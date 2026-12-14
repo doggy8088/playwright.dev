@@ -5,7 +5,6 @@ title: "其他定位器"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -14,7 +13,7 @@ import ProgressiveImage from '@theme/ProgressiveImage';
 請查看主要的[定位器指南](./locators)以了解最常用和推薦的定位器。
 :::
 
-除了推薦的定位器如 [`Page.GetByRole()`](/api/class-page.mdx#page-get-by-role) 和 [`Page.GetByText()`](/api/class-page.mdx#page-get-by-text) 之外，Playwright 還支援本指南中描述的各種其他定位器。
+除了推薦的定位器如 [Page.GetByRole()](/api/class-page.mdx#page-get-by-role) 和 [Page.GetByText()](/api/class-page.mdx#page-get-by-text) 之外，Playwright 還支援本指南中描述的各種其他定位器。
 
 ## CSS 定位器
 
@@ -43,10 +42,10 @@ Playwright 包含多個 CSS 偽類別來依文字內容比對元素。
   請注意，`:has-text()` 應該與其他 CSS 指定符一起使用，否則將比對所有包含指定文字的元素，包括 `<body>`。
   
   ```csharp
-  // 錯誤，將比對包括 <body> 在內的許多元素
-  await page.Locator(':has-text("Playwright")').ClickAsync();
-  // 正確，只比對 <article> 元素
-  await page.Locator('article:has-text("Playwright")').ClickAsync();
+  // Wrong, will match many elements including <body>
+  await page.Locator(":has-text(\"Playwright\")").ClickAsync();
+  // Correct, only matches the <article> element
+  await page.Locator("article:has-text(\"Playwright\")").ClickAsync();
   ```
   
 - `#nav-bar :text("Home")` - `:text()` 偽類別比對包含指定文字的最小元素。比對不區分大小寫，會修剪空白字元並搜尋子字串。
@@ -54,7 +53,7 @@ Playwright 包含多個 CSS 偽類別來依文字內容比對元素。
   例如，這將在 `#nav-bar` 元素內部某處找到包含文字 "Home" 的元素：
   
   ```csharp
-  await page.Locator('#nav-bar :text("Home")').ClickAsync();
+  await page.Locator("#nav-bar :text('Home')").ClickAsync();
   ```
   
 - `#nav-bar :text-is("Home")` - `:text-is()` 偽類別比對具有完全相同文字的最小元素。嚴格比對區分大小寫，會修剪空白字元並搜尋完整字串。
@@ -79,6 +78,11 @@ Playwright 包含多個 CSS 偽類別來依文字內容比對元素。
 
 Playwright 在 CSS 選擇器中支援 `:visible` 偽類別。例如，`css=button` 比對頁面上的所有按鈕，而 `css=button:visible` 只比對可見的按鈕。這對於區分非常相似但可見性不同的元素很有用。
 
+:::note
+
+建議優先使用 [Locator.Visible](/api/class-locator.mdx#locator-visible) 捷徑，而非 `:visible` 偽類別。
+:::
+
 考慮一個有兩個按鈕的頁面，第一個不可見，第二個可見。
 
 ```html
@@ -89,23 +93,23 @@ Playwright 在 CSS 選擇器中支援 `:visible` 偽類別。例如，`css=butto
 * 這將找到兩個按鈕並拋出[嚴格性](./locators.mdx#strictness)違反錯誤：
   
   ```csharp
-  await page.Locator('button').ClickAsync();
+  await page.Locator("button").ClickAsync();
   ```
   
 * 這將只找到第二個按鈕，因為它是可見的，然後點擊它。
   
   ```csharp
-  await page.Locator('button:visible').ClickAsync();
+  await page.Locator("button:visible").ClickAsync();
   ```
   
 ### CSS：包含其他元素的元素
 
-`:has()` 偽類別是一個[實驗性的 CSS 偽類別](https://developer.mozilla.org/en-US/docs/Web/CSS/:has)。如果相對於給定元素的 `:scope` 傳遞作為參數的任何選擇器至少比對一個元素，它就會回傳該元素。
+`:has()` 偽類別是一個[CSS 偽類別](https://developer.mozilla.org/en-US/docs/Web/CSS/:has)。如果相對於給定元素的 `:scope` 傳遞作為參數的任何選擇器至少比對一個元素，它就會回傳該元素。
 
 下面的程式碼片段回傳內部有 `<div class=promo>` 的 `<article>` 元素的文字內容。
 
 ```csharp
-await page.Locator('article:has(div.promo)').TextContentAsync();
+await page.Locator("article:has(div.promo)").TextContentAsync();
 ```
 
 ### CSS：符合其中一個條件的元素
@@ -113,17 +117,19 @@ await page.Locator('article:has(div.promo)').TextContentAsync();
 以逗號分隔的 CSS 選擇器清單將比對所有可以被該清單中任一選擇器選取的元素。
 
 ```csharp
-// 點擊包含 "Log in" 或 "Sign in" 文字的 <button>
-await page.Locator('button:has-text("Log in"), button:has-text("Sign in")').ClickAsync();
+// Clicks a <button> that has either a "Log in" or "Sign in" text.
+await page.Locator("button:has-text(\"Log in\"), button:has-text(\"Sign in\")").ClickAsync();
 ```
 
-`:is()` 偽類別是一個[實驗性的 CSS 偽類別](https://developer.mozilla.org/en-US/docs/Web/CSS/:is)，可能對於在元素上指定額外條件清單很有用。
+`:is()` 偽類別是一個[CSS 偽類別](https://developer.mozilla.org/en-US/docs/Web/CSS/:is)，可能對於在元素上指定額外條件清單很有用。
 
 ### CSS：依版面配置比對元素
 
-:::note
+:::warning
 
-依版面配置的比對可能產生意外的結果。例如，當版面配置因一個像素而改變時，可能會比對到不同的元素。
+版面配置選擇器已棄用，未來可能移除。依版面配置的比對可能產生意外的結果。例如，當版面配置因一個像素而改變時，可能會比對到不同的元素。
+
+建議改為優先使用[使用者可見的定位器](./locators.mdx#quick-guide)。
 :::
 
 有時，當目標元素缺乏獨特特徵時，很難想出好的選擇器來選取它。在這種情況下，使用 Playwright 版面配置 CSS 偽類別可能會有幫助。這些可以與常規 CSS 結合，以精確定位多個選擇中的一個。
@@ -139,17 +145,17 @@ await page.Locator('button:has-text("Log in"), button:has-text("Sign in")').Clic
 * `:below(div > button)` - 比對位於任何符合內部選擇器的元素下方的元素，在任何水平位置。
 * `:near(div > button)` - 比對接近（在 50 CSS 像素內）任何符合內部選擇器的元素的元素。
 
-請注意，結果比對會依其與錨點元素的距離排序，因此您可以使用 [`locator.First)`](/api/class-locator.mdx#locator-first) 來選取最近的一個。這只有在您有類似元素清單且最近的元素明顯是正確的情況下才有用。然而，在其他情況下使用 [`locator.First)`](/api/class-locator.mdx#locator-first) 很可能不會如預期運作 - 它不會定位到您正在搜尋的元素，而是某個恰好最近的其他元素，如隨機的空 `<div>`，或是已捲動出去且目前不可見的元素。
+請注意，結果比對會依其與錨點元素的距離排序，因此您可以使用 [Locator.First](/api/class-locator.mdx#locator-first) 來選取最近的一個。這只有在您有類似元素清單且最近的元素明顯是正確的情況下才有用。然而，在其他情況下使用 [Locator.First](/api/class-locator.mdx#locator-first) 很可能不會如預期運作 - 它不會定位到您正在搜尋的元素，而是某個恰好最近的其他元素，如隨機的空 `<div>`，或是已捲動出去且目前不可見的元素。
 
 ```csharp
-// 填寫 "Username" 右側的輸入欄位
-await page.Locator('input:right-of(:text("Username"))').FillAsync('value');
+// Fill an input to the right of "Username".
+await page.Locator("input:right-of(:text(\"Username\"))").FillAsync("value");
 
-// 點擊促銷卡片附近的按鈕
-await page.Locator('button:near(.promo-card)').ClickAsync();
+// Click a button near the promo card.
+await page.Locator("button:near(.promo-card)").ClickAsync();
 
-// 點擊清單中最接近 "Label 3" 的單選輸入
-await page.Locator('[type=radio]:left-of(:text("Label 3"))').first().ClickAsync();
+// Click the radio input in the list closest to the "Label 3".
+await page.Locator("[type=radio]:left-of(:text(\"Label 3\"))").First.ClickAsync();
 ```
 
 所有版面配置偽類別都支援可選的最大像素距離作為最後一個參數。例如，`button:near(:text("Username"), 120)` 比對距離包含文字 "Username" 的元素最多 120 CSS 像素的按鈕。
@@ -164,23 +170,33 @@ await page.Locator('[type=radio]:left-of(:text("Label 3"))').first().ClickAsync(
 有時頁面包含許多相似的元素，很難選取特定的一個。例如：
 
 ```html
-<section> <button>Buy</button> </section>
-<article><div> <button>Buy</button> </div></article>
-<div><div> <button>Buy</button> </div></div>
+<section>
+  <button>Buy</button>
+</section>
+<article>
+  <div>
+    <button>Buy</button>
+  </div>
+</article>
+<div>
+  <div>
+    <button>Buy</button>
+  </div>
+</div>
 ```
 
 在這種情況下，`:nth-match(:text("Buy"), 3)` 會選取上面程式碼片段中的第三個按鈕。請注意，索引是從一開始的。
 
 ```csharp
-// 點擊第三個 "Buy" 按鈕
-await page.Locator(':nth-match(:text("Buy"), 3)').ClickAsync();
+// Click the third "Buy" button
+await page.Locator(":nth-match(:text('Buy'), 3)").ClickAsync();
 ```
 
-`:nth-match()` 對於等待指定數量的元素出現也很有用，可使用 [`locator.WaitForAsync()`](/api/class-locator.mdx#locator-wait-for)。
+`:nth-match()` 對於等待指定數量的元素出現也很有用，可使用 [Locator.WaitForAsync()](/api/class-locator.mdx#locator-wait-for)。
 
 ```csharp
-// 等待所有三個按鈕都可見
-await page.Locator(':nth-match(:text("Buy"), 3)').WaitForAsync();
+// Wait until all three buttons are visible
+await page.Locator(":nth-match(:text('Buy'), 3)").WaitForAsync();
 ```
 
 :::note
@@ -192,113 +208,34 @@ await page.Locator(':nth-match(:text("Buy"), 3)').WaitForAsync();
 您可以使用 `nth=` 定位器並傳遞從零開始的索引，將查詢縮小到第 n 個比對。
 
 ```csharp
-// 點擊第一個按鈕
-await page.Locator('button').locator('nth=0').ClickAsync();
+// Click first button
+await page.Locator("button").Locator("nth=0").ClickAsync();
 
-// 點擊最後一個按鈕
-await page.Locator('button').locator('nth=-1').ClickAsync();
+// Click last button
+await page.Locator("button").Locator("nth=-1").ClickAsync();
 ```
 
 ## 父元素定位器
 
-當您需要定位某個其他元素的父元素時，大多數時候您應該使用 [`locator.filter()`](/api/class-locator.mdx#locator-filter) 依子定位器進行篩選。例如，考慮以下 DOM 結構：
+當您需要定位某個其他元素的父元素時，大多數時候您應該使用 [Locator.Filter()](/api/class-locator.mdx#locator-filter) 依子定位器進行篩選。例如，考慮以下 DOM 結構：
 
 ```html
 <li><label>Hello</label></li>
 <li><label>World</label></li>
 ```
 
-如果您想要定位包含文字 `"Hello"` 的標籤的父 `<li>`，使用 [`locator.filter()`](/api/class-locator.mdx#locator-filter) 效果最好：
+如果您想要定位包含文字 `"Hello"` 的標籤的父 `<li>`，使用 [Locator.Filter()](/api/class-locator.mdx#locator-filter) 效果最好：
 
 ```csharp
-const child = page.GetByText('Hello');
-const parent = page.GetByRole('listitem').filter({ has: child });
+var child = page.GetByText("Hello");
+var parent = page.GetByRole(AriaRole.Listitem).Filter(new () { Has = child });
 ```
 
-或者，如果您無法為父元素找到合適的定位器，請使用 `xpath=..`。請注意，這種方法不如上述方法可靠，因為 DOM 結構的任何變更都會破壞您的測試。盡可能時請優先使用 [`locator.filter()`](/api/class-locator.mdx#locator-filter)。
+或者，如果您無法為父元素找到合適的定位器，請使用 `xpath=..`。請注意，這種方法不如上述方法可靠，因為 DOM 結構的任何變更都會破壞您的測試。盡可能時請優先使用 [Locator.Filter()](/api/class-locator.mdx#locator-filter)。
 
 ```csharp
-const parent = page.GetByText('Hello').locator('xpath=..');
+var parent = page.GetByText("Hello").Locator("xpath=..");
 ```
-
-## React 定位器
-
-:::note
-
-React 定位器是實驗性的，前綴為 `_`。功能可能在未來會變更。
-:::
-
-React 定位器允許依組件名稱和屬性值尋找元素。語法與 [CSS 屬性選擇器](https://developer.mozilla.org/en-US/docs/Web/CSS/Attribute_selectors)非常相似，並支援所有 CSS 屬性選擇器運算子。
-
-在 React 定位器中，組件名稱以 **CamelCase** 轉錄。
-
-```csharp
-await page.Locator('_react=BookItem').ClickAsync();
-```
-
-更多範例：
-- 依**組件**比對：`_react=BookItem`
-- 依組件和**確切屬性值**比對，區分大小寫：`_react=BookItem[author = "Steven King"]`
-- 僅依屬性值比對，**不區分大小寫**：`_react=[author = "steven king" i]`
-- 依組件和**真值屬性值**比對：`_react=MyButton[enabled]`
-- 依組件和**布林值**比對：`_react=MyButton[enabled = false]`
-- 依屬性**值子字串**比對：`_react=[author *= "King"]`
-- 依組件和**多個屬性**比對：`_react=BookItem[author *= "king" i][year = 1990]`
-- 依**巢狀**屬性值比對：`_react=[some.nested.value = 12]`
-- 依組件和屬性值**前綴**比對：`_react=BookItem[author ^= "Steven"]`
-- 依組件和屬性值**後綴**比對：`_react=BookItem[author $= "Steven"]`
-- 依組件和 **key** 比對：`_react=BookItem[key = '2']`
-- 依屬性值**正規表示式**比對：`_react=[author = /Steven(\\s+King)?/i]`
-
-要在樹中尋找 React 元素名稱，請使用 [React DevTools](https://chrome.google.com/webstore/detail/react-developer-tools/fmkadmapgofadopljbjfkapdkoienihi)。
-
-:::note
-
-React 定位器支援 React 15 及以上版本。
-:::
-
-:::note
-React 定位器以及 [React DevTools](https://chrome.google.com/webstore/detail/react-developer-tools/fmkadmapgofadopljbjfkapdkoienihi) 只能在**未壓縮**的應用程式建置中運作。
-:::
-
-## Vue 定位器
-
-:::note
-
-Vue 定位器是實驗性的，前綴為 `_`。功能可能在未來會變更。
-:::
-
-Vue 定位器允許依組件名稱和屬性值尋找元素。語法與 [CSS 屬性選擇器](https://developer.mozilla.org/en-US/docs/Web/CSS/Attribute_selectors)非常相似，並支援所有 CSS 屬性選擇器運算子。
-
-在 Vue 定位器中，組件名稱以 **kebab-case** 轉錄。
-
-```csharp
-await page.Locator('_vue=book-item').ClickAsync();
-```
-
-更多範例：
-- 依**組件**比對：`_vue=book-item`
-- 依組件和**確切屬性值**比對，區分大小寫：`_vue=book-item[author = "Steven King"]`
-- 僅依屬性值比對，**不區分大小寫**：`_vue=[author = "steven king" i]`
-- 依組件和**真值屬性值**比對：`_vue=my-button[enabled]`
-- 依組件和**布林值**比對：`_vue=my-button[enabled = false]`
-- 依屬性**值子字串**比對：`_vue=[author *= "King"]`
-- 依組件和**多個屬性**比對：`_vue=book-item[author *= "king" i][year = 1990]`
-- 依**巢狀**屬性值比對：`_vue=[some.nested.value = 12]`
-- 依組件和屬性值**前綴**比對：`_vue=book-item[author ^= "Steven"]`
-- 依組件和屬性值**後綴**比對：`_vue=book-item[author $= "Steven"]`
-- 依屬性值**正規表示式**比對：`_vue=[author = /Steven(\\s+King)?/i]`
-
-要在樹中尋找 Vue 元素名稱，請使用 [Vue DevTools](https://chrome.google.com/webstore/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd?hl=en)。
-
-:::note
-
-Vue 定位器支援 Vue2 及以上版本。
-:::
-
-:::note
-Vue 定位器以及 [Vue DevTools](https://chrome.google.com/webstore/detail/react-developer-tools/fmkadmapgofadopljbjfkapdkoienihi) 只能在**未壓縮**的應用程式建置中運作。
-:::
 
 ## XPath 定位器
 
@@ -310,7 +247,7 @@ Vue 定位器以及 [Vue DevTools](https://chrome.google.com/webstore/detail/rea
 XPath 定位器等同於呼叫 [`Document.evaluate`](https://developer.mozilla.org/en/docs/Web/API/Document/evaluate)。
 
 ```csharp
-await page.Locator('xpath=//button').ClickAsync();
+await page.Locator("xpath=//button").ClickAsync();
 ```
 
 :::note
@@ -326,10 +263,8 @@ XPath 不會穿透 shadow 根。
 管道運算子（`|`）可用於在 XPath 中指定多個選擇器。它會比對所有可以被該清單中任一選擇器選取的元素。
 
 ```csharp
-// 等待確認對話框或載入旋轉器
-await page.Locator(
-    `//span[contains(@class, 'spinner__loading')]|//div[@id='confirmation']`
-).WaitForAsync();
+// Waits for either confirmation dialog or load spinner.
+await page.Locator("//span[contains(@class, 'spinner__loading')]|//div[@id='confirmation']").WaitForAsync();
 ```
 
 ## 標籤到表單控制項重新定位
@@ -341,24 +276,24 @@ await page.Locator(
 
 Playwright 中的目標輸入動作會自動區分標籤和控制項，因此您可以定位標籤來對關聯的控制項執行動作。
 
-例如，考慮以下 DOM 結構：`<label for="password">Password:</label><input id="password" type="password">`。您可以使用 [`page.GetByText()`](/api/class-page.mdx#page-get-by-text) 依其 "Password" 文字定位標籤。然而，以下動作將在輸入欄位而非標籤上執行：
-- [`locator.ClickAsync()`](/api/class-locator.mdx#locator-click) 會點擊標籤並自動聚焦輸入欄位；
-- [`locator.FillAsync()`](/api/class-locator.mdx#locator-fill) 會填寫輸入欄位；
-- [`locator.InputValueAsync()`](/api/class-locator.mdx#locator-input-value) 會回傳輸入欄位的值；
-- [`locator.SelectTextAsync()`](/api/class-locator.mdx#locator-select-text) 會選取輸入欄位中的文字；
-- [`locator.SetInputFilesAsync()`](/api/class-locator.mdx#locator-set-input-files) 會為 `type=file` 的輸入欄位設定檔案；
-- [`locator.SelectOptionAsync()`](/api/class-locator.mdx#locator-select-option) 會從選取方塊中選取選項。
+例如，考慮以下 DOM 結構：`<label for="password">Password:</label><input id="password" type="password">`。您可以使用 [Page.GetByText()](/api/class-page.mdx#page-get-by-text) 依其 "Password" 文字定位標籤。然而，以下動作將在輸入欄位而非標籤上執行：
+- [Locator.ClickAsync()](/api/class-locator.mdx#locator-click) 會點擊標籤並自動聚焦輸入欄位；
+- [Locator.FillAsync()](/api/class-locator.mdx#locator-fill) 會填寫輸入欄位；
+- [Locator.InputValueAsync()](/api/class-locator.mdx#locator-input-value) 會回傳輸入欄位的值；
+- [Locator.SelectTextAsync()](/api/class-locator.mdx#locator-select-text) 會選取輸入欄位中的文字；
+- [Locator.SetInputFilesAsync()](/api/class-locator.mdx#locator-set-input-files) 會為 `type=file` 的輸入欄位設定檔案；
+- [Locator.SelectOptionAsync()](/api/class-locator.mdx#locator-select-option) 會從選取方塊中選取選項。
 
 ```csharp
-// 透過定位標籤來填寫輸入欄位
-await page.GetByText('Password').FillAsync('secret');
+// Fill the input by targeting the label.
+await page.GetByText("Password").FillAsync("secret");
 ```
 
-然而，其他方法會定位標籤本身，例如 [`await Expect(...).ToHaveTextAsync()`](/api/class-locatorassertions.mdx#locator-assertions-to-have-text) 會斷言標籤的文字內容，而非輸入欄位。
+然而，其他方法會定位標籤本身，例如 [Expect(Locator).ToHaveTextAsync()](/api/class-locatorassertions.mdx#locator-assertions-to-have-text) 會斷言標籤的文字內容，而非輸入欄位。
 
 ```csharp
-// 填寫輸入欄位並定位標籤
-await await Expect(...).ToHaveTextAsync('Password');
+// Fill the input by targeting the label.
+await Expect(Page.Locator("label")).ToHaveTextAsync("Password");
 ```
 
 ## 舊版文字定位器
@@ -371,14 +306,14 @@ await await Expect(...).ToHaveTextAsync('Password');
 舊版文字定位器比對包含傳遞文字的元素。
 
 ```csharp
-await page.Locator('text=Log in').ClickAsync();
+await page.Locator("text=Log in").ClickAsync();
 ```
 
 舊版文字定位器有幾個變化：
 - `text=Log in` - 預設比對不區分大小寫，會修剪空白字元並搜尋子字串。例如，`text=Log` 比對 `<button>Log in</button>`。
   
   ```csharp
-  await page.Locator('text=Log in').ClickAsync();
+  await page.Locator("text=Log in").ClickAsync();
   ```
   
 - `text="Log in"` - 文字主體可以用單引號或雙引號轉義，以搜尋在修剪空白字元後具有確切內容的文字節點。
@@ -388,13 +323,13 @@ await page.Locator('text=Log in').ClickAsync();
   引號主體遵循通常的轉義規則，例如使用 `\"` 在雙引號字串中轉義雙引號：`text="foo\"bar"`。
   
   ```csharp
-  await page.Locator('text="Log in"').ClickAsync();
+  await page.Locator("text='Log in'").ClickAsync();
   ```
   
 - `/Log\s*in/i` - 主體可以是包在 `/` 符號中的 [JavaScript 式正規表示式](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp)。例如，`text=/Log\s*in/i` 比對 `<button>Login</button>` 和 `<button>log IN</button>`。
   
   ```csharp
-  await page.Locator('text=/Log\\s*in/i').ClickAsync();
+  await page.Locator("text=/Log\\s*in/i").ClickAsync();
   ```
   
 :::note
@@ -424,11 +359,11 @@ Playwright 支援使用特定屬性選取元素的簡寫。目前只支援以下
 - `data-test`
 
 ```csharp
-// 填寫 id 為 "username" 的輸入欄位
-await page.Locator('id=username').FillAsync('value');
+// Fill an input with the id "username"
+await page.Locator("id=username").FillAsync("value");
 
-// 點擊 data-test-id 為 "submit" 的元素
-await page.Locator('data-test-id=submit').ClickAsync();
+// Click an element with data-test-id "submit"
+await page.Locator("data-test-id=submit").ClickAsync();
 ```
 
 :::note
@@ -452,7 +387,7 @@ css=article >> css=.bar > .baz >> css=span[attr=value]
 
 等同於
 
-```csharp
+```js
 document
     .querySelector('article')
     .querySelector('.bar > .baz')
@@ -473,7 +408,6 @@ document
 例如，`css=article >> text=Hello` 擷取包含文字 `Hello` 的元素，而 `*css=article >> text=Hello`（請注意 `*`）擷取包含某個含有文字 `Hello` 的元素的 `article` 元素。
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -485,6 +419,8 @@ document
 [CDPSessionEvent]: /api/class-cdpsessionevent.mdx "CDPSessionEvent"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -507,15 +443,18 @@ document
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

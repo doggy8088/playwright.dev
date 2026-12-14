@@ -5,15 +5,14 @@ title: "ElementHandle"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
-* extends: [JSHandle]
+* 繼承：[JSHandle]
 
-ElementHandle represents an in-page DOM element. ElementHandles can be created with the [Page.QuerySelectorAsync()](/api/class-page.mdx#page-query-selector) method.
+ElementHandle 代表頁面內的 DOM 元素。ElementHandle 可使用 [Page.QuerySelectorAsync()](/api/class-page.mdx#page-query-selector) 方法建立。
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-The use of ElementHandle is discouraged, use [Locator] objects and web-first assertions instead.
+不建議使用 ElementHandle，請改用 [Locator] 物件與 web-first 斷言。
 :::
 
 ```csharp
@@ -21,13 +20,13 @@ var handle = await page.QuerySelectorAsync("a");
 await handle.ClickAsync();
 ```
 
-ElementHandle prevents DOM element from garbage collection unless the handle is disposed with [JsHandle.DisposeAsync()](/api/class-jshandle.mdx#js-handle-dispose). ElementHandles are auto-disposed when their origin frame gets navigated.
+ElementHandle 會防止 DOM 元素被垃圾回收，除非使用 [JsHandle.DisposeAsync()](/api/class-jshandle.mdx#js-handle-dispose) 釋放該控制代碼。當 ElementHandle 的來源框架導航時，它會自動被釋放。
 
-ElementHandle instances can be used as an argument in [Page.EvalOnSelectorAsync()](/api/class-page.mdx#page-eval-on-selector) and [Page.EvaluateAsync()](/api/class-page.mdx#page-evaluate) methods.
+ElementHandle 執行個體可用作 [Page.EvalOnSelectorAsync()](/api/class-page.mdx#page-eval-on-selector) 與 [Page.EvaluateAsync()](/api/class-page.mdx#page-evaluate) 方法的參數。
 
-The difference between the [Locator] and ElementHandle is that the ElementHandle points to a particular element, while [Locator] captures the logic of how to retrieve an element.
+[Locator] 與 ElementHandle 的差別在於：ElementHandle 指向某個特定元素，而 [Locator] 則封裝了如何取得元素的邏輯。
 
-In the example below, handle points to a particular DOM element on page. If that element changes text or is used by React to render an entirely different component, handle is still pointing to that very DOM element. This can lead to unexpected behaviors.
+在以下範例中，控制代碼指向頁面上某個特定的 DOM 元素。若該元素的文字改變，或被 React 用來呈現完全不同的元件，控制代碼仍指向同一個 DOM 元素。這可能導致非預期的行為。
 
 ```csharp
 var handle = await page.QuerySelectorAsync("text=Submit");
@@ -35,7 +34,7 @@ await handle.HoverAsync();
 await handle.ClickAsync();
 ```
 
-With the locator, every time the `element` is used, up-to-date DOM element is located in the page using the selector. So in the snippet below, underlying DOM element is going to be located twice.
+使用定位器時，每次使用 `element`，都會透過選擇器在頁面中定位到最新的 DOM 元素。因此在以下程式碼片段中，底層的 DOM 元素會被定位兩次。
 
 ```csharp
 var locator = page.GetByText("Submit");
@@ -48,17 +47,17 @@ await locator.ClickAsync();
 
 ## 方法 (Methods)
 
-### BoundingBoxAsync {#element-handle-bounding-box}
+### BoundingBoxAsync {/* #element-handle-bounding-box */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>elementHandle.BoundingBoxAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>elementHandle.BoundingBoxAsync</x-search>
 
-This method returns the bounding box of the element, or `null` if the element is not visible. The bounding box is calculated relative to the main frame viewport - which is usually the same as the browser window.
+此方法傳回元素的邊界框；若元素不可見，則傳回 `null`。邊界框是相對於主框架檢視區計算的——通常與瀏覽器視窗相同。
 
-Scrolling affects the returned bounding box, similarly to [Element.getBoundingClientRect](https://developer.mozilla.org/en-US/docs/Web/API/Element/getBoundingClientRect). That means `x` and/or `y` may be negative.
+捲動會影響傳回的邊界框，類似 [Element.getBoundingClientRect](https://developer.mozilla.org/en-US/docs/Web/API/Element/getBoundingClientRect)。這表示 `x` 和／或 `y` 可能為負值。
 
-Elements from child frames return the bounding box relative to the main frame, unlike the [Element.getBoundingClientRect](https://developer.mozilla.org/en-US/docs/Web/API/Element/getBoundingClientRect).
+來自子框架的元素傳回的是相對於主框架的邊界框，這與 [Element.getBoundingClientRect](https://developer.mozilla.org/en-US/docs/Web/API/Element/getBoundingClientRect) 不同。
 
-Assuming the page is static, it is safe to use bounding box coordinates to perform input. For example, the following snippet should click the center of the element.
+假設頁面是靜態的，使用邊界框座標進行輸入是安全的。例如，以下程式碼片段應會點擊元素的中心。
 
 **使用方式**
 
@@ -71,24 +70,24 @@ await page.Mouse.ClickAsync(box.X + box.Width / 2, box.Y + box.Height / 2);
 - BoundingBox?<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-bounding-box-return"/><a href="#element-handle-bounding-box-return" class="list-anchor">#</a>
   - `x` [float]
     
-    the x coordinate of the element in pixels.
+    元素的 x 座標（像素）。
   - `y` [float]
     
-    the y coordinate of the element in pixels.
+    元素的 y 座標（像素）。
   - `width` [float]
     
-    the width of the element in pixels.
+    元素的寬度（像素）。
   - `height` [float]
     
-    the height of the element in pixels.
+    元素的高度（像素）。
 
 ---
 
-### ContentFrameAsync {#element-handle-content-frame}
+### ContentFrameAsync {/* #element-handle-content-frame */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>elementHandle.ContentFrameAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>elementHandle.ContentFrameAsync</x-search>
 
-Returns the content frame for element handles referencing iframe nodes, or `null` otherwise
+傳回參照 iframe 節點的元素控制代碼的內容框架，否則傳回 `null`。
 
 **使用方式**
 
@@ -101,11 +100,11 @@ await ElementHandle.ContentFrameAsync();
 
 ---
 
-### OwnerFrameAsync {#element-handle-owner-frame}
+### OwnerFrameAsync {/* #element-handle-owner-frame */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>elementHandle.OwnerFrameAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>elementHandle.OwnerFrameAsync</x-search>
 
-Returns the frame containing the given element.
+傳回包含指定元素的框架。
 
 **使用方式**
 
@@ -118,21 +117,21 @@ await ElementHandle.OwnerFrameAsync();
 
 ---
 
-### WaitForElementStateAsync {#element-handle-wait-for-element-state}
+### WaitForElementStateAsync {/* #element-handle-wait-for-element-state */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>elementHandle.WaitForElementStateAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>elementHandle.WaitForElementStateAsync</x-search>
 
-Returns when the element satisfies the [state](/api/class-elementhandle.mdx#element-handle-wait-for-element-state-option-state).
+當元素符合[狀態](/api/class-elementhandle.mdx#element-handle-wait-for-element-state-option-state)時傳回。
 
-Depending on the [state](/api/class-elementhandle.mdx#element-handle-wait-for-element-state-option-state) parameter, this method waits for one of the [actionability](../actionability.mdx) checks to pass. This method throws when the element is detached while waiting, unless waiting for the `"hidden"` state.
-* `"visible"` Wait until the element is [visible](../actionability.mdx#visible).
-* `"hidden"` Wait until the element is [not visible](../actionability.mdx#visible) or not attached. Note that waiting for hidden does not throw when the element detaches.
-* `"stable"` Wait until the element is both [visible](../actionability.mdx#visible) and [stable](../actionability.mdx#stable).
-* `"enabled"` Wait until the element is [enabled](../actionability.mdx#enabled).
-* `"disabled"` Wait until the element is [not enabled](../actionability.mdx#enabled).
-* `"editable"` Wait until the element is [editable](../actionability.mdx#editable).
+根據[狀態](/api/class-elementhandle.mdx#element-handle-wait-for-element-state-option-state)參數，此方法會等待其中一項[可操作性](../actionability.mdx)檢查通過。若元素在等待期間分離，此方法會拋出例外，除非等待的是 `"hidden"` 狀態。
+* `"visible"` 等待元素變為[可見](../actionability.mdx#visible)。
+* `"hidden"` 等待元素變為[不可見](../actionability.mdx#visible)或未附加。注意，等待 hidden 時，元素分離不會拋出例外。
+* `"stable"` 等待元素同時變為[可見](../actionability.mdx#visible)且[穩定](../actionability.mdx#stable)。
+* `"enabled"` 等待元素變為[已啟用](../actionability.mdx#enabled)。
+* `"disabled"` 等待元素變為[未啟用](../actionability.mdx#enabled)。
+* `"editable"` 等待元素變為[可編輯](../actionability.mdx#editable)。
 
-If the element does not satisfy the condition for the [Timeout](/api/class-elementhandle.mdx#element-handle-wait-for-element-state-option-timeout) milliseconds, this method will throw.
+若元素在 [Timeout](/api/class-elementhandle.mdx#element-handle-wait-for-element-state-option-timeout) 毫秒內未符合條件，此方法將拋出例外。
 
 **使用方式**
 
@@ -143,11 +142,11 @@ await ElementHandle.WaitForElementStateAsync(state, options);
 **參數**
 - `state` `enum ElementState { Visible, Hidden, Stable, Enabled, Disabled, Editable }`<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-wait-for-element-state-option-state"/><a href="#element-handle-wait-for-element-state-option-state" class="list-anchor">#</a>
   
-  A state to wait for, see below for more details.
-- `options` `ElementHandleWaitForElementStateOptions?` *(optional)*
-  - `Timeout` [float]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-wait-for-element-state-option-timeout"/><a href="#element-handle-wait-for-element-state-option-timeout" class="list-anchor">#</a>
+  要等待的狀態，詳見下方說明。
+- `options` `ElementHandleWaitForElementStateOptions?` *（選填）*
+  - `Timeout` [float]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-wait-for-element-state-option-timeout"/><a href="#element-handle-wait-for-element-state-option-timeout" class="list-anchor">#</a>
     
-    Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
+    最長時間（毫秒）。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。可使用 [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 或 [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) 方法變更預設值。
 
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-wait-for-element-state-return"/><a href="#element-handle-wait-for-element-state-return" class="list-anchor">#</a>
@@ -156,27 +155,27 @@ await ElementHandle.WaitForElementStateAsync(state, options);
 
 ## 已棄用 (Deprecated)
 
-### CheckAsync {#element-handle-check}
+### CheckAsync {/* #element-handle-check */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>elementHandle.CheckAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>elementHandle.CheckAsync</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-Use locator-based [Locator.CheckAsync()](/api/class-locator.mdx#locator-check) instead. Read more about [locators](../locators.mdx).
+請改用以定位器為基礎的 [Locator.CheckAsync()](/api/class-locator.mdx#locator-check)。深入了解[定位器](../locators.mdx)。
 
 :::
 
 
-This method checks the element by performing the following steps:
-1. Ensure that element is a checkbox or a radio input. If not, this method throws. If the element is already checked, this method returns immediately.
-1. Wait for [actionability](../actionability.mdx) checks on the element, unless [Force](/api/class-elementhandle.mdx#element-handle-check-option-force) option is set.
-1. Scroll the element into view if needed.
-1. Use [Page.Mouse](/api/class-page.mdx#page-mouse) to click in the center of the element.
-1. Ensure that the element is now checked. If not, this method throws.
+此方法透過以下步驟勾選元素：
+1. 確認元素是核取方塊或單選按鈕輸入。若不是，此方法會拋出例外。若元素已勾選，此方法會立即傳回。
+1. 等待元素通過[可操作性](../actionability.mdx)檢查，除非已設定 [Force](/api/class-elementhandle.mdx#element-handle-check-option-force) 選項。
+1. 如有需要，將元素捲動至可見範圍。
+1. 使用 [Page.Mouse](/api/class-page.mdx#page-mouse) 點擊元素的中心。
+1. 確認元素現在已勾選。若未勾選，此方法會拋出例外。
 
-If the element is detached from the DOM at any moment during the action, this method throws.
+若元素在動作進行的任一時刻與 DOM 分離，此方法會拋出例外。
 
-When all steps combined have not finished during the specified [Timeout](/api/class-elementhandle.mdx#element-handle-check-option-timeout), this method throws a [TimeoutError]. Passing zero timeout disables this.
+若所有步驟合計未在指定的 [Timeout](/api/class-elementhandle.mdx#element-handle-check-option-timeout) 時間內完成，此方法會拋出 [TimeoutError]。傳入零逾時可停用此限制。
 
 **使用方式**
 
@@ -185,58 +184,61 @@ await ElementHandle.CheckAsync(options);
 ```
 
 **參數**
-- `options` `ElementHandleCheckOptions?` *(optional)*
-  - `Force` [bool]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-check-option-force"/><a href="#element-handle-check-option-force" class="list-anchor">#</a>
+- `options` `ElementHandleCheckOptions?` *（選填）*
+  - `Force` [bool]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-check-option-force"/><a href="#element-handle-check-option-force" class="list-anchor">#</a>
     
-    Whether to bypass the [actionability](../actionability.mdx) checks. Defaults to `false`.
-  - `NoWaitAfter` [bool]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-check-option-no-wait-after"/><a href="#element-handle-check-option-no-wait-after" class="list-anchor">#</a>
+    是否略過[可操作性](../actionability.mdx)檢查。預設為 `false`。
+  - `NoWaitAfter` [bool]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-check-option-no-wait-after"/><a href="#element-handle-check-option-no-wait-after" class="list-anchor">#</a>
     
-    :::warning[Deprecated]
-    This option has no effect.
+    :::warning[已棄用]
+    此選項沒有效果。
     :::
     
     
-    This option has no effect.
-  - `Position` Position? *(optional)* <font size="2">Added in: v1.11</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-check-option-position"/><a href="#element-handle-check-option-position" class="list-anchor">#</a>
+    此選項沒有效果。
+  - `Position` Position? *（選填）* <font size="2">新增於 v1.11</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-check-option-position"/><a href="#element-handle-check-option-position" class="list-anchor">#</a>
     - `X` [float]
       
       
     - `Y` [float]
       
       
-    A point to use relative to the top-left corner of element padding box. If not specified, uses some visible point of the element.
-  - `Timeout` [float]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-check-option-timeout"/><a href="#element-handle-check-option-timeout" class="list-anchor">#</a>
+    要使用的點，相對於元素內距框（padding box）的左上角。若未指定，則使用元素上某個可見的點。
+  - `Scroll` `enum ScrollMode { Auto, None }?` *（選填）* <font size="2">新增於 v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-check-option-scroll"/><a href="#element-handle-check-option-scroll" class="list-anchor">#</a>
     
-    Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
-  - `Trial` [bool]? *(optional)* <font size="2">Added in: v1.11</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-check-option-trial"/><a href="#element-handle-check-option-trial" class="list-anchor">#</a>
+    控制 Playwright 是否在執行動作前將元素捲動至可見範圍。預設為 `"auto"`，會在必要時將元素捲動至可見範圍，包括捲動巢狀的可捲動容器。設為 `"none"` 時，Playwright 不會捲動元素，若元素尚未位於檢視區內，動作將失敗。這可用來斷言元素無需額外捲動即可被使用者觸及。
+  - `Timeout` [float]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-check-option-timeout"/><a href="#element-handle-check-option-timeout" class="list-anchor">#</a>
     
-    When set, this method only performs the [actionability](../actionability.mdx) checks and skips the action. Defaults to `false`. Useful to wait until the element is ready for the action without performing it.
+    最長時間（毫秒）。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。可使用 [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 或 [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) 方法變更預設值。
+  - `Trial` [bool]? *（選填）* <font size="2">新增於 v1.11</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-check-option-trial"/><a href="#element-handle-check-option-trial" class="list-anchor">#</a>
+    
+    設定後，此方法僅執行[可操作性](../actionability.mdx)檢查並略過動作。預設為 `false`。可用來等待元素準備好執行該動作，而不實際執行。
 
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-check-return"/><a href="#element-handle-check-return" class="list-anchor">#</a>
 
 ---
 
-### ClickAsync {#element-handle-click}
+### ClickAsync {/* #element-handle-click */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>elementHandle.ClickAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>elementHandle.ClickAsync</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-Use locator-based [Locator.ClickAsync()](/api/class-locator.mdx#locator-click) instead. Read more about [locators](../locators.mdx).
+請改用以定位器為基礎的 [Locator.ClickAsync()](/api/class-locator.mdx#locator-click)。深入了解[定位器](../locators.mdx)。
 
 :::
 
 
-This method clicks the element by performing the following steps:
-1. Wait for [actionability](../actionability.mdx) checks on the element, unless [Force](/api/class-elementhandle.mdx#element-handle-click-option-force) option is set.
-1. Scroll the element into view if needed.
-1. Use [Page.Mouse](/api/class-page.mdx#page-mouse) to click in the center of the element, or the specified [Position](/api/class-elementhandle.mdx#element-handle-click-option-position).
-1. Wait for initiated navigations to either succeed or fail, unless [NoWaitAfter](/api/class-elementhandle.mdx#element-handle-click-option-no-wait-after) option is set.
+此方法透過以下步驟點擊元素：
+1. 等待元素通過[可操作性](../actionability.mdx)檢查，除非已設定 [Force](/api/class-elementhandle.mdx#element-handle-click-option-force) 選項。
+1. 如有需要，將元素捲動至可見範圍。
+1. 使用 [Page.Mouse](/api/class-page.mdx#page-mouse) 點擊元素的中心，或指定的 [Position](/api/class-elementhandle.mdx#element-handle-click-option-position)。
+1. 等待所啟動的導航成功或失敗，除非已設定 [NoWaitAfter](/api/class-elementhandle.mdx#element-handle-click-option-no-wait-after) 選項。
 
-If the element is detached from the DOM at any moment during the action, this method throws.
+若元素在動作進行的任一時刻與 DOM 分離，此方法會拋出例外。
 
-When all steps combined have not finished during the specified [Timeout](/api/class-elementhandle.mdx#element-handle-click-option-timeout), this method throws a [TimeoutError]. Passing zero timeout disables this.
+若所有步驟合計未在指定的 [Timeout](/api/class-elementhandle.mdx#element-handle-click-option-timeout) 時間內完成，此方法會拋出 [TimeoutError]。傳入零逾時可停用此限制。
 
 **使用方式**
 
@@ -245,73 +247,79 @@ await ElementHandle.ClickAsync(options);
 ```
 
 **參數**
-- `options` `ElementHandleClickOptions?` *(optional)*
-  - `Button` `enum MouseButton { Left, Right, Middle }?` *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-click-option-button"/><a href="#element-handle-click-option-button" class="list-anchor">#</a>
+- `options` `ElementHandleClickOptions?` *（選填）*
+  - `Button` `enum MouseButton { Left, Right, Middle }?` *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-click-option-button"/><a href="#element-handle-click-option-button" class="list-anchor">#</a>
     
-    Defaults to `left`.
-  - `ClickCount` [int]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-click-option-click-count"/><a href="#element-handle-click-option-click-count" class="list-anchor">#</a>
+    預設為 `left`。
+  - `ClickCount` [int]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-click-option-click-count"/><a href="#element-handle-click-option-click-count" class="list-anchor">#</a>
     
-    defaults to 1. See [UIEvent.detail].
-  - `Delay` [float]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-click-option-delay"/><a href="#element-handle-click-option-delay" class="list-anchor">#</a>
+    預設為 1。請參閱 [UIEvent.detail]。
+  - `Delay` [float]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-click-option-delay"/><a href="#element-handle-click-option-delay" class="list-anchor">#</a>
     
-    Time to wait between `mousedown` and `mouseup` in milliseconds. Defaults to 0.
-  - `Force` [bool]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-click-option-force"/><a href="#element-handle-click-option-force" class="list-anchor">#</a>
+    `mousedown` 與 `mouseup` 之間等待的時間（毫秒）。預設為 0。
+  - `Force` [bool]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-click-option-force"/><a href="#element-handle-click-option-force" class="list-anchor">#</a>
     
-    Whether to bypass the [actionability](../actionability.mdx) checks. Defaults to `false`.
-  - `Modifiers` [IEnumerable]?&lt;`enum KeyboardModifier { Alt, Control, ControlOrMeta, Meta, Shift }`&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-click-option-modifiers"/><a href="#element-handle-click-option-modifiers" class="list-anchor">#</a>
+    是否略過[可操作性](../actionability.mdx)檢查。預設為 `false`。
+  - `Modifiers` [IEnumerable]?&lt;`enum KeyboardModifier { Alt, Control, ControlOrMeta, Meta, Shift }`&gt; *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-click-option-modifiers"/><a href="#element-handle-click-option-modifiers" class="list-anchor">#</a>
     
-    Modifier keys to press. Ensures that only these modifiers are pressed during the operation, and then restores current modifiers back. If not specified, currently pressed modifiers are used. "ControlOrMeta" resolves to "Control" on Windows and Linux and to "Meta" on macOS.
-  - `NoWaitAfter` [bool]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-click-option-no-wait-after"/><a href="#element-handle-click-option-no-wait-after" class="list-anchor">#</a>
+    要按下的修飾鍵。確保操作期間僅按下這些修飾鍵，之後再還原目前的修飾鍵狀態。若未指定，則使用目前已按下的修飾鍵。「ControlOrMeta」在 Windows 與 Linux 上解析為「Control」，在 macOS 上解析為「Meta」。
+  - `NoWaitAfter` [bool]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-click-option-no-wait-after"/><a href="#element-handle-click-option-no-wait-after" class="list-anchor">#</a>
     
-    :::warning[Deprecated]
-    This option will default to `true` in the future.
+    :::warning[已棄用]
+    此選項未來將預設為 `true`。
     :::
     
     
-    Actions that initiate navigations are waiting for these navigations to happen and for pages to start loading. You can opt out of waiting via setting this flag. You would only need this option in the exceptional cases such as navigating to inaccessible pages. Defaults to `false`.
-  - `Position` Position? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-click-option-position"/><a href="#element-handle-click-option-position" class="list-anchor">#</a>
+    啟動導航的動作會等待這些導航發生並等待頁面開始載入。您可以設定此旗標來選擇不等待。僅在導航至無法存取的頁面等例外情況下才需要此選項。預設為 `false`。
+  - `Position` Position? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-click-option-position"/><a href="#element-handle-click-option-position" class="list-anchor">#</a>
     - `X` [float]
       
       
     - `Y` [float]
       
       
-    A point to use relative to the top-left corner of element padding box. If not specified, uses some visible point of the element.
-  - `Timeout` [float]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-click-option-timeout"/><a href="#element-handle-click-option-timeout" class="list-anchor">#</a>
+    要使用的點，相對於元素內距框（padding box）的左上角。若未指定，則使用元素上某個可見的點。
+  - `Scroll` `enum ScrollMode { Auto, None }?` *（選填）* <font size="2">新增於 v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-click-option-scroll"/><a href="#element-handle-click-option-scroll" class="list-anchor">#</a>
     
-    Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
-  - `Trial` [bool]? *(optional)* <font size="2">Added in: v1.11</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-click-option-trial"/><a href="#element-handle-click-option-trial" class="list-anchor">#</a>
+    控制 Playwright 是否在執行動作前將元素捲動至可見範圍。預設為 `"auto"`，會在必要時將元素捲動至可見範圍，包括捲動巢狀的可捲動容器。設為 `"none"` 時，Playwright 不會捲動元素，若元素尚未位於檢視區內，動作將失敗。這可用來斷言元素無需額外捲動即可被使用者觸及。
+  - `Steps` [int]? *（選填）* <font size="2">新增於 v1.57</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-click-option-steps"/><a href="#element-handle-click-option-steps" class="list-anchor">#</a>
     
-    When set, this method only performs the [actionability](../actionability.mdx) checks and skips the action. Defaults to `false`. Useful to wait until the element is ready for the action without performing it.
+    預設為 1。傳送 `n` 個內插的 `mousemove` 事件，以表示 Playwright 目前游標位置與所提供目的地之間的移動。設為 1 時，會在目的地位置發出單一 `mousemove` 事件。
+  - `Timeout` [float]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-click-option-timeout"/><a href="#element-handle-click-option-timeout" class="list-anchor">#</a>
+    
+    最長時間（毫秒）。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。可使用 [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 或 [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) 方法變更預設值。
+  - `Trial` [bool]? *（選填）* <font size="2">新增於 v1.11</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-click-option-trial"/><a href="#element-handle-click-option-trial" class="list-anchor">#</a>
+    
+    設定後，此方法僅執行[可操作性](../actionability.mdx)檢查並略過動作。預設為 `false`。可用來等待元素準備好執行該動作，而不實際執行。
 
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-click-return"/><a href="#element-handle-click-return" class="list-anchor">#</a>
 
 ---
 
-### DblClickAsync {#element-handle-dblclick}
+### DblClickAsync {/* #element-handle-dblclick */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>elementHandle.DblClickAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>elementHandle.DblClickAsync</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-Use locator-based [Locator.DblClickAsync()](/api/class-locator.mdx#locator-dblclick) instead. Read more about [locators](../locators.mdx).
+請改用以定位器為基礎的 [Locator.DblClickAsync()](/api/class-locator.mdx#locator-dblclick)。深入了解[定位器](../locators.mdx)。
 
 :::
 
 
-This method double clicks the element by performing the following steps:
-1. Wait for [actionability](../actionability.mdx) checks on the element, unless [Force](/api/class-elementhandle.mdx#element-handle-dblclick-option-force) option is set.
-1. Scroll the element into view if needed.
-1. Use [Page.Mouse](/api/class-page.mdx#page-mouse) to double click in the center of the element, or the specified [Position](/api/class-elementhandle.mdx#element-handle-dblclick-option-position).
+此方法透過以下步驟雙擊元素：
+1. 等待元素通過[可操作性](../actionability.mdx)檢查，除非已設定 [Force](/api/class-elementhandle.mdx#element-handle-dblclick-option-force) 選項。
+1. 如有需要，將元素捲動至可見範圍。
+1. 使用 [Page.Mouse](/api/class-page.mdx#page-mouse) 雙擊元素的中心，或指定的 [Position](/api/class-elementhandle.mdx#element-handle-dblclick-option-position)。
 
-If the element is detached from the DOM at any moment during the action, this method throws.
+若元素在動作進行的任一時刻與 DOM 分離，此方法會拋出例外。
 
-When all steps combined have not finished during the specified [Timeout](/api/class-elementhandle.mdx#element-handle-dblclick-option-timeout), this method throws a [TimeoutError]. Passing zero timeout disables this.
+若所有步驟合計未在指定的 [Timeout](/api/class-elementhandle.mdx#element-handle-dblclick-option-timeout) 時間內完成，此方法會拋出 [TimeoutError]。傳入零逾時可停用此限制。
 
 :::note
 
-`elementHandle.dblclick()` dispatches two `click` events and a single `dblclick` event.
+`elementHandle.dblclick()` 會派發兩個 `click` 事件和一個 `dblclick` 事件。
 :::
 
 **使用方式**
@@ -321,59 +329,65 @@ await ElementHandle.DblClickAsync(options);
 ```
 
 **參數**
-- `options` `ElementHandleDblClickOptions?` *(optional)*
-  - `Button` `enum MouseButton { Left, Right, Middle }?` *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-dblclick-option-button"/><a href="#element-handle-dblclick-option-button" class="list-anchor">#</a>
+- `options` `ElementHandleDblClickOptions?` *（選填）*
+  - `Button` `enum MouseButton { Left, Right, Middle }?` *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-dblclick-option-button"/><a href="#element-handle-dblclick-option-button" class="list-anchor">#</a>
     
-    Defaults to `left`.
-  - `Delay` [float]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-dblclick-option-delay"/><a href="#element-handle-dblclick-option-delay" class="list-anchor">#</a>
+    預設為 `left`。
+  - `Delay` [float]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-dblclick-option-delay"/><a href="#element-handle-dblclick-option-delay" class="list-anchor">#</a>
     
-    Time to wait between `mousedown` and `mouseup` in milliseconds. Defaults to 0.
-  - `Force` [bool]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-dblclick-option-force"/><a href="#element-handle-dblclick-option-force" class="list-anchor">#</a>
+    `mousedown` 與 `mouseup` 之間等待的時間（毫秒）。預設為 0。
+  - `Force` [bool]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-dblclick-option-force"/><a href="#element-handle-dblclick-option-force" class="list-anchor">#</a>
     
-    Whether to bypass the [actionability](../actionability.mdx) checks. Defaults to `false`.
-  - `Modifiers` [IEnumerable]?&lt;`enum KeyboardModifier { Alt, Control, ControlOrMeta, Meta, Shift }`&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-dblclick-option-modifiers"/><a href="#element-handle-dblclick-option-modifiers" class="list-anchor">#</a>
+    是否略過[可操作性](../actionability.mdx)檢查。預設為 `false`。
+  - `Modifiers` [IEnumerable]?&lt;`enum KeyboardModifier { Alt, Control, ControlOrMeta, Meta, Shift }`&gt; *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-dblclick-option-modifiers"/><a href="#element-handle-dblclick-option-modifiers" class="list-anchor">#</a>
     
-    Modifier keys to press. Ensures that only these modifiers are pressed during the operation, and then restores current modifiers back. If not specified, currently pressed modifiers are used. "ControlOrMeta" resolves to "Control" on Windows and Linux and to "Meta" on macOS.
-  - `NoWaitAfter` [bool]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-dblclick-option-no-wait-after"/><a href="#element-handle-dblclick-option-no-wait-after" class="list-anchor">#</a>
+    要按下的修飾鍵。確保操作期間僅按下這些修飾鍵，之後再還原目前的修飾鍵狀態。若未指定，則使用目前已按下的修飾鍵。「ControlOrMeta」在 Windows 與 Linux 上解析為「Control」，在 macOS 上解析為「Meta」。
+  - `NoWaitAfter` [bool]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-dblclick-option-no-wait-after"/><a href="#element-handle-dblclick-option-no-wait-after" class="list-anchor">#</a>
     
-    :::warning[Deprecated]
-    This option has no effect.
+    :::warning[已棄用]
+    此選項沒有效果。
     :::
     
     
-    This option has no effect.
-  - `Position` Position? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-dblclick-option-position"/><a href="#element-handle-dblclick-option-position" class="list-anchor">#</a>
+    此選項沒有效果。
+  - `Position` Position? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-dblclick-option-position"/><a href="#element-handle-dblclick-option-position" class="list-anchor">#</a>
     - `X` [float]
       
       
     - `Y` [float]
       
       
-    A point to use relative to the top-left corner of element padding box. If not specified, uses some visible point of the element.
-  - `Timeout` [float]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-dblclick-option-timeout"/><a href="#element-handle-dblclick-option-timeout" class="list-anchor">#</a>
+    要使用的點，相對於元素內距框（padding box）的左上角。若未指定，則使用元素上某個可見的點。
+  - `Scroll` `enum ScrollMode { Auto, None }?` *（選填）* <font size="2">新增於 v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-dblclick-option-scroll"/><a href="#element-handle-dblclick-option-scroll" class="list-anchor">#</a>
     
-    Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
-  - `Trial` [bool]? *(optional)* <font size="2">Added in: v1.11</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-dblclick-option-trial"/><a href="#element-handle-dblclick-option-trial" class="list-anchor">#</a>
+    控制 Playwright 是否在執行動作前將元素捲動至可見範圍。預設為 `"auto"`，會在必要時將元素捲動至可見範圍，包括捲動巢狀的可捲動容器。設為 `"none"` 時，Playwright 不會捲動元素，若元素尚未位於檢視區內，動作將失敗。這可用來斷言元素無需額外捲動即可被使用者觸及。
+  - `Steps` [int]? *（選填）* <font size="2">新增於 v1.57</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-dblclick-option-steps"/><a href="#element-handle-dblclick-option-steps" class="list-anchor">#</a>
     
-    When set, this method only performs the [actionability](../actionability.mdx) checks and skips the action. Defaults to `false`. Useful to wait until the element is ready for the action without performing it.
+    預設為 1。傳送 `n` 個內插的 `mousemove` 事件，以表示 Playwright 目前游標位置與所提供目的地之間的移動。設為 1 時，會在目的地位置發出單一 `mousemove` 事件。
+  - `Timeout` [float]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-dblclick-option-timeout"/><a href="#element-handle-dblclick-option-timeout" class="list-anchor">#</a>
+    
+    最長時間（毫秒）。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。可使用 [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 或 [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) 方法變更預設值。
+  - `Trial` [bool]? *（選填）* <font size="2">新增於 v1.11</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-dblclick-option-trial"/><a href="#element-handle-dblclick-option-trial" class="list-anchor">#</a>
+    
+    設定後，此方法僅執行[可操作性](../actionability.mdx)檢查並略過動作。預設為 `false`。可用來等待元素準備好執行該動作，而不實際執行。
 
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-dblclick-return"/><a href="#element-handle-dblclick-return" class="list-anchor">#</a>
 
 ---
 
-### DispatchEventAsync {#element-handle-dispatch-event}
+### DispatchEventAsync {/* #element-handle-dispatch-event */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>elementHandle.DispatchEventAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>elementHandle.DispatchEventAsync</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-Use locator-based [Locator.DispatchEventAsync()](/api/class-locator.mdx#locator-dispatch-event) instead. Read more about [locators](../locators.mdx).
+請改用以定位器為基礎的 [Locator.DispatchEventAsync()](/api/class-locator.mdx#locator-dispatch-event)。深入了解[定位器](../locators.mdx)。
 
 :::
 
 
-The snippet below dispatches the `click` event on the element. Regardless of the visibility state of the element, `click` is dispatched. This is equivalent to calling [element.click()](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/click).
+以下程式碼片段會在元素上派發 `click` 事件。無論元素的可見狀態如何，都會派發 `click`。這等同於呼叫 [element.click()](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/click)。
 
 **使用方式**
 
@@ -381,9 +395,9 @@ The snippet below dispatches the `click` event on the element. Regardless of the
 await elementHandle.DispatchEventAsync("click");
 ```
 
-Under the hood, it creates an instance of an event based on the given [type](/api/class-elementhandle.mdx#element-handle-dispatch-event-option-type), initializes it with [eventInit](/api/class-elementhandle.mdx#element-handle-dispatch-event-option-event-init) properties and dispatches it on the element. Events are `composed`, `cancelable` and bubble by default.
+在底層，它會根據所給的 [type](/api/class-elementhandle.mdx#element-handle-dispatch-event-option-type) 建立事件執行個體，以 [eventInit](/api/class-elementhandle.mdx#element-handle-dispatch-event-option-event-init) 屬性初始化，並在元素上派發。事件預設為 `composed`、`cancelable` 且會冒泡。
 
-Since [eventInit](/api/class-elementhandle.mdx#element-handle-dispatch-event-option-event-init) is event-specific, please refer to the events documentation for the lists of initial properties:
+由於 [eventInit](/api/class-elementhandle.mdx#element-handle-dispatch-event-option-event-init) 因事件而異，請參閱事件文件以取得初始屬性清單：
 * [DeviceMotionEvent](https://developer.mozilla.org/en-US/docs/Web/API/DeviceMotionEvent/DeviceMotionEvent)
 * [DeviceOrientationEvent](https://developer.mozilla.org/en-US/docs/Web/API/DeviceOrientationEvent/DeviceOrientationEvent)
 * [DragEvent](https://developer.mozilla.org/en-US/docs/Web/API/DragEvent/DragEvent)
@@ -395,7 +409,7 @@ Since [eventInit](/api/class-elementhandle.mdx#element-handle-dispatch-event-opt
 * [TouchEvent](https://developer.mozilla.org/en-US/docs/Web/API/TouchEvent/TouchEvent)
 * [WheelEvent](https://developer.mozilla.org/en-US/docs/Web/API/WheelEvent/WheelEvent)
 
-You can also specify `JSHandle` as the property value if you want live objects to be passed into the event:
+若您想將即時物件傳入事件，也可以將 `JSHandle` 指定為屬性值：
 
 ```csharp
 var dataTransfer = await page.EvaluateHandleAsync("() => new DataTransfer()");
@@ -408,32 +422,32 @@ await elementHandle.DispatchEventAsync("dragstart", new Dictionary<string, objec
 **參數**
 - `type` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-dispatch-event-option-type"/><a href="#element-handle-dispatch-event-option-type" class="list-anchor">#</a>
   
-  DOM event type: `"click"`, `"dragstart"`, etc.
-- `eventInit` [EvaluationArgument]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-dispatch-event-option-event-init"/><a href="#element-handle-dispatch-event-option-event-init" class="list-anchor">#</a>
+  DOM 事件類型：`"click"`、`"dragstart"` 等。
+- `eventInit` [EvaluationArgument]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-dispatch-event-option-event-init"/><a href="#element-handle-dispatch-event-option-event-init" class="list-anchor">#</a>
   
-  Optional event-specific initialization properties.
+  選用的事件專屬初始化屬性。
 
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-dispatch-event-return"/><a href="#element-handle-dispatch-event-return" class="list-anchor">#</a>
 
 ---
 
-### EvalOnSelectorAsync {#element-handle-eval-on-selector}
+### EvalOnSelectorAsync {/* #element-handle-eval-on-selector */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>elementHandle.EvalOnSelectorAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9</font><x-search>elementHandle.EvalOnSelectorAsync</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-This method does not wait for the element to pass actionability checks and therefore can lead to the flaky tests. Use [Locator.EvaluateAsync()](/api/class-locator.mdx#locator-evaluate), other [Locator] helper methods or web-first assertions instead.
+此方法不會等待元素通過可操作性檢查，因此可能導致不穩定的測試。請改用 [Locator.EvaluateAsync()](/api/class-locator.mdx#locator-evaluate)、其他 [Locator] 輔助方法或 web-first 斷言。
 
 :::
 
 
-Returns the return value of [expression](/api/class-elementhandle.mdx#element-handle-eval-on-selector-option-expression).
+傳回 [expression](/api/class-elementhandle.mdx#element-handle-eval-on-selector-option-expression) 的傳回值。
 
-The method finds an element matching the specified selector in the `ElementHandle`s subtree and passes it as a first argument to [expression](/api/class-elementhandle.mdx#element-handle-eval-on-selector-option-expression). If no elements match the selector, the method throws an error.
+此方法在 `ElementHandle` 的子樹中尋找符合指定選擇器的元素，並將其作為第一個參數傳給 [expression](/api/class-elementhandle.mdx#element-handle-eval-on-selector-option-expression)。若沒有元素符合選擇器，此方法會拋出錯誤。
 
-If [expression](/api/class-elementhandle.mdx#element-handle-eval-on-selector-option-expression) returns a [Promise], then [ElementHandle.EvalOnSelectorAsync()](/api/class-elementhandle.mdx#element-handle-eval-on-selector) would wait for the promise to resolve and return its value.
+若 [expression](/api/class-elementhandle.mdx#element-handle-eval-on-selector-option-expression) 傳回 [Promise]，則 [ElementHandle.EvalOnSelectorAsync()](/api/class-elementhandle.mdx#element-handle-eval-on-selector) 會等待該 promise 解析並傳回其值。
 
 **使用方式**
 
@@ -446,35 +460,35 @@ Assert.AreEqual("10", await tweetHandle.EvalOnSelectorAsync(".retweets", "node =
 **參數**
 - `selector` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-eval-on-selector-option-selector"/><a href="#element-handle-eval-on-selector-option-selector" class="list-anchor">#</a>
   
-  A selector to query for.
+  要查詢的選擇器。
 - `expression` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-eval-on-selector-option-expression"/><a href="#element-handle-eval-on-selector-option-expression" class="list-anchor">#</a>
   
-  JavaScript expression to be evaluated in the browser context. If the expression evaluates to a function, the function is automatically invoked.
-- `arg` [EvaluationArgument]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-eval-on-selector-option-arg"/><a href="#element-handle-eval-on-selector-option-arg" class="list-anchor">#</a>
+  要在瀏覽器情境中求值的 JavaScript 運算式。若運算式求值結果為函式，該函式會自動被呼叫。
+- `arg` [EvaluationArgument]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-eval-on-selector-option-arg"/><a href="#element-handle-eval-on-selector-option-arg" class="list-anchor">#</a>
   
-  Optional argument to pass to [expression](/api/class-elementhandle.mdx#element-handle-eval-on-selector-option-expression).
+  要傳給 [expression](/api/class-elementhandle.mdx#element-handle-eval-on-selector-option-expression) 的選用參數。
 
 **傳回值**
 - [object]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-eval-on-selector-return"/><a href="#element-handle-eval-on-selector-return" class="list-anchor">#</a>
 
 ---
 
-### EvalOnSelectorAllAsync {#element-handle-eval-on-selector-all}
+### EvalOnSelectorAllAsync {/* #element-handle-eval-on-selector-all */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>elementHandle.EvalOnSelectorAllAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9</font><x-search>elementHandle.EvalOnSelectorAllAsync</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-In most cases, [Locator.EvaluateAllAsync()](/api/class-locator.mdx#locator-evaluate-all), other [Locator] helper methods and web-first assertions do a better job.
+在大多數情況下，[Locator.EvaluateAllAsync()](/api/class-locator.mdx#locator-evaluate-all)、其他 [Locator] 輔助方法與 web-first 斷言的效果更好。
 
 :::
 
 
-Returns the return value of [expression](/api/class-elementhandle.mdx#element-handle-eval-on-selector-all-option-expression).
+傳回 [expression](/api/class-elementhandle.mdx#element-handle-eval-on-selector-all-option-expression) 的傳回值。
 
-The method finds all elements matching the specified selector in the `ElementHandle`'s subtree and passes an array of matched elements as a first argument to [expression](/api/class-elementhandle.mdx#element-handle-eval-on-selector-all-option-expression).
+此方法在 `ElementHandle` 的子樹中尋找所有符合指定選擇器的元素，並將符合元素的陣列作為第一個參數傳給 [expression](/api/class-elementhandle.mdx#element-handle-eval-on-selector-all-option-expression)。
 
-If [expression](/api/class-elementhandle.mdx#element-handle-eval-on-selector-all-option-expression) returns a [Promise], then [ElementHandle.EvalOnSelectorAllAsync()](/api/class-elementhandle.mdx#element-handle-eval-on-selector-all) would wait for the promise to resolve and return its value.
+若 [expression](/api/class-elementhandle.mdx#element-handle-eval-on-selector-all-option-expression) 傳回 [Promise]，則 [ElementHandle.EvalOnSelectorAllAsync()](/api/class-elementhandle.mdx#element-handle-eval-on-selector-all) 會等待該 promise 解析並傳回其值。
 
 **使用方式**
 
@@ -493,35 +507,35 @@ Assert.AreEqual(new [] { "Hello!", "Hi!" }, await feedHandle.EvalOnSelectorAllAs
 **參數**
 - `selector` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-eval-on-selector-all-option-selector"/><a href="#element-handle-eval-on-selector-all-option-selector" class="list-anchor">#</a>
   
-  A selector to query for.
+  要查詢的選擇器。
 - `expression` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-eval-on-selector-all-option-expression"/><a href="#element-handle-eval-on-selector-all-option-expression" class="list-anchor">#</a>
   
-  JavaScript expression to be evaluated in the browser context. If the expression evaluates to a function, the function is automatically invoked.
-- `arg` [EvaluationArgument]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-eval-on-selector-all-option-arg"/><a href="#element-handle-eval-on-selector-all-option-arg" class="list-anchor">#</a>
+  要在瀏覽器情境中求值的 JavaScript 運算式。若運算式求值結果為函式，該函式會自動被呼叫。
+- `arg` [EvaluationArgument]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-eval-on-selector-all-option-arg"/><a href="#element-handle-eval-on-selector-all-option-arg" class="list-anchor">#</a>
   
-  Optional argument to pass to [expression](/api/class-elementhandle.mdx#element-handle-eval-on-selector-all-option-expression).
+  要傳給 [expression](/api/class-elementhandle.mdx#element-handle-eval-on-selector-all-option-expression) 的選用參數。
 
 **傳回值**
 - [object]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-eval-on-selector-all-return"/><a href="#element-handle-eval-on-selector-all-return" class="list-anchor">#</a>
 
 ---
 
-### FillAsync {#element-handle-fill}
+### FillAsync {/* #element-handle-fill */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>elementHandle.FillAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>elementHandle.FillAsync</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-Use locator-based [Locator.FillAsync()](/api/class-locator.mdx#locator-fill) instead. Read more about [locators](../locators.mdx).
+請改用以定位器為基礎的 [Locator.FillAsync()](/api/class-locator.mdx#locator-fill)。深入了解[定位器](../locators.mdx)。
 
 :::
 
 
-This method waits for [actionability](../actionability.mdx) checks, focuses the element, fills it and triggers an `input` event after filling. Note that you can pass an empty string to clear the input field.
+此方法等待[可操作性](../actionability.mdx)檢查、聚焦元素、填入內容，並在填入後觸發 `input` 事件。注意，您可以傳入空字串來清除輸入欄位。
 
-If the target element is not an `<input>`, `<textarea>` or `[contenteditable]` element, this method throws an error. However, if the element is inside the `<label>` element that has an associated [control](https://developer.mozilla.org/en-US/docs/Web/API/HTMLLabelElement/control), the control will be filled instead.
+若目標元素不是 `<input>`、`<textarea>` 或 `[contenteditable]` 元素，此方法會拋出錯誤。不過，若元素位於具有關聯[控制項](https://developer.mozilla.org/en-US/docs/Web/API/HTMLLabelElement/control)的 `<label>` 元素內，則會改為填入該控制項。
 
-To send fine-grained keyboard events, use [Locator.PressSequentiallyAsync()](/api/class-locator.mdx#locator-press-sequentially).
+若要傳送細粒度的鍵盤事件，請使用 [Locator.PressSequentiallyAsync()](/api/class-locator.mdx#locator-press-sequentially)。
 
 **使用方式**
 
@@ -532,40 +546,40 @@ await ElementHandle.FillAsync(value, options);
 **參數**
 - `value` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-fill-option-value"/><a href="#element-handle-fill-option-value" class="list-anchor">#</a>
   
-  Value to set for the `<input>`, `<textarea>` or `[contenteditable]` element.
-- `options` `ElementHandleFillOptions?` *(optional)*
-  - `Force` [bool]? *(optional)* <font size="2">Added in: v1.13</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-fill-option-force"/><a href="#element-handle-fill-option-force" class="list-anchor">#</a>
+  要為 `<input>`、`<textarea>` 或 `[contenteditable]` 元素設定的值。
+- `options` `ElementHandleFillOptions?` *（選填）*
+  - `Force` [bool]? *（選填）* <font size="2">新增於 v1.13</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-fill-option-force"/><a href="#element-handle-fill-option-force" class="list-anchor">#</a>
     
-    Whether to bypass the [actionability](../actionability.mdx) checks. Defaults to `false`.
-  - `NoWaitAfter` [bool]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-fill-option-no-wait-after"/><a href="#element-handle-fill-option-no-wait-after" class="list-anchor">#</a>
+    是否略過[可操作性](../actionability.mdx)檢查。預設為 `false`。
+  - `NoWaitAfter` [bool]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-fill-option-no-wait-after"/><a href="#element-handle-fill-option-no-wait-after" class="list-anchor">#</a>
     
-    :::warning[Deprecated]
-    This option has no effect.
+    :::warning[已棄用]
+    此選項沒有效果。
     :::
     
     
-    This option has no effect.
-  - `Timeout` [float]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-fill-option-timeout"/><a href="#element-handle-fill-option-timeout" class="list-anchor">#</a>
+    此選項沒有效果。
+  - `Timeout` [float]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-fill-option-timeout"/><a href="#element-handle-fill-option-timeout" class="list-anchor">#</a>
     
-    Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
+    最長時間（毫秒）。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。可使用 [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 或 [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) 方法變更預設值。
 
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-fill-return"/><a href="#element-handle-fill-return" class="list-anchor">#</a>
 
 ---
 
-### FocusAsync {#element-handle-focus}
+### FocusAsync {/* #element-handle-focus */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>elementHandle.FocusAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>elementHandle.FocusAsync</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-Use locator-based [Locator.FocusAsync()](/api/class-locator.mdx#locator-focus) instead. Read more about [locators](../locators.mdx).
+請改用以定位器為基礎的 [Locator.FocusAsync()](/api/class-locator.mdx#locator-focus)。深入了解[定位器](../locators.mdx)。
 
 :::
 
 
-Calls [focus](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus) on the element.
+在元素上呼叫 [focus](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus)。
 
 **使用方式**
 
@@ -578,18 +592,18 @@ await ElementHandle.FocusAsync();
 
 ---
 
-### GetAttributeAsync {#element-handle-get-attribute}
+### GetAttributeAsync {/* #element-handle-get-attribute */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>elementHandle.GetAttributeAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>elementHandle.GetAttributeAsync</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-Use locator-based [Locator.GetAttributeAsync()](/api/class-locator.mdx#locator-get-attribute) instead. Read more about [locators](../locators.mdx).
+請改用以定位器為基礎的 [Locator.GetAttributeAsync()](/api/class-locator.mdx#locator-get-attribute)。深入了解[定位器](../locators.mdx)。
 
 :::
 
 
-Returns element attribute value.
+傳回元素屬性值。
 
 **使用方式**
 
@@ -600,32 +614,32 @@ await ElementHandle.GetAttributeAsync(name);
 **參數**
 - `name` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-get-attribute-option-name"/><a href="#element-handle-get-attribute-option-name" class="list-anchor">#</a>
   
-  Attribute name to get the value for.
+  要取得其值的屬性名稱。
 
 **傳回值**
 - [string]?<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-get-attribute-return"/><a href="#element-handle-get-attribute-return" class="list-anchor">#</a>
 
 ---
 
-### HoverAsync {#element-handle-hover}
+### HoverAsync {/* #element-handle-hover */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>elementHandle.HoverAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>elementHandle.HoverAsync</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-Use locator-based [Locator.HoverAsync()](/api/class-locator.mdx#locator-hover) instead. Read more about [locators](../locators.mdx).
+請改用以定位器為基礎的 [Locator.HoverAsync()](/api/class-locator.mdx#locator-hover)。深入了解[定位器](../locators.mdx)。
 
 :::
 
 
-This method hovers over the element by performing the following steps:
-1. Wait for [actionability](../actionability.mdx) checks on the element, unless [Force](/api/class-elementhandle.mdx#element-handle-hover-option-force) option is set.
-1. Scroll the element into view if needed.
-1. Use [Page.Mouse](/api/class-page.mdx#page-mouse) to hover over the center of the element, or the specified [Position](/api/class-elementhandle.mdx#element-handle-hover-option-position).
+此方法透過以下步驟將滑鼠懸停在元素上：
+1. 等待元素通過[可操作性](../actionability.mdx)檢查，除非已設定 [Force](/api/class-elementhandle.mdx#element-handle-hover-option-force) 選項。
+1. 如有需要，將元素捲動至可見範圍。
+1. 使用 [Page.Mouse](/api/class-page.mdx#page-mouse) 將滑鼠懸停在元素的中心，或指定的 [Position](/api/class-elementhandle.mdx#element-handle-hover-option-position)。
 
-If the element is detached from the DOM at any moment during the action, this method throws.
+若元素在動作進行的任一時刻與 DOM 分離，此方法會拋出例外。
 
-When all steps combined have not finished during the specified [Timeout](/api/class-elementhandle.mdx#element-handle-hover-option-timeout), this method throws a [TimeoutError]. Passing zero timeout disables this.
+若所有步驟合計未在指定的 [Timeout](/api/class-elementhandle.mdx#element-handle-hover-option-timeout) 時間內完成，此方法會拋出 [TimeoutError]。傳入零逾時可停用此限制。
 
 **使用方式**
 
@@ -634,53 +648,56 @@ await ElementHandle.HoverAsync(options);
 ```
 
 **參數**
-- `options` `ElementHandleHoverOptions?` *(optional)*
-  - `Force` [bool]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-hover-option-force"/><a href="#element-handle-hover-option-force" class="list-anchor">#</a>
+- `options` `ElementHandleHoverOptions?` *（選填）*
+  - `Force` [bool]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-hover-option-force"/><a href="#element-handle-hover-option-force" class="list-anchor">#</a>
     
-    Whether to bypass the [actionability](../actionability.mdx) checks. Defaults to `false`.
-  - `Modifiers` [IEnumerable]?&lt;`enum KeyboardModifier { Alt, Control, ControlOrMeta, Meta, Shift }`&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-hover-option-modifiers"/><a href="#element-handle-hover-option-modifiers" class="list-anchor">#</a>
+    是否略過[可操作性](../actionability.mdx)檢查。預設為 `false`。
+  - `Modifiers` [IEnumerable]?&lt;`enum KeyboardModifier { Alt, Control, ControlOrMeta, Meta, Shift }`&gt; *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-hover-option-modifiers"/><a href="#element-handle-hover-option-modifiers" class="list-anchor">#</a>
     
-    Modifier keys to press. Ensures that only these modifiers are pressed during the operation, and then restores current modifiers back. If not specified, currently pressed modifiers are used. "ControlOrMeta" resolves to "Control" on Windows and Linux and to "Meta" on macOS.
-  - `NoWaitAfter` [bool]? *(optional)* <font size="2">Added in: v1.28</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-hover-option-no-wait-after"/><a href="#element-handle-hover-option-no-wait-after" class="list-anchor">#</a>
+    要按下的修飾鍵。確保操作期間僅按下這些修飾鍵，之後再還原目前的修飾鍵狀態。若未指定，則使用目前已按下的修飾鍵。「ControlOrMeta」在 Windows 與 Linux 上解析為「Control」，在 macOS 上解析為「Meta」。
+  - `NoWaitAfter` [bool]? *（選填）* <font size="2">新增於 v1.28</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-hover-option-no-wait-after"/><a href="#element-handle-hover-option-no-wait-after" class="list-anchor">#</a>
     
-    :::warning[Deprecated]
-    This option has no effect.
+    :::warning[已棄用]
+    此選項沒有效果。
     :::
     
     
-    This option has no effect.
-  - `Position` Position? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-hover-option-position"/><a href="#element-handle-hover-option-position" class="list-anchor">#</a>
+    此選項沒有效果。
+  - `Position` Position? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-hover-option-position"/><a href="#element-handle-hover-option-position" class="list-anchor">#</a>
     - `X` [float]
       
       
     - `Y` [float]
       
       
-    A point to use relative to the top-left corner of element padding box. If not specified, uses some visible point of the element.
-  - `Timeout` [float]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-hover-option-timeout"/><a href="#element-handle-hover-option-timeout" class="list-anchor">#</a>
+    要使用的點，相對於元素內距框（padding box）的左上角。若未指定，則使用元素上某個可見的點。
+  - `Scroll` `enum ScrollMode { Auto, None }?` *（選填）* <font size="2">新增於 v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-hover-option-scroll"/><a href="#element-handle-hover-option-scroll" class="list-anchor">#</a>
     
-    Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
-  - `Trial` [bool]? *(optional)* <font size="2">Added in: v1.11</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-hover-option-trial"/><a href="#element-handle-hover-option-trial" class="list-anchor">#</a>
+    控制 Playwright 是否在執行動作前將元素捲動至可見範圍。預設為 `"auto"`，會在必要時將元素捲動至可見範圍，包括捲動巢狀的可捲動容器。設為 `"none"` 時，Playwright 不會捲動元素，若元素尚未位於檢視區內，動作將失敗。這可用來斷言元素無需額外捲動即可被使用者觸及。
+  - `Timeout` [float]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-hover-option-timeout"/><a href="#element-handle-hover-option-timeout" class="list-anchor">#</a>
     
-    When set, this method only performs the [actionability](../actionability.mdx) checks and skips the action. Defaults to `false`. Useful to wait until the element is ready for the action without performing it.
+    最長時間（毫秒）。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。可使用 [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 或 [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) 方法變更預設值。
+  - `Trial` [bool]? *（選填）* <font size="2">新增於 v1.11</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-hover-option-trial"/><a href="#element-handle-hover-option-trial" class="list-anchor">#</a>
+    
+    設定後，此方法僅執行[可操作性](../actionability.mdx)檢查並略過動作。預設為 `false`。可用來等待元素準備好執行該動作，而不實際執行。
 
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-hover-return"/><a href="#element-handle-hover-return" class="list-anchor">#</a>
 
 ---
 
-### InnerHTMLAsync {#element-handle-inner-html}
+### InnerHTMLAsync {/* #element-handle-inner-html */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>elementHandle.InnerHTMLAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>elementHandle.InnerHTMLAsync</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-Use locator-based [Locator.InnerHTMLAsync()](/api/class-locator.mdx#locator-inner-html) instead. Read more about [locators](../locators.mdx).
+請改用以定位器為基礎的 [Locator.InnerHTMLAsync()](/api/class-locator.mdx#locator-inner-html)。深入了解[定位器](../locators.mdx)。
 
 :::
 
 
-Returns the `element.innerHTML`.
+傳回 `element.innerHTML`。
 
 **使用方式**
 
@@ -693,18 +710,18 @@ await ElementHandle.InnerHTMLAsync();
 
 ---
 
-### InnerTextAsync {#element-handle-inner-text}
+### InnerTextAsync {/* #element-handle-inner-text */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>elementHandle.InnerTextAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>elementHandle.InnerTextAsync</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-Use locator-based [Locator.InnerTextAsync()](/api/class-locator.mdx#locator-inner-text) instead. Read more about [locators](../locators.mdx).
+請改用以定位器為基礎的 [Locator.InnerTextAsync()](/api/class-locator.mdx#locator-inner-text)。深入了解[定位器](../locators.mdx)。
 
 :::
 
 
-Returns the `element.innerText`.
+傳回 `element.innerText`。
 
 **使用方式**
 
@@ -717,20 +734,20 @@ await ElementHandle.InnerTextAsync();
 
 ---
 
-### InputValueAsync {#element-handle-input-value}
+### InputValueAsync {/* #element-handle-input-value */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.13</font><x-search>elementHandle.InputValueAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.13</font><x-search>elementHandle.InputValueAsync</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-Use locator-based [Locator.InputValueAsync()](/api/class-locator.mdx#locator-input-value) instead. Read more about [locators](../locators.mdx).
+請改用以定位器為基礎的 [Locator.InputValueAsync()](/api/class-locator.mdx#locator-input-value)。深入了解[定位器](../locators.mdx)。
 
 :::
 
 
-Returns `input.value` for the selected `<input>` or `<textarea>` or `<select>` element.
+傳回所選 `<input>`、`<textarea>` 或 `<select>` 元素的 `input.value`。
 
-Throws for non-input elements. However, if the element is inside the `<label>` element that has an associated [control](https://developer.mozilla.org/en-US/docs/Web/API/HTMLLabelElement/control), returns the value of the control.
+對於非輸入元素會拋出例外。不過，若元素位於具有關聯[控制項](https://developer.mozilla.org/en-US/docs/Web/API/HTMLLabelElement/control)的 `<label>` 元素內，則傳回該控制項的值。
 
 **使用方式**
 
@@ -739,28 +756,31 @@ await ElementHandle.InputValueAsync(options);
 ```
 
 **參數**
-- `options` `ElementHandleInputValueOptions?` *(optional)*
-  - `Timeout` [float]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-input-value-option-timeout"/><a href="#element-handle-input-value-option-timeout" class="list-anchor">#</a>
+- `options` `ElementHandleInputValueOptions?` *（選填）*
+  - `Timeout` [float]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-input-value-option-timeout"/><a href="#element-handle-input-value-option-timeout" class="list-anchor">#</a>
     
-    Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
+    :::warning[已棄用]
+    此選項會被忽略，值會立即傳回。
+    :::
+    
 
 **傳回值**
 - [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-input-value-return"/><a href="#element-handle-input-value-return" class="list-anchor">#</a>
 
 ---
 
-### IsCheckedAsync {#element-handle-is-checked}
+### IsCheckedAsync {/* #element-handle-is-checked */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>elementHandle.IsCheckedAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>elementHandle.IsCheckedAsync</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-Use locator-based [Locator.IsCheckedAsync()](/api/class-locator.mdx#locator-is-checked) instead. Read more about [locators](../locators.mdx).
+請改用以定位器為基礎的 [Locator.IsCheckedAsync()](/api/class-locator.mdx#locator-is-checked)。深入了解[定位器](../locators.mdx)。
 
 :::
 
 
-Returns whether the element is checked. Throws if the element is not a checkbox or radio input.
+傳回元素是否已勾選。若元素不是核取方塊或單選按鈕輸入，則拋出例外。
 
 **使用方式**
 
@@ -773,18 +793,18 @@ await ElementHandle.IsCheckedAsync();
 
 ---
 
-### IsDisabledAsync {#element-handle-is-disabled}
+### IsDisabledAsync {/* #element-handle-is-disabled */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>elementHandle.IsDisabledAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>elementHandle.IsDisabledAsync</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-Use locator-based [Locator.IsDisabledAsync()](/api/class-locator.mdx#locator-is-disabled) instead. Read more about [locators](../locators.mdx).
+請改用以定位器為基礎的 [Locator.IsDisabledAsync()](/api/class-locator.mdx#locator-is-disabled)。深入了解[定位器](../locators.mdx)。
 
 :::
 
 
-Returns whether the element is disabled, the opposite of [enabled](../actionability.mdx#enabled).
+傳回元素是否已停用，即[已啟用](../actionability.mdx#enabled)的相反狀態。
 
 **使用方式**
 
@@ -797,18 +817,18 @@ await ElementHandle.IsDisabledAsync();
 
 ---
 
-### IsEditableAsync {#element-handle-is-editable}
+### IsEditableAsync {/* #element-handle-is-editable */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>elementHandle.IsEditableAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>elementHandle.IsEditableAsync</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-Use locator-based [Locator.IsEditableAsync()](/api/class-locator.mdx#locator-is-editable) instead. Read more about [locators](../locators.mdx).
+請改用以定位器為基礎的 [Locator.IsEditableAsync()](/api/class-locator.mdx#locator-is-editable)。深入了解[定位器](../locators.mdx)。
 
 :::
 
 
-Returns whether the element is [editable](../actionability.mdx#editable).
+傳回元素是否[可編輯](../actionability.mdx#editable)。
 
 **使用方式**
 
@@ -821,18 +841,18 @@ await ElementHandle.IsEditableAsync();
 
 ---
 
-### IsEnabledAsync {#element-handle-is-enabled}
+### IsEnabledAsync {/* #element-handle-is-enabled */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>elementHandle.IsEnabledAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>elementHandle.IsEnabledAsync</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-Use locator-based [Locator.IsEnabledAsync()](/api/class-locator.mdx#locator-is-enabled) instead. Read more about [locators](../locators.mdx).
+請改用以定位器為基礎的 [Locator.IsEnabledAsync()](/api/class-locator.mdx#locator-is-enabled)。深入了解[定位器](../locators.mdx)。
 
 :::
 
 
-Returns whether the element is [enabled](../actionability.mdx#enabled).
+傳回元素是否[已啟用](../actionability.mdx#enabled)。
 
 **使用方式**
 
@@ -845,18 +865,18 @@ await ElementHandle.IsEnabledAsync();
 
 ---
 
-### IsHiddenAsync {#element-handle-is-hidden}
+### IsHiddenAsync {/* #element-handle-is-hidden */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>elementHandle.IsHiddenAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>elementHandle.IsHiddenAsync</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-Use locator-based [Locator.IsHiddenAsync()](/api/class-locator.mdx#locator-is-hidden) instead. Read more about [locators](../locators.mdx).
+請改用以定位器為基礎的 [Locator.IsHiddenAsync()](/api/class-locator.mdx#locator-is-hidden)。深入了解[定位器](../locators.mdx)。
 
 :::
 
 
-Returns whether the element is hidden, the opposite of [visible](../actionability.mdx#visible).
+傳回元素是否隱藏，即[可見](../actionability.mdx#visible)的相反狀態。
 
 **使用方式**
 
@@ -869,18 +889,18 @@ await ElementHandle.IsHiddenAsync();
 
 ---
 
-### IsVisibleAsync {#element-handle-is-visible}
+### IsVisibleAsync {/* #element-handle-is-visible */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>elementHandle.IsVisibleAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>elementHandle.IsVisibleAsync</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-Use locator-based [Locator.IsVisibleAsync()](/api/class-locator.mdx#locator-is-visible) instead. Read more about [locators](../locators.mdx).
+請改用以定位器為基礎的 [Locator.IsVisibleAsync()](/api/class-locator.mdx#locator-is-visible)。深入了解[定位器](../locators.mdx)。
 
 :::
 
 
-Returns whether the element is [visible](../actionability.mdx#visible).
+傳回元素是否[可見](../actionability.mdx#visible)。
 
 **使用方式**
 
@@ -893,30 +913,30 @@ await ElementHandle.IsVisibleAsync();
 
 ---
 
-### PressAsync {#element-handle-press}
+### PressAsync {/* #element-handle-press */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>elementHandle.PressAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>elementHandle.PressAsync</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-Use locator-based [Locator.PressAsync()](/api/class-locator.mdx#locator-press) instead. Read more about [locators](../locators.mdx).
+請改用以定位器為基礎的 [Locator.PressAsync()](/api/class-locator.mdx#locator-press)。深入了解[定位器](../locators.mdx)。
 
 :::
 
 
-Focuses the element, and then uses [Keyboard.DownAsync()](/api/class-keyboard.mdx#keyboard-down) and [Keyboard.UpAsync()](/api/class-keyboard.mdx#keyboard-up).
+聚焦元素，然後使用 [Keyboard.DownAsync()](/api/class-keyboard.mdx#keyboard-down) 與 [Keyboard.UpAsync()](/api/class-keyboard.mdx#keyboard-up)。
 
-[key](/api/class-elementhandle.mdx#element-handle-press-option-key) can specify the intended [keyboardEvent.key](https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/key) value or a single character to generate the text for. A superset of the [key](/api/class-elementhandle.mdx#element-handle-press-option-key) values can be found [here](https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/key/Key_Values). Examples of the keys are:
+[key](/api/class-elementhandle.mdx#element-handle-press-option-key) 可指定預期的 [keyboardEvent.key](https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/key) 值，或要產生文字的單一字元。[key](/api/class-elementhandle.mdx#element-handle-press-option-key) 值的超集合可在[此處](https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/key/Key_Values)找到。按鍵範例如下：
 
 `F1` - `F12`, `Digit0`- `Digit9`, `KeyA`- `KeyZ`, `Backquote`, `Minus`, `Equal`, `Backslash`, `Backspace`, `Tab`, `Delete`, `Escape`, `ArrowDown`, `End`, `Enter`, `Home`, `Insert`, `PageDown`, `PageUp`, `ArrowRight`, `ArrowUp`, etc.
 
-Following modification shortcuts are also supported: `Shift`, `Control`, `Alt`, `Meta`, `ShiftLeft`, `ControlOrMeta`.
+也支援以下修飾鍵快捷鍵： `Shift`, `Control`, `Alt`, `Meta`, `ShiftLeft`, `ControlOrMeta`.
 
-Holding down `Shift` will type the text that corresponds to the [key](/api/class-elementhandle.mdx#element-handle-press-option-key) in the upper case.
+按住 `Shift` 將輸入與 [key](/api/class-elementhandle.mdx#element-handle-press-option-key) 對應的大寫文字。
 
-If [key](/api/class-elementhandle.mdx#element-handle-press-option-key) is a single character, it is case-sensitive, so the values `a` and `A` will generate different respective texts.
+若 [key](/api/class-elementhandle.mdx#element-handle-press-option-key) 是單一字元，則區分大小寫，因此 `a` 與 `A` 會產生不同的文字。
 
-Shortcuts such as `key: "Control+o"`, `key: "Control++` or `key: "Control+Shift+T"` are supported as well. When specified with the modifier, modifier is pressed and being held while the subsequent key is being pressed.
+也支援 `key: "Control+o"`、`key: "Control++` 或 `key: "Control+Shift+T"` 等快捷鍵。以修飾鍵指定時，修飾鍵會被按下並保持，同時按下後續的按鍵。
 
 **使用方式**
 
@@ -927,40 +947,40 @@ await ElementHandle.PressAsync(key, options);
 **參數**
 - `key` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-press-option-key"/><a href="#element-handle-press-option-key" class="list-anchor">#</a>
   
-  Name of the key to press or a character to generate, such as `ArrowLeft` or `a`.
-- `options` `ElementHandlePressOptions?` *(optional)*
-  - `Delay` [float]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-press-option-delay"/><a href="#element-handle-press-option-delay" class="list-anchor">#</a>
+  要按下的按鍵名稱或要產生的字元，例如 `ArrowLeft` 或 `a`。
+- `options` `ElementHandlePressOptions?` *（選填）*
+  - `Delay` [float]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-press-option-delay"/><a href="#element-handle-press-option-delay" class="list-anchor">#</a>
     
-    Time to wait between `keydown` and `keyup` in milliseconds. Defaults to 0.
-  - `NoWaitAfter` [bool]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-press-option-no-wait-after"/><a href="#element-handle-press-option-no-wait-after" class="list-anchor">#</a>
+    `keydown` 與 `keyup` 之間等待的時間（毫秒）。預設為 0。
+  - `NoWaitAfter` [bool]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-press-option-no-wait-after"/><a href="#element-handle-press-option-no-wait-after" class="list-anchor">#</a>
     
-    :::warning[Deprecated]
-    This option will default to `true` in the future.
+    :::warning[已棄用]
+    此選項未來將預設為 `true`。
     :::
     
     
-    Actions that initiate navigations are waiting for these navigations to happen and for pages to start loading. You can opt out of waiting via setting this flag. You would only need this option in the exceptional cases such as navigating to inaccessible pages. Defaults to `false`.
-  - `Timeout` [float]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-press-option-timeout"/><a href="#element-handle-press-option-timeout" class="list-anchor">#</a>
+    啟動導航的動作會等待這些導航發生並等待頁面開始載入。您可以設定此旗標來選擇不等待。僅在導航至無法存取的頁面等例外情況下才需要此選項。預設為 `false`。
+  - `Timeout` [float]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-press-option-timeout"/><a href="#element-handle-press-option-timeout" class="list-anchor">#</a>
     
-    Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
+    最長時間（毫秒）。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。可使用 [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 或 [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) 方法變更預設值。
 
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-press-return"/><a href="#element-handle-press-return" class="list-anchor">#</a>
 
 ---
 
-### QuerySelectorAsync {#element-handle-query-selector}
+### QuerySelectorAsync {/* #element-handle-query-selector */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>elementHandle.QuerySelectorAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9</font><x-search>elementHandle.QuerySelectorAsync</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-Use locator-based [Page.Locator()](/api/class-page.mdx#page-locator) instead. Read more about [locators](../locators.mdx).
+請改用以定位器為基礎的 [Page.Locator()](/api/class-page.mdx#page-locator)。深入了解[定位器](../locators.mdx)。
 
 :::
 
 
-The method finds an element matching the specified selector in the `ElementHandle`'s subtree. If no elements match the selector, returns `null`.
+此方法在 `ElementHandle` 的子樹中尋找符合指定選擇器的元素。若沒有元素符合選擇器，則傳回 `null`。
 
 **使用方式**
 
@@ -971,25 +991,25 @@ await ElementHandle.QuerySelectorAsync(selector);
 **參數**
 - `selector` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-query-selector-option-selector"/><a href="#element-handle-query-selector-option-selector" class="list-anchor">#</a>
   
-  A selector to query for.
+  要查詢的選擇器。
 
 **傳回值**
 - [ElementHandle]?<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-query-selector-return"/><a href="#element-handle-query-selector-return" class="list-anchor">#</a>
 
 ---
 
-### QuerySelectorAllAsync {#element-handle-query-selector-all}
+### QuerySelectorAllAsync {/* #element-handle-query-selector-all */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>elementHandle.QuerySelectorAllAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9</font><x-search>elementHandle.QuerySelectorAllAsync</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-Use locator-based [Page.Locator()](/api/class-page.mdx#page-locator) instead. Read more about [locators](../locators.mdx).
+請改用以定位器為基礎的 [Page.Locator()](/api/class-page.mdx#page-locator)。深入了解[定位器](../locators.mdx)。
 
 :::
 
 
-The method finds all elements matching the specified selector in the `ElementHandle`s subtree. If no elements match the selector, returns empty array.
+此方法在 `ElementHandle` 的子樹中尋找所有符合指定選擇器的元素。若沒有元素符合選擇器，則傳回空陣列。
 
 **使用方式**
 
@@ -1000,29 +1020,29 @@ await ElementHandle.QuerySelectorAllAsync(selector);
 **參數**
 - `selector` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-query-selector-all-option-selector"/><a href="#element-handle-query-selector-all-option-selector" class="list-anchor">#</a>
   
-  A selector to query for.
+  要查詢的選擇器。
 
 **傳回值**
 - [IReadOnlyList]&lt;[ElementHandle]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-query-selector-all-return"/><a href="#element-handle-query-selector-all-return" class="list-anchor">#</a>
 
 ---
 
-### ScreenshotAsync {#element-handle-screenshot}
+### ScreenshotAsync {/* #element-handle-screenshot */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>elementHandle.ScreenshotAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>elementHandle.ScreenshotAsync</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-Use locator-based [Locator.ScreenshotAsync()](/api/class-locator.mdx#locator-screenshot) instead. Read more about [locators](../locators.mdx).
+請改用以定位器為基礎的 [Locator.ScreenshotAsync()](/api/class-locator.mdx#locator-screenshot)。深入了解[定位器](../locators.mdx)。
 
 :::
 
 
-This method captures a screenshot of the page, clipped to the size and position of this particular element. If the element is covered by other elements, it will not be actually visible on the screenshot. If the element is a scrollable container, only the currently scrolled content will be visible on the screenshot.
+此方法擷取頁面的螢幕截圖，並裁切至此特定元素的大小與位置。若元素被其他元素遮蓋，它實際上不會出現在螢幕截圖中。若元素是可捲動容器，螢幕截圖中只會顯示目前捲動到的內容。
 
-This method waits for the [actionability](../actionability.mdx) checks, then scrolls element into view before taking a screenshot. If the element is detached from DOM, the method throws an error.
+此方法等待[可操作性](../actionability.mdx)檢查，然後在擷取螢幕截圖前將元素捲動至可見範圍。若元素與 DOM 分離，此方法會拋出錯誤。
 
-Returns the buffer with the captured screenshot.
+傳回包含所擷取螢幕截圖的緩衝區。
 
 **使用方式**
 
@@ -1031,68 +1051,68 @@ await ElementHandle.ScreenshotAsync(options);
 ```
 
 **參數**
-- `options` `ElementHandleScreenshotOptions?` *(optional)*
-  - `Animations` `enum ScreenshotAnimations { Disabled, Allow }?` *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-screenshot-option-animations"/><a href="#element-handle-screenshot-option-animations" class="list-anchor">#</a>
+- `options` `ElementHandleScreenshotOptions?` *（選填）*
+  - `Animations` `enum ScreenshotAnimations { Disabled, Allow }?` *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-screenshot-option-animations"/><a href="#element-handle-screenshot-option-animations" class="list-anchor">#</a>
     
-    When set to `"disabled"`, stops CSS animations, CSS transitions and Web Animations. Animations get different treatment depending on their duration:
-    * finite animations are fast-forwarded to completion, so they'll fire `transitionend` event.
-    * infinite animations are canceled to initial state, and then played over after the screenshot.
+    設為 `"disabled"` 時，會停止 CSS 動畫、CSS 轉場與 Web Animations。動畫會依其持續時間受到不同處理：
+    * 有限動畫會快轉至完成，因此會觸發 `transitionend` 事件。
+    * 無限動畫會取消並回到初始狀態，然後在螢幕截圖後重新播放。
     
-    Defaults to `"allow"` that leaves animations untouched.
-  - `Caret` `enum ScreenshotCaret { Hide, Initial }?` *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-screenshot-option-caret"/><a href="#element-handle-screenshot-option-caret" class="list-anchor">#</a>
+    預設為 `"allow"`，不變更動畫。
+  - `Caret` `enum ScreenshotCaret { Hide, Initial }?` *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-screenshot-option-caret"/><a href="#element-handle-screenshot-option-caret" class="list-anchor">#</a>
     
-    When set to `"hide"`, screenshot will hide text caret. When set to `"initial"`, text caret behavior will not be changed.  Defaults to `"hide"`.
-  - `Mask` [IEnumerable]?&lt;[Locator]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-screenshot-option-mask"/><a href="#element-handle-screenshot-option-mask" class="list-anchor">#</a>
+    設為 `"hide"` 時，螢幕截圖會隱藏文字插入點。設為 `"initial"` 時，文字插入點的行為不會改變。預設為 `"hide"`。
+  - `Mask` [IEnumerable]?&lt;[Locator]&gt; *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-screenshot-option-mask"/><a href="#element-handle-screenshot-option-mask" class="list-anchor">#</a>
     
-    Specify locators that should be masked when the screenshot is taken. Masked elements will be overlaid with a pink box `#FF00FF` (customized by [MaskColor](/api/class-elementhandle.mdx#element-handle-screenshot-option-mask-color)) that completely covers its bounding box. The mask is also applied to invisible elements, see [Matching only visible elements](../locators.mdx#matching-only-visible-elements) to disable that.
-  - `MaskColor` [string]? *(optional)* <font size="2">Added in: v1.35</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-screenshot-option-mask-color"/><a href="#element-handle-screenshot-option-mask-color" class="list-anchor">#</a>
+    指定擷取螢幕截圖時應遮罩的定位器。被遮罩的元素會覆蓋一個粉紅色方框 `#FF00FF`（可由 [MaskColor](/api/class-elementhandle.mdx#element-handle-screenshot-option-mask-color) 自訂），完全覆蓋其邊界框。遮罩也會套用至不可見元素；若要停用此行為，請參閱[僅比對可見元素](../locators.mdx#matching-only-visible-elements)。
+  - `MaskColor` [string]? *（選填）* <font size="2">新增於 v1.35</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-screenshot-option-mask-color"/><a href="#element-handle-screenshot-option-mask-color" class="list-anchor">#</a>
     
-    Specify the color of the overlay box for masked elements, in [CSS color format](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value). Default color is pink `#FF00FF`.
-  - `OmitBackground` [bool]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-screenshot-option-omit-background"/><a href="#element-handle-screenshot-option-omit-background" class="list-anchor">#</a>
+    以 [CSS 色彩格式](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value)指定遮罩元素覆蓋方框的顏色。預設顏色為粉紅色 `#FF00FF`。
+  - `OmitBackground` [bool]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-screenshot-option-omit-background"/><a href="#element-handle-screenshot-option-omit-background" class="list-anchor">#</a>
     
-    Hides default white background and allows capturing screenshots with transparency. Not applicable to `jpeg` images. Defaults to `false`.
-  - `Path` [string]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-screenshot-option-path"/><a href="#element-handle-screenshot-option-path" class="list-anchor">#</a>
+    隱藏預設的白色背景，並允許擷取具有透明度的螢幕截圖。不適用於 `jpeg` 影像。預設為 `false`。
+  - `Path` [string]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-screenshot-option-path"/><a href="#element-handle-screenshot-option-path" class="list-anchor">#</a>
     
-    The file path to save the image to. The screenshot type will be inferred from file extension. If [Path](/api/class-elementhandle.mdx#element-handle-screenshot-option-path) is a relative path, then it is resolved relative to the current working directory. If no path is provided, the image won't be saved to the disk.
-  - `Quality` [int]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-screenshot-option-quality"/><a href="#element-handle-screenshot-option-quality" class="list-anchor">#</a>
+    儲存影像的檔案路徑。螢幕截圖類型會由副檔名推斷。若 [Path](/api/class-elementhandle.mdx#element-handle-screenshot-option-path) 是相對路徑，則相對於目前工作目錄解析。若未提供路徑，影像不會儲存至磁碟。
+  - `Quality` [int]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-screenshot-option-quality"/><a href="#element-handle-screenshot-option-quality" class="list-anchor">#</a>
     
-    The quality of the image, between 0-100. Not applicable to `png` images.
-  - `Scale` `enum ScreenshotScale { Css, Device }?` *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-screenshot-option-scale"/><a href="#element-handle-screenshot-option-scale" class="list-anchor">#</a>
+    影像品質，介於 0-100 之間。不適用於 `png` 影像。`jpeg` 的預設值為 `80`。對於 `webp`，品質 `100`（預設值）會產生無損影像，較低的值則使用有損壓縮。
+  - `Scale` `enum ScreenshotScale { Css, Device }?` *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-screenshot-option-scale"/><a href="#element-handle-screenshot-option-scale" class="list-anchor">#</a>
     
-    When set to `"css"`, screenshot will have a single pixel per each css pixel on the page. For high-dpi devices, this will keep screenshots small. Using `"device"` option will produce a single pixel per each device pixel, so screenshots of high-dpi devices will be twice as large or even larger.
+    設為 `"css"` 時，螢幕截圖中頁面的每個 CSS 像素對應單一像素。對於高 DPI 裝置，這可讓螢幕截圖保持較小。使用 `"device"` 選項會讓每個裝置像素對應單一像素，因此高 DPI 裝置的螢幕截圖會大兩倍甚至更大。
     
-    Defaults to `"device"`.
-  - `Style` [string]? *(optional)* <font size="2">Added in: v1.41</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-screenshot-option-style"/><a href="#element-handle-screenshot-option-style" class="list-anchor">#</a>
+    預設為 `"device"`。
+  - `Style` [string]? *（選填）* <font size="2">新增於 v1.41</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-screenshot-option-style"/><a href="#element-handle-screenshot-option-style" class="list-anchor">#</a>
     
-    Text of the stylesheet to apply while making the screenshot. This is where you can hide dynamic elements, make elements invisible or change their properties to help you creating repeatable screenshots. This stylesheet pierces the Shadow DOM and applies to the inner frames.
-  - `Timeout` [float]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-screenshot-option-timeout"/><a href="#element-handle-screenshot-option-timeout" class="list-anchor">#</a>
+    擷取螢幕截圖時要套用的樣式表文字。您可以在此隱藏動態元素、讓元素不可見或變更其屬性，以協助建立可重複的螢幕截圖。此樣式表會穿透 Shadow DOM，並套用至內部框架。
+  - `Timeout` [float]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-screenshot-option-timeout"/><a href="#element-handle-screenshot-option-timeout" class="list-anchor">#</a>
     
-    Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
-  - `Type` `enum ScreenshotType { Png, Jpeg }?` *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-screenshot-option-type"/><a href="#element-handle-screenshot-option-type" class="list-anchor">#</a>
+    最長時間（毫秒）。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。可使用 [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 或 [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) 方法變更預設值。
+  - `Type` `enum ScreenshotType { Png, Jpeg, Webp }?` *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-screenshot-option-type"/><a href="#element-handle-screenshot-option-type" class="list-anchor">#</a>
     
-    Specify screenshot type, defaults to `png`.
+    指定螢幕截圖類型，預設為 `png`。
 
 **傳回值**
 - [byte]&#91;&#93;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-screenshot-return"/><a href="#element-handle-screenshot-return" class="list-anchor">#</a>
 
 ---
 
-### ScrollIntoViewIfNeededAsync {#element-handle-scroll-into-view-if-needed}
+### ScrollIntoViewIfNeededAsync {/* #element-handle-scroll-into-view-if-needed */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>elementHandle.ScrollIntoViewIfNeededAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>elementHandle.ScrollIntoViewIfNeededAsync</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-Use locator-based [Locator.ScrollIntoViewIfNeededAsync()](/api/class-locator.mdx#locator-scroll-into-view-if-needed) instead. Read more about [locators](../locators.mdx).
+請改用以定位器為基礎的 [Locator.ScrollIntoViewIfNeededAsync()](/api/class-locator.mdx#locator-scroll-into-view-if-needed)。深入了解[定位器](../locators.mdx)。
 
 :::
 
 
-This method waits for [actionability](../actionability.mdx) checks, then tries to scroll element into view, unless it is completely visible as defined by [IntersectionObserver](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API)'s `ratio`.
+此方法等待[可操作性](../actionability.mdx)檢查，然後嘗試將元素捲動至可見範圍，除非它已如 [IntersectionObserver](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API) 的 `ratio` 所定義般完全可見。
 
-Throws when `elementHandle` does not point to an element [connected](https://developer.mozilla.org/en-US/docs/Web/API/Node/isConnected) to a Document or a ShadowRoot.
+當 `elementHandle` 未指向[連接](https://developer.mozilla.org/en-US/docs/Web/API/Node/isConnected)至 Document 或 ShadowRoot 的元素時，拋出例外。
 
-See [scrolling](../input.mdx#scrolling) for alternative ways to scroll.
+其他捲動方式請參閱[捲動](../input.mdx#scrolling)。
 
 **使用方式**
 
@@ -1101,34 +1121,34 @@ await ElementHandle.ScrollIntoViewIfNeededAsync(options);
 ```
 
 **參數**
-- `options` `ElementHandleScrollIntoViewIfNeededOptions?` *(optional)*
-  - `Timeout` [float]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-scroll-into-view-if-needed-option-timeout"/><a href="#element-handle-scroll-into-view-if-needed-option-timeout" class="list-anchor">#</a>
+- `options` `ElementHandleScrollIntoViewIfNeededOptions?` *（選填）*
+  - `Timeout` [float]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-scroll-into-view-if-needed-option-timeout"/><a href="#element-handle-scroll-into-view-if-needed-option-timeout" class="list-anchor">#</a>
     
-    Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
+    最長時間（毫秒）。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。可使用 [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 或 [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) 方法變更預設值。
 
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-scroll-into-view-if-needed-return"/><a href="#element-handle-scroll-into-view-if-needed-return" class="list-anchor">#</a>
 
 ---
 
-### SelectOptionAsync {#element-handle-select-option}
+### SelectOptionAsync {/* #element-handle-select-option */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>elementHandle.SelectOptionAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>elementHandle.SelectOptionAsync</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-Use locator-based [Locator.SelectOptionAsync()](/api/class-locator.mdx#locator-select-option) instead. Read more about [locators](../locators.mdx).
+請改用以定位器為基礎的 [Locator.SelectOptionAsync()](/api/class-locator.mdx#locator-select-option)。深入了解[定位器](../locators.mdx)。
 
 :::
 
 
-This method waits for [actionability](../actionability.mdx) checks, waits until all specified options are present in the `<select>` element and selects these options.
+此方法等待[可操作性](../actionability.mdx)檢查，等待所有指定的選項都出現在 `<select>` 元素中，並選取這些選項。
 
-If the target element is not a `<select>` element, this method throws an error. However, if the element is inside the `<label>` element that has an associated [control](https://developer.mozilla.org/en-US/docs/Web/API/HTMLLabelElement/control), the control will be used instead.
+若目標元素不是 `<select>` 元素，此方法會拋出錯誤。不過，若元素位於具有關聯[控制項](https://developer.mozilla.org/en-US/docs/Web/API/HTMLLabelElement/control)的 `<label>` 元素內，則會改為使用該控制項。
 
-Returns the array of option values that have been successfully selected.
+傳回已成功選取的選項值陣列。
 
-Triggers a `change` and `input` event once all the provided options have been selected.
+在所有提供的選項都選取完成後，觸發 `change` 與 `input` 事件。
 
 **使用方式**
 
@@ -1148,52 +1168,52 @@ await handle.SelectOptionAsync(new[] {
 
 **參數**
 - `values` [string] | [ElementHandle] | [IEnumerable] | `SelectOption` | [IEnumerable] | [IEnumerable]?<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-select-option-option-values"/><a href="#element-handle-select-option-option-values" class="list-anchor">#</a>
-  - `Value` [string]? *(optional)*
+  - `Value` [string]? *（選填）*
     
-    Matches by `option.value`. Optional.
-  - `Label` [string]? *(optional)*
+    依 `option.value` 比對。選用。
+  - `Label` [string]? *（選填）*
     
-    Matches by `option.label`. Optional.
-  - `Index` [int]? *(optional)*
+    依 `option.label` 比對。選用。
+  - `Index` [int]? *（選填）*
     
-    Matches by the index. Optional.
+    依索引比對。選用。
   
-  Options to select. If the `<select>` has the `multiple` attribute, all matching options are selected, otherwise only the first option matching one of the passed options is selected. String values are matching both values and labels. Option is considered matching if all specified properties match.
-- `options` `ElementHandleSelectOptionOptions?` *(optional)*
-  - `Force` [bool]? *(optional)* <font size="2">Added in: v1.13</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-select-option-option-force"/><a href="#element-handle-select-option-option-force" class="list-anchor">#</a>
+  要選取的選項。若 `<select>` 具有 `multiple` 屬性，則選取所有符合的選項；否則僅選取第一個符合所傳入選項之一的選項。字串值會同時比對值與標籤。若所有指定的屬性都符合，該選項即視為符合。
+- `options` `ElementHandleSelectOptionOptions?` *（選填）*
+  - `Force` [bool]? *（選填）* <font size="2">新增於 v1.13</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-select-option-option-force"/><a href="#element-handle-select-option-option-force" class="list-anchor">#</a>
     
-    Whether to bypass the [actionability](../actionability.mdx) checks. Defaults to `false`.
-  - `NoWaitAfter` [bool]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-select-option-option-no-wait-after"/><a href="#element-handle-select-option-option-no-wait-after" class="list-anchor">#</a>
+    是否略過[可操作性](../actionability.mdx)檢查。預設為 `false`。
+  - `NoWaitAfter` [bool]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-select-option-option-no-wait-after"/><a href="#element-handle-select-option-option-no-wait-after" class="list-anchor">#</a>
     
-    :::warning[Deprecated]
-    This option has no effect.
+    :::warning[已棄用]
+    此選項沒有效果。
     :::
     
     
-    This option has no effect.
-  - `Timeout` [float]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-select-option-option-timeout"/><a href="#element-handle-select-option-option-timeout" class="list-anchor">#</a>
+    此選項沒有效果。
+  - `Timeout` [float]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-select-option-option-timeout"/><a href="#element-handle-select-option-option-timeout" class="list-anchor">#</a>
     
-    Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
+    最長時間（毫秒）。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。可使用 [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 或 [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) 方法變更預設值。
 
 **傳回值**
 - [IReadOnlyList]&lt;[string]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-select-option-return"/><a href="#element-handle-select-option-return" class="list-anchor">#</a>
 
 ---
 
-### SelectTextAsync {#element-handle-select-text}
+### SelectTextAsync {/* #element-handle-select-text */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>elementHandle.SelectTextAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>elementHandle.SelectTextAsync</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-Use locator-based [Locator.SelectTextAsync()](/api/class-locator.mdx#locator-select-text) instead. Read more about [locators](../locators.mdx).
+請改用以定位器為基礎的 [Locator.SelectTextAsync()](/api/class-locator.mdx#locator-select-text)。深入了解[定位器](../locators.mdx)。
 
 :::
 
 
-This method waits for [actionability](../actionability.mdx) checks, then focuses the element and selects all its text content.
+此方法等待[可操作性](../actionability.mdx)檢查，然後聚焦元素並選取其所有文字內容。
 
-If the element is inside the `<label>` element that has an associated [control](https://developer.mozilla.org/en-US/docs/Web/API/HTMLLabelElement/control), focuses and selects text in the control instead.
+若元素位於具有關聯[控制項](https://developer.mozilla.org/en-US/docs/Web/API/HTMLLabelElement/control)的 `<label>` 元素內，則改為聚焦該控制項並選取其中的文字。
 
 **使用方式**
 
@@ -1202,39 +1222,39 @@ await ElementHandle.SelectTextAsync(options);
 ```
 
 **參數**
-- `options` `ElementHandleSelectTextOptions?` *(optional)*
-  - `Force` [bool]? *(optional)* <font size="2">Added in: v1.13</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-select-text-option-force"/><a href="#element-handle-select-text-option-force" class="list-anchor">#</a>
+- `options` `ElementHandleSelectTextOptions?` *（選填）*
+  - `Force` [bool]? *（選填）* <font size="2">新增於 v1.13</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-select-text-option-force"/><a href="#element-handle-select-text-option-force" class="list-anchor">#</a>
     
-    Whether to bypass the [actionability](../actionability.mdx) checks. Defaults to `false`.
-  - `Timeout` [float]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-select-text-option-timeout"/><a href="#element-handle-select-text-option-timeout" class="list-anchor">#</a>
+    是否略過[可操作性](../actionability.mdx)檢查。預設為 `false`。
+  - `Timeout` [float]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-select-text-option-timeout"/><a href="#element-handle-select-text-option-timeout" class="list-anchor">#</a>
     
-    Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
+    最長時間（毫秒）。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。可使用 [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 或 [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) 方法變更預設值。
 
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-select-text-return"/><a href="#element-handle-select-text-return" class="list-anchor">#</a>
 
 ---
 
-### SetCheckedAsync {#element-handle-set-checked}
+### SetCheckedAsync {/* #element-handle-set-checked */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.15</font><x-search>elementHandle.SetCheckedAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.15</font><x-search>elementHandle.SetCheckedAsync</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-Use locator-based [Locator.SetCheckedAsync()](/api/class-locator.mdx#locator-set-checked) instead. Read more about [locators](../locators.mdx).
+請改用以定位器為基礎的 [Locator.SetCheckedAsync()](/api/class-locator.mdx#locator-set-checked)。深入了解[定位器](../locators.mdx)。
 
 :::
 
 
-This method checks or unchecks an element by performing the following steps:
-1. Ensure that element is a checkbox or a radio input. If not, this method throws.
-1. If the element already has the right checked state, this method returns immediately.
-1. Wait for [actionability](../actionability.mdx) checks on the matched element, unless [Force](/api/class-elementhandle.mdx#element-handle-set-checked-option-force) option is set. If the element is detached during the checks, the whole action is retried.
-1. Scroll the element into view if needed.
-1. Use [Page.Mouse](/api/class-page.mdx#page-mouse) to click in the center of the element.
-1. Ensure that the element is now checked or unchecked. If not, this method throws.
+此方法透過以下步驟勾選或取消勾選元素：
+1. 確認元素是核取方塊或單選按鈕輸入。若不是，此方法會拋出例外。
+1. 若元素已處於正確的勾選狀態，此方法會立即傳回。
+1. 等待所比對的元素通過[可操作性](../actionability.mdx)檢查，除非已設定 [Force](/api/class-elementhandle.mdx#element-handle-set-checked-option-force) 選項。若元素在檢查期間分離，整個動作會重試。
+1. 如有需要，將元素捲動至可見範圍。
+1. 使用 [Page.Mouse](/api/class-page.mdx#page-mouse) 點擊元素的中心。
+1. 確認元素現在已勾選或取消勾選。若不是，此方法會拋出例外。
 
-When all steps combined have not finished during the specified [Timeout](/api/class-elementhandle.mdx#element-handle-set-checked-option-timeout), this method throws a [TimeoutError]. Passing zero timeout disables this.
+若所有步驟合計未在指定的 [Timeout](/api/class-elementhandle.mdx#element-handle-set-checked-option-timeout) 時間內完成，此方法會拋出 [TimeoutError]。傳入零逾時可停用此限制。
 
 **使用方式**
 
@@ -1245,53 +1265,56 @@ await ElementHandle.SetCheckedAsync(checked, options);
 **參數**
 - `checkedState` [bool]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-set-checked-option-checked"/><a href="#element-handle-set-checked-option-checked" class="list-anchor">#</a>
   
-  Whether to check or uncheck the checkbox.
-- `options` `ElementHandleSetCheckedOptions?` *(optional)*
-  - `Force` [bool]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-set-checked-option-force"/><a href="#element-handle-set-checked-option-force" class="list-anchor">#</a>
+  是否勾選或取消勾選該核取方塊。
+- `options` `ElementHandleSetCheckedOptions?` *（選填）*
+  - `Force` [bool]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-set-checked-option-force"/><a href="#element-handle-set-checked-option-force" class="list-anchor">#</a>
     
-    Whether to bypass the [actionability](../actionability.mdx) checks. Defaults to `false`.
-  - `NoWaitAfter` [bool]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-set-checked-option-no-wait-after"/><a href="#element-handle-set-checked-option-no-wait-after" class="list-anchor">#</a>
+    是否略過[可操作性](../actionability.mdx)檢查。預設為 `false`。
+  - `NoWaitAfter` [bool]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-set-checked-option-no-wait-after"/><a href="#element-handle-set-checked-option-no-wait-after" class="list-anchor">#</a>
     
-    :::warning[Deprecated]
-    This option has no effect.
+    :::warning[已棄用]
+    此選項沒有效果。
     :::
     
     
-    This option has no effect.
-  - `Position` Position? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-set-checked-option-position"/><a href="#element-handle-set-checked-option-position" class="list-anchor">#</a>
+    此選項沒有效果。
+  - `Position` Position? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-set-checked-option-position"/><a href="#element-handle-set-checked-option-position" class="list-anchor">#</a>
     - `X` [float]
       
       
     - `Y` [float]
       
       
-    A point to use relative to the top-left corner of element padding box. If not specified, uses some visible point of the element.
-  - `Timeout` [float]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-set-checked-option-timeout"/><a href="#element-handle-set-checked-option-timeout" class="list-anchor">#</a>
+    要使用的點，相對於元素內距框（padding box）的左上角。若未指定，則使用元素上某個可見的點。
+  - `Scroll` `enum ScrollMode { Auto, None }?` *（選填）* <font size="2">新增於 v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-set-checked-option-scroll"/><a href="#element-handle-set-checked-option-scroll" class="list-anchor">#</a>
     
-    Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
-  - `Trial` [bool]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-set-checked-option-trial"/><a href="#element-handle-set-checked-option-trial" class="list-anchor">#</a>
+    控制 Playwright 是否在執行動作前將元素捲動至可見範圍。預設為 `"auto"`，會在必要時將元素捲動至可見範圍，包括捲動巢狀的可捲動容器。設為 `"none"` 時，Playwright 不會捲動元素，若元素尚未位於檢視區內，動作將失敗。這可用來斷言元素無需額外捲動即可被使用者觸及。
+  - `Timeout` [float]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-set-checked-option-timeout"/><a href="#element-handle-set-checked-option-timeout" class="list-anchor">#</a>
     
-    When set, this method only performs the [actionability](../actionability.mdx) checks and skips the action. Defaults to `false`. Useful to wait until the element is ready for the action without performing it.
+    最長時間（毫秒）。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。可使用 [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 或 [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) 方法變更預設值。
+  - `Trial` [bool]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-set-checked-option-trial"/><a href="#element-handle-set-checked-option-trial" class="list-anchor">#</a>
+    
+    設定後，此方法僅執行[可操作性](../actionability.mdx)檢查並略過動作。預設為 `false`。可用來等待元素準備好執行該動作，而不實際執行。
 
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-set-checked-return"/><a href="#element-handle-set-checked-return" class="list-anchor">#</a>
 
 ---
 
-### SetInputFilesAsync {#element-handle-set-input-files}
+### SetInputFilesAsync {/* #element-handle-set-input-files */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>elementHandle.SetInputFilesAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>elementHandle.SetInputFilesAsync</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-Use locator-based [Locator.SetInputFilesAsync()](/api/class-locator.mdx#locator-set-input-files) instead. Read more about [locators](../locators.mdx).
+請改用以定位器為基礎的 [Locator.SetInputFilesAsync()](/api/class-locator.mdx#locator-set-input-files)。深入了解[定位器](../locators.mdx)。
 
 :::
 
 
-Sets the value of the file input to these file paths or files. If some of the `filePaths` are relative paths, then they are resolved relative to the current working directory. For empty array, clears the selected files. For inputs with a `[webkitdirectory]` attribute, only a single directory path is supported.
+將檔案輸入的值設為這些檔案路徑或檔案。若部分 `filePaths` 是相對路徑，則相對於目前工作目錄解析。傳入空陣列時，清除所選檔案。對於具有 `[webkitdirectory]` 屬性的輸入，僅支援單一目錄路徑。
 
-This method expects [ElementHandle] to point to an [input element](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input). However, if the element is inside the `<label>` element that has an associated [control](https://developer.mozilla.org/en-US/docs/Web/API/HTMLLabelElement/control), targets the control instead.
+此方法預期 [ElementHandle] 指向[輸入元素](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input)。不過，若元素位於具有關聯[控制項](https://developer.mozilla.org/en-US/docs/Web/API/HTMLLabelElement/control)的 `<label>` 元素內，則改為以該控制項為目標。
 
 **使用方式**
 
@@ -1303,54 +1326,54 @@ await ElementHandle.SetInputFilesAsync(files, options);
 - `files` [string] | [IEnumerable]&lt;[string]&gt; | `FilePayload` | [IEnumerable]&lt;`FilePayload`&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-set-input-files-option-files"/><a href="#element-handle-set-input-files-option-files" class="list-anchor">#</a>
   - `Name` [string]
     
-    File name
+    檔案名稱
   - `MimeType` [string]
     
-    File type
+    檔案類型
   - `Buffer` [byte]&#91;&#93;
     
-    File content
-- `options` `ElementHandleSetInputFilesOptions?` *(optional)*
-  - `NoWaitAfter` [bool]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-set-input-files-option-no-wait-after"/><a href="#element-handle-set-input-files-option-no-wait-after" class="list-anchor">#</a>
+    檔案內容
+- `options` `ElementHandleSetInputFilesOptions?` *（選填）*
+  - `NoWaitAfter` [bool]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-set-input-files-option-no-wait-after"/><a href="#element-handle-set-input-files-option-no-wait-after" class="list-anchor">#</a>
     
-    :::warning[Deprecated]
-    This option has no effect.
+    :::warning[已棄用]
+    此選項沒有效果。
     :::
     
     
-    This option has no effect.
-  - `Timeout` [float]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-set-input-files-option-timeout"/><a href="#element-handle-set-input-files-option-timeout" class="list-anchor">#</a>
+    此選項沒有效果。
+  - `Timeout` [float]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-set-input-files-option-timeout"/><a href="#element-handle-set-input-files-option-timeout" class="list-anchor">#</a>
     
-    Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
+    最長時間（毫秒）。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。可使用 [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 或 [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) 方法變更預設值。
 
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-set-input-files-return"/><a href="#element-handle-set-input-files-return" class="list-anchor">#</a>
 
 ---
 
-### TapAsync {#element-handle-tap}
+### TapAsync {/* #element-handle-tap */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>elementHandle.TapAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>elementHandle.TapAsync</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-Use locator-based [Locator.TapAsync()](/api/class-locator.mdx#locator-tap) instead. Read more about [locators](../locators.mdx).
+請改用以定位器為基礎的 [Locator.TapAsync()](/api/class-locator.mdx#locator-tap)。深入了解[定位器](../locators.mdx)。
 
 :::
 
 
-This method taps the element by performing the following steps:
-1. Wait for [actionability](../actionability.mdx) checks on the element, unless [Force](/api/class-elementhandle.mdx#element-handle-tap-option-force) option is set.
-1. Scroll the element into view if needed.
-1. Use [Page.Touchscreen](/api/class-page.mdx#page-touchscreen) to tap the center of the element, or the specified [Position](/api/class-elementhandle.mdx#element-handle-tap-option-position).
+此方法透過以下步驟輕點元素：
+1. 等待元素通過[可操作性](../actionability.mdx)檢查，除非已設定 [Force](/api/class-elementhandle.mdx#element-handle-tap-option-force) 選項。
+1. 如有需要，將元素捲動至可見範圍。
+1. 使用 [Page.Touchscreen](/api/class-page.mdx#page-touchscreen) 輕點元素的中心，或指定的 [Position](/api/class-elementhandle.mdx#element-handle-tap-option-position)。
 
-If the element is detached from the DOM at any moment during the action, this method throws.
+若元素在動作進行的任一時刻與 DOM 分離，此方法會拋出例外。
 
-When all steps combined have not finished during the specified [Timeout](/api/class-elementhandle.mdx#element-handle-tap-option-timeout), this method throws a [TimeoutError]. Passing zero timeout disables this.
+若所有步驟合計未在指定的 [Timeout](/api/class-elementhandle.mdx#element-handle-tap-option-timeout) 時間內完成，此方法會拋出 [TimeoutError]。傳入零逾時可停用此限制。
 
 :::note
 
-`elementHandle.tap()` requires that the `hasTouch` option of the browser context be set to true.
+`elementHandle.tap()` 要求瀏覽器情境的 `hasTouch` 選項設為 true。
 :::
 
 **使用方式**
@@ -1360,53 +1383,56 @@ await ElementHandle.TapAsync(options);
 ```
 
 **參數**
-- `options` `ElementHandleTapOptions?` *(optional)*
-  - `Force` [bool]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-tap-option-force"/><a href="#element-handle-tap-option-force" class="list-anchor">#</a>
+- `options` `ElementHandleTapOptions?` *（選填）*
+  - `Force` [bool]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-tap-option-force"/><a href="#element-handle-tap-option-force" class="list-anchor">#</a>
     
-    Whether to bypass the [actionability](../actionability.mdx) checks. Defaults to `false`.
-  - `Modifiers` [IEnumerable]?&lt;`enum KeyboardModifier { Alt, Control, ControlOrMeta, Meta, Shift }`&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-tap-option-modifiers"/><a href="#element-handle-tap-option-modifiers" class="list-anchor">#</a>
+    是否略過[可操作性](../actionability.mdx)檢查。預設為 `false`。
+  - `Modifiers` [IEnumerable]?&lt;`enum KeyboardModifier { Alt, Control, ControlOrMeta, Meta, Shift }`&gt; *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-tap-option-modifiers"/><a href="#element-handle-tap-option-modifiers" class="list-anchor">#</a>
     
-    Modifier keys to press. Ensures that only these modifiers are pressed during the operation, and then restores current modifiers back. If not specified, currently pressed modifiers are used. "ControlOrMeta" resolves to "Control" on Windows and Linux and to "Meta" on macOS.
-  - `NoWaitAfter` [bool]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-tap-option-no-wait-after"/><a href="#element-handle-tap-option-no-wait-after" class="list-anchor">#</a>
+    要按下的修飾鍵。確保操作期間僅按下這些修飾鍵，之後再還原目前的修飾鍵狀態。若未指定，則使用目前已按下的修飾鍵。「ControlOrMeta」在 Windows 與 Linux 上解析為「Control」，在 macOS 上解析為「Meta」。
+  - `NoWaitAfter` [bool]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-tap-option-no-wait-after"/><a href="#element-handle-tap-option-no-wait-after" class="list-anchor">#</a>
     
-    :::warning[Deprecated]
-    This option has no effect.
+    :::warning[已棄用]
+    此選項沒有效果。
     :::
     
     
-    This option has no effect.
-  - `Position` Position? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-tap-option-position"/><a href="#element-handle-tap-option-position" class="list-anchor">#</a>
+    此選項沒有效果。
+  - `Position` Position? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-tap-option-position"/><a href="#element-handle-tap-option-position" class="list-anchor">#</a>
     - `X` [float]
       
       
     - `Y` [float]
       
       
-    A point to use relative to the top-left corner of element padding box. If not specified, uses some visible point of the element.
-  - `Timeout` [float]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-tap-option-timeout"/><a href="#element-handle-tap-option-timeout" class="list-anchor">#</a>
+    要使用的點，相對於元素內距框（padding box）的左上角。若未指定，則使用元素上某個可見的點。
+  - `Scroll` `enum ScrollMode { Auto, None }?` *（選填）* <font size="2">新增於 v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-tap-option-scroll"/><a href="#element-handle-tap-option-scroll" class="list-anchor">#</a>
     
-    Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
-  - `Trial` [bool]? *(optional)* <font size="2">Added in: v1.11</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-tap-option-trial"/><a href="#element-handle-tap-option-trial" class="list-anchor">#</a>
+    控制 Playwright 是否在執行動作前將元素捲動至可見範圍。預設為 `"auto"`，會在必要時將元素捲動至可見範圍，包括捲動巢狀的可捲動容器。設為 `"none"` 時，Playwright 不會捲動元素，若元素尚未位於檢視區內，動作將失敗。這可用來斷言元素無需額外捲動即可被使用者觸及。
+  - `Timeout` [float]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-tap-option-timeout"/><a href="#element-handle-tap-option-timeout" class="list-anchor">#</a>
     
-    When set, this method only performs the [actionability](../actionability.mdx) checks and skips the action. Defaults to `false`. Useful to wait until the element is ready for the action without performing it.
+    最長時間（毫秒）。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。可使用 [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 或 [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) 方法變更預設值。
+  - `Trial` [bool]? *（選填）* <font size="2">新增於 v1.11</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-tap-option-trial"/><a href="#element-handle-tap-option-trial" class="list-anchor">#</a>
+    
+    設定後，此方法僅執行[可操作性](../actionability.mdx)檢查並略過動作。預設為 `false`。可用來等待元素準備好執行該動作，而不實際執行。
 
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-tap-return"/><a href="#element-handle-tap-return" class="list-anchor">#</a>
 
 ---
 
-### TextContentAsync {#element-handle-text-content}
+### TextContentAsync {/* #element-handle-text-content */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>elementHandle.TextContentAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>elementHandle.TextContentAsync</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-Use locator-based [Locator.TextContentAsync()](/api/class-locator.mdx#locator-text-content) instead. Read more about [locators](../locators.mdx).
+請改用以定位器為基礎的 [Locator.TextContentAsync()](/api/class-locator.mdx#locator-text-content)。深入了解[定位器](../locators.mdx)。
 
 :::
 
 
-Returns the `node.textContent`.
+傳回 `node.textContent`。
 
 **使用方式**
 
@@ -1419,69 +1445,69 @@ await ElementHandle.TextContentAsync();
 
 ---
 
-### TypeAsync {#element-handle-type}
+### TypeAsync {/* #element-handle-type */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>elementHandle.TypeAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>elementHandle.TypeAsync</x-search>
 
-:::warning Deprecated
+:::warning[已棄用]
 
-In most cases, you should use [Locator.FillAsync()](/api/class-locator.mdx#locator-fill) instead. You only need to press keys one by one if there is special keyboard handling on the page - in this case use [Locator.PressSequentiallyAsync()](/api/class-locator.mdx#locator-press-sequentially).
+在大多數情況下，您應改用 [Locator.FillAsync()](/api/class-locator.mdx#locator-fill)。只有在頁面有特殊的鍵盤處理時，才需要逐一按下按鍵——這種情況下請使用 [Locator.PressSequentiallyAsync()](/api/class-locator.mdx#locator-press-sequentially)。
 
 :::
 
 
-Focuses the element, and then sends a `keydown`, `keypress`/`input`, and `keyup` event for each character in the text.
+聚焦元素，然後為文字中的每個字元傳送 `keydown`、`keypress`/`input` 與 `keyup` 事件。
 
-To press a special key, like `Control` or `ArrowDown`, use [ElementHandle.PressAsync()](/api/class-elementhandle.mdx#element-handle-press).
+若要按下特殊按鍵，例如 `Control` 或 `ArrowDown`，請使用 [ElementHandle.PressAsync()](/api/class-elementhandle.mdx#element-handle-press)。
 
 **使用方式**
 
 **參數**
 - `text` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-type-option-text"/><a href="#element-handle-type-option-text" class="list-anchor">#</a>
   
-  A text to type into a focused element.
-- `options` `ElementHandleTypeOptions?` *(optional)*
-  - `Delay` [float]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-type-option-delay"/><a href="#element-handle-type-option-delay" class="list-anchor">#</a>
+  要輸入已聚焦元素的文字。
+- `options` `ElementHandleTypeOptions?` *（選填）*
+  - `Delay` [float]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-type-option-delay"/><a href="#element-handle-type-option-delay" class="list-anchor">#</a>
     
-    Time to wait between key presses in milliseconds. Defaults to 0.
-  - `NoWaitAfter` [bool]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-type-option-no-wait-after"/><a href="#element-handle-type-option-no-wait-after" class="list-anchor">#</a>
+    每次按下按鍵之間等待的時間（毫秒）。預設為 0。
+  - `NoWaitAfter` [bool]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-type-option-no-wait-after"/><a href="#element-handle-type-option-no-wait-after" class="list-anchor">#</a>
     
-    :::warning[Deprecated]
-    This option has no effect.
+    :::warning[已棄用]
+    此選項沒有效果。
     :::
     
     
-    This option has no effect.
-  - `Timeout` [float]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-type-option-timeout"/><a href="#element-handle-type-option-timeout" class="list-anchor">#</a>
+    此選項沒有效果。
+  - `Timeout` [float]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-type-option-timeout"/><a href="#element-handle-type-option-timeout" class="list-anchor">#</a>
     
-    Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
+    最長時間（毫秒）。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。可使用 [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 或 [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) 方法變更預設值。
 
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-type-return"/><a href="#element-handle-type-return" class="list-anchor">#</a>
 
 ---
 
-### UncheckAsync {#element-handle-uncheck}
+### UncheckAsync {/* #element-handle-uncheck */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>elementHandle.UncheckAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>elementHandle.UncheckAsync</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-Use locator-based [Locator.UncheckAsync()](/api/class-locator.mdx#locator-uncheck) instead. Read more about [locators](../locators.mdx).
+請改用以定位器為基礎的 [Locator.UncheckAsync()](/api/class-locator.mdx#locator-uncheck)。深入了解[定位器](../locators.mdx)。
 
 :::
 
 
-This method checks the element by performing the following steps:
-1. Ensure that element is a checkbox or a radio input. If not, this method throws. If the element is already unchecked, this method returns immediately.
-1. Wait for [actionability](../actionability.mdx) checks on the element, unless [Force](/api/class-elementhandle.mdx#element-handle-uncheck-option-force) option is set.
-1. Scroll the element into view if needed.
-1. Use [Page.Mouse](/api/class-page.mdx#page-mouse) to click in the center of the element.
-1. Ensure that the element is now unchecked. If not, this method throws.
+此方法透過以下步驟取消勾選元素：
+1. 確認元素是核取方塊或單選按鈕輸入。若不是，此方法會拋出例外。若元素已取消勾選，此方法會立即傳回。
+1. 等待元素通過[可操作性](../actionability.mdx)檢查，除非已設定 [Force](/api/class-elementhandle.mdx#element-handle-uncheck-option-force) 選項。
+1. 如有需要，將元素捲動至可見範圍。
+1. 使用 [Page.Mouse](/api/class-page.mdx#page-mouse) 點擊元素的中心。
+1. 確認元素現在已取消勾選。若未取消勾選，此方法會拋出例外。
 
-If the element is detached from the DOM at any moment during the action, this method throws.
+若元素在動作進行的任一時刻與 DOM 分離，此方法會拋出例外。
 
-When all steps combined have not finished during the specified [Timeout](/api/class-elementhandle.mdx#element-handle-uncheck-option-timeout), this method throws a [TimeoutError]. Passing zero timeout disables this.
+若所有步驟合計未在指定的 [Timeout](/api/class-elementhandle.mdx#element-handle-uncheck-option-timeout) 時間內完成，此方法會拋出 [TimeoutError]。傳入零逾時可停用此限制。
 
 **使用方式**
 
@@ -1490,52 +1516,55 @@ await ElementHandle.UncheckAsync(options);
 ```
 
 **參數**
-- `options` `ElementHandleUncheckOptions?` *(optional)*
-  - `Force` [bool]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-uncheck-option-force"/><a href="#element-handle-uncheck-option-force" class="list-anchor">#</a>
+- `options` `ElementHandleUncheckOptions?` *（選填）*
+  - `Force` [bool]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-uncheck-option-force"/><a href="#element-handle-uncheck-option-force" class="list-anchor">#</a>
     
-    Whether to bypass the [actionability](../actionability.mdx) checks. Defaults to `false`.
-  - `NoWaitAfter` [bool]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-uncheck-option-no-wait-after"/><a href="#element-handle-uncheck-option-no-wait-after" class="list-anchor">#</a>
+    是否略過[可操作性](../actionability.mdx)檢查。預設為 `false`。
+  - `NoWaitAfter` [bool]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-uncheck-option-no-wait-after"/><a href="#element-handle-uncheck-option-no-wait-after" class="list-anchor">#</a>
     
-    :::warning[Deprecated]
-    This option has no effect.
+    :::warning[已棄用]
+    此選項沒有效果。
     :::
     
     
-    This option has no effect.
-  - `Position` Position? *(optional)* <font size="2">Added in: v1.11</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-uncheck-option-position"/><a href="#element-handle-uncheck-option-position" class="list-anchor">#</a>
+    此選項沒有效果。
+  - `Position` Position? *（選填）* <font size="2">新增於 v1.11</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-uncheck-option-position"/><a href="#element-handle-uncheck-option-position" class="list-anchor">#</a>
     - `X` [float]
       
       
     - `Y` [float]
       
       
-    A point to use relative to the top-left corner of element padding box. If not specified, uses some visible point of the element.
-  - `Timeout` [float]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-uncheck-option-timeout"/><a href="#element-handle-uncheck-option-timeout" class="list-anchor">#</a>
+    要使用的點，相對於元素內距框（padding box）的左上角。若未指定，則使用元素上某個可見的點。
+  - `Scroll` `enum ScrollMode { Auto, None }?` *（選填）* <font size="2">新增於 v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-uncheck-option-scroll"/><a href="#element-handle-uncheck-option-scroll" class="list-anchor">#</a>
     
-    Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
-  - `Trial` [bool]? *(optional)* <font size="2">Added in: v1.11</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-uncheck-option-trial"/><a href="#element-handle-uncheck-option-trial" class="list-anchor">#</a>
+    控制 Playwright 是否在執行動作前將元素捲動至可見範圍。預設為 `"auto"`，會在必要時將元素捲動至可見範圍，包括捲動巢狀的可捲動容器。設為 `"none"` 時，Playwright 不會捲動元素，若元素尚未位於檢視區內，動作將失敗。這可用來斷言元素無需額外捲動即可被使用者觸及。
+  - `Timeout` [float]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-uncheck-option-timeout"/><a href="#element-handle-uncheck-option-timeout" class="list-anchor">#</a>
     
-    When set, this method only performs the [actionability](../actionability.mdx) checks and skips the action. Defaults to `false`. Useful to wait until the element is ready for the action without performing it.
+    最長時間（毫秒）。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。可使用 [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 或 [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) 方法變更預設值。
+  - `Trial` [bool]? *（選填）* <font size="2">新增於 v1.11</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-uncheck-option-trial"/><a href="#element-handle-uncheck-option-trial" class="list-anchor">#</a>
+    
+    設定後，此方法僅執行[可操作性](../actionability.mdx)檢查並略過動作。預設為 `false`。可用來等待元素準備好執行該動作，而不實際執行。
 
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-uncheck-return"/><a href="#element-handle-uncheck-return" class="list-anchor">#</a>
 
 ---
 
-### WaitForSelectorAsync {#element-handle-wait-for-selector}
+### WaitForSelectorAsync {/* #element-handle-wait-for-selector */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>elementHandle.WaitForSelectorAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>elementHandle.WaitForSelectorAsync</x-search>
 
-:::warning[Discouraged]
+:::warning[不建議使用]
 
-Use web assertions that assert visibility or a locator-based [Locator.WaitForAsync()](/api/class-locator.mdx#locator-wait-for) instead.
+請改用斷言可見性的 web 斷言，或以定位器為基礎的 [Locator.WaitForAsync()](/api/class-locator.mdx#locator-wait-for)。
 
 :::
 
 
-Returns element specified by selector when it satisfies [State](/api/class-elementhandle.mdx#element-handle-wait-for-selector-option-state) option. Returns `null` if waiting for `hidden` or `detached`.
+當選擇器指定的元素符合 [State](/api/class-elementhandle.mdx#element-handle-wait-for-selector-option-state) 選項時，傳回該元素。若等待的是 `hidden` 或 `detached`，則傳回 `null`。
 
-Wait for the [selector](/api/class-elementhandle.mdx#element-handle-wait-for-selector-option-selector) relative to the element handle to satisfy [State](/api/class-elementhandle.mdx#element-handle-wait-for-selector-option-state) option (either appear/disappear from dom, or become visible/hidden). If at the moment of calling the method [selector](/api/class-elementhandle.mdx#element-handle-wait-for-selector-option-selector) already satisfies the condition, the method will return immediately. If the selector doesn't satisfy the condition for the [Timeout](/api/class-elementhandle.mdx#element-handle-wait-for-selector-option-timeout) milliseconds, the function will throw.
+等待相對於元素控制代碼的[選擇器](/api/class-elementhandle.mdx#element-handle-wait-for-selector-option-selector)符合 [State](/api/class-elementhandle.mdx#element-handle-wait-for-selector-option-state) 選項（出現在 DOM 中／從 DOM 消失，或變為可見／隱藏）。若在呼叫此方法的當下，[選擇器](/api/class-elementhandle.mdx#element-handle-wait-for-selector-option-selector)已符合條件，此方法會立即傳回。若選擇器在 [Timeout](/api/class-elementhandle.mdx#element-handle-wait-for-selector-option-timeout) 毫秒內未符合條件，此函式將拋出例外。
 
 **使用方式**
 
@@ -1543,37 +1572,36 @@ Wait for the [selector](/api/class-elementhandle.mdx#element-handle-wait-for-sel
 await page.SetContentAsync("<div><span></span></div>");
 var div = await page.QuerySelectorAsync("div");
 // Waiting for the "span" selector relative to the div.
-var span = await page.WaitForSelectorAsync("span", WaitForSelectorState.Attached);
+var span = await div.WaitForSelectorAsync("span", new() { State = WaitForSelectorState.Attached });
 ```
 
 :::note
-This method does not work across navigations, use [Page.WaitForSelectorAsync()](/api/class-page.mdx#page-wait-for-selector) instead.
+此方法無法跨導航運作，請改用 [Page.WaitForSelectorAsync()](/api/class-page.mdx#page-wait-for-selector)。
 :::
 
 **參數**
 - `selector` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-wait-for-selector-option-selector"/><a href="#element-handle-wait-for-selector-option-selector" class="list-anchor">#</a>
   
-  A selector to query for.
-- `options` `ElementHandleWaitForSelectorOptions?` *(optional)*
-  - `State` `enum WaitForSelectorState { Attached, Detached, Visible, Hidden }?` *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-wait-for-selector-option-state"/><a href="#element-handle-wait-for-selector-option-state" class="list-anchor">#</a>
+  要查詢的選擇器。
+- `options` `ElementHandleWaitForSelectorOptions?` *（選填）*
+  - `State` `enum WaitForSelectorState { Attached, Detached, Visible, Hidden }?` *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-wait-for-selector-option-state"/><a href="#element-handle-wait-for-selector-option-state" class="list-anchor">#</a>
     
-    Defaults to `'visible'`. Can be either:
-    * `'attached'` - wait for element to be present in DOM.
-    * `'detached'` - wait for element to not be present in DOM.
-    * `'visible'` - wait for element to have non-empty bounding box and no `visibility:hidden`. Note that element without any content or with `display:none` has an empty bounding box and is not considered visible.
-    * `'hidden'` - wait for element to be either detached from DOM, or have an empty bounding box or `visibility:hidden`. This is opposite to the `'visible'` option.
-  - `Strict` [bool]? *(optional)* <font size="2">Added in: v1.15</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-wait-for-selector-option-strict"/><a href="#element-handle-wait-for-selector-option-strict" class="list-anchor">#</a>
+    預設為 `'visible'`。可以是以下任一值：
+    * `'attached'`——等待元素出現在 DOM 中。
+    * `'detached'`——等待元素不出現在 DOM 中。
+    * `'visible'`——等待元素具有非空的邊界框且沒有 `visibility:hidden`。注意，沒有任何內容或具有 `display:none` 的元素邊界框為空，不視為可見。
+    * `'hidden'`——等待元素與 DOM 分離，或具有空的邊界框或 `visibility:hidden`。這與 `'visible'` 選項相反。
+  - `Strict` [bool]? *（選填）* <font size="2">新增於 v1.15</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-wait-for-selector-option-strict"/><a href="#element-handle-wait-for-selector-option-strict" class="list-anchor">#</a>
     
-    When true, the call requires selector to resolve to a single element. If given selector resolves to more than one element, the call throws an exception.
-  - `Timeout` [float]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-wait-for-selector-option-timeout"/><a href="#element-handle-wait-for-selector-option-timeout" class="list-anchor">#</a>
+    為 true 時，此呼叫要求選擇器解析為單一元素。若所給選擇器解析為多個元素，此呼叫會拋出例外。
+  - `Timeout` [float]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-wait-for-selector-option-timeout"/><a href="#element-handle-wait-for-selector-option-timeout" class="list-anchor">#</a>
     
-    Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
+    最長時間（毫秒）。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。可使用 [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 或 [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) 方法變更預設值。
 
 **傳回值**
 - [ElementHandle]?<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="element-handle-wait-for-selector-return"/><a href="#element-handle-wait-for-selector-return" class="list-anchor">#</a>
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -1585,6 +1613,8 @@ This method does not work across navigations, use [Page.WaitForSelectorAsync()](
 [CDPSessionEvent]: /api/class-cdpsessionevent.mdx "CDPSessionEvent"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -1607,15 +1637,18 @@ This method does not work across navigations, use [Page.WaitForSelectorAsync()](
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

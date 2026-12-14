@@ -5,33 +5,32 @@ title: "Request"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 
-Whenever the page sends a request for a network resource the following sequence of events are emitted by [Page]:
-* [Page.Request](/api/class-page.mdx#page-event-request) emitted when the request is issued by the page.
-* [Page.Response](/api/class-page.mdx#page-event-response) emitted when/if the response status and headers are received for the request.
-* [Page.RequestFinished](/api/class-page.mdx#page-event-request-finished) emitted when the response body is downloaded and the request is complete.
+每當頁面傳送網路資源的請求時，[Page] 會發出以下一連串事件：
+* [Page.Request](/api/class-page.mdx#page-event-request)：頁面發出請求時觸發。
+* [Page.Response](/api/class-page.mdx#page-event-response)：收到該請求的回應狀態與標頭時觸發（若有收到）。
+* [Page.RequestFinished](/api/class-page.mdx#page-event-request-finished)：回應主體下載完成且請求結束時觸發。
 
-If request fails at some point, then instead of `'requestfinished'` event (and possibly instead of 'response' event), the  [Page.RequestFailed](/api/class-page.mdx#page-event-request-failed) event is emitted.
+如果請求在某個階段失敗，則會改為發出 [Page.RequestFailed](/api/class-page.mdx#page-event-request-failed) 事件，而不是 `'requestfinished'` 事件（也可能取代 'response' 事件）。
 
 :::note
 
-HTTP Error responses, such as 404 or 503, are still successful responses from HTTP standpoint, so request will complete with `'requestfinished'` event.
+HTTP 錯誤回應（例如 404 或 503）就 HTTP 而言仍是成功的回應，因此請求會以 `'requestfinished'` 事件完成。
 :::
 
-If request gets a 'redirect' response, the request is successfully finished with the `requestfinished` event, and a new request is  issued to a redirected url.
+如果請求收到「重新導向」回應，請求會以 `requestfinished` 事件成功結束，並向重新導向後的 URL 發出新的請求。
 
 
 ---
 
 ## 方法 (Methods)
 
-### AllHeadersAsync {#request-all-headers}
+### AllHeadersAsync {/* #request-all-headers */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.15</font><x-search>request.AllHeadersAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.15</font><x-search>request.AllHeadersAsync</x-search>
 
-An object with all the request HTTP headers associated with this request. The header names are lower-cased.
+包含與此請求相關的所有請求 HTTP 標頭的物件。標頭名稱皆為小寫。
 
 **使用方式**
 
@@ -44,15 +43,34 @@ await Request.AllHeadersAsync();
 
 ---
 
-### Failure {#request-failure}
+### ExistingResponse {/* #request-existing-response */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>request.Failure</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.59</font><x-search>request.ExistingResponse</x-search>
 
-The method returns `null` unless this request has failed, as reported by `requestfailed` event.
+如果已收到回應，傳回 [Response] 物件；否則傳回 `null`。
+
+與 [Request.ResponseAsync()](/api/class-request.mdx#request-response) 不同，此方法不會等待回應抵達。如果已收到回應，會立即傳回回應物件；如果尚未收到回應，則傳回 `null`。
 
 **使用方式**
 
-Example of logging of all the failed requests:
+```csharp
+Request.ExistingResponse
+```
+
+**傳回值**
+- [Response]?<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="request-existing-response-return"/><a href="#request-existing-response-return" class="list-anchor">#</a>
+
+---
+
+### Failure {/* #request-failure */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>request.Failure</x-search>
+
+除非此請求已失敗（如 `requestfailed` 事件所回報），否則此方法傳回 `null`。
+
+**使用方式**
+
+記錄所有失敗請求的範例：
 
 ```csharp
 page.RequestFailed += (_, request) =>
@@ -66,11 +84,11 @@ page.RequestFailed += (_, request) =>
 
 ---
 
-### Frame {#request-frame}
+### Frame {/* #request-frame */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>request.Frame</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>request.Frame</x-search>
 
-Returns the [Frame] that initiated this request.
+傳回發起此請求的 [Frame]。
 
 **使用方式**
 
@@ -81,21 +99,21 @@ var frameUrl = request.Frame.Url;
 **傳回值**
 - [Frame]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="request-frame-return"/><a href="#request-frame-return" class="list-anchor">#</a>
 
-**Details**
+**詳細說明**
 
-Note that in some cases the frame is not available, and this method will throw.
-* When request originates in the Service Worker. You can use `request.serviceWorker()` to check that.
-* When navigation request is issued before the corresponding frame is created. You can use [Request.IsNavigationRequest](/api/class-request.mdx#request-is-navigation-request) to check that.
+請注意，在某些情況下框架（frame）並不可用，此方法將會擲出例外：
+* 當請求源自 Service Worker 時。您可以使用 `request.serviceWorker()` 來檢查。
+* 當導航請求在對應的框架建立之前就已發出時。您可以使用 [Request.IsNavigationRequest](/api/class-request.mdx#request-is-navigation-request) 來檢查。
 
-Here is an example that handles all the cases:
+以下範例處理了所有情況：
 
 ---
 
-### HeaderValueAsync {#request-header-value}
+### HeaderValueAsync {/* #request-header-value */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.15</font><x-search>request.HeaderValueAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.15</font><x-search>request.HeaderValueAsync</x-search>
 
-Returns the value of the header matching the name. The name is case-insensitive.
+傳回與名稱相符的標頭值。名稱不區分大小寫。
 
 **使用方式**
 
@@ -106,18 +124,18 @@ await Request.HeaderValueAsync(name);
 **參數**
 - `name` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="request-header-value-option-name"/><a href="#request-header-value-option-name" class="list-anchor">#</a>
   
-  Name of the header.
+  標頭名稱。
 
 **傳回值**
 - [string]?<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="request-header-value-return"/><a href="#request-header-value-return" class="list-anchor">#</a>
 
 ---
 
-### Headers {#request-headers}
+### Headers {/* #request-headers */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>request.Headers</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>request.Headers</x-search>
 
-An object with the request HTTP headers. The header names are lower-cased. Note that this method does not return security-related headers, including cookie-related ones. You can use [Request.AllHeadersAsync()](/api/class-request.mdx#request-all-headers) for complete list of headers that include `cookie` information.
+包含請求 HTTP 標頭的物件。標頭名稱皆為小寫。請注意，此方法不會傳回與安全性相關的標頭，包括與 cookie 相關的標頭。您可以使用 [Request.AllHeadersAsync()](/api/class-request.mdx#request-all-headers) 取得包含 `cookie` 資訊的完整標頭清單。
 
 **使用方式**
 
@@ -130,11 +148,11 @@ Request.Headers
 
 ---
 
-### HeadersArrayAsync {#request-headers-array}
+### HeadersArrayAsync {/* #request-headers-array */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.15</font><x-search>request.HeadersArrayAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.15</font><x-search>request.HeadersArrayAsync</x-search>
 
-An array with all the request HTTP headers associated with this request. Unlike [Request.AllHeadersAsync()](/api/class-request.mdx#request-all-headers), header names are NOT lower-cased. Headers with multiple entries, such as `Set-Cookie`, appear in the array multiple times.
+包含與此請求相關的所有請求 HTTP 標頭的陣列。與 [Request.AllHeadersAsync()](/api/class-request.mdx#request-all-headers) 不同，標頭名稱不會轉為小寫。具有多個項目的標頭（例如 `Set-Cookie`）會在陣列中出現多次。
 
 **使用方式**
 
@@ -146,20 +164,20 @@ await Request.HeadersArrayAsync();
 - [IReadOnlyList]&lt;`HttpHeader`&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="request-headers-array-return"/><a href="#request-headers-array-return" class="list-anchor">#</a>
   - `name` [string]
     
-    Name of the header.
+    標頭名稱。
   - `value` [string]
     
-    Value of the header.
+    標頭值。
 
 ---
 
-### IsNavigationRequest {#request-is-navigation-request}
+### IsNavigationRequest {/* #request-is-navigation-request */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>request.IsNavigationRequest</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>request.IsNavigationRequest</x-search>
 
-Whether this request is driving frame's navigation.
+此請求是否正在驅動框架的導航。
 
-Some navigation requests are issued before the corresponding frame is created, and therefore do not have [Request.Frame](/api/class-request.mdx#request-frame) available.
+有些導航請求在對應的框架建立之前就已發出，因此沒有可用的 [Request.Frame](/api/class-request.mdx#request-frame)。
 
 **使用方式**
 
@@ -172,11 +190,11 @@ Request.IsNavigationRequest
 
 ---
 
-### Method {#request-method}
+### Method {/* #request-method */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>request.Method</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>request.Method</x-search>
 
-Request's method (GET, POST, etc.)
+請求的方法（GET、POST 等）。
 
 **使用方式**
 
@@ -189,11 +207,11 @@ Request.Method
 
 ---
 
-### PostData {#request-post-data}
+### PostData {/* #request-post-data */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>request.PostData</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>request.PostData</x-search>
 
-Request's post body, if any.
+請求的 POST 主體（若有）。
 
 **使用方式**
 
@@ -206,11 +224,11 @@ Request.PostData
 
 ---
 
-### PostDataBuffer {#request-post-data-buffer}
+### PostDataBuffer {/* #request-post-data-buffer */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>request.PostDataBuffer</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>request.PostDataBuffer</x-search>
 
-Request's post body in a binary form, if any.
+請求的 POST 主體（二進位形式，若有）。
 
 **使用方式**
 
@@ -223,13 +241,13 @@ Request.PostDataBuffer
 
 ---
 
-### PostDataJSON {#request-post-data-json}
+### PostDataJSON {/* #request-post-data-json */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.12</font><x-search>request.PostDataJSON</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.12</font><x-search>request.PostDataJSON</x-search>
 
-Returns parsed request's body for `form-urlencoded` and JSON as a fallback if any.
+傳回解析後的請求主體，適用於 `form-urlencoded`，並以 JSON 作為備援（若有）。
 
-When the response is `application/x-www-form-urlencoded` then a key/value object of the values will be returned. Otherwise it will be parsed as JSON.
+當回應為 `application/x-www-form-urlencoded` 時，會傳回由各值組成的鍵／值物件；否則會解析為 JSON。
 
 **使用方式**
 
@@ -242,24 +260,24 @@ Request.PostDataJSON
 
 ---
 
-### RedirectedFrom {#request-redirected-from}
+### RedirectedFrom {/* #request-redirected-from */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>request.RedirectedFrom</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>request.RedirectedFrom</x-search>
 
-Request that was redirected by the server to this one, if any.
+被伺服器重新導向至此請求的原請求（若有）。
 
-When the server responds with a redirect, Playwright creates a new [Request] object. The two requests are connected by `redirectedFrom()` and `redirectedTo()` methods. When multiple server redirects has happened, it is possible to construct the whole redirect chain by repeatedly calling `redirectedFrom()`.
+當伺服器以重新導向回應時，Playwright 會建立新的 [Request] 物件。這兩個請求透過 `redirectedFrom()` 與 `redirectedTo()` 方法相連。當發生多次伺服器重新導向時，可以反覆呼叫 `redirectedFrom()` 來建構完整的重新導向鏈。
 
 **使用方式**
 
-For example, if the website `http://example.com` redirects to `https://example.com`:
+例如，如果網站 `http://example.com` 重新導向至 `https://example.com`：
 
 ```csharp
 var response = await page.GotoAsync("http://www.microsoft.com");
 Console.WriteLine(response.Request.RedirectedFrom?.Url); // http://www.microsoft.com
 ```
 
-If the website `https://google.com` has no redirects:
+如果網站 `https://google.com` 沒有重新導向：
 
 ```csharp
 var response = await page.GotoAsync("https://www.google.com");
@@ -271,15 +289,15 @@ Console.WriteLine(response.Request.RedirectedFrom?.Url); // null
 
 ---
 
-### RedirectedTo {#request-redirected-to}
+### RedirectedTo {/* #request-redirected-to */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>request.RedirectedTo</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>request.RedirectedTo</x-search>
 
-New request issued by the browser if the server responded with redirect.
+如果伺服器以重新導向回應，瀏覽器所發出的新請求。
 
 **使用方式**
 
-This method is the opposite of [Request.RedirectedFrom](/api/class-request.mdx#request-redirected-from):
+此方法與 [Request.RedirectedFrom](/api/class-request.mdx#request-redirected-from) 相反：
 
 ```csharp
 Console.WriteLine(request.RedirectedFrom?.RedirectedTo == request); // True
@@ -290,11 +308,11 @@ Console.WriteLine(request.RedirectedFrom?.RedirectedTo == request); // True
 
 ---
 
-### ResourceType {#request-resource-type}
+### ResourceType {/* #request-resource-type */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>request.ResourceType</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>request.ResourceType</x-search>
 
-Contains the request's resource type as it was perceived by the rendering engine. ResourceType will be one of the following: `document`, `stylesheet`, `image`, `media`, `font`, `script`, `texttrack`, `xhr`, `fetch`, `eventsource`, `websocket`, `manifest`, `other`.
+包含轉譯引擎所認知的請求資源類型。ResourceType 會是以下其中之一：`document`、`stylesheet`、`image`、`media`、`font`、`script`、`texttrack`、`xhr`、`fetch`、`eventsource`、`websocket`、`manifest`、`beacon`、`ping`、`cspreport`、`other`。
 
 **使用方式**
 
@@ -307,11 +325,11 @@ Request.ResourceType
 
 ---
 
-### ResponseAsync {#request-response}
+### ResponseAsync {/* #request-response */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>request.ResponseAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>request.ResponseAsync</x-search>
 
-Returns the matching [Response] object, or `null` if the response was not received due to error.
+傳回相符的 [Response] 物件；如果因錯誤而未收到回應，則傳回 `null`。
 
 **使用方式**
 
@@ -324,11 +342,11 @@ await Request.ResponseAsync();
 
 ---
 
-### SizesAsync {#request-sizes}
+### SizesAsync {/* #request-sizes */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.15</font><x-search>request.SizesAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.15</font><x-search>request.SizesAsync</x-search>
 
-Returns resource size information for given request.
+傳回指定請求的資源大小資訊。
 
 **使用方式**
 
@@ -340,24 +358,24 @@ await Request.SizesAsync();
 - Sizes<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="request-sizes-return"/><a href="#request-sizes-return" class="list-anchor">#</a>
   - `requestBodySize` [int]
     
-    Size of the request body (POST data payload) in bytes. Set to 0 if there was no body.
+    請求主體（POST 資料酬載）的大小，以位元組為單位。如果沒有主體，則設為 0。
   - `requestHeadersSize` [int]
     
-    Total number of bytes from the start of the HTTP request message until (and including) the double CRLF before the body.
+    從 HTTP 請求訊息開頭到主體之前的雙重 CRLF（包含該 CRLF）為止的總位元組數。
   - `responseBodySize` [int]
     
-    Size of the received response body (encoded) in bytes.
+    所收到回應主體（編碼後）的大小，以位元組為單位。
   - `responseHeadersSize` [int]
     
-    Total number of bytes from the start of the HTTP response message until (and including) the double CRLF before the body.
+    從 HTTP 回應訊息開頭到主體之前的雙重 CRLF（包含該 CRLF）為止的總位元組數。
 
 ---
 
-### Timing {#request-timing}
+### Timing {/* #request-timing */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>request.Timing</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>request.Timing</x-search>
 
-Returns resource timing information for given request. Most of the timing values become available upon the response, `responseEnd` becomes available when request finishes. Find more information at [Resource Timing API](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceResourceTiming).
+傳回指定請求的資源計時資訊。大多數計時值在收到回應時即可取得，`responseEnd` 則在請求完成時取得。更多資訊請參閱 [Resource Timing API](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceResourceTiming)。
 
 **使用方式**
 
@@ -373,39 +391,39 @@ Console.WriteLine(request.Timing.ResponseEnd);
 - Timing<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="request-timing-return"/><a href="#request-timing-return" class="list-anchor">#</a>
   - `startTime` [float]
     
-    Request start time in milliseconds elapsed since January 1, 1970 00:00:00 UTC
+    請求開始時間，為自 1970 年 1 月 1 日 00:00:00 UTC 起經過的毫秒數。
   - `domainLookupStart` [float]
     
-    Time immediately before the browser starts the domain name lookup for the resource. The value is given in milliseconds relative to `startTime`, -1 if not available.
+    用戶端開始為資源查詢網域名稱之前的即刻時間。此值以相對於 `startTime` 的毫秒數表示，若不可用則為 -1。
   - `domainLookupEnd` [float]
     
-    Time immediately after the browser starts the domain name lookup for the resource. The value is given in milliseconds relative to `startTime`, -1 if not available.
+    用戶端結束為資源查詢網域名稱之後的即刻時間。此值以相對於 `startTime` 的毫秒數表示，若不可用則為 -1。
   - `connectStart` [float]
     
-    Time immediately before the user agent starts establishing the connection to the server to retrieve the resource. The value is given in milliseconds relative to `startTime`, -1 if not available.
+    用戶端開始與伺服器建立連線以擷取資源之前的即刻時間。此值以相對於 `startTime` 的毫秒數表示，若不可用則為 -1。
   - `secureConnectionStart` [float]
     
-    Time immediately before the browser starts the handshake process to secure the current connection. The value is given in milliseconds relative to `startTime`, -1 if not available.
+    用戶端開始交握程序以保護目前連線之前的即刻時間。此值以相對於 `startTime` 的毫秒數表示，若不可用則為 -1。
   - `connectEnd` [float]
     
-    Time immediately before the user agent starts establishing the connection to the server to retrieve the resource. The value is given in milliseconds relative to `startTime`, -1 if not available.
+    用戶端與伺服器建立連線以擷取資源之後的即刻時間。此值以相對於 `startTime` 的毫秒數表示，若不可用則為 -1。
   - `requestStart` [float]
     
-    Time immediately before the browser starts requesting the resource from the server, cache, or local resource. The value is given in milliseconds relative to `startTime`, -1 if not available.
+    用戶端開始向伺服器、快取或本機資源請求資源之前的即刻時間。此值以相對於 `startTime` 的毫秒數表示，若不可用則為 -1。
   - `responseStart` [float]
     
-    Time immediately after the browser receives the first byte of the response from the server, cache, or local resource. The value is given in milliseconds relative to `startTime`, -1 if not available.
+    用戶端從伺服器、快取或本機資源收到回應的第一個位元組之後的即刻時間。此值以相對於 `startTime` 的毫秒數表示，若不可用則為 -1。
   - `responseEnd` [float]
     
-    Time immediately after the browser receives the last byte of the resource or immediately before the transport connection is closed, whichever comes first. The value is given in milliseconds relative to `startTime`, -1 if not available.
+    用戶端收到資源的最後一個位元組之後的即刻時間，或傳輸連線關閉之前的即刻時間，以較早發生者為準。此值以相對於 `startTime` 的毫秒數表示，若不可用則為 -1。
 
 ---
 
-### Url {#request-url}
+### Url {/* #request-url */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>request.Url</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>request.Url</x-search>
 
-URL of the request.
+請求的 URL。
 
 **使用方式**
 
@@ -417,7 +435,6 @@ Request.Url
 - [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="request-url-return"/><a href="#request-url-return" class="list-anchor">#</a>
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -429,6 +446,8 @@ Request.Url
 [CDPSessionEvent]: /api/class-cdpsessionevent.mdx "CDPSessionEvent"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -451,15 +470,18 @@ Request.Url
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

@@ -5,10 +5,9 @@ title: "ConsoleMessage"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 
-[ConsoleMessage] objects are dispatched by page via the [page.on('console')](/api/class-page.mdx#page-event-console) event. For each console message logged in the page there will be corresponding event in the Playwright context.
+[ConsoleMessage] 物件由頁面透過 [page.on('console')](/api/class-page.mdx#page-event-console) 事件派送。頁面中記錄的每則主控台訊息，在 Playwright 中都會有對應的事件。
 
 ```js
 // Listen for all console logs
@@ -37,11 +36,11 @@ await msg.args()[1].jsonValue(); // 42
 
 ## 方法 (Methods)
 
-### args {#console-message-args}
+### args {/* #console-message-args */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>consoleMessage.args</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>consoleMessage.args</x-search>
 
-List of arguments passed to a `console` function call. See also [page.on('console')](/api/class-page.mdx#page-event-console).
+傳遞給 `console` 函式呼叫的引數清單。另請參閱 [page.on('console')](/api/class-page.mdx#page-event-console)。
 
 **使用方式**
 
@@ -54,9 +53,9 @@ consoleMessage.args();
 
 ---
 
-### location {#console-message-location}
+### location {/* #console-message-location */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>consoleMessage.location</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>consoleMessage.location</x-search>
 
 **使用方式**
 
@@ -68,21 +67,27 @@ consoleMessage.location();
 - [Object]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="console-message-location-return"/><a href="#console-message-location-return" class="list-anchor">#</a>
   - `url` [string]
     
-    URL of the resource.
+    資源的 URL。
+  - `line` [number]
+    
+    資源中以 0 為起始的行號。
+  - `column` [number]
+    
+    資源中以 0 為起始的欄號。
   - `lineNumber` [number]
     
-    0-based line number in the resource.
+    資源中以 0 為起始的行號。已棄用，請改用 `line`。
   - `columnNumber` [number]
     
-    0-based column number in the resource.
+    資源中以 0 為起始的欄號。已棄用，請改用 `column`。
 
 ---
 
-### page {#console-message-page}
+### page {/* #console-message-page */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.34</font><x-search>consoleMessage.page</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.34</font><x-search>consoleMessage.page</x-search>
 
-The page that produced this console message, if any.
+產生此主控台訊息的頁面（如果有的話）。
 
 **使用方式**
 
@@ -95,11 +100,11 @@ consoleMessage.page();
 
 ---
 
-### text {#console-message-text}
+### text {/* #console-message-text */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>consoleMessage.text</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>consoleMessage.text</x-search>
 
-The text of the console message.
+主控台訊息的文字。
 
 **使用方式**
 
@@ -112,9 +117,26 @@ consoleMessage.text();
 
 ---
 
-### type {#console-message-type}
+### timestamp {/* #console-message-timestamp */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>consoleMessage.type</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.59</font><x-search>consoleMessage.timestamp</x-search>
+
+主控台訊息的時間戳記，以自 Unix 紀元起算的毫秒數表示。
+
+**使用方式**
+
+```js
+consoleMessage.timestamp();
+```
+
+**傳回值**
+- [number]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="console-message-timestamp-return"/><a href="#console-message-timestamp-return" class="list-anchor">#</a>
+
+---
+
+### type {/* #console-message-type */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>consoleMessage.type</x-search>
 
 **使用方式**
 
@@ -123,15 +145,26 @@ consoleMessage.type();
 ```
 
 **傳回值**
-- "log" | "debug" | "info" | "error" | "warning" | "dir" | "dirxml" | "table" | "trace" | "clear" | "startGroup" | "startGroupCollapsed" | "endGroup" | "assert" | "profile" | "profileEnd" | "count" | "timeEnd"<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="console-message-type-return"/><a href="#console-message-type-return" class="list-anchor">#</a>
+- "log" | "debug" | "info" | "error" | "warning" | "dir" | "dirxml" | "table" | "trace" | "clear" | "startGroup" | "startGroupCollapsed" | "endGroup" | "assert" | "profile" | "profileEnd" | "count" | "time" | "timeEnd"<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="console-message-type-return"/><a href="#console-message-type-return" class="list-anchor">#</a>
+
+---
+
+### worker {/* #console-message-worker */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.57</font><x-search>consoleMessage.worker</x-search>
+
+產生此主控台訊息的 Web Worker 或 Service Worker（如果有的話）。請注意，來自 Web Worker 的主控台訊息，其 [consoleMessage.page()](/api/class-consolemessage.mdx#console-message-page) 也不為 null。
+
+**使用方式**
+
+```js
+consoleMessage.worker();
+```
+
+**傳回值**
+- [null] | [Worker]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="console-message-worker-return"/><a href="#console-message-worker-return" class="list-anchor">#</a>
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -144,10 +177,11 @@ consoleMessage.type();
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -166,6 +200,7 @@ consoleMessage.type();
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -173,9 +208,18 @@ consoleMessage.type();
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -193,6 +237,7 @@ consoleMessage.type();
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -205,6 +250,7 @@ consoleMessage.type();
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -226,6 +272,7 @@ consoleMessage.type();
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

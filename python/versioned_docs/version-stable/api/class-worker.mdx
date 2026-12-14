@@ -5,10 +5,9 @@ title: "Worker"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 
-The Worker class represents a [WebWorker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API). `worker` event is emitted on the page object to signal a worker creation. `close` event is emitted on the worker object when the worker is gone.
+Worker 類別代表一個 [WebWorker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API)。頁面物件會發出 `worker` 事件，表示有工作程序被建立。當工作程序消失時，工作程序物件會發出 `close` 事件。
 
 ```py
 def handle_worker(worker):
@@ -27,15 +26,15 @@ for worker in page.workers:
 
 ## 方法 (Methods)
 
-### evaluate {#worker-evaluate}
+### evaluate {/* #worker-evaluate */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>worker.evaluate</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>worker.evaluate</x-search>
 
-Returns the return value of [expression](/api/class-worker.mdx#worker-evaluate-option-expression).
+傳回 [expression](/api/class-worker.mdx#worker-evaluate-option-expression) 的傳回值。
 
-If the function passed to the [worker.evaluate()](/api/class-worker.mdx#worker-evaluate) returns a [Promise], then [worker.evaluate()](/api/class-worker.mdx#worker-evaluate) would wait for the promise to resolve and return its value.
+如果傳入 [worker.evaluate()](/api/class-worker.mdx#worker-evaluate) 的函式傳回 [Promise]，則 [worker.evaluate()](/api/class-worker.mdx#worker-evaluate) 會等待該 promise 完成（resolve），並傳回其值。
 
-If the function passed to the [worker.evaluate()](/api/class-worker.mdx#worker-evaluate) returns a non-[Serializable] value, then [worker.evaluate()](/api/class-worker.mdx#worker-evaluate) returns `undefined`. Playwright also supports transferring some additional values that are not serializable by `JSON`: `-0`, `NaN`, `Infinity`, `-Infinity`.
+如果傳入 [worker.evaluate()](/api/class-worker.mdx#worker-evaluate) 的函式傳回非 [Serializable] 的值，則 [worker.evaluate()](/api/class-worker.mdx#worker-evaluate) 會傳回 `undefined`。Playwright 也支援傳輸一些無法以 `JSON` 序列化的額外值：`-0`、`NaN`、`Infinity`、`-Infinity`。
 
 **使用方式**
 
@@ -47,25 +46,25 @@ worker.evaluate(expression, **kwargs)
 **參數**
 - `expression` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="worker-evaluate-option-expression"/><a href="#worker-evaluate-option-expression" class="list-anchor">#</a>
   
-  JavaScript expression to be evaluated in the browser context. If the expression evaluates to a function, the function is automatically invoked.
-- `arg` [EvaluationArgument] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="worker-evaluate-option-arg"/><a href="#worker-evaluate-option-arg" class="list-anchor">#</a>
+  要在瀏覽器情境中求值的 JavaScript 表示式。如果該表示式求值結果為函式，則會自動呼叫該函式。
+- `arg` [EvaluationArgument] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="worker-evaluate-option-arg"/><a href="#worker-evaluate-option-arg" class="list-anchor">#</a>
   
-  Optional argument to pass to [expression](/api/class-worker.mdx#worker-evaluate-option-expression).
+  要傳給 [expression](/api/class-worker.mdx#worker-evaluate-option-expression) 的選填參數。
 
 **傳回值**
 - [Dict]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="worker-evaluate-return"/><a href="#worker-evaluate-return" class="list-anchor">#</a>
 
 ---
 
-### evaluate_handle {#worker-evaluate-handle}
+### evaluate_handle {/* #worker-evaluate-handle */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>worker.evaluate_handle</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>worker.evaluate_handle</x-search>
 
-Returns the return value of [expression](/api/class-worker.mdx#worker-evaluate-handle-option-expression) as a [JSHandle].
+以 [JSHandle] 的形式傳回 [expression](/api/class-worker.mdx#worker-evaluate-handle-option-expression) 的傳回值。
 
-The only difference between [worker.evaluate()](/api/class-worker.mdx#worker-evaluate) and [worker.evaluate_handle()](/api/class-worker.mdx#worker-evaluate-handle) is that [worker.evaluate_handle()](/api/class-worker.mdx#worker-evaluate-handle) returns [JSHandle].
+[worker.evaluate()](/api/class-worker.mdx#worker-evaluate) 與 [worker.evaluate_handle()](/api/class-worker.mdx#worker-evaluate-handle) 唯一的差別在於，[worker.evaluate_handle()](/api/class-worker.mdx#worker-evaluate-handle) 傳回的是 [JSHandle]。
 
-If the function passed to the [worker.evaluate_handle()](/api/class-worker.mdx#worker-evaluate-handle) returns a [Promise], then [worker.evaluate_handle()](/api/class-worker.mdx#worker-evaluate-handle) would wait for the promise to resolve and return its value.
+如果傳入 [worker.evaluate_handle()](/api/class-worker.mdx#worker-evaluate-handle) 的函式傳回 [Promise]，則 [worker.evaluate_handle()](/api/class-worker.mdx#worker-evaluate-handle) 會等待該 promise 完成（resolve），並傳回其值。
 
 **使用方式**
 
@@ -77,21 +76,73 @@ worker.evaluate_handle(expression, **kwargs)
 **參數**
 - `expression` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="worker-evaluate-handle-option-expression"/><a href="#worker-evaluate-handle-option-expression" class="list-anchor">#</a>
   
-  JavaScript expression to be evaluated in the browser context. If the expression evaluates to a function, the function is automatically invoked.
-- `arg` [EvaluationArgument] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="worker-evaluate-handle-option-arg"/><a href="#worker-evaluate-handle-option-arg" class="list-anchor">#</a>
+  要在瀏覽器情境中求值的 JavaScript 表示式。如果該表示式求值結果為函式，則會自動呼叫該函式。
+- `arg` [EvaluationArgument] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="worker-evaluate-handle-option-arg"/><a href="#worker-evaluate-handle-option-arg" class="list-anchor">#</a>
   
-  Optional argument to pass to [expression](/api/class-worker.mdx#worker-evaluate-handle-option-expression).
+  要傳給 [expression](/api/class-worker.mdx#worker-evaluate-handle-option-expression) 的選填參數。
 
 **傳回值**
 - [JSHandle]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="worker-evaluate-handle-return"/><a href="#worker-evaluate-handle-return" class="list-anchor">#</a>
 
 ---
 
+### expect_event {/* #worker-wait-for-event */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.57</font><x-search>worker.expect_event</x-search>
+
+等待事件觸發，並將其值傳入述詞函式。當述詞傳回真值（truthy）時傳回。如果頁面在事件觸發前就已關閉，將會擲出錯誤。傳回事件資料的值。
+
+**使用方式**
+
+<Tabs
+  groupId="python-flavor"
+  defaultValue="sync"
+  values={[
+    {label: 'Sync', value: 'sync'},
+    {label: 'Async', value: 'async'}
+  ]
+}>
+<TabItem value="sync">
+
+```py
+with worker.expect_event("console") as event_info:
+    worker.evaluate("console.log(42)")
+message = event_info.value
+```
+
+</TabItem>
+<TabItem value="async">
+
+```py
+async with worker.expect_event("console") as event_info:
+    await worker.evaluate("console.log(42)")
+message = await event_info.value
+```
+
+</TabItem>
+</Tabs>
+
+**參數**
+- `event` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="worker-wait-for-event-option-event"/><a href="#worker-wait-for-event-option-event" class="list-anchor">#</a>
+  
+  事件名稱，與通常傳入 `*.on(event)` 的名稱相同。
+- `predicate` [Callable] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="worker-wait-for-event-option-predicate"/><a href="#worker-wait-for-event-option-predicate" class="list-anchor">#</a>
+  
+  接收事件資料，並在等待應該結束時解析為真值（truthy）。
+- `timeout` [float] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="worker-wait-for-event-option-timeout"/><a href="#worker-wait-for-event-option-timeout" class="list-anchor">#</a>
+  
+  最長等待時間，單位為毫秒。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。預設值可透過 [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 變更。
+
+**傳回值**
+- [EventContextManager]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="worker-wait-for-event-return"/><a href="#worker-wait-for-event-return" class="list-anchor">#</a>
+
+---
+
 ## 屬性 (Properties)
 
-### url {#worker-url}
+### url {/* #worker-url */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>worker.url</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>worker.url</x-search>
 
 **使用方式**
 
@@ -106,11 +157,11 @@ worker.url
 
 ## 事件 (Events)
 
-### on("close") {#worker-event-close}
+### on("close") {/* #worker-event-close */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>worker.on("close")</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>worker.on("close")</x-search>
 
-Emitted when this dedicated [WebWorker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API) is terminated.
+當此專用 [WebWorker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API) 被終止時發出。
 
 **使用方式**
 
@@ -121,8 +172,24 @@ worker.on("close", handler)
 **事件資料**
 - [Worker]
 
+---
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
+### on("console") {/* #worker-event-console */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.57</font><x-search>worker.on("console")</x-search>
+
+當工作程序內的 JavaScript 呼叫主控台 API 方法之一時發出，例如 `console.log` 或 `console.dir`。
+
+**使用方式**
+
+```python
+worker.on("console", handler)
+```
+
+**事件資料**
+- [ConsoleMessage]
+
+
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -133,11 +200,15 @@ worker.on("close", handler)
 [CDPSession]: /api/class-cdpsession.mdx "CDPSession"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [Error]: /api/class-error.mdx "Error"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
+[FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
@@ -151,14 +222,17 @@ worker.on("close", handler)
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

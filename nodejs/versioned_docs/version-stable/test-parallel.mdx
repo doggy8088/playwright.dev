@@ -5,13 +5,11 @@ title: "平行處理"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
-Playwright Test 平行執行測試。為了達到這一點，它會執行多個同時運行的工作程序。預設情況下，**測試檔案**是平行執行的。單個檔案中的測試會按順序在同一個工作程序中執行。
-
-- 你可以使用 [`test.describe.configure`](#parallelize-tests-in-a-single-file) 配置測試以平行執行**單個檔案中的測試**。
+Playwright Test 平行執行測試。為了達到這一點，它會執行多個同時執行的工作程序。預設情況下，**測試檔案**是平行執行的。單一檔案中的測試會按順序在同一個工作程序中執行。
+- 你可以使用 [`test.describe.configure`](#parallelize-tests-in-a-single-file) 配置測試以平行執行**單一檔案中的測試**。
 - 你可以使用 [testProject.fullyParallel](/api/class-testproject.mdx#test-project-fully-parallel) 或 [testConfig.fullyParallel](/api/class-testconfig.mdx#test-config-fully-parallel) 配置**整個專案**讓所有檔案中的所有測試都平行執行。
 - 要**停用**平行處理，請將[工作程序數量限制為一個](#disable-parallelism)。
 
@@ -19,7 +17,7 @@ Playwright Test 平行執行測試。為了達到這一點，它會執行多個�
 
 ## Worker 程序
 
-所有測試都在工作程序中執行。這些程序是作業系統程序，獨立運行，由測試執行器編排。所有工作程序都具有相同的環境，每個都會啟動自己的瀏覽器。
+所有測試都在工作程序中執行。這些程序是作業系統程序，獨立執行，由測試執行器協調。所有工作程序都具有相同的環境，每個都會啟動自己的瀏覽器。
 
 你無法在工作程序之間進行通訊。Playwright Test 會盡可能重複使用單一工作程序以加快測試速度，因此多個測試檔案通常會在單一工作程序中依序執行。
 
@@ -54,9 +52,9 @@ export default defineConfig({
 npx playwright test --workers=1
 ```
 
-## 平行處理單個檔案中的測試
+## 平行處理單一檔案中的測試
 
-預設情況下，單個檔案中的測試會按順序執行。如果你在單個檔案中有許多獨立的測試，你可能會想要使用 [test.describe.configure()](/api/class-test.mdx#test-describe-configure) 讓它們平行執行。
+預設情況下，單一檔案中的測試會按順序執行。如果你在單一檔案中有許多獨立的測試，你可能會想要使用 [test.describe.configure()](/api/class-test.mdx#test-describe-configure) 讓它們平行執行。
 
 請注意，平行測試會在獨立的工作程序中執行，無法共享任何狀態或全域變數。每個測試只會為自己執行所有相關的掛勾，包括 `beforeAll` 和 `afterAll`。
 
@@ -130,6 +128,56 @@ test('runs second', async () => {
 });
 ```
 
+## 測試鎖
+
+你的測試套件中可能有少數測試會存取不支援並行存取的共用資源，例如外部服務或全域帳號設定。你可以在這類測試上宣告具名鎖定，讓共用同一鎖定名稱的測試永遠不會同時執行，而所有其他測試仍繼續平行執行。鎖定可跨檔案、工作程序與[專案](./test-projects.mdx)運作。
+
+```js title="settings.spec.ts"
+import { test, expect } from '@playwright/test';
+
+test('update user settings', { lock: 'user-settings' }, async ({ page }) => {
+  // ...
+});
+```
+
+```js title="profile.spec.ts"
+import { test, expect } from '@playwright/test';
+
+// 永遠不會與上方 'update user settings' 並行執行，
+// 即使在不同專案中也一樣。
+test('rename user', { lock: 'user-settings' }, async ({ page }) => {
+  // ...
+});
+```
+
+一個測試可以宣告多個鎖定，只有在所有鎖定都可用時才會執行。你也可以用 [test.describe()](/api/class-test.mdx#test-describe) 在群組上宣告鎖定，套用到其中的每個測試。
+
+```js
+test('reset the database', { lock: ['database', 'external-api'] }, async () => {
+  // ...
+});
+```
+
+你也可以用 [test.describe.configure()](/api/class-test.mdx#test-describe-configure) 為外層檔案或 describe 群組加入鎖定。重複呼叫會加入鎖定，不會移除既有的鎖定。
+
+```js
+test.describe.configure({ lock: 'user-settings' });
+```
+
+Playwright 會在測試開始前取得該測試的所有鎖定，並在測試完成時釋放。
+
+內建的 `-exclusive-` 鎖定會讓測試獨立執行：它只會在沒有其他測試執行時啟動，且在它完成之前不會啟動其他測試。所有其他測試仍會彼此平行執行。這對於少數對任何並行活動都敏感的測試很有用，例如量測效能或重新啟動共用服務的測試。
+
+```js
+test('restart the server', { lock: '-exclusive-' }, async () => {
+  // 此測試執行時，沒有其他測試會執行。
+});
+```
+
+:::note
+在預設模式與[序列模式](#serial-mode)中，檔案中的所有測試會一起依序執行，因此在任一測試上宣告的鎖定會在整個檔案執行期間持續持有。
+:::
+
 ## 選擇退出完全平行模式
 
 如果你的組態設定使用 [testConfig.fullyParallel](/api/class-testconfig.mdx#test-config-fully-parallel) 對所有測試套用平行模式，你可能仍然想要使用預設設定執行某些測試。你可以在每個 describe 中覆寫模式：
@@ -141,6 +189,44 @@ test.describe('runs in parallel with other describes', () => {
   test('in order 2', async ({ page }) => {});
 });
 ```
+
+## 避免平行測試中的共用狀態
+
+Playwright 在獨立的工作程序中執行測試，每個工作程序都有自己隔離的 [BrowserContext]，因此 cookie、儲存空間與記憶體中的全域變數都已隔離。不穩定性來自於存在於單一測試*之外*的狀態。以下是常見情況的解法。
+
+### 讓每個測試擁有自己的後端資料
+
+兩個建立或編輯同一筆記錄的測試會互相競逐。請從 [testInfo.testId](/api/class-testinfo.mdx#test-info-test-id) 衍生唯一識別碼，讓平行測試永遠不會衝突：
+
+```js
+import { test, expect } from '@playwright/test';
+
+test('creates an order', async ({ page }, testInfo) => {
+  const orderId = `order-${testInfo.testId}`;
+  await page.goto(`/orders/new?id=${orderId}`);
+  await expect(page.getByText(orderId)).toBeVisible();
+});
+```
+
+如果許多測試可以共用一份資料集，請改為每個工作程序建立一次——請參閱[隔離平行工作程序之間的測試資料](#isolate-test-data-between-parallel-workers)。
+
+### 寫入唯一的檔案路徑
+
+多個測試寫入同一路徑會互相覆蓋。[testInfo.outputPath()](/api/class-testinfo.mdx#test-info-output-path) 會回傳範圍限定於目前測試的路徑：
+
+```js
+import { test } from '@playwright/test';
+import fs from 'fs';
+
+test('exports a CSV', async ({ page }, testInfo) => {
+  const file = testInfo.outputPath('export.csv');
+  await fs.promises.writeFile(file, 'a,b,c', 'utf8');
+});
+```
+
+### 讓測試保持獨立
+
+最重要的是，讓你的測試彼此[保持隔離](./writing-tests.mdx#test-isolation)。透過模組層級變數洩漏狀態、或依賴另一個測試副作用的測試，在依序執行時可以運作，但只要平行執行或以不同順序執行就會出錯。請在該測試本身或[佈置](./test-fixtures.mdx#creating-a-fixture)中設定測試所需的一切，永遠不要依賴另一個測試先執行過。
 
 ## 在多台機器之間分片測試
 
@@ -175,7 +261,7 @@ export default defineConfig({
 
 ## Worker 索引和平行索引
 
-每個工作程序被分配兩個 ID：一個從 1 開始的唯一工作程序索引，以及一個介於 `0` 和 `workers - 1` 之間的平行索引。當工作程序重新啟動（例如在失敗後），新的工作程序會有相同的 `parallelIndex` 和新的 `workerIndex`。
+每個工作程序被分配兩個 ID：一個從 0 開始的唯一工作程序索引，以及一個介於 `0` 和 `workers - 1` 之間的平行索引。當工作程序重新啟動（例如在失敗後），新的工作程序會有相同的 `parallelIndex` 和新的 `workerIndex`。
 
 你可以從環境變數 `process.env.TEST_WORKER_INDEX` 和 `process.env.TEST_PARALLEL_INDEX` 讀取索引，或透過 [testInfo.workerIndex](/api/class-testinfo.mdx#test-info-worker-index) 和 [testInfo.parallelIndex](/api/class-testinfo.mdx#test-info-parallel-index) 存取它們。
 
@@ -218,7 +304,7 @@ test('test', async ({ dbUserName }) => {
 
 ## 控制測試順序
 
-Playwright Test 按照宣告順序執行單個檔案中的測試，除非你[平行處理單個檔案中的測試](#parallelize-tests-in-a-single-file)。
+Playwright Test 按照宣告順序執行單一檔案中的測試，除非你[平行處理單一檔案中的測試](#parallelize-tests-in-a-single-file)。
 
 跨檔案的測試執行順序沒有保證，因為 Playwright Test 預設會平行執行測試檔案。但是，如果你[停用平行處理](#disable-parallelism)，你可以透過按字母順序命名檔案或使用「測試清單」檔案來控制測試順序。
 
@@ -258,7 +344,7 @@ export default function createTests() {
 }
 ```
 
-你可以建立一個測試清單檔案來控制測試順序 - 先執行 `feature-b` 測試，然後執行 `feature-a` 測試。請注意每個測試檔案是如何包裝在呼叫定義測試函式的 `test.describe()` 區塊中的。這樣 `test.use()` 呼叫只會影響來自單個檔案的測試。
+你可以建立一個測試清單檔案來控制測試順序 - 先執行 `feature-b` 測試，然後執行 `feature-a` 測試。請注意每個測試檔案是如何包裝在呼叫定義測試函式的 `test.describe()` 區塊中的。這樣 `test.use()` 呼叫只會影響來自單一檔案的測試。
 
 ```js title="test.list.ts"
 import { test } from '@playwright/test';
@@ -281,16 +367,10 @@ export default defineConfig({
 ```
 
 :::note
-不要直接在輔助檔案中定義你的測試。這可能會導致意外結果，因為你的測試現在依賴於 `import`/`require` 語句的順序。相反，將測試包裝在一個函式中，該函式將由測試清單檔案顯式呼叫，如上面的範例所示。
+不要直接在輔助檔案中定義你的測試。這可能會導致意外結果，因為你的測試現在依賴於 `import`/`require` 語句的順序。相反，將測試包裝在一個函式中，該函式將由測試清單檔案明確呼叫，如上面的範例所示。
 :::
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -303,10 +383,11 @@ export default defineConfig({
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -325,6 +406,7 @@ export default defineConfig({
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -332,9 +414,18 @@ export default defineConfig({
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -352,6 +443,7 @@ export default defineConfig({
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -364,6 +456,7 @@ export default defineConfig({
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -385,6 +478,7 @@ export default defineConfig({
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

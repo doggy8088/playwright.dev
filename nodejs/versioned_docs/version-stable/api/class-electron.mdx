@@ -5,16 +5,15 @@ title: "Electron"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 
-Playwright has **experimental** support for Electron automation. You can access electron namespace via:
+Playwright 對 Electron 自動化提供**實驗性**支援。您可以透過以下方式存取 electron 命名空間：
 
 ```js
 const { _electron } = require('playwright');
 ```
 
-An example of the Electron automation script would be:
+Electron 自動化腳本的範例如下：
 
 ```js
 const { _electron: electron } = require('playwright');
@@ -46,26 +45,47 @@ const { _electron: electron } = require('playwright');
 })();
 ```
 
-**Supported Electron versions are:**
-* v12.2.0+
-* v13.4.0+
-* v14+
+**支援的 Electron 版本為：**
+* v32+
 
-**Known issues:**
+**已知問題：**
 
-If you are not able to launch Electron and it will end up in timeouts during launch, try the following:
-* Ensure that `nodeCliInspect` ([FuseV1Options.EnableNodeCliInspectArguments](https://www.electronjs.org/docs/latest/tutorial/fuses#nodecliinspect)) fuse is **not** set to `false`.
+如果您無法啟動 Electron，且啟動時最終會逾時，請嘗試以下方法：
+* 確保 `nodeCliInspect`（[FuseV1Options.EnableNodeCliInspectArguments](https://www.electronjs.org/docs/latest/tutorial/fuses#nodecliinspect)）fuse **未**設定為 `false`。
+
+**模擬原生對話框：**
+
+Playwright 不會攔截原生的 Electron [dialog](https://www.electronjs.org/docs/latest/api/dialog) API（`dialog.showOpenDialog`、`dialog.showSaveDialog`、`dialog.showMessageBox` 等），因為這些呼叫發生在 Electron 主程序中，並直接前往作業系統 API。使用 [electronApplication.evaluate()](/api/class-electronapplication.mdx#electron-application-evaluate) 取代主程序中的相關方法，讓測試能在沒有任何作業系統層級 UI 的情況下，以確定性的方式執行：
+
+```js
+// Stub the open dialog to always return a fixed path.
+await electronApp.evaluate(({ dialog }, filePaths) => {
+  dialog.showOpenDialog = () => Promise.resolve({ canceled: false, filePaths });
+}, ['/path/to/file.txt']);
+
+// Stub the save dialog.
+await electronApp.evaluate(({ dialog }, filePath) => {
+  dialog.showSaveDialog = () => Promise.resolve({ canceled: false, filePath });
+}, '/path/to/saved.txt');
+
+// Stub showMessageBox to click the first button.
+await electronApp.evaluate(({ dialog }) => {
+  dialog.showMessageBox = () => Promise.resolve({ response: 0, checkboxChecked: false });
+});
+```
+
+取代會持續到應用程式關閉為止。同步變體（`showOpenDialogSync`、`showSaveDialogSync`、`showMessageBoxSync`）可以用相同方式替換（stub）——只要直接傳回值，而不是 `Promise`。
 
 
 ---
 
 ## 方法 (Methods)
 
-### launch {#electron-launch}
+### launch {/* #electron-launch */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>electron.launch</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9</font><x-search>electron.launch</x-search>
 
-Launches electron application specified with the [executablePath](/api/class-electron.mdx#electron-launch-option-executable-path).
+啟動以 [executablePath](/api/class-electron.mdx#electron-launch-option-executable-path) 指定的 Electron 應用程式。
 
 **使用方式**
 
@@ -75,118 +95,150 @@ await electron.launch(options);
 ```
 
 **參數**
-- `options` [Object] *(optional)*
-  - `acceptDownloads` [boolean] *(optional)* <font size="2">Added in: v1.12</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-accept-downloads"/><a href="#electron-launch-option-accept-downloads" class="list-anchor">#</a>
+- `options` [Object] *（選填）*
+  - `acceptDownloads` [boolean] *（選填）* <font size="2">新增於 v1.12</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-accept-downloads"/><a href="#electron-launch-option-accept-downloads" class="list-anchor">#</a>
     
-    Whether to automatically download all the attachments. Defaults to `true` where all the downloads are accepted.
-  - `args` [Array]&lt;[string]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-args"/><a href="#electron-launch-option-args" class="list-anchor">#</a>
+    是否自動下載所有附件。預設為 `true`，會接受所有下載。
+  - `args` [Array]&lt;[string]&gt; *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-args"/><a href="#electron-launch-option-args" class="list-anchor">#</a>
     
-    Additional arguments to pass to the application when launching. You typically pass the main script name here.
-  - `bypassCSP` [boolean] *(optional)* <font size="2">Added in: v1.12</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-bypass-csp"/><a href="#electron-launch-option-bypass-csp" class="list-anchor">#</a>
+    啟動時要傳給應用程式的其他引數。您通常會在這裡傳入主腳本名稱。
+  - `artifactsDir` [string] *（選填）* <font size="2">新增於 v1.59</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-artifacts-dir"/><a href="#electron-launch-option-artifacts-dir" class="list-anchor">#</a>
     
-    Toggles bypassing page's Content-Security-Policy. Defaults to `false`.
-  - `colorScheme` [null] | "light" | "dark" | "no-preference" *(optional)* <font size="2">Added in: v1.12</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-color-scheme"/><a href="#electron-launch-option-color-scheme" class="list-anchor">#</a>
+    如果指定，成品（追蹤、影片、下載、HAR 檔案等）會儲存到這個目錄中。瀏覽器關閉時不會清除該目錄。如果未指定，會使用暫存目錄，並在瀏覽器關閉時清除。
+  - `bypassCSP` [boolean] *（選填）* <font size="2">新增於 v1.12</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-bypass-csp"/><a href="#electron-launch-option-bypass-csp" class="list-anchor">#</a>
     
-    Emulates [prefers-colors-scheme](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-color-scheme) media feature, supported values are `'light'` and `'dark'`. See [page.emulateMedia()](/api/class-page.mdx#page-emulate-media) for more details. Passing `null` resets emulation to system defaults. Defaults to `'light'`.
-  - `cwd` [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-cwd"/><a href="#electron-launch-option-cwd" class="list-anchor">#</a>
+    切換是否略過頁面的 Content-Security-Policy。預設為 `false`。
+  - `chromiumSandbox` [boolean] *（選填）* <font size="2">新增於 v1.59</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-chromium-sandbox"/><a href="#electron-launch-option-chromium-sandbox" class="list-anchor">#</a>
     
-    Current working directory to launch application from.
-  - `env` [Object]&lt;[string], [string]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-env"/><a href="#electron-launch-option-env" class="list-anchor">#</a>
+    啟用 Chromium 沙箱。預設為 `false`。
+  - `colorScheme` [null] | "light" | "dark" | "no-preference" *（選填）* <font size="2">新增於 v1.12</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-color-scheme"/><a href="#electron-launch-option-color-scheme" class="list-anchor">#</a>
     
-    Specifies environment variables that will be visible to Electron. Defaults to `process.env`.
-  - `executablePath` [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-executable-path"/><a href="#electron-launch-option-executable-path" class="list-anchor">#</a>
+    模擬 [prefers-colors-scheme](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-color-scheme) 媒體功能，支援的值為 `'light'` 與 `'dark'`。更多詳情請參閱 [page.emulateMedia()](/api/class-page.mdx#page-emulate-media)。傳入 `null` 會將模擬重設為系統預設值。預設為 `'light'`。
+  - `cwd` [string] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-cwd"/><a href="#electron-launch-option-cwd" class="list-anchor">#</a>
     
-    Launches given Electron application. If not specified, launches the default Electron executable installed in this package, located at `node_modules/.bin/electron`.
-  - `extraHTTPHeaders` [Object]&lt;[string], [string]&gt; *(optional)* <font size="2">Added in: v1.12</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-extra-http-headers"/><a href="#electron-launch-option-extra-http-headers" class="list-anchor">#</a>
+    啟動應用程式時目前的工作目錄。
+  - `env` [Object]&lt;[string], [string]&gt; *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-env"/><a href="#electron-launch-option-env" class="list-anchor">#</a>
     
-    An object containing additional HTTP headers to be sent with every request. Defaults to none.
-  - `geolocation` [Object] *(optional)* <font size="2">Added in: v1.12</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-geolocation"/><a href="#electron-launch-option-geolocation" class="list-anchor">#</a>
+    指定 Electron 可見的環境變數。預設為 `process.env`。
+  - `executablePath` [string] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-executable-path"/><a href="#electron-launch-option-executable-path" class="list-anchor">#</a>
+    
+    啟動所給的 Electron 應用程式。如果未指定，會啟動安裝在此套件中的預設 Electron 執行檔，位於 `node_modules/.bin/electron`。
+  - `extraHTTPHeaders` [Object]&lt;[string], [string]&gt; *（選填）* <font size="2">新增於 v1.12</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-extra-http-headers"/><a href="#electron-launch-option-extra-http-headers" class="list-anchor">#</a>
+    
+    包含要隨每個請求傳送的其他 HTTP 標頭的物件。預設為無。
+  - `geolocation` [Object] *（選填）* <font size="2">新增於 v1.12</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-geolocation"/><a href="#electron-launch-option-geolocation" class="list-anchor">#</a>
     - `latitude` [number]
       
-      Latitude between -90 and 90.
+      介於 -90 與 90 之間的緯度。
     - `longitude` [number]
       
-      Longitude between -180 and 180.
-    - `accuracy` [number] *(optional)*
+      介於 -180 與 180 之間的經度。
+    - `accuracy` [number] *（選填）*
       
-      Non-negative accuracy value. Defaults to `0`.
-  - `httpCredentials` [Object] *(optional)* <font size="2">Added in: v1.12</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-http-credentials"/><a href="#electron-launch-option-http-credentials" class="list-anchor">#</a>
+      非負的精確度值。預設為 `0`。
+  - `httpCredentials` [Object] | [Array]&lt;[Object]&gt; *（選填）* <font size="2">新增於 v1.12</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-http-credentials"/><a href="#electron-launch-option-http-credentials" class="list-anchor">#</a>
     - `username` [string]
       
       
     - `password` [string]
       
       
-    - `origin` [string] *(optional)*
+    - `origin` [string] *（選填）*
       
-      Restrain sending http credentials on specific origin (scheme://host:port).
-    - `send` "unauthorized" | "always" *(optional)*
+      限制只在特定來源（scheme://host:port）傳送 http 憑證。
+    - `send` "unauthorized" | "always" *（選填）*
       
-      This option only applies to the requests sent from corresponding [APIRequestContext] and does not affect requests sent from the browser. `'always'` - `Authorization` header with basic authentication credentials will be sent with the each API request. `'unauthorized` - the credentials are only sent when 401 (Unauthorized) response with `WWW-Authenticate` header is received. Defaults to `'unauthorized'`.
+      此選項僅適用於從對應的 [APIRequestContext] 傳送的請求，不影響從瀏覽器傳送的請求。`'always'`：每個 API 請求都會傳送帶有基本身份驗證憑證的 `Authorization` 標頭。`'unauthorized`：僅在收到帶有 `WWW-Authenticate` 標頭的 401（Unauthorized）回應時，才傳送憑證。預設為 `'unauthorized'`。
     
-    Credentials for [HTTP authentication](https://developer.mozilla.org/en-US/docs/Web/HTTP/Authentication). If no origin is specified, the username and password are sent to any servers upon unauthorized responses.
-  - `ignoreHTTPSErrors` [boolean] *(optional)* <font size="2">Added in: v1.12</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-ignore-https-errors"/><a href="#electron-launch-option-ignore-https-errors" class="list-anchor">#</a>
+    用於 [HTTP 身份驗證](https://developer.mozilla.org/en-US/docs/Web/HTTP/Authentication) 的憑證。如果未指定來源，使用者名稱與密碼會在收到未授權回應時傳送給任何伺服器。
     
-    Whether to ignore HTTPS errors when sending network requests. Defaults to `false`.
-  - `locale` [string] *(optional)* <font size="2">Added in: v1.12</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-locale"/><a href="#electron-launch-option-locale" class="list-anchor">#</a>
+    傳入陣列，以對不同來源使用不同憑證。會使用第一個與請求來源相符的項目，而沒有來源的項目與任何請求都相符。
+  - `ignoreHTTPSErrors` [boolean] *（選填）* <font size="2">新增於 v1.12</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-ignore-https-errors"/><a href="#electron-launch-option-ignore-https-errors" class="list-anchor">#</a>
     
-    Specify user locale, for example `en-GB`, `de-DE`, etc. Locale will affect `navigator.language` value, `Accept-Language` request header value as well as number and date formatting rules. Defaults to the system default locale. Learn more about emulation in our [emulation guide](../emulation.mdx#locale--timezone).
-  - `offline` [boolean] *(optional)* <font size="2">Added in: v1.12</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-offline"/><a href="#electron-launch-option-offline" class="list-anchor">#</a>
+    傳送網路請求時是否忽略 HTTPS 錯誤。預設為 `false`。
+  - `locale` [string] *（選填）* <font size="2">新增於 v1.12</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-locale"/><a href="#electron-launch-option-locale" class="list-anchor">#</a>
     
-    Whether to emulate network being offline. Defaults to `false`. Learn more about [network emulation](../emulation.mdx#offline).
-  - `recordHar` [Object] *(optional)* <font size="2">Added in: v1.12</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-record-har"/><a href="#electron-launch-option-record-har" class="list-anchor">#</a>
-    - `omitContent` [boolean] *(optional)*
+    指定使用者地區設定，例如 `en-GB`、`de-DE` 等。地區設定會影響 `navigator.language` 值、`Accept-Language` 請求標頭值，以及數字與日期格式規則。預設為系統預設地區設定。在我們的[模擬指南](../emulation.mdx#locale--timezone)中深入瞭解模擬。
+  - `offline` [boolean] *（選填）* <font size="2">新增於 v1.12</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-offline"/><a href="#electron-launch-option-offline" class="list-anchor">#</a>
+    
+    是否模擬網路離線。預設為 `false`。深入瞭解[網路模擬](../emulation.mdx#offline)。
+  - `recordHar` [Object] *（選填）* <font size="2">新增於 v1.12</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-record-har"/><a href="#electron-launch-option-record-har" class="list-anchor">#</a>
+    - `omitContent` [boolean] *（選填）*
       
-      Optional setting to control whether to omit request content from the HAR. Defaults to `false`. Deprecated, use `content` policy instead.
-    - `content` "omit" | "embed" | "attach" *(optional)*
+      控制是否從 HAR 中省略請求內容的選用設定。預設為 `false`。已棄用，請改用 `content` 政策。
+    - `content` "omit" | "embed" | "attach" *（選填）*
       
-      Optional setting to control resource content management. If `omit` is specified, content is not persisted. If `attach` is specified, resources are persisted as separate files or entries in the ZIP archive. If `embed` is specified, content is stored inline the HAR file as per HAR specification. Defaults to `attach` for `.zip` output files and to `embed` for all other file extensions.
+      控制資源內容管理的選用設定。如果指定 `omit`，內容不會被保存。如果指定 `attach`，資源會以個別檔案或 ZIP 封存檔中的項目保存。如果指定 `embed`，內容會依 HAR 規格內嵌在 HAR 檔案中。`.zip` 輸出檔案預設為 `attach`，其他副檔名預設為 `embed`。
     - `path` [string]
       
-      Path on the filesystem to write the HAR file to. If the file name ends with `.zip`, `content: 'attach'` is used by default.
-    - `mode` "full" | "minimal" *(optional)*
+      要將 HAR 檔案寫入的檔案系統路徑。如果檔案名稱以 `.zip` 結尾，預設會使用 `content: 'attach'`。
+    - `mode` "full" | "minimal" *（選填）*
       
-      When set to `minimal`, only record information necessary for routing from HAR. This omits sizes, timing, page, cookies, security and other types of HAR information that are not used when replaying from HAR. Defaults to `full`.
-    - `urlFilter` [string] | [RegExp] *(optional)*
+      設定為 `minimal` 時，只記錄從 HAR 進行路由所需的資訊。這會省略大小、時間、頁面、cookie、安全性，以及其他在從 HAR 重播時不會用到的 HAR 資訊。預設為 `full`。
+    - `urlFilter` [string] | [RegExp] *（選填）*
       
-      A glob or regex pattern to filter requests that are stored in the HAR. When a [baseURL](/api/class-browser.mdx#browser-new-context-option-base-url) via the context options was provided and the passed URL is a path, it gets merged via the [`new URL()`](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL) constructor. Defaults to none.
+      用來篩選儲存在 HAR 中的請求的 glob 或正規表示式模式。當透過情境選項提供 [baseURL](/api/class-browser.mdx#browser-new-context-option-base-url)，且傳入的 URL 是路徑時，它會透過 [`new URL()`](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL) 建構函式合併。預設為無。
     
-    Enables [HAR](http://www.softwareishard.com/blog/har-12-spec) recording for all pages into `recordHar.path` file. If not specified, the HAR is not recorded. Make sure to await [browserContext.close()](/api/class-browsercontext.mdx#browser-context-close) for the HAR to be saved.
-  - `recordVideo` [Object] *(optional)* <font size="2">Added in: v1.12</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-record-video"/><a href="#electron-launch-option-record-video" class="list-anchor">#</a>
-    - `dir` [string]
+    啟用將所有頁面的 [HAR](http://www.softwareishard.com/blog/har-12-spec) 記錄到 `recordHar.path` 檔案。如果未指定，不會記錄 HAR。請務必 await [browserContext.close()](/api/class-browsercontext.mdx#browser-context-close)，以便儲存 HAR。
+  - `recordVideo` [Object] *（選填）* <font size="2">新增於 v1.12</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-record-video"/><a href="#electron-launch-option-record-video" class="list-anchor">#</a>
+    - `dir` [string] *（選填）*
       
-      Path to the directory to put videos into.
-    - `size` [Object] *(optional)*
+      放置影片的目錄路徑。如果未指定，影片會儲存在 `artifactsDir` 中（請參閱 [browserType.launch()](/api/class-browsertype.mdx#browser-type-launch) 選項）。
+    - `size` [Object] *（選填）*
       - `width` [number]
         
-        Video frame width.
+        影片影格寬度。
       - `height` [number]
         
-        Video frame height.
+        影片影格高度。
       
-      Optional dimensions of the recorded videos. If not specified the size will be equal to `viewport` scaled down to fit into 800x800. If `viewport` is not configured explicitly the video size defaults to 800x450. Actual picture of each page will be scaled down if necessary to fit the specified size.
+      錄製影片的選用尺寸。如果未指定，大小會等於縮小到符合 800x800 的 `viewport`。如果未明確設定 `viewport`，影片大小預設為 800x450。如有必要，每個頁面的實際畫面會縮小以符合指定的大小。
+    - `fps` [number] *（選填）*
+      
+      錄製影片的影格率，以每秒影格數為單位。預設為 `25`。Firefox 與 WebKit 目前最多擷取每秒 25 影格。
+    - `showActions` [Object] *（選填）*
+      - `duration` [number] *（選填）*
+        
+        每個標註顯示的時間長度，以毫秒為單位。預設為 `500`。
+      - `position` "top-left" | "top" | "top-right" | "bottom-left" | "bottom" | "bottom-right" *（選填）*
+        
+        動作標題覆蓋層的位置。預設為 `"top-right"`。
+      - `fontSize` [number] *（選填）*
+        
+        動作標題的字型大小，以像素為單位。預設為 `24`。已棄用，請改用 `style.title`。
+      - `cursor` "none" | "pointer" *（選填）*
+        
+        為指標動作顯示的游標裝飾。`"pointer"`（預設值）會呈現一個滑鼠指標，從前一個動作點以動畫方式移動到下一個動作點。`"none"` 會停用游標裝飾。
+      - `style` [Object] *（選填）*
+        - `point` [string] *（選填）*
+          
+          以動作點為中心的零大小標記的 CSS 宣告。省略時不顯示。
+        - `highlight` [string] *（選填）*
+          
+          覆蓋目標元素的方框的 CSS 宣告。省略時不顯示。
+        - `title` [string] *（選填）*
+          
+          動作標題的 CSS 宣告。
+        
+        動作裝飾的樣式。
+      
+      如果指定，會在影片錄製期間啟用對互動元素的視覺標註。
     
-    Enables video recording for all pages into `recordVideo.dir` directory. If not specified videos are not recorded. Make sure to await [browserContext.close()](/api/class-browsercontext.mdx#browser-context-close) for videos to be saved.
-  - `timeout` [number] *(optional)* <font size="2">Added in: v1.15</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-timeout"/><a href="#electron-launch-option-timeout" class="list-anchor">#</a>
+    啟用將所有頁面的影片錄製到 `recordVideo.dir` 目錄。如果未指定，不會錄製影片。請務必 await [browserContext.close()](/api/class-browsercontext.mdx#browser-context-close)，以便儲存影片。
+  - `timeout` [number] *（選填）* <font size="2">新增於 v1.15</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-timeout"/><a href="#electron-launch-option-timeout" class="list-anchor">#</a>
     
-    Maximum time in milliseconds to wait for the application to start. Defaults to `30000` (30 seconds). Pass `0` to disable timeout.
-  - `timezoneId` [string] *(optional)* <font size="2">Added in: v1.12</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-timezone-id"/><a href="#electron-launch-option-timezone-id" class="list-anchor">#</a>
+    等待應用程式啟動的最長時間，以毫秒為單位。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。
+  - `timezoneId` [string] *（選填）* <font size="2">新增於 v1.12</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-timezone-id"/><a href="#electron-launch-option-timezone-id" class="list-anchor">#</a>
     
-    Changes the timezone of the context. See [ICU's metaZones.txt](https://cs.chromium.org/chromium/src/third_party/icu/source/data/misc/metaZones.txt?rcl=faee8bc70570192d82d2978a71e2a615788597d1) for a list of supported timezone IDs. Defaults to the system timezone.
-  - `tracesDir` [string] *(optional)* <font size="2">Added in: v1.36</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-traces-dir"/><a href="#electron-launch-option-traces-dir" class="list-anchor">#</a>
+    變更情境的時區。支援的時區 ID 清單請參閱 [ICU 的 metaZones.txt](https://cs.chromium.org/chromium/src/third_party/icu/source/data/misc/metaZones.txt?rcl=faee8bc70570192d82d2978a71e2a615788597d1)。預設為系統時區。
+  - `tracesDir` [string] *（選填）* <font size="2">新增於 v1.36</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-option-traces-dir"/><a href="#electron-launch-option-traces-dir" class="list-anchor">#</a>
     
-    If specified, traces are saved into this directory.
+    如果指定，追蹤會儲存到這個目錄中。
 
 **傳回值**
 - [Promise]&lt;[ElectronApplication]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="electron-launch-return"/><a href="#electron-launch-return" class="list-anchor">#</a>
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -199,10 +251,11 @@ await electron.launch(options);
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -221,6 +274,7 @@ await electron.launch(options);
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -228,9 +282,18 @@ await electron.launch(options);
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -248,6 +311,7 @@ await electron.launch(options);
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -260,6 +324,7 @@ await electron.launch(options);
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -281,6 +346,7 @@ await electron.launch(options);
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

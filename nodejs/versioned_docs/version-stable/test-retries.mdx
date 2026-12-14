@@ -5,7 +5,6 @@ title: "測試重試"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -38,15 +37,15 @@ test.describe('suite', () => {
   * `afterAll` 掛勾執行
 
 如果**任何測試失敗**，Playwright Test 將丟棄整個工作程序以及瀏覽器，並啟動一個新的。測試將在新的工作程序中繼續，從下一個測試開始。
-* Worker process #1 starts
-  * `beforeAll` hook runs
-  * `first good` passes
-  * `second flaky` fails
-  * `afterAll` hook runs
-* Worker process #2 starts
-  * `beforeAll` hook runs again
-  * `third good` passes
-  * `afterAll` hook runs
+* 工作程序 #1 啟動
+  * `beforeAll` 掛勾執行
+  * `first good` 通過
+  * `second flaky` 失敗
+  * `afterAll` 掛勾執行
+* 工作程序 #2 啟動
+  * `beforeAll` 掛勾再次執行
+  * `third good` 通過
+  * `afterAll` 掛勾執行
 
 如果您**啟用[重試](#retries)**，第二個工作程序將開始重試失敗的測試並從那裡繼續。
 * 工作程序 #1 啟動
@@ -130,6 +129,62 @@ test.describe(() => {
   });
 });
 ```
+
+### 條件式重試
+
+重試次數可以取決於錯誤。請提供一份項目清單，每個項目包含 `count`，以及選填的 `condition` 正規表示式。每次嘗試失敗後，會採用條件與該次嘗試的錯誤訊息相符的項目中最大的 `count`。沒有條件的項目一律適用。
+
+```js title="playwright.config.ts"
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  retries: [
+    // 任何失敗都重試一次。
+    { count: 1 },
+    // 瀏覽器或工作程序當機時，最多重試三次。
+    { count: 3, condition: /Target crashed|worker process exited unexpectedly/ },
+  ],
+});
+```
+
+工作程序當機與逾時和任何其他失敗一樣，都是以其錯誤訊息比對。由最近一次失敗的嘗試決定：先當機、接著在斷言上失敗的測試，只會獲得斷言失敗所對應的重試次數。
+
+## 重試策略
+
+預設情況下，Playwright Test 會盡快重試失敗的測試。新的工作程序會從重試開始，接著執行同一個檔案中剩餘的測試，如[失敗](#failures)一節所述。若要改為稍後再執行重試，請使用 [testConfig.retryStrategy](/api/class-testconfig.mdx#test-config-retry-strategy)。
+
+```js title="playwright.config.ts"
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  retries: 2,
+  // 在尚未執行的測試之後執行重試。
+  retryStrategy: 'deferred',
+});
+```
+
+可用的策略如下：
+* `'immediate'` - 重試會在尚未執行的測試之前執行。這是預設值。您可以及早得知不穩定測試的結果，但每次嘗試都失敗的測試會延遲其他測試的首次執行。
+* `'deferred'` - 重試會移到佇列末端，排在尚未執行的測試之後。重試會使用任何空閒的工作程序，因此會彼此平行執行，也會與仍在執行的測試平行執行。當每個測試都必須及早進行首次嘗試時（例如 CI 工作有時間限制），請使用此策略。
+* `'isolated'` - 重試會等到所有其他測試都完成後，才逐一執行。重試執行時，沒有其他測試會與它平行執行。當測試是因為其他測試同時執行而失敗時（例如機器負載很高），請使用此策略。由於重試不會平行執行，總執行時間會較長。
+
+使用 `'deferred'` 與 `'isolated'` 時，[失敗](#failures)一節的範例會以不同順序執行。同一個檔案中剩餘的測試會保留在佇列中的位置，只有重試會移到末端：
+* 工作程序 #1 啟動
+  * `beforeAll` 掛勾執行
+  * `first good` 通過
+  * `second flaky` 失敗
+  * `afterAll` 掛勾執行
+* 工作程序 #2 啟動
+  * `beforeAll` 掛勾再次執行
+  * `third good` 通過
+  * `afterAll` 掛勾執行
+* 其他檔案的測試執行
+* `second flaky` 被重試
+  * `beforeAll` 掛勾再次執行
+  * `second flaky` 通過
+  * `afterAll` 掛勾執行
+
+再次失敗的測試會再次移到佇列末端，因此每個測試都會先獲得第一次重試，之後才有測試獲得第二次重試。[序列模式](#serial-mode)中的測試不論採用哪種策略，都會一起作為群組重試。
 
 ## 序列模式
 
@@ -244,12 +299,6 @@ test('runs second', async () => {
 </Tabs>
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -262,10 +311,11 @@ test('runs second', async () => {
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -284,6 +334,7 @@ test('runs second', async () => {
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -291,9 +342,18 @@ test('runs second', async () => {
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -311,6 +371,7 @@ test('runs second', async () => {
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -323,6 +384,7 @@ test('runs second', async () => {
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -344,6 +406,7 @@ test('runs second', async () => {
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

@@ -5,7 +5,6 @@ title: "報告器"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -53,6 +52,30 @@ export default defineConfig({
 });
 ```
 
+### 只報告失敗
+
+將 `onlyFailures` 與 JSON、JUnit 或 HTML 報告器搭配使用，只納入結果不如預期的測試（包括不如預期的通過）、不穩定測試，以及中斷的測試。即使不穩定測試在重試時通過，仍會被納入。被納入測試的每一次嘗試都會保留，包括成功的重試：
+
+```js title="playwright.config.ts"
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  reporter: [['html', { onlyFailures: true }]],
+});
+```
+
+請為每個報告器分別設定 `onlyFailures`。若要在合併 blob 報告時使用它，請將組態設定檔傳遞給 `npx playwright merge-reports --config=playwright.config.ts ./blob-report`。
+
+使用 `failures` 報告器，可在不輸出進度的情況下取得即時的終端機診斷資訊。例如，在保留完整 HTML 報告的同時，搭配簡潔的終端機輸出：
+
+```js title="playwright.config.ts"
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  reporter: [['failures'], ['html']],
+});
+```
+
 ## 內建報告器
 
 所有內建報告器都會顯示失敗的詳細資訊，主要差異在於成功執行時的詳細程度。
@@ -73,7 +96,7 @@ export default defineConfig({
 });
 ```
 
-以下是測試執行過程中的範例輸出。失敗將在最後列出。
+以下是測試執行過程中的範例輸出。預設情況下，失敗將在最後列出。
 
 ```bash
 npx playwright test --reporter=list
@@ -101,13 +124,36 @@ export default defineConfig({
 });
 ```
 
+您可以選擇在失敗可用時立即內嵌列印失敗，而不是等到執行結束：
+
+```js title="playwright.config.ts"
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  reporter: [['list', { printFailuresInline: true }]],
+});
+```
+
+您可以省略自動附加到測試標題的測試標籤：
+
+```js title="playwright.config.ts"
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  reporter: [['list', { omitTags: true }]],
+});
+```
+
 List 報告器支援以下組態選項和環境變數：
 
 | 環境變數名稱 | 報告器組態選項| 說明 | 預設值
 |---|---|---|---|
 | `PLAYWRIGHT_LIST_PRINT_STEPS` | `printSteps` | 是否在各自行上列印每個步驟。 | `false`
+| `PLAYWRIGHT_LIST_PRINT_FAILURES_INLINE` | `printFailuresInline` | 是否在測試失敗後立即列印失敗詳細資訊，而不是等到最後。 | `false`
+| `PLAYWRIGHT_LIST_OMIT_TAGS` | `omitTags` | 是否省略自動附加到測試標題的測試標籤。 | `false`
 | `PLAYWRIGHT_FORCE_TTY` | | 是否產生適合即時終端機的輸出。支援 `true`、`1`、`false`、`0`、`[WIDTH]` 和 `[WIDTH]x[HEIGHT]`。`[WIDTH]` 和 `[WIDTH]x[HEIGHT]` 指定 TTY 尺寸。 | 終端機在 TTY 模式時為 `true`，否則為 `false`。
 | `FORCE_COLOR` | | 是否產生彩色輸出。 | 終端機在 TTY 模式時為 `true`，否則為 `false`。
+| `NO_COLOR` | | 是否停用彩色輸出（[no-color.org](https://no-color.org/)）。任何非空值都會停用色彩。 | 未設定
 
 ### Line 報告器
 
@@ -144,8 +190,10 @@ Line 報告器支援以下組態選項和環境變數：
 
 | 環境變數名稱 | 報告器組態選項| 說明 | 預設值
 |---|---|---|---|
+| `PLAYWRIGHT_LINE_OMIT_TAGS` | `omitTags` | 是否省略自動附加到測試標題的測試標籤。 | `false`
 | `PLAYWRIGHT_FORCE_TTY` | | 是否產生適合即時終端機的輸出。支援 `true`、`1`、`false`、`0`、`[WIDTH]` 和 `[WIDTH]x[HEIGHT]`。`[WIDTH]` 和 `[WIDTH]x[HEIGHT]` 指定 TTY 尺寸。 | 終端機在 TTY 模式時為 `true`，否則為 `false`。
 | `FORCE_COLOR` | | 是否產生彩色輸出。 | 終端機在 TTY 模式時為 `true`，否則為 `false`。
+| `NO_COLOR` | | 是否停用彩色輸出（[no-color.org](https://no-color.org/)）。任何非空值都會停用色彩。 | 未設定
 
 ### Dot 報告器
 
@@ -186,8 +234,37 @@ Dot 報告器支援以下組態選項和環境變數：
 
 | 環境變數名稱 | 報告器組態選項| 說明 | 預設值
 |---|---|---|---|
+| `PLAYWRIGHT_DOT_OMIT_TAGS` | `omitTags` | 是否省略自動附加到測試標題的測試標籤。 | `false`
 | `PLAYWRIGHT_FORCE_TTY` | | 是否產生適合即時終端機的輸出。支援 `true`、`1`、`false`、`0`、`[WIDTH]` 和 `[WIDTH]x[HEIGHT]`。`[WIDTH]` 和 `[WIDTH]x[HEIGHT]` 指定 TTY 尺寸。 | 終端機在 TTY 模式時為 `true`，否則為 `false`。
 | `FORCE_COLOR` | | 是否產生彩色輸出。 | 終端機在 TTY 模式時為 `true`，否則為 `false`。
+| `NO_COLOR` | | 是否停用彩色輸出（[no-color.org](https://no-color.org/)）。任何非空值都會停用色彩。 | 未設定
+
+### Failures 報告器
+
+failures 報告器會在失敗與成功的重試發生時列印它們，之後再列印摘要。
+
+```bash
+npx playwright test --reporter=failures
+```
+
+```js title="playwright.config.ts"
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  reporter: 'failures',
+});
+```
+
+使用 [testConfig.quiet](/api/class-testconfig.mdx#test-config-quiet) 可抑制測試的 stdout 與 stderr。
+
+Failures 報告器支援以下組態選項和環境變數：
+
+| 環境變數名稱 | 報告器組態選項 | 說明 | 預設值 |
+|---|---|---|---|
+| `PLAYWRIGHT_FAILURES_OMIT_TAGS` | `omitTags` | 是否省略附加到測試標題的測試標籤。 | `false` |
+| `PLAYWRIGHT_FORCE_TTY` | | 是否產生適合即時終端機的輸出。 | 終端機在 TTY 模式時為 `true`，否則為 `false` |
+| `FORCE_COLOR` | | 是否產生彩色輸出。 | 終端機在 TTY 模式時為 `true`，否則為 `false` |
+| `NO_COLOR` | | 是否停用彩色輸出。 | 未設定 |
 
 ### HTML 報告器
 
@@ -209,7 +286,7 @@ export default defineConfig({
 });
 ```
 
-預設情況下，報告會寫入目前工作目錄中的 `playwright-report` 資料夾。可以使用 `PLAYWRIGHT_HTML_OUTPUT_DIR` 環境變數或報告器組態來覆寫該位置。
+預設情況下，報告會寫入 package.json 目錄或目前工作目錄（如果找不到 package.json）中的 `playwright-report` 資料夾。可以使用 `PLAYWRIGHT_HTML_OUTPUT_DIR` 環境變數或報告器組態來覆寫該位置。
 
 在組態設定檔中，直接傳遞選項：
 
@@ -221,7 +298,7 @@ export default defineConfig({
 });
 ```
 
-如果您要將附件從 data 資料夾上傳到其他位置，您可以使用 `attachmentsBaseURL` 選項讓 html 報告知道在哪裡尋找它們。
+如果您要將附件從資料資料夾上傳到其他位置，您可以使用 `attachmentsBaseURL` 選項讓 html 報告知道在哪裡尋找它們。
 
 ```js title="playwright.config.ts"
 import { defineConfig } from '@playwright/test';
@@ -243,17 +320,27 @@ npx playwright show-report
 npx playwright show-report my-report
 ```
 
+您也可以傳遞 `.zip` 壓縮檔——例如從 CI 工件下載的壓縮檔。該壓縮檔的最上層必須包含 `index.html`。Playwright 會將它解壓縮到暫存目錄並提供報告：
+
+```bash
+npx playwright show-report playwright-report.zip
+```
+
 HTML 報告器支援以下組態選項和環境變數：
 
 | 環境變數名稱 | 報告器組態選項| 說明 | 預設值
 |---|---|---|---|
 | `PLAYWRIGHT_HTML_TITLE` | `title` | 在產生的報告中顯示的標題。 | 預設不顯示標題
+| `PLAYWRIGHT_HTML_ONLY_FAILURES` | `onlyFailures` | 只納入結果不如預期的測試、不穩定測試（包括成功的重試），以及中斷的測試。請參閱[只報告失敗](#report-only-failures)。 | `false`
 | `PLAYWRIGHT_HTML_OUTPUT_DIR` | `outputFolder` | 儲存報告的目錄。 | `playwright-report`
 | `PLAYWRIGHT_HTML_OPEN` | `open` | 何時在瀏覽器中開啟 html 報告，可選擇 `'always'`、`'never'` 或 `'on-failure'` | `'on-failure'`
 | `PLAYWRIGHT_HTML_HOST` | `host` | 當報告在瀏覽器中開啟時，將綁定到此主機名。 | `localhost`
 | `PLAYWRIGHT_HTML_PORT` | `port` | 當報告在瀏覽器中開啟時，將在此連接埠上提供服務。 | `9323` 或 `9323` 不可用時的任何可用連接埠。
 | `PLAYWRIGHT_HTML_ATTACHMENTS_BASE_URL` | `attachmentsBaseURL` | `data` 子目錄中附件上傳的獨立位置。只有當您將報告和 `data` 分別上傳到不同位置時才需要。 | `data/`
+| `PLAYWRIGHT_HTML_NO_COPY_PROMPT` | `noCopyPrompt` | 如果為 true，則停用錯誤的 Copy 提示渲染。支援 `true`、`1`、`false` 和 `0`。 | `false`
 | `PLAYWRIGHT_HTML_NO_SNIPPETS` | `noSnippets` | 如果為 true，則停用動作記錄中程式碼片段的渲染。如果有頂層錯誤，該報告區段仍會渲染程式碼片段。支援 `true`、`1`、`false` 和 `0`。 | `false`
+| `PLAYWRIGHT_HTML_DO_NOT_INLINE_ASSETS` | `doNotInlineAssets` | 如果為 true，JavaScript、CSS 和報告資料會寫入 `index.html` 旁的獨立檔案，而不是內嵌其中。當您在不允許內嵌指令碼與樣式的嚴格 [Content Security Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP) 下提供報告時，請使用此選項。支援 `true`、`1`、`false` 和 `0`。 | `false`
+| `PLAYWRIGHT_HTML_MERGE_FILES` | `mergeFiles` | 如果為 true，測試會依其最上層的 `test.describe()` 標題分組，而不是依其所屬檔案分組。支援 `true`、`1`、`false` 和 `0`。 | `false`
 
 ### Blob 報告器
 
@@ -263,22 +350,49 @@ Blob 報告包含有關測試執行的所有詳細資訊，可用於稍後產生
 npx playwright test --reporter=blob
 ```
 
-預設情況下，報告會寫入 package.json 目錄或目前工作目錄（如果找不到 package.json）中的 `blob-report` 目錄。報告檔案名稱看起來像 `report-<hash>.zip` 或在使用[分片](./test-sharding.mdx)時為 `report-<hash>-<shard_number>.zip`。雜湊值是從作為命令列參數傳遞的 `--grep`、`--grepInverted`、`--project` 和檔案篩選器計算出的可選值。雜湊值保證使用不同命令列選項執行 Playwright 會產生不同但在執行間穩定的報告名稱。輸出檔案名稱可以在組態設定檔中覆寫或作為 `'PLAYWRIGHT_BLOB_OUTPUT_FILE'` 環境變數傳遞。
+預設情況下，報告會寫入 package.json 目錄或目前工作目錄（如果找不到 package.json）中的 `blob-report` 目錄。
+
+報告檔案名稱看起來像 `report-<hash>.zip` 或在使用[分片](./test-sharding.mdx)時為 `report-<hash>-<shard_number>.zip`。雜湊值是從作為命令列參數傳遞的 `--grep`、`--grep-invert`、`--project`、[testConfig.tag](/api/class-testconfig.mdx#test-config-tag) 和檔案篩選器計算出的可選值。雜湊值保證使用不同命令列選項執行 Playwright 會產生不同但在執行間穩定的報告名稱。輸出檔案名稱可以在組態設定檔中覆寫，或以 `'PLAYWRIGHT_BLOB_OUTPUT_FILE'` 環境變數傳遞。
+
+<Tabs groupId="blob-report" defaultValue="shards" values={[ {label: 'Shards', value: 'shards'}, {label: 'Environments', value: 'environments'}, ] }>
+
+<TabItem value="shards">
+
+使用 blob 報告合併多個分片時，您不必傳遞任何選項。
 
 ```js title="playwright.config.ts"
 import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
-  reporter: [['blob', { outputFile: `./blob-report/report-${os.platform()}.zip` }]],
+  reporter: 'blob',
 });
 ```
+
+</TabItem>
+
+<TabItem value="environments">
+
+在不同環境中執行測試時，您可能想要使用 [testConfig.tag](/api/class-testconfig.mdx#test-config-tag) 加入對應於該環境的全域標籤。此標籤會讓合併後的報告更清楚，也會用於產生唯一的 blob 報告名稱。
+
+```js title="playwright.config.ts"
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  reporter: 'blob',
+  tag: process.env.CI_ENVIRONMENT_NAME,  // for example "@APIv2" or "@linux"
+});
+```
+
+</TabItem>
+
+</Tabs>
 
 Blob 報告器支援以下組態選項和環境變數：
 
 | 環境變數名稱 | 報告器組態選項| 說明 | 預設值
 |---|---|---|---|
 | `PLAYWRIGHT_BLOB_OUTPUT_DIR` | `outputDir` | 儲存輸出的目錄。寫入新報告前會刪除現有內容。 | `blob-report`
-| `PLAYWRIGHT_BLOB_OUTPUT_NAME` | `fileName` | 報告檔案名稱。 | `report-<project>-<hash>-<shard_number>.zip`
+| `PLAYWRIGHT_BLOB_OUTPUT_NAME` | `fileName` | 報告檔案名稱。 | `report-<hash>-<shard_number>.zip`
 | `PLAYWRIGHT_BLOB_OUTPUT_FILE` | `outputFile` | 輸出檔案的完整路徑。如果定義，將忽略 `outputDir` 和 `fileName`。 | `undefined`
 
 ### JSON 報告器
@@ -336,7 +450,8 @@ JSON 報告器支援以下組態選項和環境變數：
 | 環境變數名稱 | 報告器組態選項| 說明 | 預設值
 |---|---|---|---|
 | `PLAYWRIGHT_JSON_OUTPUT_DIR` | | 儲存輸出檔案的目錄。如果指定輸出檔案則忽略。 | `cwd` 或組態目錄。
-| `PLAYWRIGHT_JSON_OUTPUT_NAME` | `outputFile` | 輸出的基本檔案名稱，相對於輸出目錄。 | JSON 報告列印到 stdout。
+| `PLAYWRIGHT_JSON_ONLY_FAILURES` | `onlyFailures` | 只納入結果不如預期的測試、不穩定測試（包括成功的重試），以及中斷的測試。請參閱[只報告失敗](#report-only-failures)。 | `false`
+| `PLAYWRIGHT_JSON_OUTPUT_NAME` | | 輸出的基本檔案名稱，相對於輸出目錄。 | JSON 報告列印到 stdout。
 | `PLAYWRIGHT_JSON_OUTPUT_FILE` | `outputFile` | 輸出檔案的完整路徑。如果定義，將忽略 `PLAYWRIGHT_JSON_OUTPUT_DIR` 和 `PLAYWRIGHT_JSON_OUTPUT_NAME`。 | JSON 報告列印到 stdout。
 
 ### JUnit 報告器
@@ -393,13 +508,43 @@ JUnit 報告器支援以下組態選項和環境變數：
 
 | 環境變數名稱 | 報告器組態選項| 說明 | 預設值
 |---|---|---|---|
-| `PLAYWRIGHT_JUNIT_OUTPUT_DIR` | | 儲存輸出檔案的目錄。如果未指定輸出檔案則忽略。 | `cwd` 或組態目錄。
-| `PLAYWRIGHT_JUNIT_OUTPUT_NAME` | `outputFile` | 輸出的基本檔案名稱，相對於輸出目錄。 | JUnit 報告列印到 stdout。
+| `PLAYWRIGHT_JUNIT_OUTPUT_DIR` | | 儲存輸出檔案的目錄。如果指定輸出檔案則忽略。 | `cwd` 或組態目錄。
+| `PLAYWRIGHT_JUNIT_ONLY_FAILURES` | `onlyFailures` | 只納入結果不如預期的測試、不穩定測試（包括成功的重試），以及中斷的測試。無論 `includeRetries` 為何，都會保留每一次嘗試。請參閱[只報告失敗](#report-only-failures)。 | `false`
+| `PLAYWRIGHT_JUNIT_OUTPUT_NAME` | | 輸出的基本檔案名稱，相對於輸出目錄。 | JUnit 報告列印到 stdout。
 | `PLAYWRIGHT_JUNIT_OUTPUT_FILE` | `outputFile` | 輸出檔案的完整路徑。如果定義，將忽略 `PLAYWRIGHT_JUNIT_OUTPUT_DIR` 和 `PLAYWRIGHT_JUNIT_OUTPUT_NAME`。 | JUnit 報告列印到 stdout。
 | `PLAYWRIGHT_JUNIT_STRIP_ANSI` | `stripANSIControlSequences` | 是否在將文字寫入報告之前移除 ANSI 控制序列。 | 預設情況下，輸出文字會原樣添加。
 | `PLAYWRIGHT_JUNIT_INCLUDE_PROJECT_IN_TEST_NAME` | `includeProjectInTestName` | 是否在每個測試案例的名稱前綴中包含 Playwright 專案名稱。 | 預設情況下不包含。
+| `PLAYWRIGHT_JUNIT_OMIT_TAGS` | `omitTags` | 是否省略自動附加到失敗詳細資訊的測試標籤。 | `false`
+| `PLAYWRIGHT_JUNIT_ADD_FILE_ATTRIBUTE` | `addFileAttribute` | 是否為每個測試案例加入 `file` 屬性，其值為相對於 `fileRoot` 的測試檔案路徑。 | `false`
+| `PLAYWRIGHT_JUNIT_FILE_ROOT` | `fileRoot` | `file` 屬性所相對的目錄，例如 monorepo 中的儲存庫根目錄。此選項相對於組態目錄解析，環境變數則相對於 `cwd` 解析。 | 組態目錄。
 | `PLAYWRIGHT_JUNIT_SUITE_ID` |  | 根 `<testsuites/>` 報告條目上的 `id` 屬性值。 | 空字串。
 | `PLAYWRIGHT_JUNIT_SUITE_NAME` |  | 根 `<testsuites/>` 報告條目上的 `name` 屬性值。 | 空字串。
+
+### Perfetto 報告器
+
+Perfetto 報告器會產生 [Trace Event Format](https://docs.google.com/document/d/1CvAClvFfyA5R-PhYUmn5OOQtYMH4h6I0nSsKchNAySU/preview) 的 json 檔案，可在 [Perfetto UI](https://ui.perfetto.dev) 或 `chrome://tracing` 中開啟。它將測試執行渲染為時間軸，每個工作程序佔一條泳道，其中每個測試都是一個切片，包含其 before/after 掛勾、佈置與步驟作為巢狀切片。每個切片的追蹤事件參數都帶有測試或步驟的詳細資訊，包括來源位置、[testStep.params](/api/class-teststep.mdx#test-step-params)、標籤、註解、錯誤、stdio，以及附件檔案的路徑。
+
+```bash
+npx playwright test --reporter=perfetto
+```
+
+預設情況下，報告會寫入 `test-results/perfetto.json`。當輸出檔案名稱以 `.gz` 結尾時，報告會即時 gzip 壓縮，兩個檢視器都接受這種格式，對於大型測試執行很值得使用。
+
+```js title="playwright.config.ts"
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  reporter: [['perfetto', { outputFile: 'perfetto.json.gz' }]],
+});
+```
+
+Perfetto 報告器支援以下組態選項和環境變數：
+
+| 環境變數名稱 | 報告器組態選項| 說明 | 預設值
+|---|---|---|---|
+| `PLAYWRIGHT_PERFETTO_OUTPUT_DIR` | | 儲存輸出檔案的目錄。如果指定輸出檔案則忽略。 | `test-results`
+| `PLAYWRIGHT_PERFETTO_OUTPUT_NAME` | | 輸出的基本檔案名稱，相對於輸出目錄。 | `perfetto.json`
+| `PLAYWRIGHT_PERFETTO_OUTPUT_FILE` | `outputFile` | 輸出檔案的完整路徑。如果定義，將忽略 `PLAYWRIGHT_PERFETTO_OUTPUT_DIR` 和 `PLAYWRIGHT_PERFETTO_OUTPUT_NAME`。 | `undefined`
 
 ### GitHub Actions 註解
 
@@ -416,6 +561,8 @@ export default defineConfig({
   reporter: process.env.CI ? 'github' : 'list',
 });
 ```
+
+`github` 報告器接受 `omitTags`（或 `PLAYWRIGHT_GITHUB_OMIT_TAGS` 環境變數），可抑制其註解中的測試標籤，例如 `reporter: [['github', { omitTags: true }]]`。
 
 ## 自訂報告器
 
@@ -471,12 +618,6 @@ npx playwright test --reporter="./myreporter/my-awesome-reporter.ts"
 * [Monocart](https://github.com/cenfun/monocart-reporter)
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -489,10 +630,11 @@ npx playwright test --reporter="./myreporter/my-awesome-reporter.ts"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -511,6 +653,7 @@ npx playwright test --reporter="./myreporter/my-awesome-reporter.ts"
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -518,9 +661,18 @@ npx playwright test --reporter="./myreporter/my-awesome-reporter.ts"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -538,6 +690,7 @@ npx playwright test --reporter="./myreporter/my-awesome-reporter.ts"
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -550,6 +703,7 @@ npx playwright test --reporter="./myreporter/my-awesome-reporter.ts"
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -571,6 +725,7 @@ npx playwright test --reporter="./myreporter/my-awesome-reporter.ts"
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

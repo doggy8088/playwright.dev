@@ -5,10 +5,9 @@ title: "BrowserType"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 
-BrowserType provides methods to launch a specific browser instance or connect to an existing one. The following is a typical example of using Playwright to drive automation:
+BrowserType 提供啟動特定瀏覽器執行個體或連線至現有執行個體的方法。以下為使用 Playwright 驅動自動化的典型範例：
 
 <Tabs
   groupId="python-flavor"
@@ -64,71 +63,126 @@ asyncio.run(main())
 
 ## 方法 (Methods)
 
-### connect {#browser-type-connect}
+### connect {/* #browser-type-connect */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserType.connect</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browserType.connect</x-search>
 
-This method attaches Playwright to an existing browser instance created via `BrowserType.launchServer` in Node.js.
+此方法會將 Playwright 附加至在 Node.js 中透過 `BrowserType.launchServer` 建立的現有瀏覽器執行個體。
 
 :::note
 
-The major and minor version of the Playwright instance that connects needs to match the version of Playwright that launches the browser (1.2.3 → is compatible with 1.2.x).
+連線的 Playwright 執行個體的主要與次要版本，必須與啟動瀏覽器的 Playwright 版本相符（1.2.3 → 與 1.2.x 相容）。
 :::
 
 **使用方式**
 
 ```python
-browser_type.connect(ws_endpoint)
-browser_type.connect(ws_endpoint, **kwargs)
+browser_type.connect(endpoint)
+browser_type.connect(endpoint, **kwargs)
 ```
 
 **參數**
-- `ws_endpoint` [str] <font size="2">Added in: v1.10</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-connect-option-ws-endpoint"/><a href="#browser-type-connect-option-ws-endpoint" class="list-anchor">#</a>
+- `endpoint` [str] <font size="2">新增於 v1.10</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-connect-option-endpoint"/><a href="#browser-type-connect-option-endpoint" class="list-anchor">#</a>
   
-  A Playwright browser websocket endpoint to connect to. You obtain this endpoint via `BrowserServer.wsEndpoint`.
-- `expose_network` [str] *(optional)* <font size="2">Added in: v1.37</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-connect-option-expose-network"/><a href="#browser-type-connect-option-expose-network" class="list-anchor">#</a>
+  要連線的 Playwright 瀏覽器 WebSocket 端點。您可透過 `BrowserServer.wsEndpoint` 取得此端點。
+- `expose_network` [str] *(選填)* <font size="2">新增於 v1.37</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-connect-option-expose-network"/><a href="#browser-type-connect-option-expose-network" class="list-anchor">#</a>
   
-  This option exposes network available on the connecting client to the browser being connected to. Consists of a list of rules separated by comma.
+  此選項會將連線用戶端上可用的網路公開給要連線的瀏覽器。由以逗號分隔的規則清單組成。
   
-  Available rules:
-  1. Hostname pattern, for example: `example.com`, `*.org:99`, `x.*.y.com`, `*foo.org`.
-  1. IP literal, for example: `127.0.0.1`, `0.0.0.0:99`, `[::1]`, `[0:0::1]:99`.
-  1. `<loopback>` that matches local loopback interfaces: `localhost`, `*.localhost`, `127.0.0.1`, `[::1]`.
+  可用的規則：
+  1. 主機名稱模式，例如：`example.com`、`*.org:99`、`x.*.y.com`、`*foo.org`。
+  1. IP 常值，例如：`127.0.0.1`、`0.0.0.0:99`、`[::1]`、`[0:0::1]:99`。
+  1. `<loopback>`，符合本機迴路介面：`localhost`、`*.localhost`、`127.0.0.1`、`[::1]`。
   
-  Some common examples:
-  1. `"*"` to expose all network.
-  1. `"<loopback>"` to expose localhost network.
-  1. `"*.test.internal-domain,*.staging.internal-domain,<loopback>"` to expose test/staging deployments and localhost.
-- `headers` [Dict]\[[str], [str]\] *(optional)* <font size="2">Added in: v1.11</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-connect-option-headers"/><a href="#browser-type-connect-option-headers" class="list-anchor">#</a>
+  一些常見範例：
+  1. `"*"`，公開所有網路。
+  1. `"<loopback>"`，公開 localhost 網路。
+  1. `"*.test.internal-domain,*.staging.internal-domain,<loopback>"`，公開測試／預備環境部署與 localhost。
+- `headers` [Dict]\[[str], [str]\] *(選填)* <font size="2">新增於 v1.11</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-connect-option-headers"/><a href="#browser-type-connect-option-headers" class="list-anchor">#</a>
   
-  Additional HTTP headers to be sent with web socket connect request. Optional.
-- `slow_mo` [float] *(optional)* <font size="2">Added in: v1.10</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-connect-option-slow-mo"/><a href="#browser-type-connect-option-slow-mo" class="list-anchor">#</a>
+  要隨 WebSocket 連線請求傳送的額外 HTTP 標頭。選用。
+- `launch_options` [Dict] *(選填)* <font size="2">新增於 v1.66</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-connect-option-launch-options"/><a href="#browser-type-connect-option-launch-options" class="list-anchor">#</a>
+  - `args` [List]\[[str]\] *(選填)*
+    
+    要傳遞給瀏覽器執行個體的額外引數。
+  - `artifactsDir` [Union]\[[str], [pathlib.Path]\] *(選填)*
+    
+    若有指定，成品（追蹤、影片、下載、HAR 檔案等）會儲存至此目錄。
+  - `channel` [str] *(選填)*
+    
+    瀏覽器發行頻道。
+  - `chromiumSandbox` [bool] *(選填)*
+    
+    啟用 Chromium 沙箱。預設為 `false`。
+  - `downloadsPath` [Union]\[[str], [pathlib.Path]\] *(選填)*
+    
+    若有指定，接受的下載會下載至此目錄。
+  - `executablePath` [Union]\[[str], [pathlib.Path]\] *(選填)*
+    
+    要執行以取代內附瀏覽器的瀏覽器執行檔路徑。
+  - `firefoxUserPrefs` [Dict]\[[str], [str] | [float] | [bool]\] *(選填)*
+    
+    Firefox 使用者偏好設定。
+  - `headless` [bool] *(選填)*
+    
+    是否以無頭模式執行瀏覽器。預設為 `true`。
+  - `ignoreDefaultArgs` [bool] | [List]\[[str]\] *(選填)*
+    
+    若為 `true`，Playwright 不會傳遞其自身的組態引數，僅使用 `args` 中的引數。若給定陣列，則篩除給定的預設引數。
+  - `proxy` [Dict] *(選填)*
+    - `server` [str]
+      
+      所有請求要使用的代理。支援 HTTP 與 SOCKS 代理，例如 `http://myproxy.com:3128` 或 `socks5://myproxy.com:3128`。簡短形式 `myproxy.com:3128` 會被視為 HTTP 代理。
+    - `bypass` [str] *(選填)*
+      
+      選用的逗號分隔網域，用於略過代理，例如 `".com, chromium.org, .domain.com"`。
+    - `username` [str] *(選填)*
+      
+      若 HTTP 代理需要身份驗證，要使用的選用使用者名稱。
+    - `password` [str] *(選填)*
+      
+      若 HTTP 代理需要身份驗證，要使用的選用密碼。
+    
+    網路代理設定。
+  - `slowMo` [float] *(選填)*
+    
+    將 Playwright 作業放慢指定的毫秒數。
+  - `timeout` [float] *(選填)*
+    
+    等待瀏覽器執行個體啟動的最長時間，以毫秒為單位。預設為 `180000`（3 分鐘）。
   
-  Slows down Playwright operations by the specified amount of milliseconds. Useful so that you can see what is going on. Defaults to 0.
-- `timeout` [float] *(optional)* <font size="2">Added in: v1.10</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-connect-option-timeout"/><a href="#browser-type-connect-option-timeout" class="list-anchor">#</a>
+  用於啟動瀏覽器的選項。這些選項的意義與 [browser_type.launch()](/api/class-browsertype.mdx#browser-type-launch) 的選項相同。僅在伺服器為每個連線啟動瀏覽器時適用。伺服器會忽略其不允許的選項。
+- `slow_mo` [float] *(選填)* <font size="2">新增於 v1.10</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-connect-option-slow-mo"/><a href="#browser-type-connect-option-slow-mo" class="list-anchor">#</a>
   
-  Maximum time in milliseconds to wait for the connection to be established. Defaults to `0` (no timeout).
+  將 Playwright 作業放慢指定的毫秒數。方便您看清正在發生的事情。預設為 0。
+- `timeout` [float] *(選填)* <font size="2">新增於 v1.10</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-connect-option-timeout"/><a href="#browser-type-connect-option-timeout" class="list-anchor">#</a>
+  
+  等待連線建立的最長時間，以毫秒為單位。預設為 `0`（無逾時）。
 
 **傳回值**
 - [Browser]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-connect-return"/><a href="#browser-type-connect-return" class="list-anchor">#</a>
 
 ---
 
-### connect_over_cdp {#browser-type-connect-over-cdp}
+### connect_over_cdp {/* #browser-type-connect-over-cdp */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>browserType.connect_over_cdp</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9</font><x-search>browserType.connect_over_cdp</x-search>
 
-This method attaches Playwright to an existing browser instance using the Chrome DevTools Protocol.
+此方法使用 Chrome DevTools Protocol，將 Playwright 附加至現有的瀏覽器執行個體。
 
-The default browser context is accessible via [browser.contexts](/api/class-browser.mdx#browser-contexts).
+預設瀏覽器情境可透過 [browser.contexts](/api/class-browser.mdx#browser-contexts) 存取。
 
 :::note
 
-Connecting over the Chrome DevTools Protocol is only supported for Chromium-based browsers.
+透過 Chrome DevTools Protocol 連線僅支援以 Chromium 為基礎的瀏覽器。
 :::
 
 :::note
-This connection is significantly lower fidelity than the Playwright protocol connection via [browser_type.connect()](/api/class-browsertype.mdx#browser-type-connect). If you are experiencing issues or attempting to use advanced functionality, you probably want to use [browser_type.connect()](/api/class-browsertype.mdx#browser-type-connect).
+此連線的精確度明顯低於透過 [browser_type.connect()](/api/class-browsertype.mdx#browser-type-connect) 的 Playwright 通訊協定連線。若您遇到問題或嘗試使用進階功能，您可能想改用 [browser_type.connect()](/api/class-browsertype.mdx#browser-type-connect)。
+:::
+
+:::warning
+Playwright 維護了一份精選的瀏覽器啟動引數清單。若您在沒有 Playwright 的情況下啟動瀏覽器，且未傳遞完全相同的引數，連線至瀏覽器時，Playwright 的部分功能可能會損壞。
 :::
 
 **使用方式**
@@ -162,33 +216,57 @@ page = default_context.pages[0]
 </Tabs>
 
 **參數**
-- `endpoint_url` [str] <font size="2">Added in: v1.11</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-connect-over-cdp-option-endpoint-url"/><a href="#browser-type-connect-over-cdp-option-endpoint-url" class="list-anchor">#</a>
+- `endpoint_url` [str] <font size="2">新增於 v1.11</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-connect-over-cdp-option-endpoint-url"/><a href="#browser-type-connect-over-cdp-option-endpoint-url" class="list-anchor">#</a>
   
-  A CDP websocket endpoint or http url to connect to. For example `http://localhost:9222/` or `ws://127.0.0.1:9222/devtools/browser/387adf4c-243f-4051-a181-46798f4a46f4`.
-- `headers` [Dict]\[[str], [str]\] *(optional)* <font size="2">Added in: v1.11</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-connect-over-cdp-option-headers"/><a href="#browser-type-connect-over-cdp-option-headers" class="list-anchor">#</a>
+  要連線的 CDP WebSocket 端點或 http URL。例如 `http://localhost:9222/` 或 `ws://127.0.0.1:9222/devtools/browser/387adf4c-243f-4051-a181-46798f4a46f4`。
   
-  Additional HTTP headers to be sent with connect request. Optional.
-- `slow_mo` [float] *(optional)* <font size="2">Added in: v1.11</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-connect-over-cdp-option-slow-mo"/><a href="#browser-type-connect-over-cdp-option-slow-mo" class="list-anchor">#</a>
+  或者，使用一個指出要連線至哪個執行中瀏覽器的 URL：
+  * `remote-debugging://<channel>` - 啟用了遠端除錯的瀏覽器，例如 `remote-debugging://msedge`。選用的 `userDataDir` 參數是瀏覽器的使用者資料目錄（當它不是預設目錄時）：`remote-debugging://chrome?userDataDir=/path/to/data`。單獨的頻道名稱如 `chrome`，與 `remote-debugging://chrome` 相同。
+  * `extension://<channel>/<profile directory>` - 透過 [Playwright 擴充功能](https://chromewebstore.google.com/detail/playwright-extension/mmlmfjhmonkocbjadbfplnigmagldckm) 存取瀏覽器設定檔的分頁，例如 `extension://chrome/Profile 1`。Playwright 會在該設定檔中開啟擴充功能的連線頁面，並由使用者選取要共用的分頁。若未提供設定檔目錄，Playwright 會使用 `Default` 設定檔。選用參數為 `userDataDir`（瀏覽器的使用者資料目錄，當它不是預設目錄時）與 `executablePath`（瀏覽器執行檔的路徑，當它不在標準位置時）：`extension://chromium?executablePath=/path/to/chrome&userDataDir=/path/to/data`。請將此連線的其他選項傳入 [headers](/api/class-browsertype.mdx#browser-type-connect-over-cdp-option-headers)。
   
-  Slows down Playwright operations by the specified amount of milliseconds. Useful so that you can see what is going on. Defaults to 0.
-- `timeout` [float] *(optional)* <font size="2">Added in: v1.11</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-connect-over-cdp-option-timeout"/><a href="#browser-type-connect-over-cdp-option-timeout" class="list-anchor">#</a>
+  `userDataDir` 與 `executablePath` 的值必須經過 URL 編碼，例如使用 `encodeURIComponent` 或 `URLSearchParams`。頻道是瀏覽器頻道名稱，如 `chrome`、`chrome-beta` 或 `msedge`。該頻道的預設使用者資料目錄是瀏覽器保存其資料的位置。在 Linux 上，Playwright 會在設定時使用 `CHROME_USER_DATA_DIR`。否則，它會依序使用 `CHROME_CONFIG_HOME`、`XDG_CONFIG_HOME`，然後是 `~/.config` 來定位該目錄。
+- `artifacts_dir` [Union]\[[str], [pathlib.Path]\] *(選填)* <font size="2">新增於 v1.61</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-connect-over-cdp-option-artifacts-dir"/><a href="#browser-type-connect-over-cdp-option-artifacts-dir" class="list-anchor">#</a>
   
-  Maximum time in milliseconds to wait for the connection to be established. Defaults to `30000` (30 seconds). Pass `0` to disable timeout.
+  若有指定，瀏覽器成品（如追蹤與下載）會儲存至此目錄。
+- `headers` [Dict]\[[str], [str]\] *(選填)* <font size="2">新增於 v1.11</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-connect-over-cdp-option-headers"/><a href="#browser-type-connect-over-cdp-option-headers" class="list-anchor">#</a>
+  
+  要隨連線請求傳送的額外 HTTP 標頭。選用。
+  
+  當 [endpoint_url](/api/class-browsertype.mdx#browser-type-connect-over-cdp-option-endpoint-url) 是擴充功能 URL（如 `extension://chrome`）時，不會傳送標頭。它們是連線的選項：
+  * `x-playwright-extension-token` - 擴充功能的權杖。有了權杖，使用者不必核准連線。沒有權杖時，使用者必須在 [timeout](/api/class-browsertype.mdx#browser-type-connect-over-cdp-option-timeout) 到期前核准連線，因此請將其設定為能給使用者足夠時間的值。
+  * `x-playwright-extension-client-name` - 擴充功能向使用者顯示的用戶端名稱。
+  * `x-playwright-extension-tab-group` - 傳入 `false` 可使分頁不加入分頁群組。
+  * `x-playwright-extension-tab-group-title` - 分頁群組的標題。
+  * `x-playwright-extension-tab-group-color` - 分頁群組的顏色：`green`、`blue`、`purple`、`orange`、`pink`、`cyan`、`yellow` 或 `red`。
+  * `x-playwright-extension-background` - 傳入 `true` 可使分頁不成為作用中分頁。
+  * `x-playwright-extension-close-tabs-on-disconnect` - 傳入 `true` 可在用戶端中斷連線時關閉該連線的分頁。這包含使用者為該連線挑選的分頁。
+- `is_local` [bool] *(選填)* <font size="2">新增於 v1.58</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-connect-over-cdp-option-is-local"/><a href="#browser-type-connect-over-cdp-option-is-local" class="list-anchor">#</a>
+  
+  告訴 Playwright 它與 CDP 伺服器在同一台主機上執行。這會啟用某些依賴 Playwright 與瀏覽器之間檔案系統相同的最佳化。
+- `no_defaults` [bool] *(選填)* <font size="2">新增於 v1.60</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-connect-over-cdp-option-no-defaults"/><a href="#browser-type-connect-over-cdp-option-no-defaults" class="list-anchor">#</a>
+  
+  為 true 時，Playwright 不會將其預設覆寫套用到現有的預設瀏覽器情境。具體而言，[accept_downloads](/api/class-browser.mdx#browser-new-context-option-accept-downloads) 與字型系列會維持瀏覽器的設定，且媒體模擬選項（如 [color_scheme](/api/class-browser.mdx#browser-new-context-option-color-scheme)、[reduced_motion](/api/class-browser.mdx#browser-new-context-option-reduced-motion)、[forced_colors](/api/class-browser.mdx#browser-new-context-option-forced-colors) 與 [contrast](/api/class-browser.mdx#browser-new-context-option-contrast)）不會被套用。當附加至使用者日常使用的瀏覽器、且這些覆寫會干擾現有瀏覽器狀態時，這會很有用。透過 [browser.new_context()](/api/class-browser.mdx#browser-new-context) 建立的新情境不受影響。預設為 `false`。
+- `slow_mo` [float] *(選填)* <font size="2">新增於 v1.11</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-connect-over-cdp-option-slow-mo"/><a href="#browser-type-connect-over-cdp-option-slow-mo" class="list-anchor">#</a>
+  
+  將 Playwright 作業放慢指定的毫秒數。方便您看清正在發生的事情。預設為 0。
+- `timeout` [float] *(選填)* <font size="2">新增於 v1.11</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-connect-over-cdp-option-timeout"/><a href="#browser-type-connect-over-cdp-option-timeout" class="list-anchor">#</a>
+  
+  等待連線建立的最長時間，以毫秒為單位。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。
 
 **傳回值**
 - [Browser]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-connect-over-cdp-return"/><a href="#browser-type-connect-over-cdp-return" class="list-anchor">#</a>
 
 ---
 
-### launch {#browser-type-launch}
+### launch {/* #browser-type-launch */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserType.launch</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browserType.launch</x-search>
 
-Returns the browser instance.
+傳回瀏覽器執行個體。
 
 **使用方式**
 
-You can use [ignore_default_args](/api/class-browsertype.mdx#browser-type-launch-option-ignore-default-args) to filter out `--mute-audio` from default arguments:
+您可以使用 [ignore_default_args](/api/class-browsertype.mdx#browser-type-launch-option-ignore-default-args) 從預設引數中篩除 `--mute-audio`：
 
 <Tabs
   groupId="python-flavor"
@@ -218,105 +296,100 @@ browser = await playwright.chromium.launch( # or "firefox" or "webkit".
 </TabItem>
 </Tabs>
 
-> **Chromium-only** Playwright can also be used to control the Google Chrome or Microsoft Edge browsers, but it works best with the version of Chromium it is bundled with. There is no guarantee it will work with any other version. Use [executable_path](/api/class-browsertype.mdx#browser-type-launch-option-executable-path) option with extreme caution.
+> **僅限 Chromium** Playwright 也可以用來控制 Google Chrome 或 Microsoft Edge 瀏覽器，但它與其內附的 Chromium 版本搭配運作最佳。不保證它能與任何其他版本搭配運作。使用 [executable_path](/api/class-browsertype.mdx#browser-type-launch-option-executable-path) 選項時請極為謹慎。
 >
-> If Google Chrome (rather than Chromium) is preferred, a [Chrome Canary](https://www.google.com/chrome/browser/canary.html) or [Dev Channel](https://www.chromium.org/getting-involved/dev-channel) build is suggested.
+> 若偏好 Google Chrome（而非 Chromium），建議使用 [Chrome Canary](https://www.google.com/chrome/browser/canary.html) 或 [Dev Channel](https://www.chromium.org/getting-involved/dev-channel) 版本。
 >
-> Stock browsers like Google Chrome and Microsoft Edge are suitable for tests that require proprietary media codecs for video playback. See [this article](https://www.howtogeek.com/202825/what%E2%80%99s-the-difference-between-chromium-and-chrome/) for other differences between Chromium and Chrome. [This article](https://chromium.googlesource.com/chromium/src/+/lkgr/docs/chromium_browser_vs_google_chrome.md) describes some differences for Linux users.
+> 像 Google Chrome 與 Microsoft Edge 這樣的原廠瀏覽器，適合需要專有媒體編解碼器來播放影片的測試。其他 Chromium 與 Chrome 之間的差異，請參閱[這篇文章](https://www.howtogeek.com/202825/what%E2%80%99s-the-difference-between-chromium-and-chrome/)。[這篇文章](https://chromium.googlesource.com/chromium/src/+/lkgr/docs/chromium_browser_vs_google_chrome.md)說明了 Linux 使用者的一些差異。
 
 **參數**
-- `args` [List]\[[str]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-option-args"/><a href="#browser-type-launch-option-args" class="list-anchor">#</a>
+- `args` [List]\[[str]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-option-args"/><a href="#browser-type-launch-option-args" class="list-anchor">#</a>
   
   :::warning
   
-  Use custom browser args at your own risk, as some of them may break Playwright functionality.
+  使用自訂瀏覽器引數的風險自負，因為其中一些可能會破壞 Playwright 的功能。
   :::
   
-  Additional arguments to pass to the browser instance. The list of Chromium flags can be found [here](https://peter.sh/experiments/chromium-command-line-switches/).
-- `channel` [str] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-option-channel"/><a href="#browser-type-launch-option-channel" class="list-anchor">#</a>
+  要傳遞給瀏覽器執行個體的額外引數。Chromium 旗標清單可在[此處](https://peter.sh/experiments/chromium-command-line-switches/)找到。
+- `artifacts_dir` [Union]\[[str], [pathlib.Path]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-option-artifacts-dir"/><a href="#browser-type-launch-option-artifacts-dir" class="list-anchor">#</a>
   
-  Browser distribution channel.
+  若有指定，成品（追蹤、影片、下載、HAR 檔案等）會儲存至此目錄。瀏覽器關閉時不會清除此目錄。若未指定，則使用暫存目錄，並在瀏覽器關閉時清除。
+- `channel` [str] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-option-channel"/><a href="#browser-type-launch-option-channel" class="list-anchor">#</a>
   
-  Use "chromium" to [opt in to new headless mode](../browsers.mdx#chromium-new-headless-mode).
+  瀏覽器發行頻道。
   
-  Use "chrome", "chrome-beta", "chrome-dev", "chrome-canary", "msedge", "msedge-beta", "msedge-dev", or "msedge-canary" to use branded [Google Chrome and Microsoft Edge](../browsers.mdx#google-chrome--microsoft-edge).
-- `chromium_sandbox` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-option-chromium-sandbox"/><a href="#browser-type-launch-option-chromium-sandbox" class="list-anchor">#</a>
+  使用 "chromium" 以[選擇加入新的無頭模式](../browsers.mdx#chromium-new-headless-mode)。
   
-  Enable Chromium sandboxing. Defaults to `false`.
-- `devtools` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-option-devtools"/><a href="#browser-type-launch-option-devtools" class="list-anchor">#</a>
+  使用 "chrome"、"chrome-beta"、"chrome-dev"、"chrome-canary"、"msedge"、"msedge-beta"、"msedge-dev" 或 "msedge-canary"，以使用品牌版 [Google Chrome 與 Microsoft Edge](../browsers.mdx#google-chrome--microsoft-edge)。
+- `chromium_sandbox` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-option-chromium-sandbox"/><a href="#browser-type-launch-option-chromium-sandbox" class="list-anchor">#</a>
   
-  :::warning[Deprecated]
-  Use [debugging tools](../debug.mdx) instead.
-  :::
+  啟用 Chromium 沙箱。預設為 `false`。
+- `downloads_path` [Union]\[[str], [pathlib.Path]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-option-downloads-path"/><a href="#browser-type-launch-option-downloads-path" class="list-anchor">#</a>
   
+  若有指定，接受的下載會下載至此目錄。否則，會建立暫存目錄，並在瀏覽器關閉時刪除。無論哪種情況，下載都會在其建立所在的瀏覽器情境關閉時被刪除。
+- `env` [Dict]\[[str], [str] | [float] | [bool]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-option-env"/><a href="#browser-type-launch-option-env" class="list-anchor">#</a>
   
-  **Chromium-only** Whether to auto-open a Developer Tools panel for each tab. If this option is `true`, the [headless](/api/class-browsertype.mdx#browser-type-launch-option-headless) option will be set `false`.
-- `downloads_path` [Union]\[[str], [pathlib.Path]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-option-downloads-path"/><a href="#browser-type-launch-option-downloads-path" class="list-anchor">#</a>
+  指定將對瀏覽器可見的環境變數。預設為 `process.env`。
+- `executable_path` [Union]\[[str], [pathlib.Path]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-option-executable-path"/><a href="#browser-type-launch-option-executable-path" class="list-anchor">#</a>
   
-  If specified, accepted downloads are downloaded into this directory. Otherwise, temporary directory is created and is deleted when browser is closed. In either case, the downloads are deleted when the browser context they were created in is closed.
-- `env` [Dict]\[[str], [str] | [float] | [bool]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-option-env"/><a href="#browser-type-launch-option-env" class="list-anchor">#</a>
+  要執行以取代內附瀏覽器的瀏覽器執行檔路徑。若 [executable_path](/api/class-browsertype.mdx#browser-type-launch-option-executable-path) 是相對路徑，則相對於目前的工作目錄解析。請注意，Playwright 僅能與內附的 Chromium、Firefox 或 WebKit 搭配運作，使用風險自負。
+- `firefox_user_prefs` [Dict]\[[str], [str] | [float] | [bool]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-option-firefox-user-prefs"/><a href="#browser-type-launch-option-firefox-user-prefs" class="list-anchor">#</a>
   
-  Specify environment variables that will be visible to the browser. Defaults to `process.env`.
-- `executable_path` [Union]\[[str], [pathlib.Path]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-option-executable-path"/><a href="#browser-type-launch-option-executable-path" class="list-anchor">#</a>
+  Firefox 使用者偏好設定。深入了解 Firefox 使用者偏好設定，請參閱 [`about:config`](https://support.mozilla.org/en-US/kb/about-config-editor-firefox)。
   
-  Path to a browser executable to run instead of the bundled one. If [executable_path](/api/class-browsertype.mdx#browser-type-launch-option-executable-path) is a relative path, then it is resolved relative to the current working directory. Note that Playwright only works with the bundled Chromium, Firefox or WebKit, use at your own risk.
-- `firefox_user_prefs` [Dict]\[[str], [str] | [float] | [bool]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-option-firefox-user-prefs"/><a href="#browser-type-launch-option-firefox-user-prefs" class="list-anchor">#</a>
+  您也可以透過 `PLAYWRIGHT_FIREFOX_POLICIES_JSON` 環境變數，提供自訂 [`policies.json` 檔案](https://mozilla.github.io/policy-templates/)的路徑。
+- `handle_sighup` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-option-handle-sighup"/><a href="#browser-type-launch-option-handle-sighup" class="list-anchor">#</a>
   
-  Firefox user preferences. Learn more about the Firefox user preferences at [`about:config`](https://support.mozilla.org/en-US/kb/about-config-editor-firefox).
+  收到 SIGHUP 時關閉瀏覽器程序。預設為 `true`。
+- `handle_sigint` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-option-handle-sigint"/><a href="#browser-type-launch-option-handle-sigint" class="list-anchor">#</a>
   
-  You can also provide a path to a custom [`policies.json` file](https://mozilla.github.io/policy-templates/) via `PLAYWRIGHT_FIREFOX_POLICIES_JSON` environment variable.
-- `handle_sighup` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-option-handle-sighup"/><a href="#browser-type-launch-option-handle-sighup" class="list-anchor">#</a>
+  收到 Ctrl-C 時關閉瀏覽器程序。預設為 `true`。
+- `handle_sigterm` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-option-handle-sigterm"/><a href="#browser-type-launch-option-handle-sigterm" class="list-anchor">#</a>
   
-  Close the browser process on SIGHUP. Defaults to `true`.
-- `handle_sigint` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-option-handle-sigint"/><a href="#browser-type-launch-option-handle-sigint" class="list-anchor">#</a>
+  收到 SIGTERM 時關閉瀏覽器程序。預設為 `true`。
+- `headless` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-option-headless"/><a href="#browser-type-launch-option-headless" class="list-anchor">#</a>
   
-  Close the browser process on Ctrl-C. Defaults to `true`.
-- `handle_sigterm` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-option-handle-sigterm"/><a href="#browser-type-launch-option-handle-sigterm" class="list-anchor">#</a>
+  是否以無頭模式執行瀏覽器。[Chromium](https://developers.google.com/web/updates/2017/04/headless-chrome) 與 [Firefox](https://hacks.mozilla.org/2017/12/using-headless-mode-in-firefox/) 的更多詳細資訊。預設為 `true`。
+- `ignore_default_args` [bool] | [List]\[[str]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-option-ignore-default-args"/><a href="#browser-type-launch-option-ignore-default-args" class="list-anchor">#</a>
   
-  Close the browser process on SIGTERM. Defaults to `true`.
-- `headless` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-option-headless"/><a href="#browser-type-launch-option-headless" class="list-anchor">#</a>
-  
-  Whether to run browser in headless mode. More details for [Chromium](https://developers.google.com/web/updates/2017/04/headless-chrome) and [Firefox](https://hacks.mozilla.org/2017/12/using-headless-mode-in-firefox/). Defaults to `true` unless the [devtools](/api/class-browsertype.mdx#browser-type-launch-option-devtools) option is `true`.
-- `ignore_default_args` [bool] | [List]\[[str]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-option-ignore-default-args"/><a href="#browser-type-launch-option-ignore-default-args" class="list-anchor">#</a>
-  
-  If `true`, Playwright does not pass its own configurations args and only uses the ones from [args](/api/class-browsertype.mdx#browser-type-launch-option-args). If an array is given, then filters out the given default arguments. Dangerous option; use with care. Defaults to `false`.
-- `proxy` [Dict] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-option-proxy"/><a href="#browser-type-launch-option-proxy" class="list-anchor">#</a>
+  若為 `true`，Playwright 不會傳遞其自身的組態引數，僅使用 [args](/api/class-browsertype.mdx#browser-type-launch-option-args) 中的引數。若給定陣列，則篩除給定的預設引數。危險選項；請謹慎使用。預設為 `false`。
+- `proxy` [Dict] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-option-proxy"/><a href="#browser-type-launch-option-proxy" class="list-anchor">#</a>
   - `server` [str]
     
-    Proxy to be used for all requests. HTTP and SOCKS proxies are supported, for example `http://myproxy.com:3128` or `socks5://myproxy.com:3128`. Short form `myproxy.com:3128` is considered an HTTP proxy.
-  - `bypass` [str] *(optional)*
+    所有請求要使用的代理。支援 HTTP 與 SOCKS 代理，例如 `http://myproxy.com:3128` 或 `socks5://myproxy.com:3128`。簡短形式 `myproxy.com:3128` 會被視為 HTTP 代理。
+  - `bypass` [str] *(選填)*
     
-    Optional comma-separated domains to bypass proxy, for example `".com, chromium.org, .domain.com"`.
-  - `username` [str] *(optional)*
+    選用的逗號分隔網域，用於略過代理，例如 `".com, chromium.org, .domain.com"`。
+  - `username` [str] *(選填)*
     
-    Optional username to use if HTTP proxy requires authentication.
-  - `password` [str] *(optional)*
+    若 HTTP 代理需要身份驗證，要使用的選用使用者名稱。
+  - `password` [str] *(選填)*
     
-    Optional password to use if HTTP proxy requires authentication.
+    若 HTTP 代理需要身份驗證，要使用的選用密碼。
   
-  Network proxy settings.
-- `slow_mo` [float] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-option-slow-mo"/><a href="#browser-type-launch-option-slow-mo" class="list-anchor">#</a>
+  網路代理設定。
+- `slow_mo` [float] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-option-slow-mo"/><a href="#browser-type-launch-option-slow-mo" class="list-anchor">#</a>
   
-  Slows down Playwright operations by the specified amount of milliseconds. Useful so that you can see what is going on.
-- `timeout` [float] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-option-timeout"/><a href="#browser-type-launch-option-timeout" class="list-anchor">#</a>
+  將 Playwright 作業放慢指定的毫秒數。方便您看清正在發生的事情。
+- `timeout` [float] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-option-timeout"/><a href="#browser-type-launch-option-timeout" class="list-anchor">#</a>
   
-  Maximum time in milliseconds to wait for the browser instance to start. Defaults to `30000` (30 seconds). Pass `0` to disable timeout.
-- `traces_dir` [Union]\[[str], [pathlib.Path]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-option-traces-dir"/><a href="#browser-type-launch-option-traces-dir" class="list-anchor">#</a>
+  等待瀏覽器執行個體啟動的最長時間，以毫秒為單位。預設為 `180000`（3 分鐘）。傳入 `0` 可停用逾時。
+- `traces_dir` [Union]\[[str], [pathlib.Path]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-option-traces-dir"/><a href="#browser-type-launch-option-traces-dir" class="list-anchor">#</a>
   
-  If specified, traces are saved into this directory.
+  若有指定，追蹤會儲存至此目錄。
 
 **傳回值**
 - [Browser]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-return"/><a href="#browser-type-launch-return" class="list-anchor">#</a>
 
 ---
 
-### launch_persistent_context {#browser-type-launch-persistent-context}
+### launch_persistent_context {/* #browser-type-launch-persistent-context */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserType.launch_persistent_context</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browserType.launch_persistent_context</x-search>
 
-Returns the persistent browser context instance.
+傳回持久瀏覽器情境執行個體。
 
-Launches browser that uses persistent storage located at [user_data_dir](/api/class-browsertype.mdx#browser-type-launch-persistent-context-option-user-data-dir) and returns the only context. Closing this context will automatically close the browser.
+啟動使用位於 [user_data_dir](/api/class-browsertype.mdx#browser-type-launch-persistent-context-option-user-data-dir) 之持久儲存空間的瀏覽器，並傳回唯一的情境。關閉此情境會自動關閉瀏覽器。
 
 **使用方式**
 
@@ -328,271 +401,271 @@ browser_type.launch_persistent_context(user_data_dir, **kwargs)
 **參數**
 - `user_data_dir` [Union]\[[str], [pathlib.Path]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-user-data-dir"/><a href="#browser-type-launch-persistent-context-option-user-data-dir" class="list-anchor">#</a>
   
-  Path to a User Data Directory, which stores browser session data like cookies and local storage. Pass an empty string to create a temporary directory.
+  使用者資料目錄的路徑，該目錄儲存 cookie 與本機儲存等瀏覽器工作階段資料。傳入空字串可建立暫存目錄。
   
-  More details for [Chromium](https://chromium.googlesource.com/chromium/src/+/master/docs/user_data_dir.md#introduction) and [Firefox](https://wiki.mozilla.org/Firefox/CommandLineOptions#User_profile). Chromium's user data directory is the **parent** directory of the "Profile Path" seen at `chrome://version`.
+  [Chromium](https://chromium.googlesource.com/chromium/src/+/master/docs/user_data_dir.md#introduction) 與 [Firefox](https://wiki.mozilla.org/Firefox/CommandLineOptions#User_profile) 的更多詳細資訊。Chromium 的使用者資料目錄是 `chrome://version` 所見「Profile Path」的**上層**目錄。
   
-  Note that browsers do not allow launching multiple instances with the same User Data Directory.
-  
-  :::warning
-  
-  Chromium/Chrome: Due to recent Chrome policy changes, automating the default Chrome user profile is not supported. Pointing `userDataDir` to Chrome's main "User Data" directory (the profile used for your regular browsing) may result in pages not loading or the browser exiting. Create and use a separate directory (for example, an empty folder) as your automation profile instead. See https://developer.chrome.com/blog/remote-debugging-port for details.
-  :::
-  
-- `accept_downloads` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-accept-downloads"/><a href="#browser-type-launch-persistent-context-option-accept-downloads" class="list-anchor">#</a>
-  
-  Whether to automatically download all the attachments. Defaults to `true` where all the downloads are accepted.
-- `args` [List]\[[str]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-args"/><a href="#browser-type-launch-persistent-context-option-args" class="list-anchor">#</a>
+  請注意，瀏覽器不允許以相同的使用者資料目錄啟動多個執行個體。
   
   :::warning
   
-  Use custom browser args at your own risk, as some of them may break Playwright functionality.
+  Chromium/Chrome：由於近期的 Chrome 政策變更，不支援自動化預設的 Chrome 使用者設定檔。將 `userDataDir` 指向 Chrome 主要的「User Data」目錄（您一般瀏覽所用的設定檔），可能會導致頁面無法載入或瀏覽器結束。請改為建立並使用一個獨立的目錄（例如一個空資料夾）作為您的自動化設定檔。詳細資訊請參閱 https://developer.chrome.com/blog/remote-debugging-port。
   :::
   
-  Additional arguments to pass to the browser instance. The list of Chromium flags can be found [here](https://peter.sh/experiments/chromium-command-line-switches/).
-- `base_url` [str] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-base-url"/><a href="#browser-type-launch-persistent-context-option-base-url" class="list-anchor">#</a>
+- `accept_downloads` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-accept-downloads"/><a href="#browser-type-launch-persistent-context-option-accept-downloads" class="list-anchor">#</a>
   
-  When using [page.goto()](/api/class-page.mdx#page-goto), [page.route()](/api/class-page.mdx#page-route), [page.wait_for_url()](/api/class-page.mdx#page-wait-for-url), [page.expect_request()](/api/class-page.mdx#page-wait-for-request), or [page.expect_response()](/api/class-page.mdx#page-wait-for-response) it takes the base URL in consideration by using the [`URL()`](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL) constructor for building the corresponding URL. Unset by default. Examples:
-  * baseURL: `http://localhost:3000` and navigating to `/bar.html` results in `http://localhost:3000/bar.html`
-  * baseURL: `http://localhost:3000/foo/` and navigating to `./bar.html` results in `http://localhost:3000/foo/bar.html`
-  * baseURL: `http://localhost:3000/foo` (without trailing slash) and navigating to `./bar.html` results in `http://localhost:3000/bar.html`
-- `bypass_csp` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-bypass-csp"/><a href="#browser-type-launch-persistent-context-option-bypass-csp" class="list-anchor">#</a>
+  是否自動下載所有附件。預設為 `true`，即接受所有下載。
+- `args` [List]\[[str]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-args"/><a href="#browser-type-launch-persistent-context-option-args" class="list-anchor">#</a>
   
-  Toggles bypassing page's Content-Security-Policy. Defaults to `false`.
-- `channel` [str] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-channel"/><a href="#browser-type-launch-persistent-context-option-channel" class="list-anchor">#</a>
+  :::warning
   
-  Browser distribution channel.
+  使用自訂瀏覽器引數的風險自負，因為其中一些可能會破壞 Playwright 的功能。
+  :::
   
-  Use "chromium" to [opt in to new headless mode](../browsers.mdx#chromium-new-headless-mode).
+  要傳遞給瀏覽器執行個體的額外引數。Chromium 旗標清單可在[此處](https://peter.sh/experiments/chromium-command-line-switches/)找到。
+- `artifacts_dir` [Union]\[[str], [pathlib.Path]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-artifacts-dir"/><a href="#browser-type-launch-persistent-context-option-artifacts-dir" class="list-anchor">#</a>
   
-  Use "chrome", "chrome-beta", "chrome-dev", "chrome-canary", "msedge", "msedge-beta", "msedge-dev", or "msedge-canary" to use branded [Google Chrome and Microsoft Edge](../browsers.mdx#google-chrome--microsoft-edge).
-- `chromium_sandbox` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-chromium-sandbox"/><a href="#browser-type-launch-persistent-context-option-chromium-sandbox" class="list-anchor">#</a>
+  若有指定，成品（追蹤、影片、下載、HAR 檔案等）會儲存至此目錄。瀏覽器關閉時不會清除此目錄。若未指定，則使用暫存目錄，並在瀏覽器關閉時清除。
+- `base_url` [str] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-base-url"/><a href="#browser-type-launch-persistent-context-option-base-url" class="list-anchor">#</a>
   
-  Enable Chromium sandboxing. Defaults to `false`.
-- `client_certificates` [List]\[[Dict]\] *(optional)* <font size="2">Added in: 1.46</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-client-certificates"/><a href="#browser-type-launch-persistent-context-option-client-certificates" class="list-anchor">#</a>
+  使用 [page.goto()](/api/class-page.mdx#page-goto)、[page.route()](/api/class-page.mdx#page-route)、[page.wait_for_url()](/api/class-page.mdx#page-wait-for-url)、[page.expect_request()](/api/class-page.mdx#page-wait-for-request) 或 [page.expect_response()](/api/class-page.mdx#page-wait-for-response) 時，會透過 [`URL()`](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL) 建構函式建構對應的 URL，並將 base URL 納入考量。預設未設定。範例：
+  * baseURL：`http://localhost:3000`，導航至 `/bar.html` 的結果為 `http://localhost:3000/bar.html`
+  * baseURL：`http://localhost:3000/foo/`，導航至 `./bar.html` 的結果為 `http://localhost:3000/foo/bar.html`
+  * baseURL：`http://localhost:3000/foo`（無結尾斜線），導航至 `./bar.html` 的結果為 `http://localhost:3000/bar.html`
+- `bypass_csp` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-bypass-csp"/><a href="#browser-type-launch-persistent-context-option-bypass-csp" class="list-anchor">#</a>
+  
+  切換是否略過頁面的 Content-Security-Policy。預設為 `false`。
+- `channel` [str] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-channel"/><a href="#browser-type-launch-persistent-context-option-channel" class="list-anchor">#</a>
+  
+  瀏覽器發行頻道。
+  
+  使用 "chromium" 以[選擇加入新的無頭模式](../browsers.mdx#chromium-new-headless-mode)。
+  
+  使用 "chrome"、"chrome-beta"、"chrome-dev"、"chrome-canary"、"msedge"、"msedge-beta"、"msedge-dev" 或 "msedge-canary"，以使用品牌版 [Google Chrome 與 Microsoft Edge](../browsers.mdx#google-chrome--microsoft-edge)。
+- `chromium_sandbox` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-chromium-sandbox"/><a href="#browser-type-launch-persistent-context-option-chromium-sandbox" class="list-anchor">#</a>
+  
+  啟用 Chromium 沙箱。預設為 `false`。
+- `client_certificates` [List]\[[Dict]\] *(選填)* <font size="2">新增於 v1.46</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-client-certificates"/><a href="#browser-type-launch-persistent-context-option-client-certificates" class="list-anchor">#</a>
   - `origin` [str]
     
-    Exact origin that the certificate is valid for. Origin includes `https` protocol, a hostname and optionally a port.
-  - `certPath` [Union]\[[str], [pathlib.Path]\] *(optional)*
+    憑證有效適用的確切來源。來源包含 `https` 通訊協定、主機名稱，以及選用的連接埠。
+  - `certPath` [Union]\[[str], [pathlib.Path]\] *(選填)*
     
-    Path to the file with the certificate in PEM format.
-  - `cert` [bytes] *(optional)*
+    PEM 格式憑證檔案的路徑。
+  - `cert` [bytes] *(選填)*
     
-    Direct value of the certificate in PEM format.
-  - `keyPath` [Union]\[[str], [pathlib.Path]\] *(optional)*
+    PEM 格式憑證的直接值。
+  - `keyPath` [Union]\[[str], [pathlib.Path]\] *(選填)*
     
-    Path to the file with the private key in PEM format.
-  - `key` [bytes] *(optional)*
+    PEM 格式私密金鑰檔案的路徑。
+  - `key` [bytes] *(選填)*
     
-    Direct value of the private key in PEM format.
-  - `pfxPath` [Union]\[[str], [pathlib.Path]\] *(optional)*
+    PEM 格式私密金鑰的直接值。
+  - `pfxPath` [Union]\[[str], [pathlib.Path]\] *(選填)*
     
-    Path to the PFX or PKCS12 encoded private key and certificate chain.
-  - `pfx` [bytes] *(optional)*
+    PFX 或 PKCS12 編碼的私密金鑰與憑證鏈路徑。
+  - `pfx` [bytes] *(選填)*
     
-    Direct value of the PFX or PKCS12 encoded private key and certificate chain.
-  - `passphrase` [str] *(optional)*
+    PFX 或 PKCS12 編碼的私密金鑰與憑證鏈的直接值。
+  - `passphrase` [str] *(選填)*
     
-    Passphrase for the private key (PEM or PFX).
+    私密金鑰（PEM 或 PFX）的密碼片語。
   
-  TLS Client Authentication allows the server to request a client certificate and verify it.
+  TLS 用戶端身份驗證允許伺服器要求用戶端憑證並加以驗證。
   
-  **Details**
+  **詳細說明**
   
-  An array of client certificates to be used. Each certificate object must have either both `certPath` and `keyPath`, a single `pfxPath`, or their corresponding direct value equivalents (`cert` and `key`, or `pfx`). Optionally, `passphrase` property should be provided if the certificate is encrypted. The `origin` property should be provided with an exact match to the request origin that the certificate is valid for.
+  要使用的用戶端憑證陣列。每個憑證物件必須同時具有 `certPath` 與 `keyPath`、單一 `pfxPath`，或其對應的直接值等效項目（`cert` 與 `key`，或 `pfx`）。若憑證已加密，則應另外提供 `passphrase` 屬性。`origin` 屬性應與憑證有效適用的請求來源完全相符。
   
-  Client certificate authentication is only active when at least one client certificate is provided. If you want to reject all client certificates sent by the server, you need to provide a client certificate with an `origin` that does not match any of the domains you plan to visit.
+  用戶端憑證身份驗證僅在至少提供一個用戶端憑證時才會啟用。若您想拒絕伺服器傳送的所有用戶端憑證，需要提供一個 `origin` 與您計畫造訪的任何網域都不相符的用戶端憑證。
   
   :::note
   
-  When using WebKit on macOS, accessing `localhost` will not pick up client certificates. You can make it work by replacing `localhost` with `local.playwright`.
+  在 macOS 上使用 WebKit 時，存取 `localhost` 不會取得用戶端憑證。您可以將 `localhost` 替換為 `local.playwright` 來使其運作。
   :::
   
-- `color_scheme` "light" | "dark" | "no-preference" | "null" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-color-scheme"/><a href="#browser-type-launch-persistent-context-option-color-scheme" class="list-anchor">#</a>
+- `color_scheme` "light" | "dark" | "no-preference" | "null" *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-color-scheme"/><a href="#browser-type-launch-persistent-context-option-color-scheme" class="list-anchor">#</a>
   
-  Emulates [prefers-colors-scheme](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-color-scheme) media feature, supported values are `'light'` and `'dark'`. See [page.emulate_media()](/api/class-page.mdx#page-emulate-media) for more details. Passing `'null'` resets emulation to system defaults. Defaults to `'light'`.
-- `contrast` "no-preference" | "more" | "null" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-contrast"/><a href="#browser-type-launch-persistent-context-option-contrast" class="list-anchor">#</a>
+  模擬 [prefers-colors-scheme](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-color-scheme) 媒體特性，支援的值為 `'light'` 與 `'dark'`。更多詳細資訊請參閱 [page.emulate_media()](/api/class-page.mdx#page-emulate-media)。傳入 `'null'` 會將模擬重設為系統預設值。預設為 `'light'`。
+- `contrast` "no-preference" | "more" | "null" *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-contrast"/><a href="#browser-type-launch-persistent-context-option-contrast" class="list-anchor">#</a>
   
-  Emulates `'prefers-contrast'` media feature, supported values are `'no-preference'`, `'more'`. See [page.emulate_media()](/api/class-page.mdx#page-emulate-media) for more details. Passing `'null'` resets emulation to system defaults. Defaults to `'no-preference'`.
-- `device_scale_factor` [float] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-device-scale-factor"/><a href="#browser-type-launch-persistent-context-option-device-scale-factor" class="list-anchor">#</a>
+  模擬 `'prefers-contrast'` 媒體特性，支援的值為 `'no-preference'`、`'more'`。更多詳細資訊請參閱 [page.emulate_media()](/api/class-page.mdx#page-emulate-media)。傳入 `'null'` 會將模擬重設為系統預設值。預設為 `'no-preference'`。
+- `device_scale_factor` [float] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-device-scale-factor"/><a href="#browser-type-launch-persistent-context-option-device-scale-factor" class="list-anchor">#</a>
   
-  Specify device scale factor (can be thought of as dpr). Defaults to `1`. Learn more about [emulating devices with device scale factor](../emulation.mdx#devices).
-- `devtools` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-devtools"/><a href="#browser-type-launch-persistent-context-option-devtools" class="list-anchor">#</a>
+  指定裝置像素比（可理解為 dpr）。預設為 `1`。深入了解[以裝置像素比模擬裝置](../emulation.mdx#devices)。
+- `downloads_path` [Union]\[[str], [pathlib.Path]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-downloads-path"/><a href="#browser-type-launch-persistent-context-option-downloads-path" class="list-anchor">#</a>
   
-  :::warning[Deprecated]
-  Use [debugging tools](../debug.mdx) instead.
-  :::
+  若有指定，接受的下載會下載至此目錄。否則，會建立暫存目錄，並在瀏覽器關閉時刪除。無論哪種情況，下載都會在其建立所在的瀏覽器情境關閉時被刪除。
+- `env` [Dict]\[[str], [str] | [float] | [bool]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-env"/><a href="#browser-type-launch-persistent-context-option-env" class="list-anchor">#</a>
   
+  指定將對瀏覽器可見的環境變數。預設為 `process.env`。
+- `executable_path` [Union]\[[str], [pathlib.Path]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-executable-path"/><a href="#browser-type-launch-persistent-context-option-executable-path" class="list-anchor">#</a>
   
-  **Chromium-only** Whether to auto-open a Developer Tools panel for each tab. If this option is `true`, the [headless](/api/class-browsertype.mdx#browser-type-launch-persistent-context-option-headless) option will be set `false`.
-- `downloads_path` [Union]\[[str], [pathlib.Path]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-downloads-path"/><a href="#browser-type-launch-persistent-context-option-downloads-path" class="list-anchor">#</a>
+  要執行以取代內附瀏覽器的瀏覽器執行檔路徑。若 [executable_path](/api/class-browsertype.mdx#browser-type-launch-persistent-context-option-executable-path) 是相對路徑，則相對於目前的工作目錄解析。請注意，Playwright 僅能與內附的 Chromium、Firefox 或 WebKit 搭配運作，使用風險自負。
+- `extra_http_headers` [Dict]\[[str], [str]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-extra-http-headers"/><a href="#browser-type-launch-persistent-context-option-extra-http-headers" class="list-anchor">#</a>
   
-  If specified, accepted downloads are downloaded into this directory. Otherwise, temporary directory is created and is deleted when browser is closed. In either case, the downloads are deleted when the browser context they were created in is closed.
-- `env` [Dict]\[[str], [str] | [float] | [bool]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-env"/><a href="#browser-type-launch-persistent-context-option-env" class="list-anchor">#</a>
+  包含要隨每個請求傳送之額外 HTTP 標頭的物件。預設為無。
+- `firefox_user_prefs` [Dict]\[[str], [str] | [float] | [bool]\] *(選填)* <font size="2">新增於 v1.40</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-firefox-user-prefs"/><a href="#browser-type-launch-persistent-context-option-firefox-user-prefs" class="list-anchor">#</a>
   
-  Specify environment variables that will be visible to the browser. Defaults to `process.env`.
-- `executable_path` [Union]\[[str], [pathlib.Path]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-executable-path"/><a href="#browser-type-launch-persistent-context-option-executable-path" class="list-anchor">#</a>
+  Firefox 使用者偏好設定。深入了解 Firefox 使用者偏好設定，請參閱 [`about:config`](https://support.mozilla.org/en-US/kb/about-config-editor-firefox)。
   
-  Path to a browser executable to run instead of the bundled one. If [executable_path](/api/class-browsertype.mdx#browser-type-launch-persistent-context-option-executable-path) is a relative path, then it is resolved relative to the current working directory. Note that Playwright only works with the bundled Chromium, Firefox or WebKit, use at your own risk.
-- `extra_http_headers` [Dict]\[[str], [str]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-extra-http-headers"/><a href="#browser-type-launch-persistent-context-option-extra-http-headers" class="list-anchor">#</a>
+  您也可以透過 `PLAYWRIGHT_FIREFOX_POLICIES_JSON` 環境變數，提供自訂 [`policies.json` 檔案](https://mozilla.github.io/policy-templates/)的路徑。
+- `forced_colors` "active" | "none" | "null" *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-forced-colors"/><a href="#browser-type-launch-persistent-context-option-forced-colors" class="list-anchor">#</a>
   
-  An object containing additional HTTP headers to be sent with every request. Defaults to none.
-- `firefox_user_prefs` [Dict]\[[str], [str] | [float] | [bool]\] *(optional)* <font size="2">Added in: v1.40</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-firefox-user-prefs"/><a href="#browser-type-launch-persistent-context-option-firefox-user-prefs" class="list-anchor">#</a>
-  
-  Firefox user preferences. Learn more about the Firefox user preferences at [`about:config`](https://support.mozilla.org/en-US/kb/about-config-editor-firefox).
-  
-  You can also provide a path to a custom [`policies.json` file](https://mozilla.github.io/policy-templates/) via `PLAYWRIGHT_FIREFOX_POLICIES_JSON` environment variable.
-- `forced_colors` "active" | "none" | "null" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-forced-colors"/><a href="#browser-type-launch-persistent-context-option-forced-colors" class="list-anchor">#</a>
-  
-  Emulates `'forced-colors'` media feature, supported values are `'active'`, `'none'`. See [page.emulate_media()](/api/class-page.mdx#page-emulate-media) for more details. Passing `'null'` resets emulation to system defaults. Defaults to `'none'`.
-- `geolocation` [Dict] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-geolocation"/><a href="#browser-type-launch-persistent-context-option-geolocation" class="list-anchor">#</a>
+  模擬 `'forced-colors'` 媒體特性，支援的值為 `'active'`、`'none'`。更多詳細資訊請參閱 [page.emulate_media()](/api/class-page.mdx#page-emulate-media)。傳入 `'null'` 會將模擬重設為系統預設值。預設為 `'none'`。
+- `geolocation` [Dict] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-geolocation"/><a href="#browser-type-launch-persistent-context-option-geolocation" class="list-anchor">#</a>
   - `latitude` [float]
     
-    Latitude between -90 and 90.
+    緯度，介於 -90 與 90 之間。
   - `longitude` [float]
     
-    Longitude between -180 and 180.
-  - `accuracy` [float] *(optional)*
+    經度，介於 -180 與 180 之間。
+  - `accuracy` [float] *(選填)*
     
-    Non-negative accuracy value. Defaults to `0`.
-- `handle_sighup` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-handle-sighup"/><a href="#browser-type-launch-persistent-context-option-handle-sighup" class="list-anchor">#</a>
+    非負的精確度值。預設為 `0`。
+- `handle_sighup` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-handle-sighup"/><a href="#browser-type-launch-persistent-context-option-handle-sighup" class="list-anchor">#</a>
   
-  Close the browser process on SIGHUP. Defaults to `true`.
-- `handle_sigint` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-handle-sigint"/><a href="#browser-type-launch-persistent-context-option-handle-sigint" class="list-anchor">#</a>
+  收到 SIGHUP 時關閉瀏覽器程序。預設為 `true`。
+- `handle_sigint` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-handle-sigint"/><a href="#browser-type-launch-persistent-context-option-handle-sigint" class="list-anchor">#</a>
   
-  Close the browser process on Ctrl-C. Defaults to `true`.
-- `handle_sigterm` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-handle-sigterm"/><a href="#browser-type-launch-persistent-context-option-handle-sigterm" class="list-anchor">#</a>
+  收到 Ctrl-C 時關閉瀏覽器程序。預設為 `true`。
+- `handle_sigterm` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-handle-sigterm"/><a href="#browser-type-launch-persistent-context-option-handle-sigterm" class="list-anchor">#</a>
   
-  Close the browser process on SIGTERM. Defaults to `true`.
-- `has_touch` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-has-touch"/><a href="#browser-type-launch-persistent-context-option-has-touch" class="list-anchor">#</a>
+  收到 SIGTERM 時關閉瀏覽器程序。預設為 `true`。
+- `has_touch` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-has-touch"/><a href="#browser-type-launch-persistent-context-option-has-touch" class="list-anchor">#</a>
   
-  Specifies if viewport supports touch events. Defaults to false. Learn more about [mobile emulation](../emulation.mdx#devices).
-- `headless` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-headless"/><a href="#browser-type-launch-persistent-context-option-headless" class="list-anchor">#</a>
+  指定檢視區是否支援觸控事件。預設為 false。深入了解[行動裝置模擬](../emulation.mdx#devices)。
+- `headless` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-headless"/><a href="#browser-type-launch-persistent-context-option-headless" class="list-anchor">#</a>
   
-  Whether to run browser in headless mode. More details for [Chromium](https://developers.google.com/web/updates/2017/04/headless-chrome) and [Firefox](https://hacks.mozilla.org/2017/12/using-headless-mode-in-firefox/). Defaults to `true` unless the [devtools](/api/class-browsertype.mdx#browser-type-launch-option-devtools) option is `true`.
-- `http_credentials` [Dict] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-http-credentials"/><a href="#browser-type-launch-persistent-context-option-http-credentials" class="list-anchor">#</a>
+  是否以無頭模式執行瀏覽器。[Chromium](https://developers.google.com/web/updates/2017/04/headless-chrome) 與 [Firefox](https://hacks.mozilla.org/2017/12/using-headless-mode-in-firefox/) 的更多詳細資訊。預設為 `true`。
+- `http_credentials` [Dict] | [List]\[[Dict]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-http-credentials"/><a href="#browser-type-launch-persistent-context-option-http-credentials" class="list-anchor">#</a>
   - `username` [str]
     
     
   - `password` [str]
     
     
-  - `origin` [str] *(optional)*
+  - `origin` [str] *(選填)*
     
-    Restrain sending http credentials on specific origin (scheme://host:port).
-  - `send` "unauthorized" | "always" *(optional)*
+    將 http 憑證的傳送限制在特定來源（scheme://host:port）。
+  - `send` "unauthorized" | "always" *(選填)*
     
-    This option only applies to the requests sent from corresponding [APIRequestContext] and does not affect requests sent from the browser. `'always'` - `Authorization` header with basic authentication credentials will be sent with the each API request. `'unauthorized` - the credentials are only sent when 401 (Unauthorized) response with `WWW-Authenticate` header is received. Defaults to `'unauthorized'`.
+    此選項僅適用於從對應 [APIRequestContext] 傳送的請求，不影響從瀏覽器傳送的請求。`'always'` - 每個 API 請求都會傳送帶有基本身份驗證憑證的 `Authorization` 標頭。`'unauthorized` - 僅在收到帶有 `WWW-Authenticate` 標頭的 401（Unauthorized）回應時才傳送憑證。預設為 `'unauthorized'`。
   
-  Credentials for [HTTP authentication](https://developer.mozilla.org/en-US/docs/Web/HTTP/Authentication). If no origin is specified, the username and password are sent to any servers upon unauthorized responses.
-- `ignore_default_args` [bool] | [List]\[[str]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-ignore-default-args"/><a href="#browser-type-launch-persistent-context-option-ignore-default-args" class="list-anchor">#</a>
+  [HTTP 身份驗證](https://developer.mozilla.org/en-US/docs/Web/HTTP/Authentication)的憑證。若未指定來源，則在收到未授權回應時，會將使用者名稱與密碼傳送至任何伺服器。
   
-  If `true`, Playwright does not pass its own configurations args and only uses the ones from [args](/api/class-browsertype.mdx#browser-type-launch-persistent-context-option-args). If an array is given, then filters out the given default arguments. Dangerous option; use with care. Defaults to `false`.
-- `ignore_https_errors` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-ignore-https-errors"/><a href="#browser-type-launch-persistent-context-option-ignore-https-errors" class="list-anchor">#</a>
+  傳入陣列可為不同來源使用不同憑證。會使用第一個與請求來源相符的項目，未指定來源的項目則與任何請求相符。
+- `ignore_default_args` [bool] | [List]\[[str]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-ignore-default-args"/><a href="#browser-type-launch-persistent-context-option-ignore-default-args" class="list-anchor">#</a>
   
-  Whether to ignore HTTPS errors when sending network requests. Defaults to `false`.
-- `is_mobile` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-is-mobile"/><a href="#browser-type-launch-persistent-context-option-is-mobile" class="list-anchor">#</a>
+  若為 `true`，Playwright 不會傳遞其自身的組態引數，僅使用 [args](/api/class-browsertype.mdx#browser-type-launch-persistent-context-option-args) 中的引數。若給定陣列，則篩除給定的預設引數。危險選項；請謹慎使用。預設為 `false`。
+- `ignore_https_errors` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-ignore-https-errors"/><a href="#browser-type-launch-persistent-context-option-ignore-https-errors" class="list-anchor">#</a>
   
-  Whether the `meta viewport` tag is taken into account and touch events are enabled. isMobile is a part of device, so you don't actually need to set it manually. Defaults to `false` and is not supported in Firefox. Learn more about [mobile emulation](../emulation.mdx#ismobile).
-- `java_script_enabled` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-java-script-enabled"/><a href="#browser-type-launch-persistent-context-option-java-script-enabled" class="list-anchor">#</a>
+  傳送網路請求時是否忽略 HTTPS 錯誤。預設為 `false`。
+- `is_mobile` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-is-mobile"/><a href="#browser-type-launch-persistent-context-option-is-mobile" class="list-anchor">#</a>
   
-  Whether or not to enable JavaScript in the context. Defaults to `true`. Learn more about [disabling JavaScript](../emulation.mdx#javascript-enabled).
-- `locale` [str] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-locale"/><a href="#browser-type-launch-persistent-context-option-locale" class="list-anchor">#</a>
+  是否將 `meta viewport` 標籤納入考量並啟用觸控事件。isMobile 是裝置的一部分，因此您實際上不需要手動設定。預設為 `false`。深入了解[行動裝置模擬](../emulation.mdx#ismobile)。
+- `java_script_enabled` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-java-script-enabled"/><a href="#browser-type-launch-persistent-context-option-java-script-enabled" class="list-anchor">#</a>
   
-  Specify user locale, for example `en-GB`, `de-DE`, etc. Locale will affect `navigator.language` value, `Accept-Language` request header value as well as number and date formatting rules. Defaults to the system default locale. Learn more about emulation in our [emulation guide](../emulation.mdx#locale--timezone).
-- `no_viewport` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-no-viewport"/><a href="#browser-type-launch-persistent-context-option-no-viewport" class="list-anchor">#</a>
+  是否在情境中啟用 JavaScript。預設為 `true`。深入了解[停用 JavaScript](../emulation.mdx#javascript-enabled)。
+- `locale` [str] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-locale"/><a href="#browser-type-launch-persistent-context-option-locale" class="list-anchor">#</a>
   
-  Does not enforce fixed viewport, allows resizing window in the headed mode.
-- `offline` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-offline"/><a href="#browser-type-launch-persistent-context-option-offline" class="list-anchor">#</a>
+  指定使用者地區設定，例如 `en-GB`、`de-DE` 等。地區設定會影響 `navigator.language` 值、`Accept-Language` 請求標頭值，以及數字與日期格式規則。預設為系統預設地區設定。深入了解模擬，請參閱我們的[模擬指南](../emulation.mdx#locale--timezone)。
+- `no_viewport` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-no-viewport"/><a href="#browser-type-launch-persistent-context-option-no-viewport" class="list-anchor">#</a>
   
-  Whether to emulate network being offline. Defaults to `false`. Learn more about [network emulation](../emulation.mdx#offline).
-- `permissions` [List]\[[str]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-permissions"/><a href="#browser-type-launch-persistent-context-option-permissions" class="list-anchor">#</a>
+  不強制固定檢視區，允許在有頭模式下調整視窗大小。
+- `offline` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-offline"/><a href="#browser-type-launch-persistent-context-option-offline" class="list-anchor">#</a>
   
-  A list of permissions to grant to all pages in this context. See [browser_context.grant_permissions()](/api/class-browsercontext.mdx#browser-context-grant-permissions) for more details. Defaults to none.
-- `proxy` [Dict] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-proxy"/><a href="#browser-type-launch-persistent-context-option-proxy" class="list-anchor">#</a>
+  是否模擬網路離線。預設為 `false`。深入了解[網路模擬](../emulation.mdx#offline)。
+- `permissions` [List]\[[str]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-permissions"/><a href="#browser-type-launch-persistent-context-option-permissions" class="list-anchor">#</a>
+  
+  要授予此情境中所有頁面的權限清單。更多詳細資訊請參閱 [browser_context.grant_permissions()](/api/class-browsercontext.mdx#browser-context-grant-permissions)。預設為無。
+- `proxy` [Dict] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-proxy"/><a href="#browser-type-launch-persistent-context-option-proxy" class="list-anchor">#</a>
   - `server` [str]
     
-    Proxy to be used for all requests. HTTP and SOCKS proxies are supported, for example `http://myproxy.com:3128` or `socks5://myproxy.com:3128`. Short form `myproxy.com:3128` is considered an HTTP proxy.
-  - `bypass` [str] *(optional)*
+    所有請求要使用的代理。支援 HTTP 與 SOCKS 代理，例如 `http://myproxy.com:3128` 或 `socks5://myproxy.com:3128`。簡短形式 `myproxy.com:3128` 會被視為 HTTP 代理。
+  - `bypass` [str] *(選填)*
     
-    Optional comma-separated domains to bypass proxy, for example `".com, chromium.org, .domain.com"`.
-  - `username` [str] *(optional)*
+    選用的逗號分隔網域，用於略過代理，例如 `".com, chromium.org, .domain.com"`。
+  - `username` [str] *(選填)*
     
-    Optional username to use if HTTP proxy requires authentication.
-  - `password` [str] *(optional)*
+    若 HTTP 代理需要身份驗證，要使用的選用使用者名稱。
+  - `password` [str] *(選填)*
     
-    Optional password to use if HTTP proxy requires authentication.
+    若 HTTP 代理需要身份驗證，要使用的選用密碼。
   
-  Network proxy settings.
-- `record_har_content` "omit" | "embed" | "attach" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-record-har-content"/><a href="#browser-type-launch-persistent-context-option-record-har-content" class="list-anchor">#</a>
+  網路代理設定。
+- `record_har_content` "omit" | "embed" | "attach" *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-record-har-content"/><a href="#browser-type-launch-persistent-context-option-record-har-content" class="list-anchor">#</a>
   
-  Optional setting to control resource content management. If `omit` is specified, content is not persisted. If `attach` is specified, resources are persisted as separate files and all of these files are archived along with the HAR file. Defaults to `embed`, which stores content inline the HAR file as per HAR specification.
-- `record_har_mode` "full" | "minimal" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-record-har-mode"/><a href="#browser-type-launch-persistent-context-option-record-har-mode" class="list-anchor">#</a>
+  控制資源內容管理的選用設定。若指定 `omit`，內容不會被保存。若指定 `attach`，資源會以個別檔案保存，且所有這些檔案都會與 HAR 檔案一同封存。預設為 `embed`，會依照 HAR 規格將內容內嵌於 HAR 檔案中。
+- `record_har_mode` "full" | "minimal" *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-record-har-mode"/><a href="#browser-type-launch-persistent-context-option-record-har-mode" class="list-anchor">#</a>
   
-  When set to `minimal`, only record information necessary for routing from HAR. This omits sizes, timing, page, cookies, security and other types of HAR information that are not used when replaying from HAR. Defaults to `full`.
-- `record_har_omit_content` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-record-har-omit-content"/><a href="#browser-type-launch-persistent-context-option-record-har-omit-content" class="list-anchor">#</a>
+  設定為 `minimal` 時，僅記錄從 HAR 路由所需的資訊。這會省略大小、時間、頁面、cookie、安全性，以及其他從 HAR 重播時不使用的 HAR 資訊類型。預設為 `full`。
+- `record_har_omit_content` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-record-har-omit-content"/><a href="#browser-type-launch-persistent-context-option-record-har-omit-content" class="list-anchor">#</a>
   
-  Optional setting to control whether to omit request content from the HAR. Defaults to `false`.
-- `record_har_path` [Union]\[[str], [pathlib.Path]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-record-har-path"/><a href="#browser-type-launch-persistent-context-option-record-har-path" class="list-anchor">#</a>
+  控制是否從 HAR 中省略請求內容的選用設定。預設為 `false`。
+- `record_har_path` [Union]\[[str], [pathlib.Path]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-record-har-path"/><a href="#browser-type-launch-persistent-context-option-record-har-path" class="list-anchor">#</a>
   
-  Enables [HAR](http://www.softwareishard.com/blog/har-12-spec) recording for all pages into the specified HAR file on the filesystem. If not specified, the HAR is not recorded. Make sure to call [browser_context.close()](/api/class-browsercontext.mdx#browser-context-close) for the HAR to be saved.
-- `record_har_url_filter` [str] | [Pattern] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-record-har-url-filter"/><a href="#browser-type-launch-persistent-context-option-record-har-url-filter" class="list-anchor">#</a>
-- `record_video_dir` [Union]\[[str], [pathlib.Path]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-record-video-dir"/><a href="#browser-type-launch-persistent-context-option-record-video-dir" class="list-anchor">#</a>
+  為所有頁面啟用 [HAR](http://www.softwareishard.com/blog/har-12-spec) 記錄，寫入檔案系統上指定的 HAR 檔案。若未指定，則不記錄 HAR。請務必呼叫 [browser_context.close()](/api/class-browsercontext.mdx#browser-context-close)，HAR 才會儲存。
+- `record_har_url_filter` [str] | [Pattern] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-record-har-url-filter"/><a href="#browser-type-launch-persistent-context-option-record-har-url-filter" class="list-anchor">#</a>
+- `record_video_dir` [Union]\[[str], [pathlib.Path]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-record-video-dir"/><a href="#browser-type-launch-persistent-context-option-record-video-dir" class="list-anchor">#</a>
   
-  Enables video recording for all pages into the specified directory. If not specified videos are not recorded. Make sure to call [browser_context.close()](/api/class-browsercontext.mdx#browser-context-close) for videos to be saved.
-- `record_video_size` [Dict] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-record-video-size"/><a href="#browser-type-launch-persistent-context-option-record-video-size" class="list-anchor">#</a>
+  為所有頁面啟用影片錄製，寫入指定目錄。若未指定，則不錄製影片。請務必呼叫 [browser_context.close()](/api/class-browsercontext.mdx#browser-context-close)，影片才會儲存。
+- `record_video_fps` [int] *(選填)* <font size="2">新增於 v1.64</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-record-video-fps"/><a href="#browser-type-launch-persistent-context-option-record-video-fps" class="list-anchor">#</a>
+  
+  錄製影片的影格率，以每秒影格數為單位。預設為 `25`。Firefox 與 WebKit 目前最高擷取每秒 25 影格。
+- `record_video_size` [Dict] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-record-video-size"/><a href="#browser-type-launch-persistent-context-option-record-video-size" class="list-anchor">#</a>
   - `width` [int]
     
-    Video frame width.
+    影片影格寬度。
   - `height` [int]
     
-    Video frame height.
+    影片影格高度。
   
-  Dimensions of the recorded videos. If not specified the size will be equal to `viewport` scaled down to fit into 800x800. If `viewport` is not configured explicitly the video size defaults to 800x450. Actual picture of each page will be scaled down if necessary to fit the specified size.
-- `reduced_motion` "reduce" | "no-preference" | "null" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-reduced-motion"/><a href="#browser-type-launch-persistent-context-option-reduced-motion" class="list-anchor">#</a>
+  錄製影片的尺寸。若未指定，大小將等於縮小至可放入 800x800 的 `viewport`。若未明確設定 `viewport`，影片大小預設為 800x450。必要時，每個頁面的實際畫面會縮小以符合指定大小。
+- `reduced_motion` "reduce" | "no-preference" | "null" *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-reduced-motion"/><a href="#browser-type-launch-persistent-context-option-reduced-motion" class="list-anchor">#</a>
   
-  Emulates `'prefers-reduced-motion'` media feature, supported values are `'reduce'`, `'no-preference'`. See [page.emulate_media()](/api/class-page.mdx#page-emulate-media) for more details. Passing `'null'` resets emulation to system defaults. Defaults to `'no-preference'`.
-- `screen` [Dict] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-screen"/><a href="#browser-type-launch-persistent-context-option-screen" class="list-anchor">#</a>
+  模擬 `'prefers-reduced-motion'` 媒體特性，支援的值為 `'reduce'`、`'no-preference'`。更多詳細資訊請參閱 [page.emulate_media()](/api/class-page.mdx#page-emulate-media)。傳入 `'null'` 會將模擬重設為系統預設值。預設為 `'no-preference'`。
+- `screen` [Dict] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-screen"/><a href="#browser-type-launch-persistent-context-option-screen" class="list-anchor">#</a>
   - `width` [int]
     
-    page width in pixels.
+    頁面寬度，以像素為單位。
   - `height` [int]
     
-    page height in pixels.
+    頁面高度，以像素為單位。
   
-  Emulates consistent window screen size available inside web page via `window.screen`. Is only used when the [viewport](/api/class-browsertype.mdx#browser-type-launch-persistent-context-option-viewport) is set.
-- `service_workers` "allow" | "block" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-service-workers"/><a href="#browser-type-launch-persistent-context-option-service-workers" class="list-anchor">#</a>
+  模擬可透過網頁內的 `window.screen` 取得的一致視窗螢幕大小。僅在設定了 [viewport](/api/class-browsertype.mdx#browser-type-launch-persistent-context-option-viewport) 時使用。
+- `service_workers` "allow" | "block" *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-service-workers"/><a href="#browser-type-launch-persistent-context-option-service-workers" class="list-anchor">#</a>
   
-  Whether to allow sites to register Service workers. Defaults to `'allow'`.
-  * `'allow'`: [Service Workers](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API) can be registered.
-  * `'block'`: Playwright will block all registration of Service Workers.
-- `slow_mo` [float] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-slow-mo"/><a href="#browser-type-launch-persistent-context-option-slow-mo" class="list-anchor">#</a>
+  是否允許網站註冊 Service Worker。預設為 `'allow'`。
+  * `'allow'`：可以註冊 [Service Worker](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API)。
+  * `'block'`：Playwright 會封鎖所有 Service Worker 的註冊。
+- `slow_mo` [float] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-slow-mo"/><a href="#browser-type-launch-persistent-context-option-slow-mo" class="list-anchor">#</a>
   
-  Slows down Playwright operations by the specified amount of milliseconds. Useful so that you can see what is going on.
-- `strict_selectors` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-strict-selectors"/><a href="#browser-type-launch-persistent-context-option-strict-selectors" class="list-anchor">#</a>
+  將 Playwright 作業放慢指定的毫秒數。方便您看清正在發生的事情。
+- `strict_selectors` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-strict-selectors"/><a href="#browser-type-launch-persistent-context-option-strict-selectors" class="list-anchor">#</a>
   
-  If set to true, enables strict selectors mode for this context. In the strict selectors mode all operations on selectors that imply single target DOM element will throw when more than one element matches the selector. This option does not affect any Locator APIs (Locators are always strict). Defaults to `false`. See [Locator] to learn more about the strict mode.
-- `timeout` [float] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-timeout"/><a href="#browser-type-launch-persistent-context-option-timeout" class="list-anchor">#</a>
+  若設定為 true，則為此情境啟用嚴格選擇器模式。在嚴格選擇器模式下，所有暗示單一目標 DOM 元素的選擇器作業，在有多個元素符合選擇器時都會擲出例外。此選項不影響任何 Locator API（Locator 一律為嚴格模式）。預設為 `false`。請參閱 [Locator] 以深入了解嚴格模式。
+- `timeout` [float] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-timeout"/><a href="#browser-type-launch-persistent-context-option-timeout" class="list-anchor">#</a>
   
-  Maximum time in milliseconds to wait for the browser instance to start. Defaults to `30000` (30 seconds). Pass `0` to disable timeout.
-- `timezone_id` [str] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-timezone-id"/><a href="#browser-type-launch-persistent-context-option-timezone-id" class="list-anchor">#</a>
+  等待瀏覽器執行個體啟動的最長時間，以毫秒為單位。預設為 `180000`（3 分鐘）。傳入 `0` 可停用逾時。
+- `timezone_id` [str] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-timezone-id"/><a href="#browser-type-launch-persistent-context-option-timezone-id" class="list-anchor">#</a>
   
-  Changes the timezone of the context. See [ICU's metaZones.txt](https://cs.chromium.org/chromium/src/third_party/icu/source/data/misc/metaZones.txt?rcl=faee8bc70570192d82d2978a71e2a615788597d1) for a list of supported timezone IDs. Defaults to the system timezone.
-- `traces_dir` [Union]\[[str], [pathlib.Path]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-traces-dir"/><a href="#browser-type-launch-persistent-context-option-traces-dir" class="list-anchor">#</a>
+  變更情境的時區。支援的時區 ID 清單請參閱 [ICU 的 metaZones.txt](https://cs.chromium.org/chromium/src/third_party/icu/source/data/misc/metaZones.txt?rcl=faee8bc70570192d82d2978a71e2a615788597d1)。預設為系統時區。
+- `traces_dir` [Union]\[[str], [pathlib.Path]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-traces-dir"/><a href="#browser-type-launch-persistent-context-option-traces-dir" class="list-anchor">#</a>
   
-  If specified, traces are saved into this directory.
-- `user_agent` [str] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-user-agent"/><a href="#browser-type-launch-persistent-context-option-user-agent" class="list-anchor">#</a>
+  若有指定，追蹤會儲存至此目錄。
+- `user_agent` [str] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-user-agent"/><a href="#browser-type-launch-persistent-context-option-user-agent" class="list-anchor">#</a>
   
-  Specific user agent to use in this context.
-- `viewport` [NoneType] | [Dict] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-viewport"/><a href="#browser-type-launch-persistent-context-option-viewport" class="list-anchor">#</a>
+  在此情境中要使用的特定 user agent。
+- `viewport` [NoneType] | [Dict] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-option-viewport"/><a href="#browser-type-launch-persistent-context-option-viewport" class="list-anchor">#</a>
   - `width` [int]
     
-    page width in pixels.
+    頁面寬度，以像素為單位。
   - `height` [int]
     
-    page height in pixels.
+    頁面高度，以像素為單位。
   
-  Sets a consistent viewport for each page. Defaults to an 1280x720 viewport. `no_viewport` disables the fixed viewport. Learn more about [viewport emulation](../emulation.mdx#viewport).
+  為每個頁面設定一致的檢視區。預設為 1280x720 的檢視區。`no_viewport` 會停用固定檢視區。深入了解[檢視區模擬](../emulation.mdx#viewport)。
 
 **傳回值**
 - [BrowserContext]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-persistent-context-return"/><a href="#browser-type-launch-persistent-context-return" class="list-anchor">#</a>
@@ -601,11 +674,11 @@ browser_type.launch_persistent_context(user_data_dir, **kwargs)
 
 ## 屬性 (Properties)
 
-### executable_path {#browser-type-executable-path}
+### executable_path {/* #browser-type-executable-path */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserType.executable_path</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browserType.executable_path</x-search>
 
-A path where Playwright expects to find a bundled browser executable.
+Playwright 預期找到內附瀏覽器執行檔的路徑。
 
 **使用方式**
 
@@ -618,11 +691,11 @@ browser_type.executable_path
 
 ---
 
-### name {#browser-type-name}
+### name {/* #browser-type-name */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserType.name</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browserType.name</x-search>
 
-Returns browser name. For example: `'chromium'`, `'webkit'` or `'firefox'`.
+傳回瀏覽器名稱。例如：`'chromium'`、`'webkit'` 或 `'firefox'`。
 
 **使用方式**
 
@@ -634,7 +707,6 @@ browser_type.name
 - [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-name-return"/><a href="#browser-type-name-return" class="list-anchor">#</a>
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -645,11 +717,15 @@ browser_type.name
 [CDPSession]: /api/class-cdpsession.mdx "CDPSession"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [Error]: /api/class-error.mdx "Error"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
+[FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
@@ -663,14 +739,17 @@ browser_type.name
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

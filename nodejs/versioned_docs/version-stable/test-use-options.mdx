@@ -1,11 +1,10 @@
 ---
 id: test-use-options
-title: "測試使用選項"
+title: "組態設定（use）"
 ---
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -67,9 +66,12 @@ export default defineConfig({
 | 選項 | 說明 |
 | :- | :- |
 | [testOptions.colorScheme](/api/class-testoptions.mdx#test-options-color-scheme) | [模擬](./emulation.mdx#color-scheme-and-media) `'prefers-colors-scheme'` 媒體功能，支援的值有 `'light'` 和 `'dark'` |
+| [testOptions.contrast](/api/class-testoptions.mdx#test-options-contrast) | [模擬](./emulation.mdx#color-scheme-and-media) `'prefers-contrast'` 媒體功能，支援的值有 `'no-preference'` 和 `'more'` |
+| [testOptions.forcedColors](/api/class-testoptions.mdx#test-options-forced-colors) | [模擬](./emulation.mdx#color-scheme-and-media) `'forced-colors'` 媒體功能，支援的值有 `'active'` 和 `'none'` |
 | [testOptions.geolocation](/api/class-testoptions.mdx#test-options-geolocation) | 情境的[地理位置](./emulation.mdx#geolocation)。 |
 | [testOptions.locale](/api/class-testoptions.mdx#test-options-locale) | [模擬](./emulation.mdx#locale--timezone)使用者區域設定，例如 `en-GB`、`de-DE` 等。 |
 | [testOptions.permissions](/api/class-testoptions.mdx#test-options-permissions) | 要授予情境中所有頁面的[權限](./emulation.mdx#permissions)清單。 |
+| [testOptions.reducedMotion](/api/class-testoptions.mdx#test-options-reduced-motion) | [模擬](./emulation.mdx#color-scheme-and-media) `'prefers-reduced-motion'` 媒體功能，支援的值有 `'reduce'` 和 `'no-preference'` |
 | [testOptions.timezoneId](/api/class-testoptions.mdx#test-options-timezone-id) | 變更情境的[時區](./emulation.mdx#locale--timezone)。 |
 | [testOptions.viewport](/api/class-testoptions.mdx#test-options-viewport) | 用於情境中所有頁面的[檢視區](./emulation.mdx#viewport)。 |
 
@@ -114,11 +116,13 @@ export default defineConfig({
 | 選項 | 說明 |
 | :- | :- |
 | [testOptions.acceptDownloads](/api/class-testoptions.mdx#test-options-accept-downloads) | 是否自動下載所有附件，預設為 `true`。[了解更多](./downloads.mdx)關於下載的使用方式。 |
+| [testOptions.clientCertificates](/api/class-testoptions.mdx#test-options-client-certificates) | TLS 用戶端身份驗證允許伺服器要求用戶端憑證並加以驗證。 |
 | [testOptions.extraHTTPHeaders](/api/class-testoptions.mdx#test-options-extra-http-headers) | 包含每個請求都要發送的額外 HTTP 標頭的物件。所有標頭值都必須是字串。 |
 | [testOptions.httpCredentials](/api/class-testoptions.mdx#test-options-http-credentials) | [HTTP 驗證](./network.mdx#http-authentication)的認證。 |
 | [testOptions.ignoreHTTPSErrors](/api/class-testoptions.mdx#test-options-ignore-https-errors) | 是否在導覽期間忽略 HTTPS 錯誤。 |
 | [testOptions.offline](/api/class-testoptions.mdx#test-options-offline) | 是否模擬網路離線。 |
 | [testOptions.proxy](/api/class-testoptions.mdx#test-options-proxy) | 用於測試中所有頁面的[代理設定](./network.mdx#http-proxy)。 |
+| [testOptions.serviceWorkers](/api/class-testoptions.mdx#test-options-service-workers) | 是否允許網站註冊 Service Worker，預設為 `'allow'`。[了解更多](./network.mdx#missing-network-events-and-service-workers)關於 Service Worker 與網路模擬。 |
 
 :::note
 
@@ -127,7 +131,7 @@ export default defineConfig({
 
 ### 錄製選項
 
-透過 Playwright 您可以捕獲螢幕截圖、錄製影片以及追蹤您的測試。預設情況下這些功能都是關閉的，但您可以在 `playwright.config.js` 檔案中設定 `screenshot`、`video` 和 `trace` 選項來啟用它們。
+透過 Playwright 您可以擷取螢幕截圖、錄製影片以及追蹤您的測試。預設情況下這些功能都是關閉的，但您可以在 `playwright.config.js` 檔案中設定 `screenshot`、`video` 和 `trace` 選項來啟用它們。
 
 追蹤檔案、螢幕截圖和影片將出現在測試輸出目錄中，通常為 `test-results`。
 
@@ -150,9 +154,61 @@ export default defineConfig({
 
 | 選項 | 說明 |
 | :- | :- |
-| [testOptions.screenshot](/api/class-testoptions.mdx#test-options-screenshot) | 捕獲測試的[螢幕截圖](./screenshots.mdx)。選項包括 `'off'`、`'on'` 和 `'only-on-failure'` |
+| [testOptions.screenshot](/api/class-testoptions.mdx#test-options-screenshot) | 擷取測試的[螢幕截圖](./screenshots.mdx)。選項包括 `'off'`、`'on'` 和 `'only-on-failure'` |
 | [testOptions.trace](/api/class-testoptions.mdx#test-options-trace) | Playwright 可以在執行測試時產生測試追蹤。稍後，您可以檢視追蹤並透過開啟[追蹤檢視器](./trace-viewer.mdx)取得 Playwright 執行的詳細資訊。選項包括：`'off'`、`'on'`、`'retain-on-failure'` 和 `'on-first-retry'` |
 | [testOptions.video](/api/class-testoptions.mdx#test-options-video) | Playwright 可以為您的測試錄製[影片](./videos.mdx)。選項包括：`'off'`、`'on'`、`'retain-on-failure'` 和 `'on-first-retry'` |
+
+#### 追蹤模式
+
+`trace` 選項支援數種模式，差異在於**哪些執行會被錄製**，以及測試結束後**哪些錄製內容會被保留**。測試的初次執行稱為「首次執行」；之後因[重試](./test-retries.mdx)而產生的執行則稱為「重試」。
+
+| 模式 | 錄製追蹤的時機 | 保留追蹤的條件 |
+| :- | :- | :- |
+| `'off'` | 從不錄製 | — |
+| `'on'` | 每次執行 | 一律保留 |
+| `'retain-on-failure'` | 每次執行 | 該次執行失敗時 |
+| `'retain-on-first-failure'` | 僅首次執行 | 首次執行失敗時 |
+| `'retain-on-failure-and-retries'` | 每次執行 | 該次執行失敗時，或該次為重試時 |
+| `'on-first-retry'` | 僅第一次重試 | 一律保留 |
+| `'on-all-retries'` | 每次重試 | 一律保留 |
+
+下表顯示在設定 `retries: 2` 的情況下，幾種常見情境中會保留哪些追蹤：
+
+| 模式 | 首次執行通過 | 失敗後於重試時通過 | 每次執行都失敗 |
+| :- | :- | :- | :- |
+| `'off'` | — | — | — |
+| `'on'` | 首次執行 | 首次執行 + 重試 | 三次執行全部 |
+| `'retain-on-failure'` | — | 首次執行 | 三次執行全部 |
+| `'retain-on-first-failure'` | — | 首次執行 | 首次執行 |
+| `'retain-on-failure-and-retries'` | — | 首次執行 + 重試 | 三次執行全部 |
+| `'on-first-retry'` | — | 第一次重試 | 第一次重試 |
+| `'on-all-retries'` | — | 第一次重試 | 兩次重試全部 |
+
+#### 影片模式
+
+`video` 選項支援與 `trace` 相同的一組模式，錄製與保留錄製內容的規則也相同。
+
+| 模式 | 錄製影片的時機 | 保留影片的條件 |
+| :- | :- | :- |
+| `'off'` | 從不錄製 | — |
+| `'on'` | 每次執行 | 一律保留 |
+| `'retain-on-failure'` | 每次執行 | 該次執行失敗時 |
+| `'retain-on-first-failure'` | 僅首次執行 | 首次執行失敗時 |
+| `'retain-on-failure-and-retries'` | 每次執行 | 該次執行失敗時，或該次為重試時 |
+| `'on-first-retry'` | 僅第一次重試 | 一律保留 |
+| `'on-all-retries'` | 每次重試 | 一律保留 |
+
+下表顯示在設定 `retries: 2` 的情況下，幾種常見情境中會保留哪些影片：
+
+| 模式 | 首次執行通過 | 失敗後於重試時通過 | 每次執行都失敗 |
+| :- | :- | :- | :- |
+| `'off'` | — | — | — |
+| `'on'` | 首次執行 | 首次執行 + 重試 | 三次執行全部 |
+| `'retain-on-failure'` | — | 首次執行 | 三次執行全部 |
+| `'retain-on-first-failure'` | — | 首次執行 | 首次執行 |
+| `'retain-on-failure-and-retries'` | — | 首次執行 + 重試 | 三次執行全部 |
+| `'on-first-retry'` | — | 第一次重試 | 第一次重試 |
+| `'on-all-retries'` | — | 第一次重試 | 兩次重試全部 |
 
 ### 其他選項
 
@@ -187,8 +243,9 @@ export default defineConfig({
 | [testOptions.actionTimeout](/api/class-testoptions.mdx#test-options-action-timeout) | 每個 Playwright 動作的逾時時間（毫秒）。預設為 `0`（無逾時）。了解更多關於[逾時](./test-timeouts.mdx)以及如何為單一測試設定逾時。 |
 | [testOptions.browserName](/api/class-testoptions.mdx#test-options-browser-name) | 執行測試的瀏覽器名稱。預設為 'chromium'。選項包括 `chromium`、`firefox` 或 `webkit`。 |
 | [testOptions.bypassCSP](/api/class-testoptions.mdx#test-options-bypass-csp) | 切換是否繞過內容安全政策。當 CSP 包含正式環境來源時很有用。預設為 `false`。 |
-| [testOptions.channel](/api/class-testoptions.mdx#test-options-channel) | 要使用的瀏覽器通道。[了解更多](./browsers.mdx)關於不同的瀏覽器和通道。 |
+| [testOptions.channel](/api/class-testoptions.mdx#test-options-channel) | 要使用的瀏覽器頻道。[了解更多](./browsers.mdx)關於不同的瀏覽器和頻道。 |
 | [testOptions.headless](/api/class-testoptions.mdx#test-options-headless) | 是否以無頭模式執行瀏覽器，意即執行測試時不顯示瀏覽器。預設為 `true`。 |
+| [testOptions.navigationTimeout](/api/class-testoptions.mdx#test-options-navigation-timeout) | 每個導航動作的逾時時間（毫秒）。預設為 `0`（無逾時）。了解更多關於[逾時](./test-timeouts.mdx)。 |
 | [testOptions.testIdAttribute](/api/class-testoptions.mdx#test-options-test-id-attribute) | 變更 Playwright 定位器使用的預設 [`data-testid` 屬性](./locators.mdx#locate-by-test-id)。 |
 
 ### 更多瀏覽器和情境選項
@@ -211,7 +268,7 @@ export default defineConfig({
 
 ### 明確的情境建立和選項繼承
 
-如果使用內建的 `browser` 佈置，呼叫 [browser.newContext()](/api/class-browser.mdx#browser-new-context) 將建立一個繼承設定檔選項的情境：
+在測試或掛勾執行期間，透過測試執行器所使用的 Playwright 執行個體建立的每個瀏覽器情境，都會繼承 `use` 區段中的情境選項。這包括使用內建 `browser` 佈置建立的情境、另外啟動的瀏覽器、[browserType.launchPersistentContext()](/api/class-browsertype.mdx#browser-type-launch-persistent-context)，或直接匯入且解析為相同執行個體的 `playwright-core`。明確指定的情境選項優先：
 
 ```js title="playwright.config.ts"
 import { defineConfig } from '@playwright/test';
@@ -349,12 +406,6 @@ test('no base url', async ({ page }) => {
 ```
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -367,10 +418,11 @@ test('no base url', async ({ page }) => {
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -389,6 +441,7 @@ test('no base url', async ({ page }) => {
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -396,9 +449,18 @@ test('no base url', async ({ page }) => {
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -416,6 +478,7 @@ test('no base url', async ({ page }) => {
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -428,6 +491,7 @@ test('no base url', async ({ page }) => {
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -449,6 +513,7 @@ test('no base url', async ({ page }) => {
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

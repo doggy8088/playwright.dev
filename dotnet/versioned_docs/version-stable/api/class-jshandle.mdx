@@ -5,29 +5,28 @@ title: "JSHandle"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 
-JSHandle represents an in-page JavaScript object. JSHandles can be created with the [Page.EvaluateHandleAsync()](/api/class-page.mdx#page-evaluate-handle) method.
+JSHandle 代表頁面內的 JavaScript 物件。JSHandle 可透過 [Page.EvaluateHandleAsync()](/api/class-page.mdx#page-evaluate-handle) 方法建立。
 
 ```csharp
 var windowHandle = await page.EvaluateHandleAsync("() => window");
 ```
 
-JSHandle prevents the referenced JavaScript object being garbage collected unless the handle is exposed with [JsHandle.DisposeAsync()](/api/class-jshandle.mdx#js-handle-dispose). JSHandles are auto-disposed when their origin frame gets navigated or the parent context gets destroyed.
+JSHandle 會防止所參照的 JavaScript 物件被垃圾回收，除非透過 [JsHandle.DisposeAsync()](/api/class-jshandle.mdx#js-handle-dispose) 釋放該控制代碼。當 JSHandle 的來源框架導航至其他頁面，或其父情境被銷毀時，JSHandle 會自動釋放。
 
-JSHandle instances can be used as an argument in [Page.EvalOnSelectorAsync()](/api/class-page.mdx#page-eval-on-selector), [Page.EvaluateAsync()](/api/class-page.mdx#page-evaluate) and [Page.EvaluateHandleAsync()](/api/class-page.mdx#page-evaluate-handle) methods.
+JSHandle 執行個體可作為 [Page.EvalOnSelectorAsync()](/api/class-page.mdx#page-eval-on-selector)、[Page.EvaluateAsync()](/api/class-page.mdx#page-evaluate) 與 [Page.EvaluateHandleAsync()](/api/class-page.mdx#page-evaluate-handle) 方法的引數。
 
 
 ---
 
 ## 方法 (Methods)
 
-### AsElement {#js-handle-as-element}
+### AsElement {/* #js-handle-as-element */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>jsHandle.AsElement</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>jsHandle.AsElement</x-search>
 
-Returns either `null` or the object handle itself, if the object handle is an instance of [ElementHandle].
+若物件控制代碼是 [ElementHandle] 的執行個體，則傳回該物件控制代碼本身；否則傳回 `null`。
 
 **使用方式**
 
@@ -40,11 +39,11 @@ JsHandle.AsElement();
 
 ---
 
-### DisposeAsync {#js-handle-dispose}
+### DisposeAsync {/* #js-handle-dispose */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>jsHandle.DisposeAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>jsHandle.DisposeAsync</x-search>
 
-The `jsHandle.dispose` method stops referencing the element handle.
+`jsHandle.dispose` 方法會停止參照該元素控制代碼。
 
 **使用方式**
 
@@ -57,15 +56,15 @@ await JsHandle.DisposeAsync();
 
 ---
 
-### EvaluateAsync {#js-handle-evaluate}
+### EvaluateAsync {/* #js-handle-evaluate */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>jsHandle.EvaluateAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>jsHandle.EvaluateAsync</x-search>
 
-Returns the return value of [expression](/api/class-jshandle.mdx#js-handle-evaluate-option-expression).
+傳回 [expression](/api/class-jshandle.mdx#js-handle-evaluate-option-expression) 的傳回值。
 
-This method passes this handle as the first argument to [expression](/api/class-jshandle.mdx#js-handle-evaluate-option-expression).
+此方法會將這個控制代碼作為第一個引數傳給 [expression](/api/class-jshandle.mdx#js-handle-evaluate-option-expression)。
 
-If [expression](/api/class-jshandle.mdx#js-handle-evaluate-option-expression) returns a [Promise], then `handle.evaluate` would wait for the promise to resolve and return its value.
+若 [expression](/api/class-jshandle.mdx#js-handle-evaluate-option-expression) 傳回 [Promise]，`handle.evaluate` 會等待該 promise 完成（resolve），並傳回其值。
 
 **使用方式**
 
@@ -77,29 +76,29 @@ Assert.AreEqual("10 retweets", await tweetHandle.EvaluateAsync("node => node.inn
 **參數**
 - `expression` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-evaluate-option-expression"/><a href="#js-handle-evaluate-option-expression" class="list-anchor">#</a>
   
-  JavaScript expression to be evaluated in the browser context. If the expression evaluates to a function, the function is automatically invoked.
-- `arg` [EvaluationArgument]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-evaluate-option-arg"/><a href="#js-handle-evaluate-option-arg" class="list-anchor">#</a>
+  要在瀏覽器情境中求值的 JavaScript 運算式。若該運算式的求值結果為函式，該函式會自動被呼叫。
+- `arg` [EvaluationArgument]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-evaluate-option-arg"/><a href="#js-handle-evaluate-option-arg" class="list-anchor">#</a>
   
-  Optional argument to pass to [expression](/api/class-jshandle.mdx#js-handle-evaluate-option-expression).
+  要傳給 [expression](/api/class-jshandle.mdx#js-handle-evaluate-option-expression) 的選填引數。
 
 **傳回值**
 - [object]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-evaluate-return"/><a href="#js-handle-evaluate-return" class="list-anchor">#</a>
 
 ---
 
-### EvaluateHandleAsync {#js-handle-evaluate-handle}
+### EvaluateHandleAsync {/* #js-handle-evaluate-handle */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>jsHandle.EvaluateHandleAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>jsHandle.EvaluateHandleAsync</x-search>
 
-Returns the return value of [expression](/api/class-jshandle.mdx#js-handle-evaluate-handle-option-expression) as a [JSHandle].
+以 [JSHandle] 形式傳回 [expression](/api/class-jshandle.mdx#js-handle-evaluate-handle-option-expression) 的傳回值。
 
-This method passes this handle as the first argument to [expression](/api/class-jshandle.mdx#js-handle-evaluate-handle-option-expression).
+此方法會將這個控制代碼作為第一個引數傳給 [expression](/api/class-jshandle.mdx#js-handle-evaluate-handle-option-expression)。
 
-The only difference between `jsHandle.evaluate` and `jsHandle.evaluateHandle` is that `jsHandle.evaluateHandle` returns [JSHandle].
+`jsHandle.evaluate` 與 `jsHandle.evaluateHandle` 唯一的差異在於，`jsHandle.evaluateHandle` 會傳回 [JSHandle]。
 
-If the function passed to the `jsHandle.evaluateHandle` returns a [Promise], then `jsHandle.evaluateHandle` would wait for the promise to resolve and return its value.
+若傳給 `jsHandle.evaluateHandle` 的函式傳回 [Promise]，`jsHandle.evaluateHandle` 會等待該 promise 完成（resolve），並傳回其值。
 
-See [Page.EvaluateHandleAsync()](/api/class-page.mdx#page-evaluate-handle) for more details.
+更多詳細資訊請參閱 [Page.EvaluateHandleAsync()](/api/class-page.mdx#page-evaluate-handle)。
 
 **使用方式**
 
@@ -110,26 +109,26 @@ await JsHandle.EvaluateHandleAsync(expression, arg);
 **參數**
 - `expression` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-evaluate-handle-option-expression"/><a href="#js-handle-evaluate-handle-option-expression" class="list-anchor">#</a>
   
-  JavaScript expression to be evaluated in the browser context. If the expression evaluates to a function, the function is automatically invoked.
-- `arg` [EvaluationArgument]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-evaluate-handle-option-arg"/><a href="#js-handle-evaluate-handle-option-arg" class="list-anchor">#</a>
+  要在瀏覽器情境中求值的 JavaScript 運算式。若該運算式的求值結果為函式，該函式會自動被呼叫。
+- `arg` [EvaluationArgument]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-evaluate-handle-option-arg"/><a href="#js-handle-evaluate-handle-option-arg" class="list-anchor">#</a>
   
-  Optional argument to pass to [expression](/api/class-jshandle.mdx#js-handle-evaluate-handle-option-expression).
+  要傳給 [expression](/api/class-jshandle.mdx#js-handle-evaluate-handle-option-expression) 的選填引數。
 
 **傳回值**
 - [JSHandle]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-evaluate-handle-return"/><a href="#js-handle-evaluate-handle-return" class="list-anchor">#</a>
 
 ---
 
-### GetPropertiesAsync {#js-handle-get-properties}
+### GetPropertiesAsync {/* #js-handle-get-properties */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>jsHandle.GetPropertiesAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>jsHandle.GetPropertiesAsync</x-search>
 
-The method returns a map with **own property names** as keys and JSHandle instances for the property values.
+此方法傳回一個對應（map），以**自有屬性名稱**為鍵，並以 JSHandle 執行個體作為屬性值。
 
 **使用方式**
 
 ```csharp
-var handle = await page.EvaluateHandleAsync("() => ({ window, document }");
+var handle = await page.EvaluateHandleAsync("() => ({ window, document })");
 var properties = await handle.GetPropertiesAsync();
 var windowHandle = properties["window"];
 var documentHandle = properties["document"];
@@ -141,11 +140,11 @@ await handle.DisposeAsync();
 
 ---
 
-### GetPropertyAsync {#js-handle-get-property}
+### GetPropertyAsync {/* #js-handle-get-property */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>jsHandle.GetPropertyAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>jsHandle.GetPropertyAsync</x-search>
 
-Fetches a single property from the referenced object.
+從所參照的物件取得單一屬性。
 
 **使用方式**
 
@@ -156,22 +155,22 @@ await JsHandle.GetPropertyAsync(propertyName);
 **參數**
 - `propertyName` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-get-property-option-property-name"/><a href="#js-handle-get-property-option-property-name" class="list-anchor">#</a>
   
-  property to get
+  要取得的屬性
 
 **傳回值**
 - [JSHandle]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-get-property-return"/><a href="#js-handle-get-property-return" class="list-anchor">#</a>
 
 ---
 
-### JsonValueAsync {#js-handle-json-value}
+### JsonValueAsync {/* #js-handle-json-value */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>jsHandle.JsonValueAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>jsHandle.JsonValueAsync</x-search>
 
-Returns a JSON representation of the object. If the object has a `toJSON` function, it **will not be called**.
+傳回物件的 JSON 表示法。若物件具有 `toJSON` 函式，該函式**不會被呼叫**。
 
 :::note
 
-The method will return an empty JSON object if the referenced object is not stringifiable. It will throw an error if the object has circular references.
+若所參照的物件無法轉換為字串，此方法會傳回空的 JSON 物件。若物件具有循環參照，則會擲出錯誤。
 :::
 
 **使用方式**
@@ -184,7 +183,6 @@ await JsHandle.JsonValueAsync();
 - [object]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-json-value-return"/><a href="#js-handle-json-value-return" class="list-anchor">#</a>
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -196,6 +194,8 @@ await JsHandle.JsonValueAsync();
 [CDPSessionEvent]: /api/class-cdpsessionevent.mdx "CDPSessionEvent"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -218,15 +218,18 @@ await JsHandle.JsonValueAsync();
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

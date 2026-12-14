@@ -5,14 +5,13 @@ title: "Download"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 
-[Download] objects are dispatched by page via the [Page.onDownload(handler)](/api/class-page.mdx#page-event-download) event.
+[Download] 物件由頁面透過 [Page.onDownload(handler)](/api/class-page.mdx#page-event-download) 事件派送。
 
-All the downloaded files belonging to the browser context are deleted when the browser context is closed.
+屬於該瀏覽器情境的所有已下載檔案，都會在瀏覽器情境關閉時刪除。
 
-Download event is emitted once the download starts. Download path becomes available once download completes.
+下載開始時會發出下載事件；下載完成後即可取得下載路徑。
 
 ```java
 // Wait for the download to start
@@ -30,11 +29,11 @@ download.saveAs(Paths.get("/path/to/save/at/", download.suggestedFilename()));
 
 ## 方法 (Methods)
 
-### cancel {#download-cancel}
+### cancel {/* #download-cancel */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.13</font><x-search>download.cancel</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.13</font><x-search>download.cancel</x-search>
 
-Cancels a download. Will not fail if the download is already finished or canceled. Upon successful cancellations, `download.failure()` would resolve to `'canceled'`.
+取消下載。若下載已完成或已取消，也不會失敗。成功取消後，`download.failure()` 將解析為 `'canceled'`。
 
 **使用方式**
 
@@ -47,11 +46,16 @@ Download.cancel();
 
 ---
 
-### createReadStream {#download-create-read-stream}
+### createReadStream {/* #download-create-read-stream */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>download.createReadStream</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>download.createReadStream</x-search>
 
-Returns a readable stream for a successful download, or throws for a failed/canceled download.
+傳回成功下載的可讀串流；若下載失敗或已取消，則擲出例外。
+
+:::note
+
+若您不需要可讀串流，通常在下載完成後直接從磁碟讀取檔案會更簡單。請參閱 [Download.path()](/api/class-download.mdx#download-path)。
+:::
 
 **使用方式**
 
@@ -64,11 +68,11 @@ Download.createReadStream();
 
 ---
 
-### delete {#download-delete}
+### delete {/* #download-delete */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>download.delete</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>download.delete</x-search>
 
-Deletes the downloaded file. Will wait for the download to finish if necessary.
+刪除已下載的檔案。如有需要，會等待下載完成。
 
 **使用方式**
 
@@ -81,11 +85,11 @@ Download.delete();
 
 ---
 
-### failure {#download-failure}
+### failure {/* #download-failure */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>download.failure</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>download.failure</x-search>
 
-Returns download error if any. Will wait for the download to finish if necessary.
+傳回下載錯誤（若有）。如有需要，會等待下載完成。
 
 **使用方式**
 
@@ -98,11 +102,11 @@ Download.failure();
 
 ---
 
-### page {#download-page}
+### page {/* #download-page */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.12</font><x-search>download.page</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.12</font><x-search>download.page</x-search>
 
-Get the page that the download belongs to.
+取得此下載所屬的頁面。
 
 **使用方式**
 
@@ -115,13 +119,13 @@ Download.page();
 
 ---
 
-### path {#download-path}
+### path {/* #download-path */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>download.path</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>download.path</x-search>
 
-Returns path to the downloaded file for a successful download, or throws for a failed/canceled download. The method will wait for the download to finish if necessary. The method throws when connected remotely.
+傳回成功下載的檔案路徑；若下載失敗或已取消，則擲出例外。如有需要，此方法會等待下載完成。當透過遠端連線時，此方法會擲出例外。
 
-Note that the download's file name is a random GUID, use [Download.suggestedFilename()](/api/class-download.mdx#download-suggested-filename) to get suggested file name.
+請注意，下載的檔案名稱是隨機的 GUID；請使用 [Download.suggestedFilename()](/api/class-download.mdx#download-suggested-filename) 取得建議的檔案名稱。
 
 **使用方式**
 
@@ -134,11 +138,11 @@ Download.path();
 
 ---
 
-### saveAs {#download-save-as}
+### saveAs {/* #download-save-as */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>download.saveAs</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>download.saveAs</x-search>
 
-Copy the download to a user-specified path. It is safe to call this method while the download is still in progress. Will wait for the download to finish if necessary.
+將下載複製到使用者指定的路徑。即使下載仍在進行中，呼叫此方法也是安全的。如有需要，會等待下載完成。
 
 **使用方式**
 
@@ -149,18 +153,18 @@ download.saveAs(Paths.get("/path/to/save/at/", download.suggestedFilename()));
 **參數**
 - `path` [Path]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="download-save-as-option-path"/><a href="#download-save-as-option-path" class="list-anchor">#</a>
   
-  Path where the download should be copied.
+  下載應複製到的路徑。
 
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="download-save-as-return"/><a href="#download-save-as-return" class="list-anchor">#</a>
 
 ---
 
-### suggestedFilename {#download-suggested-filename}
+### suggestedFilename {/* #download-suggested-filename */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>download.suggestedFilename</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>download.suggestedFilename</x-search>
 
-Returns suggested filename for this download. It is typically computed by the browser from the [`Content-Disposition`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Disposition) response header or the `download` attribute. See the spec on [whatwg](https://html.spec.whatwg.org/#downloading-resources). Different browsers can use different logic for computing it.
+傳回此下載的建議檔案名稱。通常由瀏覽器根據 [`Content-Disposition`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Disposition) 回應標頭或 `download` 屬性計算得出。請參閱 [whatwg](https://html.spec.whatwg.org/#downloading-resources) 上的規格。不同瀏覽器計算時可能使用不同的邏輯。
 
 **使用方式**
 
@@ -173,11 +177,11 @@ Download.suggestedFilename();
 
 ---
 
-### url {#download-url}
+### url {/* #download-url */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>download.url</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>download.url</x-search>
 
-Returns downloaded url.
+傳回下載的 URL。
 
 **使用方式**
 
@@ -199,6 +203,8 @@ Download.url();
 [CDPSession]: /api/class-cdpsession.mdx "CDPSession"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -220,15 +226,18 @@ Download.url();
 [RequestOptions]: /api/class-requestoptions.mdx "RequestOptions"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -241,6 +250,7 @@ Download.url();
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[BiConsumer]: https://docs.oracle.com/javase/8/docs/api/java/util/function/BiConsumer.html "BiConsumer"
 [boolean]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "boolean"
 [byte&#91;&#93;]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "byte[]"
 [Consumer]: https://docs.oracle.com/javase/8/docs/api/java/util/function/Consumer.html "Consumer"
@@ -248,6 +258,7 @@ Download.url();
 [double]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "double"
 [InputStream]: https://docs.oracle.com/javase/8/docs/api/java/io/InputStream.html "InputStream"
 [int]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "int"
+[Integer]: https://docs.oracle.com/javase/8/docs/api/java/lang/Integer.html "Integer"
 [long]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "long"
 [JsonObject]: https://www.javadoc.io/doc/com.google.code.gson/gson/latest/com.google.gson/com/google/gson/JsonObject.html "JsonObject"
 [List]: https://docs.oracle.com/javase/8/docs/api/java/util/List.html "List"

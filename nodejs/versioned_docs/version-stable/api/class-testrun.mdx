@@ -7,134 +7,134 @@ import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
 
 
-Controls which tests will run and their expected status, and provides information about suite execution modes. A [TestRun] is available during [reporter.preprocess()](/api/class-reporter.mdx#reporter-preprocess). Setup and teardown projects cannot be changed.
+控制哪些測試會執行及其預期狀態，並提供測試套件執行模式的相關資訊。[TestRun] 可在 [reporter.preprocess()](/api/class-reporter.mdx#reporter-preprocess) 期間取得。設定（setup）與拆除（teardown）專案無法變更。
 
 
 ---
 
-## Methods
+## 方法 (Methods)
 
 ### exclude {/* #test-run-exclude */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.62</font><x-search>testRun.exclude</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.62</font><x-search>testRun.exclude</x-search>
 
-Excludes a test or suite from the run. Excluded tests do not appear in the report and their bodies are not executed.
+將測試或測試套件排除在本次執行之外。被排除的測試不會出現在報告中，其主體也不會執行。
 
-**Usage**
+**使用方式**
 
 ```js
 testRun.exclude(test);
 ```
 
-**Arguments**
+**參數**
 - `test` [TestCase] | [Suite]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-run-exclude-option-test"/><a href="#test-run-exclude-option-test" class="list-anchor">#</a>
   
-  Test or suite to exclude. The root suite cannot be excluded.
+  要排除的測試或測試套件。根測試套件無法排除。
 
 ---
 
 ### fail {/* #test-run-fail */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.62</font><x-search>testRun.fail</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.62</font><x-search>testRun.fail</x-search>
 
-Marks a test or every test in a suite as "should fail". Playwright runs the tests and ensures they are actually failing, useful for documenting broken functionality until it is fixed.
+將測試或測試套件中的每個測試標記為「應該失敗」。Playwright 會執行這些測試並確認它們確實失敗，適合用來記錄已損壞的功能，直到修復為止。
 
-**Usage**
+**使用方式**
 
 ```js
 testRun.fail(test);
 testRun.fail(test, reason);
 ```
 
-**Arguments**
+**參數**
 - `test` [TestCase] | [Suite]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-run-fail-option-test"/><a href="#test-run-fail-option-test" class="list-anchor">#</a>
   
-  Test or suite to mark as expected-to-fail.
-- `reason` [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-run-fail-option-reason"/><a href="#test-run-fail-option-reason" class="list-anchor">#</a>
+  要標記為預期失敗的測試或測試套件。
+- `reason` [string] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-run-fail-option-reason"/><a href="#test-run-fail-option-reason" class="list-anchor">#</a>
   
-  Optional explanation surfaced as the annotation description.
+  可選的說明，會顯示為註解（annotation）的描述。
 
 ---
 
 ### fixme {/* #test-run-fixme */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.62</font><x-search>testRun.fixme</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.62</font><x-search>testRun.fixme</x-search>
 
-Marks a test or every test in a suite as fixme. The test bodies are not executed and the tests are reported as skipped, with the intention to fix them.
+將測試或測試套件中的每個測試標記為 fixme。測試主體不會執行，測試會回報為已跳過，表示日後打算修復它們。
 
-**Usage**
+**使用方式**
 
 ```js
 testRun.fixme(test);
 testRun.fixme(test, reason);
 ```
 
-**Arguments**
+**參數**
 - `test` [TestCase] | [Suite]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-run-fixme-option-test"/><a href="#test-run-fixme-option-test" class="list-anchor">#</a>
   
-  Test or suite to mark as fixme.
-- `reason` [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-run-fixme-option-reason"/><a href="#test-run-fixme-option-reason" class="list-anchor">#</a>
+  要標記為 fixme 的測試或測試套件。
+- `reason` [string] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-run-fixme-option-reason"/><a href="#test-run-fixme-option-reason" class="list-anchor">#</a>
   
-  Optional explanation surfaced as the annotation description.
+  可選的說明，會顯示為註解（annotation）的描述。
 
 ---
 
 ### mode {/* #test-run-mode */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.65</font><x-search>testRun.mode</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.65</font><x-search>testRun.mode</x-search>
 
-Returns the execution mode configured for a suite with [test.describe.configure()](/api/class-test.mdx#test-describe-configure), [test.describe.serial()](/api/class-test.mdx#test-describe-serial) or [test.describe.parallel()](/api/class-test.mdx#test-describe-parallel). If the suite does not configure a mode, it inherits its parent's mode. Project suites use `"parallel"` when [testProject.fullyParallel](/api/class-testproject.mdx#test-project-fully-parallel) is enabled, and `"default"` otherwise. The root suite uses `"default"`.
+傳回測試套件以 [test.describe.configure()](/api/class-test.mdx#test-describe-configure)、[test.describe.serial()](/api/class-test.mdx#test-describe-serial) 或 [test.describe.parallel()](/api/class-test.mdx#test-describe-parallel) 組態設定的執行模式。若測試套件未設定模式，則繼承其父層的模式。當 [testProject.fullyParallel](/api/class-testproject.mdx#test-project-fully-parallel) 啟用時，專案測試套件使用 `"parallel"`，否則使用 `"default"`。根測試套件使用 `"default"`。
 
-An explicit `"default"` suite does not inherit `"parallel"` from its parent: its tests run in order in the same worker. The mode alone does not describe complete test groups, which also depend on worker fixtures and hooks.
+明確設定為 `"default"` 的測試套件不會從父層繼承 `"parallel"`：其測試會在同一個工作程序中依序執行。單靠模式無法完整描述測試群組，群組還取決於工作程序佈置與掛勾。
 
-This method can only be called during [reporter.preprocess()](/api/class-reporter.mdx#reporter-preprocess), and can also inspect setup and teardown projects.
+此方法只能在 [reporter.preprocess()](/api/class-reporter.mdx#reporter-preprocess) 期間呼叫，也可用來檢視設定與拆除專案。
 
-**Usage**
+**使用方式**
 
 ```js
 testRun.mode(suite);
 ```
 
-**Arguments**
+**參數**
 - `suite` [Suite]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-run-mode-option-suite"/><a href="#test-run-mode-option-suite" class="list-anchor">#</a>
   
-  Suite to inspect.
+  要檢視的測試套件。
 
-**Returns**
+**傳回值**
 - "serial" | "parallel" | "default"<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-run-mode-return"/><a href="#test-run-mode-return" class="list-anchor">#</a>
 
 ---
 
 ### skip {/* #test-run-skip */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.62</font><x-search>testRun.skip</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.62</font><x-search>testRun.skip</x-search>
 
-Skips a test or every test in a suite. The test bodies are not executed and the tests are reported as skipped.
+跳過測試或測試套件中的每個測試。測試主體不會執行，測試會回報為已跳過。
 
-**Usage**
+**使用方式**
 
 ```js
 testRun.skip(test);
 testRun.skip(test, reason);
 ```
 
-**Arguments**
+**參數**
 - `test` [TestCase] | [Suite]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-run-skip-option-test"/><a href="#test-run-skip-option-test" class="list-anchor">#</a>
   
-  Test or suite to skip.
-- `reason` [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-run-skip-option-reason"/><a href="#test-run-skip-option-reason" class="list-anchor">#</a>
+  要跳過的測試或測試套件。
+- `reason` [string] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="test-run-skip-option-reason"/><a href="#test-run-skip-option-reason" class="list-anchor">#</a>
   
-  Optional explanation surfaced as the annotation description.
+  可選的說明，會顯示為註解（annotation）的描述。
 
 ---
 
 ### skipSharding {/* #test-run-skip-sharding */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.62</font><x-search>testRun.skipSharding</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.62</font><x-search>testRun.skipSharding</x-search>
 
-Disables Playwright's built-in shard filter for this run, leaving sharding to the reporter. Reporters typically implement their own sharding by calling [testRun.exclude()](/api/class-testrun.mdx#test-run-exclude) on out-of-shard tests.
+停用 Playwright 內建的分片篩選器於本次執行，將分片交由報告器處理。報告器通常會對不在本分片內的測試呼叫 [testRun.exclude()](/api/class-testrun.mdx#test-run-exclude)，以實作自己的分片邏輯。
 
-**Usage**
+**使用方式**
 
 ```js
 testRun.skipSharding();

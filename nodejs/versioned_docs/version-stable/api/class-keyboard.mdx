@@ -5,19 +5,18 @@ title: "Keyboard"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 
-Keyboard provides an api for managing a virtual keyboard. The high level api is [keyboard.type()](/api/class-keyboard.mdx#keyboard-type), which takes raw characters and generates proper `keydown`, `keypress`/`input`, and `keyup` events on your page.
+Keyboard 提供用於管理虛擬鍵盤的 API。高階 API 是 [keyboard.type()](/api/class-keyboard.mdx#keyboard-type)，它接收原始字元，並在您的頁面上產生正確的 `keydown`、`keypress`/`input` 與 `keyup` 事件。
 
-For finer control, you can use [keyboard.down()](/api/class-keyboard.mdx#keyboard-down), [keyboard.up()](/api/class-keyboard.mdx#keyboard-up), and [keyboard.insertText()](/api/class-keyboard.mdx#keyboard-insert-text) to manually fire events as if they were generated from a real keyboard.
+若需要更精細的控制，您可以使用 [keyboard.down()](/api/class-keyboard.mdx#keyboard-down)、[keyboard.up()](/api/class-keyboard.mdx#keyboard-up) 與 [keyboard.insertText()](/api/class-keyboard.mdx#keyboard-insert-text) 手動觸發事件，就像它們是由真實鍵盤產生的一樣。
 
 :::note
 
-Caps Lock state emulation is not supported. Pressing `CapsLock` dispatches keyboard events, but does not make subsequent lowercase input uppercase. To type uppercase text, pass uppercase characters to [locator.pressSequentially()](/api/class-locator.mdx#locator-press-sequentially) or [keyboard.type()](/api/class-keyboard.mdx#keyboard-type).
+不支援模擬 Caps Lock 狀態。按下 `CapsLock` 會派送鍵盤事件，但不會讓後續輸入的小寫字母變成大寫。若要輸入大寫文字，請將大寫字元傳入 [locator.pressSequentially()](/api/class-locator.mdx#locator-press-sequentially) 或 [keyboard.type()](/api/class-keyboard.mdx#keyboard-type)。
 :::
 
-An example of holding down `Shift` in order to select and delete some text:
+以下是按住 `Shift` 以選取並刪除一些文字的範例：
 
 ```js
 await page.keyboard.type('Hello World!');
@@ -32,7 +31,7 @@ await page.keyboard.press('Backspace');
 // Result text will end up saying 'Hello!'
 ```
 
-An example of pressing uppercase `A`
+以下是按下大寫 `A` 的範例：
 
 ```js
 await page.keyboard.press('Shift+KeyA');
@@ -40,7 +39,7 @@ await page.keyboard.press('Shift+KeyA');
 await page.keyboard.press('Shift+A');
 ```
 
-An example to trigger select-all with the keyboard
+以下是使用鍵盤觸發全選的範例：
 
 ```js
 await page.keyboard.press('ControlOrMeta+A');
@@ -51,29 +50,29 @@ await page.keyboard.press('ControlOrMeta+A');
 
 ## 方法 (Methods)
 
-### down {#keyboard-down}
+### down {/* #keyboard-down */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>keyboard.down</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>keyboard.down</x-search>
 
-Dispatches a `keydown` event.
+派送 `keydown` 事件。
 
-[key](/api/class-keyboard.mdx#keyboard-down-option-key) can specify the intended [keyboardEvent.key](https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/key) value or a single character to generate the text for. A superset of the [key](/api/class-keyboard.mdx#keyboard-down-option-key) values can be found [here](https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/key/Key_Values). Examples of the keys are:
+[key](/api/class-keyboard.mdx#keyboard-down-option-key) 可以指定預期的 [keyboardEvent.key](https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/key) 值，或指定單一字元以產生對應文字。[key](/api/class-keyboard.mdx#keyboard-down-option-key) 值的超集可以在[這裡](https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/key/Key_Values)找到。按鍵範例如下：
 
-`F1` - `F12`, `Digit0`- `Digit9`, `KeyA`- `KeyZ`, `Backquote`, `Minus`, `Equal`, `Backslash`, `Backspace`, `Tab`, `Delete`, `Escape`, `ArrowDown`, `End`, `Enter`, `Home`, `Insert`, `PageDown`, `PageUp`, `ArrowRight`, `ArrowUp`, etc.
+`F1` - `F12`, `Digit0`- `Digit9`, `KeyA`- `KeyZ`, `Backquote`, `Minus`, `Equal`, `Backslash`, `Backspace`, `Tab`, `Delete`, `Escape`, `ArrowDown`, `End`, `Enter`, `Home`, `Insert`, `PageDown`, `PageUp`, `ArrowRight`, `ArrowUp` 等。
 
-Following modification shortcuts are also supported: `Shift`, `Control`, `Alt`, `Meta`, `ShiftLeft`, `ControlOrMeta`. `ControlOrMeta` resolves to `Control` on Windows and Linux and to `Meta` on macOS.
+以下修飾鍵捷徑也受支援：`Shift`、`Control`、`Alt`、`Meta`、`ShiftLeft`、`ControlOrMeta`。`ControlOrMeta` 在 Windows 與 Linux 上解析為 `Control`，在 macOS 上解析為 `Meta`。
 
-Holding down `Shift` will type the text that corresponds to the [key](/api/class-keyboard.mdx#keyboard-down-option-key) in the upper case.
+按住 `Shift` 將輸入與 [key](/api/class-keyboard.mdx#keyboard-down-option-key) 對應文字的大寫形式。
 
-If [key](/api/class-keyboard.mdx#keyboard-down-option-key) is a single character, it is case-sensitive, so the values `a` and `A` will generate different respective texts.
+如果 [key](/api/class-keyboard.mdx#keyboard-down-option-key) 是單一字元，則區分大小寫，因此 `a` 與 `A` 會分別產生不同的文字。
 
-If [key](/api/class-keyboard.mdx#keyboard-down-option-key) is a modifier key, `Shift`, `Meta`, `Control`, or `Alt`, subsequent key presses will be sent with that modifier active. To release the modifier key, use [keyboard.up()](/api/class-keyboard.mdx#keyboard-up).
+如果 [key](/api/class-keyboard.mdx#keyboard-down-option-key) 是修飾鍵 `Shift`、`Meta`、`Control` 或 `Alt`，後續的按鍵將在該修飾鍵啟用的狀態下傳送。若要放開修飾鍵，請使用 [keyboard.up()](/api/class-keyboard.mdx#keyboard-up)。
 
-After the key is pressed once, subsequent calls to [keyboard.down()](/api/class-keyboard.mdx#keyboard-down) will have [repeat](https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/repeat) set to true. To release the key, use [keyboard.up()](/api/class-keyboard.mdx#keyboard-up).
+按鍵按下一次之後，後續呼叫 [keyboard.down()](/api/class-keyboard.mdx#keyboard-down) 時，[repeat](https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/repeat) 將設為 true。若要放開按鍵，請使用 [keyboard.up()](/api/class-keyboard.mdx#keyboard-up)。
 
 :::note
 
-Modifier keys DO influence `keyboard.down`. Holding down `Shift` will type the text in upper case.
+修飾鍵確實會影響 `keyboard.down`。按住 `Shift` 將以大寫形式輸入文字。
 :::
 
 **使用方式**
@@ -85,59 +84,59 @@ await keyboard.down(key);
 **參數**
 - `key` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="keyboard-down-option-key"/><a href="#keyboard-down-option-key" class="list-anchor">#</a>
   
-  Name of the key to press or a character to generate, such as `ArrowLeft` or `a`.
+  要按下的按鍵名稱，或要產生的字元，例如 `ArrowLeft` 或 `a`。
 
 **傳回值**
 - [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="keyboard-down-return"/><a href="#keyboard-down-return" class="list-anchor">#</a>
 
 ---
 
-### insertText {#keyboard-insert-text}
+### insertText {/* #keyboard-insert-text */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>keyboard.insertText</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>keyboard.insertText</x-search>
 
-Dispatches only `input` event, does not emit the `keydown`, `keyup` or `keypress` events.
+只派送 `input` 事件，不會發出 `keydown`、`keyup` 或 `keypress` 事件。
 
 **使用方式**
 
 ```js
-page.keyboard.insertText('嗨');
+await page.keyboard.insertText('嗨');
 ```
 
 :::note
-Modifier keys DO NOT effect `keyboard.insertText`. Holding down `Shift` will not type the text in upper case.
+修飾鍵不會影響 `keyboard.insertText`。按住 `Shift` 不會以大寫形式輸入文字。
 :::
 
 **參數**
 - `text` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="keyboard-insert-text-option-text"/><a href="#keyboard-insert-text-option-text" class="list-anchor">#</a>
   
-  Sets input to the specified text value.
+  將輸入設定為指定的文字值。
 
 **傳回值**
 - [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="keyboard-insert-text-return"/><a href="#keyboard-insert-text-return" class="list-anchor">#</a>
 
 ---
 
-### press {#keyboard-press}
+### press {/* #keyboard-press */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>keyboard.press</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>keyboard.press</x-search>
 
 :::tip
 
-In most cases, you should use [locator.press()](/api/class-locator.mdx#locator-press) instead.
+在大多數情況下，您應該改用 [locator.press()](/api/class-locator.mdx#locator-press)。
 :::
 
-[key](/api/class-keyboard.mdx#keyboard-press-option-key) can specify the intended [keyboardEvent.key](https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/key) value or a single character to generate the text for. A superset of the [key](/api/class-keyboard.mdx#keyboard-press-option-key) values can be found [here](https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/key/Key_Values). Examples of the keys are:
+[key](/api/class-keyboard.mdx#keyboard-press-option-key) 可以指定預期的 [keyboardEvent.key](https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/key) 值，或指定單一字元以產生對應文字。[key](/api/class-keyboard.mdx#keyboard-press-option-key) 值的超集可以在[這裡](https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/key/Key_Values)找到。按鍵範例如下：
 
-`F1` - `F12`, `Digit0`- `Digit9`, `KeyA`- `KeyZ`, `Backquote`, `Minus`, `Equal`, `Backslash`, `Backspace`, `Tab`, `Delete`, `Escape`, `ArrowDown`, `End`, `Enter`, `Home`, `Insert`, `PageDown`, `PageUp`, `ArrowRight`, `ArrowUp`, etc.
+`F1` - `F12`, `Digit0`- `Digit9`, `KeyA`- `KeyZ`, `Backquote`, `Minus`, `Equal`, `Backslash`, `Backspace`, `Tab`, `Delete`, `Escape`, `ArrowDown`, `End`, `Enter`, `Home`, `Insert`, `PageDown`, `PageUp`, `ArrowRight`, `ArrowUp` 等。
 
-Following modification shortcuts are also supported: `Shift`, `Control`, `Alt`, `Meta`, `ShiftLeft`, `ControlOrMeta`. `ControlOrMeta` resolves to `Control` on Windows and Linux and to `Meta` on macOS.
+以下修飾鍵捷徑也受支援：`Shift`、`Control`、`Alt`、`Meta`、`ShiftLeft`、`ControlOrMeta`。`ControlOrMeta` 在 Windows 與 Linux 上解析為 `Control`，在 macOS 上解析為 `Meta`。
 
-Holding down `Shift` will type the text that corresponds to the [key](/api/class-keyboard.mdx#keyboard-press-option-key) in the upper case.
+按住 `Shift` 將輸入與 [key](/api/class-keyboard.mdx#keyboard-press-option-key) 對應文字的大寫形式。
 
-If [key](/api/class-keyboard.mdx#keyboard-press-option-key) is a single character, it is case-sensitive, so the values `a` and `A` will generate different respective texts.
+如果 [key](/api/class-keyboard.mdx#keyboard-press-option-key) 是單一字元，則區分大小寫，因此 `a` 與 `A` 會分別產生不同的文字。
 
-Shortcuts such as `key: "Control+o"`, `key: "Control++` or `key: "Control+Shift+T"` are supported as well. When specified with the modifier, modifier is pressed and being held while the subsequent key is being pressed.
+像 `key: "Control+o"`、`key: "Control++` 或 `key: "Control+Shift+T"` 之類的捷徑也受支援。以修飾鍵指定時，會按下並按住修飾鍵，同時按下後續按鍵。
 
 **使用方式**
 
@@ -153,34 +152,34 @@ await page.screenshot({ path: 'O.png' });
 await browser.close();
 ```
 
-Shortcut for [keyboard.down()](/api/class-keyboard.mdx#keyboard-down) and [keyboard.up()](/api/class-keyboard.mdx#keyboard-up).
+[keyboard.down()](/api/class-keyboard.mdx#keyboard-down) 與 [keyboard.up()](/api/class-keyboard.mdx#keyboard-up) 的捷徑寫法。
 
 **參數**
 - `key` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="keyboard-press-option-key"/><a href="#keyboard-press-option-key" class="list-anchor">#</a>
   
-  Name of the key to press or a character to generate, such as `ArrowLeft` or `a`.
-- `options` [Object] *(optional)*
-  - `delay` [number] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="keyboard-press-option-delay"/><a href="#keyboard-press-option-delay" class="list-anchor">#</a>
+  要按下的按鍵名稱，或要產生的字元，例如 `ArrowLeft` 或 `a`。
+- `options` [Object] *（選填）*
+  - `delay` [number] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="keyboard-press-option-delay"/><a href="#keyboard-press-option-delay" class="list-anchor">#</a>
     
-    Time to wait between `keydown` and `keyup` in milliseconds. Defaults to 0.
+    `keydown` 與 `keyup` 之間等待的時間（毫秒）。預設為 0。
 
 **傳回值**
 - [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="keyboard-press-return"/><a href="#keyboard-press-return" class="list-anchor">#</a>
 
 ---
 
-### type {#keyboard-type}
+### type {/* #keyboard-type */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>keyboard.type</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>keyboard.type</x-search>
 
 :::caution
 
-In most cases, you should use [locator.fill()](/api/class-locator.mdx#locator-fill) instead. You only need to press keys one by one if there is special keyboard handling on the page - in this case use [locator.pressSequentially()](/api/class-locator.mdx#locator-press-sequentially).
+在大多數情況下，您應該改用 [locator.fill()](/api/class-locator.mdx#locator-fill)。只有當頁面有特殊的鍵盤處理時，才需要逐一按下按鍵——在這種情況下，請使用 [locator.pressSequentially()](/api/class-locator.mdx#locator-press-sequentially)。
 :::
 
-Sends a `keydown`, `keypress`/`input`, and `keyup` event for each character in the text.
+為文字中的每個字元傳送 `keydown`、`keypress`/`input` 與 `keyup` 事件。
 
-To press a special key, like `Control` or `ArrowDown`, use [keyboard.press()](/api/class-keyboard.mdx#keyboard-press).
+若要按下特殊按鍵（例如 `Control` 或 `ArrowDown`），請使用 [keyboard.press()](/api/class-keyboard.mdx#keyboard-press)。
 
 **使用方式**
 
@@ -190,32 +189,32 @@ await page.keyboard.type('World', { delay: 100 }); // Types slower, like a user
 ```
 
 :::note
-Modifier keys DO NOT effect `keyboard.type`. Holding down `Shift` will not type the text in upper case.
+修飾鍵不會影響 `keyboard.type`。按住 `Shift` 不會以大寫形式輸入文字。
 :::
 
 :::note
-For characters that are not on a US keyboard, only an `input` event will be sent.
+對於不在美式鍵盤上的字元，只會傳送 `input` 事件。
 :::
 
 **參數**
 - `text` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="keyboard-type-option-text"/><a href="#keyboard-type-option-text" class="list-anchor">#</a>
   
-  A text to type into a focused element.
-- `options` [Object] *(optional)*
-  - `delay` [number] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="keyboard-type-option-delay"/><a href="#keyboard-type-option-delay" class="list-anchor">#</a>
+  要輸入到已聚焦元素的文字。
+- `options` [Object] *（選填）*
+  - `delay` [number] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="keyboard-type-option-delay"/><a href="#keyboard-type-option-delay" class="list-anchor">#</a>
     
-    Time to wait between key presses in milliseconds. Defaults to 0.
+    按鍵之間等待的時間（毫秒）。預設為 0。
 
 **傳回值**
 - [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="keyboard-type-return"/><a href="#keyboard-type-return" class="list-anchor">#</a>
 
 ---
 
-### up {#keyboard-up}
+### up {/* #keyboard-up */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>keyboard.up</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>keyboard.up</x-search>
 
-Dispatches a `keyup` event.
+派送 `keyup` 事件。
 
 **使用方式**
 
@@ -226,18 +225,12 @@ await keyboard.up(key);
 **參數**
 - `key` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="keyboard-up-option-key"/><a href="#keyboard-up-option-key" class="list-anchor">#</a>
   
-  Name of the key to press or a character to generate, such as `ArrowLeft` or `a`.
+  要按下的按鍵名稱，或要產生的字元，例如 `ArrowLeft` 或 `a`。
 
 **傳回值**
 - [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="keyboard-up-return"/><a href="#keyboard-up-return" class="list-anchor">#</a>
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -250,10 +243,11 @@ await keyboard.up(key);
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -272,6 +266,7 @@ await keyboard.up(key);
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -279,9 +274,18 @@ await keyboard.up(key);
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -299,6 +303,7 @@ await keyboard.up(key);
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -311,6 +316,7 @@ await keyboard.up(key);
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -332,6 +338,7 @@ await keyboard.up(key);
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

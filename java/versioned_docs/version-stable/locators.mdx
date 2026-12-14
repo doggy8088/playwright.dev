@@ -5,7 +5,6 @@ title: "定位器"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -129,7 +128,6 @@ page.getByRole(AriaRole.BUTTON,
 同時要注意，角色定位器並非用來取代無障礙稽核與相容性測試，而是能提供遵循 ARIA 準則的早期回饋。
 
 :::note[何時使用角色定位器]
-
 我們建議優先使用角色定位器來定位元素，因為這最貼近使用者與輔助技術感知頁面的方式。
 :::
 
@@ -460,7 +458,7 @@ assertThat(page.locator("x-details")).containsText("Details");
 page.getByRole(AriaRole.LISTITEM)
     .filter(new Locator.FilterOptions().setHasText("Product 2"))
     .getByRole(AriaRole.BUTTON,
-               new Page.GetByRoleOptions().setName("Add to cart"))
+               new Locator.GetByRoleOptions().setName("Add to cart"))
     .click();
 ```
 
@@ -471,7 +469,7 @@ page.getByRole(AriaRole.LISTITEM)
     .filter(new Locator.FilterOptions()
         .setHasText(Pattern.compile("Product 2")))
     .getByRole(AriaRole.BUTTON,
-               new Page.GetByRoleOptions().setName("Add to cart"))
+               new Locator.GetByRoleOptions().setName("Add to cart"))
     .click();
 ```
 
@@ -521,10 +519,10 @@ assertThat(page.getByRole(AriaRole.LISTITEM)
 ```java
 page.getByRole(AriaRole.LISTITEM)
     .filter(new Locator.FilterOptions()
-        .setHas(page.GetByRole(AriaRole.HEADING, new Page.GetByRoleOptions()
+        .setHas(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions()
         .setName("Product 2"))))
     .getByRole(AriaRole.BUTTON,
-               new Page.GetByRoleOptions().setName("Add to cart"))
+               new Locator.GetByRoleOptions().setName("Add to cart"))
     .click();
 ```
 
@@ -534,7 +532,7 @@ page.getByRole(AriaRole.LISTITEM)
 assertThat(page
     .getByRole(AriaRole.LISTITEM)
     .filter(new Locator.FilterOptions()
-        .setHas(page.GetByRole(AriaRole.HEADING,
+        .setHas(page.getByRole(AriaRole.HEADING,
                                new Page.GetByRoleOptions().setName("Product 2")))))
     .hasCount(1);
 ```
@@ -546,9 +544,9 @@ assertThat(page
 assertThat(page
     .getByRole(AriaRole.LISTITEM)
     .filter(new Locator.FilterOptions()
-        .setHas(page.GetByRole(AriaRole.LIST)
-                    .GetByRole(AriaRole.HEADING,
-                               new Page.GetByRoleOptions().setName("Product 2")))))
+        .setHas(page.getByRole(AriaRole.LIST)
+                    .getByRole(AriaRole.HEADING,
+                               new Locator.GetByRoleOptions().setName("Product 2")))))
     .hasCount(1);
 ```
 
@@ -584,14 +582,14 @@ product
     .click();
 ```
 
-你也可以將兩個定位器串接，例如在特定對話框中尋找「Save」按鈕：
+您也可以使用 [Locator.within()](/api/class-locator.mdx#locator-within) 組合兩個定位器，例如在特定對話框中尋找「Save」按鈕：
 
 ```java
 Locator saveButton = page.getByRole(AriaRole.BUTTON,
                                     new Page.GetByRoleOptions().setName("Save"));
 // ...
 Locator dialog = page.getByTestId("settings-dialog");
-dialog.locator(saveButton).click();
+saveButton.within(dialog).click();
 ```
 
 ### 同時比對兩個定位器
@@ -609,7 +607,6 @@ Locator button = page.getByRole(AriaRole.BUTTON).and(page.getByTitle("Subscribe"
 例如，想點擊「New email」按鈕，但有時會出現安全性設定對話框。此時可以等待「New email」按鈕或對話框，並依情況採取行動。
 
 :::note
-
 若「New email」按鈕與安全性對話框同時出現，「or」定位器會同時比對兩者，可能會拋出[嚴格模式違規](#strictness)錯誤。此時可改用 [Locator.first()](/api/class-locator.mdx#locator-first) 只比對其中一個。
 :::
 
@@ -625,29 +622,30 @@ newEmail.click();
 ### 只比對可見元素
 
 :::note
-
 通常更好的做法是找出[更可靠](./locators.mdx#quick-guide)且能唯一識別該元素的方式，而不是檢查可見性。
 :::
 
-Consider a page with two buttons, the first invisible and the second [visible](./actionability.mdx#visible).
+考慮一個頁面有兩個按鈕，第一個不可見，第二個為[可見](./actionability.mdx#visible)：
 
 ```html
 <button style='display: none'>Invisible</button>
 <button>Visible</button>
 ```
 
-* 以下會同時找到兩個按鈕並拋出[嚴格性](./locators.mdx#strictness)違規錯誤：
-  
+- 以下會同時找到兩個按鈕並拋出[嚴格性](./locators.mdx#strictness)違規錯誤：
+
   ```java
   page.locator("button").click();
   ```
   
-* 以下只會找到第二個（因為它是可見的），然後點擊它：
+- 以下只會找到第二個（因為它是可見的），然後點擊它：
   
   ```java
-  page.locator("button").filter(new Locator.FilterOptions().setVisible(true)).click();
+  page.locator("button").visible().click();
   ```
   
+若要改為比對不可見的元素，請使用 [Locator.filter()](/api/class-locator.mdx#locator-filter)，並將 [setVisible](/api/class-locator.mdx#locator-filter-option-visible) 選項設為 `false`。
+
 ## 清單（Lists）
 
 ### 計算清單中的項目數
@@ -879,7 +877,7 @@ rowLocator
         .setHas(page.getByRole(
             AriaRole.BUTTON,
             new Page.GetByRoleOptions().setName("Say goodbye"))))
-    .screenshot(new Page.ScreenshotOptions().setPath("screenshot.png"));
+    .screenshot(new Locator.ScreenshotOptions().setPath(Paths.get("screenshot.png")));
 ```
 
 現在你的專案根目錄中應該會有一個 "screenshot.png" 檔案。
@@ -918,7 +916,7 @@ Object texts = rows.evaluateAll(
 
 定位器具備嚴格性。也就是說，所有需要對應到目標 DOM 元素的定位器操作，若有多個元素符合就會拋出例外。例如，若 DOM 中有數個按鈕，下列呼叫會拋出例外：
 
-#### 當符合多於一個元素時會拋出錯誤
+#### 當符合多個元素時會拋出錯誤
 
 ```java
 page.getByRole(AriaRole.BUTTON).click();
@@ -949,6 +947,8 @@ page.getByRole(AriaRole.BUTTON).count();
 [CDPSession]: /api/class-cdpsession.mdx "CDPSession"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -970,15 +970,18 @@ page.getByRole(AriaRole.BUTTON).count();
 [RequestOptions]: /api/class-requestoptions.mdx "RequestOptions"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -991,6 +994,7 @@ page.getByRole(AriaRole.BUTTON).count();
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[BiConsumer]: https://docs.oracle.com/javase/8/docs/api/java/util/function/BiConsumer.html "BiConsumer"
 [boolean]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "boolean"
 [byte&#91;&#93;]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "byte[]"
 [Consumer]: https://docs.oracle.com/javase/8/docs/api/java/util/function/Consumer.html "Consumer"
@@ -998,6 +1002,7 @@ page.getByRole(AriaRole.BUTTON).count();
 [double]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "double"
 [InputStream]: https://docs.oracle.com/javase/8/docs/api/java/io/InputStream.html "InputStream"
 [int]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "int"
+[Integer]: https://docs.oracle.com/javase/8/docs/api/java/lang/Integer.html "Integer"
 [long]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "long"
 [JsonObject]: https://www.javadoc.io/doc/com.google.code.gson/gson/latest/com.google.gson/com/google/gson/JsonObject.html "JsonObject"
 [List]: https://docs.oracle.com/javase/8/docs/api/java/util/List.html "List"

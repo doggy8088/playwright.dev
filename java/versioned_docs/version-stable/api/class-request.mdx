@@ -5,33 +5,32 @@ title: "Request"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 
-Whenever the page sends a request for a network resource the following sequence of events are emitted by [Page]:
-* [Page.onRequest(handler)](/api/class-page.mdx#page-event-request) emitted when the request is issued by the page.
-* [Page.onResponse(handler)](/api/class-page.mdx#page-event-response) emitted when/if the response status and headers are received for the request.
-* [Page.onRequestFinished(handler)](/api/class-page.mdx#page-event-request-finished) emitted when the response body is downloaded and the request is complete.
+每當頁面傳送網路資源請求時，[Page] 會依序發出以下事件：
+* [Page.onRequest(handler)](/api/class-page.mdx#page-event-request)：當頁面發出請求時發出。
+* [Page.onResponse(handler)](/api/class-page.mdx#page-event-response)：當收到該請求的回應狀態與標頭時發出（如果有收到的話）。
+* [Page.onRequestFinished(handler)](/api/class-page.mdx#page-event-request-finished)：當回應主體下載完成且請求結束時發出。
 
-If request fails at some point, then instead of `'requestfinished'` event (and possibly instead of 'response' event), the  [Page.onRequestFailed(handler)](/api/class-page.mdx#page-event-request-failed) event is emitted.
+如果請求在某個階段失敗，則會改為發出 [Page.onRequestFailed(handler)](/api/class-page.mdx#page-event-request-failed) 事件，而不是 `'requestfinished'` 事件（也可能不是 'response' 事件）。
 
 :::note
 
-HTTP Error responses, such as 404 or 503, are still successful responses from HTTP standpoint, so request will complete with `'requestfinished'` event.
+HTTP 錯誤回應（例如 404 或 503）從 HTTP 的角度來看仍是成功的回應，因此請求會以 `'requestfinished'` 事件完成。
 :::
 
-If request gets a 'redirect' response, the request is successfully finished with the `requestfinished` event, and a new request is  issued to a redirected url.
+如果請求收到 'redirect'（重新導向）回應，該請求會以 `requestfinished` 事件成功結束，並向重新導向後的 URL 發出新請求。
 
 
 ---
 
 ## 方法 (Methods)
 
-### allHeaders {#request-all-headers}
+### allHeaders {/* #request-all-headers */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.15</font><x-search>request.allHeaders</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.15</font><x-search>request.allHeaders</x-search>
 
-An object with all the request HTTP headers associated with this request. The header names are lower-cased.
+包含與此請求相關的所有請求 HTTP 標頭的物件。標頭名稱會轉為小寫。
 
 **使用方式**
 
@@ -44,15 +43,34 @@ Request.allHeaders();
 
 ---
 
-### failure {#request-failure}
+### existingResponse {/* #request-existing-response */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>request.failure</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.59</font><x-search>request.existingResponse</x-search>
 
-The method returns `null` unless this request has failed, as reported by `requestfailed` event.
+如果已收到回應，則傳回 [Response] 物件，否則傳回 `null`。
+
+與 [Request.response()](/api/class-request.mdx#request-response) 不同，此方法不會等待回應到達。如果已收到回應，它會立即傳回回應物件；如果尚未收到回應，則傳回 `null`。
 
 **使用方式**
 
-Example of logging of all the failed requests:
+```java
+Request.existingResponse();
+```
+
+**傳回值**
+- [null] | [Response]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="request-existing-response-return"/><a href="#request-existing-response-return" class="list-anchor">#</a>
+
+---
+
+### failure {/* #request-failure */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>request.failure</x-search>
+
+除非此請求已失敗（如 `requestfailed` 事件所回報），否則此方法會傳回 `null`。
+
+**使用方式**
+
+記錄所有失敗請求的範例：
 
 ```java
 page.onRequestFailed(request -> {
@@ -65,11 +83,11 @@ page.onRequestFailed(request -> {
 
 ---
 
-### frame {#request-frame}
+### frame {/* #request-frame */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>request.frame</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>request.frame</x-search>
 
-Returns the [Frame] that initiated this request.
+傳回發起此請求的 [Frame]。
 
 **使用方式**
 
@@ -80,21 +98,21 @@ String frameUrl = request.frame().url();
 **傳回值**
 - [Frame]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="request-frame-return"/><a href="#request-frame-return" class="list-anchor">#</a>
 
-**Details**
+**詳細說明**
 
-Note that in some cases the frame is not available, and this method will throw.
-* When request originates in the Service Worker. You can use `request.serviceWorker()` to check that.
-* When navigation request is issued before the corresponding frame is created. You can use [Request.isNavigationRequest()](/api/class-request.mdx#request-is-navigation-request) to check that.
+請注意，在某些情況下框架無法取得，此方法將會擲出例外。
+* 當請求源自 Service Worker 時。您可以使用 `request.serviceWorker()` 來檢查。
+* 當導航請求在對應的框架建立之前就已發出時。您可以使用 [Request.isNavigationRequest()](/api/class-request.mdx#request-is-navigation-request) 來檢查。
 
-Here is an example that handles all the cases:
+以下是處理所有情況的範例：
 
 ---
 
-### headerValue {#request-header-value}
+### headerValue {/* #request-header-value */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.15</font><x-search>request.headerValue</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.15</font><x-search>request.headerValue</x-search>
 
-Returns the value of the header matching the name. The name is case-insensitive.
+傳回與名稱相符的標頭值。名稱不區分大小寫。
 
 **使用方式**
 
@@ -105,18 +123,18 @@ Request.headerValue(name);
 **參數**
 - `name` [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="request-header-value-option-name"/><a href="#request-header-value-option-name" class="list-anchor">#</a>
   
-  Name of the header.
+  標頭的名稱。
 
 **傳回值**
 - [null] | [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="request-header-value-return"/><a href="#request-header-value-return" class="list-anchor">#</a>
 
 ---
 
-### headers {#request-headers}
+### headers {/* #request-headers */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>request.headers</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>request.headers</x-search>
 
-An object with the request HTTP headers. The header names are lower-cased. Note that this method does not return security-related headers, including cookie-related ones. You can use [Request.allHeaders()](/api/class-request.mdx#request-all-headers) for complete list of headers that include `cookie` information.
+包含請求 HTTP 標頭的物件。標頭名稱會轉為小寫。請注意，此方法不會傳回與安全性相關的標頭，包括與 cookie 相關的標頭。您可以使用 [Request.allHeaders()](/api/class-request.mdx#request-all-headers) 取得包含 `cookie` 資訊的完整標頭清單。
 
 **使用方式**
 
@@ -129,11 +147,11 @@ Request.headers();
 
 ---
 
-### headersArray {#request-headers-array}
+### headersArray {/* #request-headers-array */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.15</font><x-search>request.headersArray</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.15</font><x-search>request.headersArray</x-search>
 
-An array with all the request HTTP headers associated with this request. Unlike [Request.allHeaders()](/api/class-request.mdx#request-all-headers), header names are NOT lower-cased. Headers with multiple entries, such as `Set-Cookie`, appear in the array multiple times.
+包含與此請求相關的所有請求 HTTP 標頭的陣列。與 [Request.allHeaders()](/api/class-request.mdx#request-all-headers) 不同，標頭名稱不會轉為小寫。具有多個項目的標頭（例如 `Set-Cookie`）會在陣列中出現多次。
 
 **使用方式**
 
@@ -145,20 +163,20 @@ Request.headersArray();
 - [List]&lt;`HttpHeader`&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="request-headers-array-return"/><a href="#request-headers-array-return" class="list-anchor">#</a>
   - `name` [String]
     
-    Name of the header.
+    標頭的名稱。
   - `value` [String]
     
-    Value of the header.
+    標頭的值。
 
 ---
 
-### isNavigationRequest {#request-is-navigation-request}
+### isNavigationRequest {/* #request-is-navigation-request */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>request.isNavigationRequest</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>request.isNavigationRequest</x-search>
 
-Whether this request is driving frame's navigation.
+此請求是否正在驅動框架的導航。
 
-Some navigation requests are issued before the corresponding frame is created, and therefore do not have [Request.frame()](/api/class-request.mdx#request-frame) available.
+有些導航請求是在對應的框架建立之前發出的，因此無法取得 [Request.frame()](/api/class-request.mdx#request-frame)。
 
 **使用方式**
 
@@ -171,11 +189,11 @@ Request.isNavigationRequest();
 
 ---
 
-### method {#request-method}
+### method {/* #request-method */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>request.method</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>request.method</x-search>
 
-Request's method (GET, POST, etc.)
+請求的方法（GET、POST 等）。
 
 **使用方式**
 
@@ -188,11 +206,11 @@ Request.method();
 
 ---
 
-### postData {#request-post-data}
+### postData {/* #request-post-data */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>request.postData</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>request.postData</x-search>
 
-Request's post body, if any.
+請求的 POST 主體（如果有的話）。
 
 **使用方式**
 
@@ -205,11 +223,11 @@ Request.postData();
 
 ---
 
-### postDataBuffer {#request-post-data-buffer}
+### postDataBuffer {/* #request-post-data-buffer */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>request.postDataBuffer</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>request.postDataBuffer</x-search>
 
-Request's post body in a binary form, if any.
+以二進位形式表示的請求 POST 主體（如果有的話）。
 
 **使用方式**
 
@@ -222,24 +240,24 @@ Request.postDataBuffer();
 
 ---
 
-### redirectedFrom {#request-redirected-from}
+### redirectedFrom {/* #request-redirected-from */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>request.redirectedFrom</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>request.redirectedFrom</x-search>
 
-Request that was redirected by the server to this one, if any.
+被伺服器重新導向到此請求的原始請求（如果有的話）。
 
-When the server responds with a redirect, Playwright creates a new [Request] object. The two requests are connected by `redirectedFrom()` and `redirectedTo()` methods. When multiple server redirects has happened, it is possible to construct the whole redirect chain by repeatedly calling `redirectedFrom()`.
+當伺服器以重新導向回應時，Playwright 會建立新的 [Request] 物件。這兩個請求透過 `redirectedFrom()` 與 `redirectedTo()` 方法互相連結。當發生多次伺服器重新導向時，可以透過重複呼叫 `redirectedFrom()` 來建構完整的重新導向鏈。
 
 **使用方式**
 
-For example, if the website `http://example.com` redirects to `https://example.com`:
+例如，如果網站 `http://example.com` 重新導向到 `https://example.com`：
 
 ```java
 Response response = page.navigate("http://example.com");
 System.out.println(response.request().redirectedFrom().url()); // "http://example.com"
 ```
 
-If the website `https://google.com` has no redirects:
+如果網站 `https://google.com` 沒有重新導向：
 
 ```java
 Response response = page.navigate("https://google.com");
@@ -251,15 +269,15 @@ System.out.println(response.request().redirectedFrom()); // null
 
 ---
 
-### redirectedTo {#request-redirected-to}
+### redirectedTo {/* #request-redirected-to */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>request.redirectedTo</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>request.redirectedTo</x-search>
 
-New request issued by the browser if the server responded with redirect.
+如果伺服器以重新導向回應，瀏覽器所發出的新請求。
 
 **使用方式**
 
-This method is the opposite of [Request.redirectedFrom()](/api/class-request.mdx#request-redirected-from):
+此方法與 [Request.redirectedFrom()](/api/class-request.mdx#request-redirected-from) 相反：
 
 ```java
 System.out.println(request.redirectedFrom().redirectedTo() == request); // true
@@ -270,11 +288,11 @@ System.out.println(request.redirectedFrom().redirectedTo() == request); // true
 
 ---
 
-### resourceType {#request-resource-type}
+### resourceType {/* #request-resource-type */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>request.resourceType</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>request.resourceType</x-search>
 
-Contains the request's resource type as it was perceived by the rendering engine. ResourceType will be one of the following: `document`, `stylesheet`, `image`, `media`, `font`, `script`, `texttrack`, `xhr`, `fetch`, `eventsource`, `websocket`, `manifest`, `other`.
+包含渲染引擎所認知的請求資源類型。ResourceType 會是下列其中之一：`document`、`stylesheet`、`image`、`media`、`font`、`script`、`texttrack`、`xhr`、`fetch`、`eventsource`、`websocket`、`manifest`、`beacon`、`ping`、`cspreport`、`other`。
 
 **使用方式**
 
@@ -287,11 +305,11 @@ Request.resourceType();
 
 ---
 
-### response {#request-response}
+### response {/* #request-response */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>request.response</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>request.response</x-search>
 
-Returns the matching [Response] object, or `null` if the response was not received due to error.
+傳回相符的 [Response] 物件；如果因錯誤而未收到回應，則傳回 `null`。
 
 **使用方式**
 
@@ -304,11 +322,11 @@ Request.response();
 
 ---
 
-### sizes {#request-sizes}
+### sizes {/* #request-sizes */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.15</font><x-search>request.sizes</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.15</font><x-search>request.sizes</x-search>
 
-Returns resource size information for given request.
+傳回指定請求的資源大小資訊。
 
 **使用方式**
 
@@ -320,24 +338,24 @@ Request.sizes();
 - Sizes<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="request-sizes-return"/><a href="#request-sizes-return" class="list-anchor">#</a>
   - `requestBodySize` [int]
     
-    Size of the request body (POST data payload) in bytes. Set to 0 if there was no body.
+    請求主體（POST 資料酬載）的大小，單位為位元組。如果沒有主體，則設為 0。
   - `requestHeadersSize` [int]
     
-    Total number of bytes from the start of the HTTP request message until (and including) the double CRLF before the body.
+    從 HTTP 請求訊息開頭到主體之前雙重 CRLF（含）為止的總位元組數。
   - `responseBodySize` [int]
     
-    Size of the received response body (encoded) in bytes.
+    所收到回應主體（已編碼）的大小，單位為位元組。
   - `responseHeadersSize` [int]
     
-    Total number of bytes from the start of the HTTP response message until (and including) the double CRLF before the body.
+    從 HTTP 回應訊息開頭到主體之前雙重 CRLF（含）為止的總位元組數。
 
 ---
 
-### timing {#request-timing}
+### timing {/* #request-timing */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>request.timing</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>request.timing</x-search>
 
-Returns resource timing information for given request. Most of the timing values become available upon the response, `responseEnd` becomes available when request finishes. Find more information at [Resource Timing API](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceResourceTiming).
+傳回指定請求的資源時間資訊。大多數時間值會在收到回應時變為可用，`responseEnd` 則在請求完成時變為可用。更多資訊請參閱 [Resource Timing API](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceResourceTiming)。
 
 **使用方式**
 
@@ -353,39 +371,39 @@ page.navigate("http://example.com");
 - Timing<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="request-timing-return"/><a href="#request-timing-return" class="list-anchor">#</a>
   - `startTime` [double]
     
-    Request start time in milliseconds elapsed since January 1, 1970 00:00:00 UTC
+    請求開始時間，以自 1970 年 1 月 1 日 00:00:00 UTC 起經過的毫秒數表示。
   - `domainLookupStart` [double]
     
-    Time immediately before the browser starts the domain name lookup for the resource. The value is given in milliseconds relative to `startTime`, -1 if not available.
+    用戶端開始為資源查詢網域名稱之前的時間點。該值以相對於 `startTime` 的毫秒數表示，如果無法取得則為 -1。
   - `domainLookupEnd` [double]
     
-    Time immediately after the browser starts the domain name lookup for the resource. The value is given in milliseconds relative to `startTime`, -1 if not available.
+    用戶端結束為資源查詢網域名稱之後的時間點。該值以相對於 `startTime` 的毫秒數表示，如果無法取得則為 -1。
   - `connectStart` [double]
     
-    Time immediately before the user agent starts establishing the connection to the server to retrieve the resource. The value is given in milliseconds relative to `startTime`, -1 if not available.
+    用戶端開始與伺服器建立連線以擷取資源之前的時間點。該值以相對於 `startTime` 的毫秒數表示，如果無法取得則為 -1。
   - `secureConnectionStart` [double]
     
-    Time immediately before the browser starts the handshake process to secure the current connection. The value is given in milliseconds relative to `startTime`, -1 if not available.
+    用戶端開始進行交握程序以保護目前連線之前的時間點。該值以相對於 `startTime` 的毫秒數表示，如果無法取得則為 -1。
   - `connectEnd` [double]
     
-    Time immediately before the user agent starts establishing the connection to the server to retrieve the resource. The value is given in milliseconds relative to `startTime`, -1 if not available.
+    用戶端與伺服器建立連線以擷取資源之後的時間點。該值以相對於 `startTime` 的毫秒數表示，如果無法取得則為 -1。
   - `requestStart` [double]
     
-    Time immediately before the browser starts requesting the resource from the server, cache, or local resource. The value is given in milliseconds relative to `startTime`, -1 if not available.
+    用戶端開始向伺服器、快取或本機資源請求資源之前的時間點。該值以相對於 `startTime` 的毫秒數表示，如果無法取得則為 -1。
   - `responseStart` [double]
     
-    Time immediately after the browser receives the first byte of the response from the server, cache, or local resource. The value is given in milliseconds relative to `startTime`, -1 if not available.
+    用戶端從伺服器、快取或本機資源收到回應第一個位元組之後的時間點。該值以相對於 `startTime` 的毫秒數表示，如果無法取得則為 -1。
   - `responseEnd` [double]
     
-    Time immediately after the browser receives the last byte of the resource or immediately before the transport connection is closed, whichever comes first. The value is given in milliseconds relative to `startTime`, -1 if not available.
+    用戶端收到資源最後一個位元組之後的時間點，或傳輸連線關閉之前的時間點，以較早發生者為準。該值以相對於 `startTime` 的毫秒數表示，如果無法取得則為 -1。
 
 ---
 
-### url {#request-url}
+### url {/* #request-url */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>request.url</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>request.url</x-search>
 
-URL of the request.
+請求的 URL。
 
 **使用方式**
 
@@ -407,6 +425,8 @@ Request.url();
 [CDPSession]: /api/class-cdpsession.mdx "CDPSession"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -428,15 +448,18 @@ Request.url();
 [RequestOptions]: /api/class-requestoptions.mdx "RequestOptions"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -449,6 +472,7 @@ Request.url();
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[BiConsumer]: https://docs.oracle.com/javase/8/docs/api/java/util/function/BiConsumer.html "BiConsumer"
 [boolean]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "boolean"
 [byte&#91;&#93;]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "byte[]"
 [Consumer]: https://docs.oracle.com/javase/8/docs/api/java/util/function/Consumer.html "Consumer"
@@ -456,6 +480,7 @@ Request.url();
 [double]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "double"
 [InputStream]: https://docs.oracle.com/javase/8/docs/api/java/io/InputStream.html "InputStream"
 [int]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "int"
+[Integer]: https://docs.oracle.com/javase/8/docs/api/java/lang/Integer.html "Integer"
 [long]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "long"
 [JsonObject]: https://www.javadoc.io/doc/com.google.code.gson/gson/latest/com.google.gson/com/google/gson/JsonObject.html "JsonObject"
 [List]: https://docs.oracle.com/javase/8/docs/api/java/util/List.html "List"

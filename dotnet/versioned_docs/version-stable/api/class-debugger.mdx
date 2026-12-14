@@ -7,52 +7,52 @@ import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
 
 
-API for controlling the Playwright debugger. The debugger allows pausing script execution and inspecting the page. Obtain the debugger instance via [BrowserContext.Debugger](/api/class-browsercontext.mdx#browser-context-debugger).
+控制 Playwright 除錯器的 API。除錯器可暫停腳本執行並檢查頁面。請透過 [BrowserContext.Debugger](/api/class-browsercontext.mdx#browser-context-debugger) 取得除錯器執行個體。
 
 
 ---
 
-## Methods
+## 方法 (Methods)
 
 ### NextAsync {/* #debugger-next */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.59</font><x-search>debugger.NextAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.59</font><x-search>debugger.NextAsync</x-search>
 
-Resumes script execution and pauses again before the next action. Throws if the debugger is not paused.
+恢復腳本執行，並在下一個動作之前再次暫停。若除錯器未處於暫停狀態，則擲回例外。
 
-**Usage**
+**使用方式**
 
 ```csharp
 await Debugger.NextAsync();
 ```
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="debugger-next-return"/><a href="#debugger-next-return" class="list-anchor">#</a>
 
 ---
 
 ### PausedDetails {/* #debugger-paused-details */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.59</font><x-search>debugger.PausedDetails</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.59</font><x-search>debugger.PausedDetails</x-search>
 
-Returns details about the currently paused call. Returns `null` if the debugger is not paused.
+傳回目前已暫停呼叫的詳細資料。若除錯器未處於暫停狀態，則傳回 `null`。
 
-**Usage**
+**使用方式**
 
 ```csharp
 Debugger.PausedDetails
 ```
 
-**Returns**
+**傳回值**
 - PausedDetails?<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="debugger-paused-details-return"/><a href="#debugger-paused-details-return" class="list-anchor">#</a>
   - `location` Location
     - `file` [string]
       
       
-    - `line` [int]? *(optional)*
+    - `line` [int]? *（選填）*
       
       
-    - `column` [int]? *(optional)*
+    - `column` [int]? *（選填）*
       
       
     
@@ -63,81 +63,81 @@ Debugger.PausedDetails
 
 ### RequestPauseAsync {/* #debugger-request-pause */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.59</font><x-search>debugger.RequestPauseAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.59</font><x-search>debugger.RequestPauseAsync</x-search>
 
-Configures the debugger to pause before the next action is executed.
+設定除錯器在執行下一個動作之前暫停。
 
-Throws if the debugger is already paused. Use [Debugger.NextAsync()](/api/class-debugger.mdx#debugger-next) or [Debugger.RunToAsync()](/api/class-debugger.mdx#debugger-run-to) to step while paused.
+若除錯器已處於暫停狀態，則擲回例外。暫停時，請使用 [Debugger.NextAsync()](/api/class-debugger.mdx#debugger-next) 或 [Debugger.RunToAsync()](/api/class-debugger.mdx#debugger-run-to) 逐步執行。
 
-Note that [Page.PauseAsync()](/api/class-page.mdx#page-pause) is equivalent to a "debugger" statement — it pauses execution at the call site immediately. On the contrary, [Debugger.RequestPauseAsync()](/api/class-debugger.mdx#debugger-request-pause) is equivalent to "pause on next statement" — it configures the debugger to pause before the next action is executed.
+請注意，[Page.PauseAsync()](/api/class-page.mdx#page-pause) 相當於 `debugger` 陳述式——它會立即在呼叫處暫停執行。相反地，[Debugger.RequestPauseAsync()](/api/class-debugger.mdx#debugger-request-pause) 相當於「在下一個陳述式暫停」——它會設定除錯器在執行下一個動作之前暫停。
 
-**Usage**
+**使用方式**
 
 ```csharp
 await Debugger.RequestPauseAsync();
 ```
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="debugger-request-pause-return"/><a href="#debugger-request-pause-return" class="list-anchor">#</a>
 
 ---
 
 ### ResumeAsync {/* #debugger-resume */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.59</font><x-search>debugger.ResumeAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.59</font><x-search>debugger.ResumeAsync</x-search>
 
-Resumes script execution. Throws if the debugger is not paused.
+恢復腳本執行。若除錯器未處於暫停狀態，則擲回例外。
 
-**Usage**
+**使用方式**
 
 ```csharp
 await Debugger.ResumeAsync();
 ```
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="debugger-resume-return"/><a href="#debugger-resume-return" class="list-anchor">#</a>
 
 ---
 
 ### RunToAsync {/* #debugger-run-to */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.59</font><x-search>debugger.RunToAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.59</font><x-search>debugger.RunToAsync</x-search>
 
-Resumes script execution and pauses when an action originates from the given source location. Throws if the debugger is not paused.
+恢復腳本執行，並在動作源自指定的來源位置時暫停。若除錯器未處於暫停狀態，則擲回例外。
 
-**Usage**
+**使用方式**
 
 ```csharp
 await Debugger.RunToAsync(location);
 ```
 
-**Arguments**
+**參數**
 - `location` Location<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="debugger-run-to-option-location"/><a href="#debugger-run-to-option-location" class="list-anchor">#</a>
   - `File` [string]
     
     
-  - `Line` [int]? *(optional)*
+  - `Line` [int]? *（選填）*
     
     
-  - `Column` [int]? *(optional)*
+  - `Column` [int]? *（選填）*
     
     
-  The source location to pause at.
+  要暫停的來源位置。
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="debugger-run-to-return"/><a href="#debugger-run-to-return" class="list-anchor">#</a>
 
 ---
 
-## Events
+## 事件 (Events)
 
 ### event PausedStateChanged {/* #debugger-event-paused-state-changed */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.59</font><x-search>debugger.event PausedStateChanged</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.59</font><x-search>debugger.event PausedStateChanged</x-search>
 
-Emitted when the debugger pauses or resumes.
+除錯器暫停或恢復時發出。
 
-**Usage**
+**使用方式**
 
 ```csharp
 Debugger.PausedStateChanged += async (_, void) => {};

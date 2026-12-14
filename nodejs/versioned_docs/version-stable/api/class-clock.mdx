@@ -5,23 +5,22 @@ title: "Clock"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 
-Accurately simulating time-dependent behavior is essential for verifying the correctness of applications. Learn more about [clock emulation](../clock.mdx).
+精確模擬與時間相關的行為，對於驗證應用程式的正確性至關重要。深入瞭解[時鐘模擬](../clock.mdx)。
 
-Note that clock is installed for the entire [BrowserContext], so the time in all the pages and iframes is controlled by the same clock.
+請注意，時鐘是為整個 [BrowserContext] 安裝的，因此所有頁面與 iframe 中的時間都由同一個時鐘控制。
 
 
 ---
 
 ## 方法 (Methods)
 
-### fastForward {#clock-fast-forward}
+### fastForward {/* #clock-fast-forward */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.45</font><x-search>clock.fastForward</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.45</font><x-search>clock.fastForward</x-search>
 
-Advance the clock by jumping forward in time. Only fires due timers at most once. This is equivalent to user closing the laptop lid for a while and reopening it later, after given time.
+以向前跳躍的方式推進時鐘。已到期的計時器最多只會觸發一次。這相當於使用者把筆記型電腦蓋上一段時間，經過指定的時間後再重新打開。
 
 **使用方式**
 
@@ -33,19 +32,20 @@ await page.clock.fastForward('30:00');
 **參數**
 - `ticks` [number] | [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-fast-forward-option-ticks"/><a href="#clock-fast-forward-option-ticks" class="list-anchor">#</a>
   
-  Time may be the number of milliseconds to advance the clock by or a human-readable string. Valid string formats are "08" for eight seconds, "01:00" for one minute and "02:34:10" for two hours, 34 minutes and ten seconds.
+  時間可以是要推進時鐘的毫秒數（有限數值），或人類可讀的字串。有效的字串格式包括 "08"（八秒）、"01:00"（一分鐘）與 "02:34:10"（兩小時 34 分鐘十秒）。
 
 **傳回值**
 - [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-fast-forward-return"/><a href="#clock-fast-forward-return" class="list-anchor">#</a>
 
 ---
 
-### install {#clock-install}
+### install {/* #clock-install */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.45</font><x-search>clock.install</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.45</font><x-search>clock.install</x-search>
 
-Install fake implementations for the following time-related functions:
+為下列與時間相關的函式安裝假的實作：
 * `Date`
+* `Temporal.Now`
 * `setTimeout`
 * `clearTimeout`
 * `setInterval`
@@ -56,7 +56,7 @@ Install fake implementations for the following time-related functions:
 * `cancelIdleCallback`
 * `performance`
 
-Fake timers are used to manually control the flow of time in tests. They allow you to advance time, fire timers, and control the behavior of time-dependent functions. See [clock.runFor()](/api/class-clock.mdx#clock-run-for) and [clock.fastForward()](/api/class-clock.mdx#clock-fast-forward) for more information.
+假計時器用於在測試中手動控制時間的流動。它們讓您可以推進時間、觸發計時器，並控制與時間相關函式的行為。更多資訊請參閱 [clock.runFor()](/api/class-clock.mdx#clock-run-for) 與 [clock.fastForward()](/api/class-clock.mdx#clock-fast-forward)。
 
 **使用方式**
 
@@ -66,23 +66,23 @@ await clock.install(options);
 ```
 
 **參數**
-- `options` [Object] *(optional)*
-  - `time` [number] | [string] | [Date] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-install-option-time"/><a href="#clock-install-option-time" class="list-anchor">#</a>
+- `options` [Object] *（選填）*
+  - `time` [number] | [string] | [Date] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-install-option-time"/><a href="#clock-install-option-time" class="list-anchor">#</a>
     
-    Time to initialize with, current system time by default.
+    初始化的時間，預設為目前的系統時間。
 
 **傳回值**
 - [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-install-return"/><a href="#clock-install-return" class="list-anchor">#</a>
 
 ---
 
-### pauseAt {#clock-pause-at}
+### pauseAt {/* #clock-pause-at */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.45</font><x-search>clock.pauseAt</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.45</font><x-search>clock.pauseAt</x-search>
 
-Advance the clock by jumping forward in time and pause the time. Once this method is called, no timers are fired unless [clock.runFor()](/api/class-clock.mdx#clock-run-for), [clock.fastForward()](/api/class-clock.mdx#clock-fast-forward), [clock.pauseAt()](/api/class-clock.mdx#clock-pause-at) or [clock.resume()](/api/class-clock.mdx#clock-resume) is called.
+以向前跳躍的方式推進時鐘並暫停時間。一旦呼叫此方法，除非呼叫 [clock.runFor()](/api/class-clock.mdx#clock-run-for)、[clock.fastForward()](/api/class-clock.mdx#clock-fast-forward)、[clock.pauseAt()](/api/class-clock.mdx#clock-pause-at) 或 [clock.resume()](/api/class-clock.mdx#clock-resume)，否則不會觸發任何計時器。
 
-Only fires due timers at most once. This is equivalent to user closing the laptop lid for a while and reopening it at the specified time and pausing.
+已到期的計時器最多只會觸發一次。這相當於使用者把筆記型電腦蓋上一段時間，在指定時間重新打開並暫停。
 
 **使用方式**
 
@@ -91,7 +91,7 @@ await page.clock.pauseAt(new Date('2020-02-02'));
 await page.clock.pauseAt('2020-02-02');
 ```
 
-For best results, install the clock before navigating the page and set it to a time slightly before the intended test time. This ensures that all timers run normally during page loading, preventing the page from getting stuck. Once the page has fully loaded, you can safely use [clock.pauseAt()](/api/class-clock.mdx#clock-pause-at) to pause the clock.
+為獲得最佳效果，請在導航頁面之前安裝時鐘，並將它設定為略早於預定測試時間的時間。這可確保所有計時器在頁面載入期間正常運作，避免頁面卡住。頁面完全載入後，您就可以放心使用 [clock.pauseAt()](/api/class-clock.mdx#clock-pause-at) 暫停時鐘。
 
 ```js
 // Initialize clock with some time before the test time and let the page load
@@ -104,18 +104,18 @@ await page.clock.pauseAt(new Date('2024-12-10T10:00:00'));
 **參數**
 - `time` [number] | [string] | [Date]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-pause-at-option-time"/><a href="#clock-pause-at-option-time" class="list-anchor">#</a>
   
-  Time to pause at.
+  要暫停的時間點。
 
 **傳回值**
 - [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-pause-at-return"/><a href="#clock-pause-at-return" class="list-anchor">#</a>
 
 ---
 
-### resume {#clock-resume}
+### resume {/* #clock-resume */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.45</font><x-search>clock.resume</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.45</font><x-search>clock.resume</x-search>
 
-Resumes timers. Once this method is called, time resumes flowing, timers are fired as usual.
+恢復計時器。一旦呼叫此方法，時間會恢復流動，計時器也會照常觸發。
 
 **使用方式**
 
@@ -128,11 +128,11 @@ await clock.resume();
 
 ---
 
-### runFor {#clock-run-for}
+### runFor {/* #clock-run-for */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.45</font><x-search>clock.runFor</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.45</font><x-search>clock.runFor</x-search>
 
-Advance the clock, firing all the time-related callbacks.
+推進時鐘，並觸發所有與時間相關的回呼。
 
 **使用方式**
 
@@ -144,20 +144,20 @@ await page.clock.runFor('30:00');
 **參數**
 - `ticks` [number] | [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-run-for-option-ticks"/><a href="#clock-run-for-option-ticks" class="list-anchor">#</a>
   
-  Time may be the number of milliseconds to advance the clock by or a human-readable string. Valid string formats are "08" for eight seconds, "01:00" for one minute and "02:34:10" for two hours, 34 minutes and ten seconds.
+  時間可以是要推進時鐘的毫秒數（有限數值），或人類可讀的字串。有效的字串格式包括 "08"（八秒）、"01:00"（一分鐘）與 "02:34:10"（兩小時 34 分鐘十秒）。
 
 **傳回值**
 - [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-run-for-return"/><a href="#clock-run-for-return" class="list-anchor">#</a>
 
 ---
 
-### setFixedTime {#clock-set-fixed-time}
+### setFixedTime {/* #clock-set-fixed-time */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.45</font><x-search>clock.setFixedTime</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.45</font><x-search>clock.setFixedTime</x-search>
 
-Makes `Date.now` and `new Date()` return fixed fake time at all times, keeps all the timers running.
+讓 `Date.now` 與 `new Date()` 隨時傳回固定的假時間，同時保持所有計時器運作。
 
-Use this method for simple scenarios where you only need to test with a predefined time. For more advanced scenarios, use [clock.install()](/api/class-clock.mdx#clock-install) instead. Read docs on [clock emulation](../clock.mdx) to learn more.
+在只需要以預先定義的時間進行測試的簡單情境下，使用此方法。對於更進階的情境，請改用 [clock.install()](/api/class-clock.mdx#clock-install)。深入瞭解請閱讀[時鐘模擬](../clock.mdx)文件。
 
 **使用方式**
 
@@ -170,18 +170,18 @@ await page.clock.setFixedTime('2020-02-02');
 **參數**
 - `time` [number] | [string] | [Date]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-set-fixed-time-option-time"/><a href="#clock-set-fixed-time-option-time" class="list-anchor">#</a>
   
-  Time to be set in milliseconds.
+  要設定的時間，以毫秒為單位。
 
 **傳回值**
 - [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-set-fixed-time-return"/><a href="#clock-set-fixed-time-return" class="list-anchor">#</a>
 
 ---
 
-### setSystemTime {#clock-set-system-time}
+### setSystemTime {/* #clock-set-system-time */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.45</font><x-search>clock.setSystemTime</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.45</font><x-search>clock.setSystemTime</x-search>
 
-Sets system time, but does not trigger any timers. Use this to test how the web page reacts to a time shift, for example switching from summer to winter time, or changing time zones.
+設定系統時間，但不觸發任何計時器。用它來測試網頁對時間偏移的反應，例如從夏令時間切換到冬令時間，或變更時區。
 
 **使用方式**
 
@@ -194,18 +194,12 @@ await page.clock.setSystemTime('2020-02-02');
 **參數**
 - `time` [number] | [string] | [Date]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-set-system-time-option-time"/><a href="#clock-set-system-time-option-time" class="list-anchor">#</a>
   
-  Time to be set in milliseconds.
+  要設定的時間，以毫秒為單位。
 
 **傳回值**
 - [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-set-system-time-return"/><a href="#clock-set-system-time-return" class="list-anchor">#</a>
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -218,10 +212,11 @@ await page.clock.setSystemTime('2020-02-02');
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -240,6 +235,7 @@ await page.clock.setSystemTime('2020-02-02');
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -247,9 +243,18 @@ await page.clock.setSystemTime('2020-02-02');
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -267,6 +272,7 @@ await page.clock.setSystemTime('2020-02-02');
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -279,6 +285,7 @@ await page.clock.setSystemTime('2020-02-02');
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -300,6 +307,7 @@ await page.clock.setSystemTime('2020-02-02');
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

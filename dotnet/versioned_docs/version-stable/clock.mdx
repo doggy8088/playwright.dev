@@ -1,4 +1,4 @@
-﻿---
+---
 id: clock
 title: "時鐘"
 ---
@@ -10,23 +10,24 @@ import LiteYouTube from '@site/src/components/LiteYouTube';
 
 ## 簡介
 
-準確模擬時間依賴行為對於驗證應用程式的正確性至關重要。利用 [Clock] 功能允許開發人員在測試中操縱和控制時間，從而精確驗證渲染時間、超時、排程任務等功能，而不會有即時執行的延遲和變異性。
+準確模擬時間依賴行為對於驗證應用程式的正確性至關重要。利用 [Clock] 功能允許開發人員在測試中操縱和控制時間，從而精確驗證渲染時間、逾時、排程任務等功能，而不會有即時執行的延遲和變異性。
 
-[Clock] API 提供以下方法來控制時間:
+[Clock] API 提供以下方法來控制時間：
 
 - `setFixedTime`: 設定 `Date.now()` 和 `new Date()` 的固定時間。
-- `install`: 初始化時鐘並允許你:
+- `install`: 初始化時鐘並允許您：
   - `pauseAt`: 在特定時間暫停時間。
   - `fastForward`: 快進時間。
   - `runFor`: 執行特定時間段。
   - `resume`: 恢復時間。
 - `setSystemTime`: 設定當前系統時間。
 
-建議的方法是使用 `setFixedTime` 將時間設置為特定值。如果這不適用於您的使用案例，您可以使用 `install`，這允許您稍後暫停時間、快進時間、滴答時間等。`setSystemTime` 只建議用於高級使用案例。
+建議的方法是使用 `setFixedTime` 將時間設置為特定值。如果這不適用於您的使用案例，您可以使用 `install`，這允許您稍後暫停時間、快進時間、滴答時間等。`setSystemTime` 只建議用於進階使用案例。
 
 :::note
-[Page.Clock](/api/class-page.mdx#page-clock) 覆蓋了與時間相關的內建全域類別和函式，使它們可以手動控制:
+[Page.Clock](/api/class-page.mdx#page-clock) 覆蓋了與時間相關的內建全域類別和函式，使它們可以手動控制：
 - `Date`
+- `Temporal.Now`
 - `setTimeout`
 - `clearTimeout`
 - `setInterval`
@@ -37,6 +38,10 @@ import LiteYouTube from '@site/src/components/LiteYouTube';
 - `cancelIdleCallback`
 - `performance`
 - `Event.timeStamp`
+:::
+
+:::warning
+如果您在測試中的任何時間點呼叫 `install`，該呼叫必須在任何其他與時鐘相關的呼叫（清單請見上方說明）之前執行。以錯誤的順序呼叫這些方法會導致未定義的行為。例如，您不能先呼叫 `setInterval`，接著呼叫 `install`，然後再呼叫 `clearInterval`，因為 `install` 會覆寫時鐘函式的原生定義。
 :::
 
 ## 測試預定時間
@@ -52,6 +57,17 @@ import LiteYouTube from '@site/src/components/LiteYouTube';
   };
   setInterval(renderTime, 1000);
 </script>
+```
+
+```csharp
+// Set the fixed time for the clock.
+await Page.Clock.SetFixedTimeAsync(new DateTime(2024, 2, 2, 10, 0, 0));
+await Page.GotoAsync("http://localhost:3333");
+await Expect(Page.GetByTestId("current-time")).ToHaveTextAsync("2/2/2024, 10:00:00 AM");
+// Set the fixed time for the clock.
+await Page.Clock.SetFixedTimeAsync(new DateTime(2024, 2, 2, 10, 30, 0));
+// We know that the page has a timer that updates the time every second.
+await Expect(Page.GetByTestId("current-time")).ToHaveTextAsync("2/2/2024, 10:30:00 AM");
 ```
 
 ## 一致的時間和計時器
@@ -83,14 +99,14 @@ await Page.GotoAsync("http://localhost:3333");
 await Page.Clock.PauseAtAsync(new DateTime(2024, 2, 2, 10, 0, 0));
 
 // Assert the page state.
-await Expect(Page.GetByTestId("current-time")).ToHaveText("2/2/2024, 10:00:00 AM");
+await Expect(Page.GetByTestId("current-time")).ToHaveTextAsync("2/2/2024, 10:00:00 AM");
 
 // Close the laptop lid again and open it at 10:30am.
 await Page.Clock.FastForwardAsync("30:00");
-await Expect(Page.GetByTestId("current-time")).ToHaveText("2/2/2024, 10:30:00 AM");
+await Expect(Page.GetByTestId("current-time")).ToHaveTextAsync("2/2/2024, 10:30:00 AM");
 ```
 
-## 測試非活動監控
+## 測試不活動監控
 
 在網頁應用程式中，不活動監控是一個常見的功能，會在一段時間不活動後將使用者登出。測試這個功能可能會很棘手，因為你需要等待很長時間才能看到效果。借助時鐘，你可以加速時間並快速測試這個功能。
 
@@ -171,9 +187,6 @@ await Expect(locator).ToHaveTextAsync("2/2/2024, 10:00:02 AM");
 <LiteYouTube id="54_aC-rVKHg" title="Playwright 1.45" />
 
 
-
-
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -185,6 +198,8 @@ await Expect(locator).ToHaveTextAsync("2/2/2024, 10:00:02 AM");
 [CDPSessionEvent]: /api/class-cdpsessionevent.mdx "CDPSessionEvent"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -207,14 +222,18 @@ await Expect(locator).ToHaveTextAsync("2/2/2024, 10:00:02 AM");
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
+[WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -241,6 +260,7 @@ await Expect(locator).ToHaveTextAsync("2/2/2024, 10:00:02 AM");
 [Action]: https://docs.microsoft.com/en-us/dotnet/api/system.action-1 "Action"
 [Func]: https://docs.microsoft.com/en-us/dotnet/api/system.func-2 "Func"
 [IEnumerable]: https://docs.microsoft.com/en-us/dotnet/api/system.collections.ienumerable "IEnumerable"
+[IReadOnlyList]: https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1?view=net-9.0 "IReadOnlyList"
 [IDictionary]: https://docs.microsoft.com/en-us/dotnet/api/system.collections.idictionary "IDictionary"
 [Task]: https://docs.microsoft.com/en-us/dotnet/api/system.threading.tasks.task?view=net-5.0 "Task"
 [IReadOnlyDictionary]: https://docs.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2 "IReadOnlyDictionary"
@@ -248,4 +268,4 @@ await Expect(locator).ToHaveTextAsync("2/2/2024, 10:00:02 AM");
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/dotnet/about "all available image tags"
 [Microsoft Artifact Registry]: https://mcr.microsoft.com/en-us/product/playwright/dotnet/about "Microsoft Artifact Registry"
-[Dockerfile.jammy]: https://github.com/microsoft/playwright-dotnet/blob/main/utils/docker/Dockerfile.jammy "Dockerfile.jammy"
+[Dockerfile.noble]: https://github.com/microsoft/playwright-dotnet/blob/main/utils/docker/Dockerfile.noble "Dockerfile.noble"

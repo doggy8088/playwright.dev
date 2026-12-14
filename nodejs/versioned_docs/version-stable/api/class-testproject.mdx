@@ -5,14 +5,13 @@ title: "TestProject"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 
-Playwright Test supports running multiple test projects at the same time. This is useful for running tests in multiple configurations. For example, consider running tests against multiple browsers. This type describes format of a project in the configuration file, to access resolved configuration parameters at run time use [FullProject].
+Playwright Test 支援同時執行多個測試專案。這適用於以多種組態設定執行測試。例如，考慮針對多個瀏覽器執行測試。此型別描述組態設定檔中專案的格式；若要在執行階段存取解析後的組態設定參數，請使用 [FullProject]。
 
-`TestProject` encapsulates configuration specific to a single project. Projects are configured in [testConfig.projects](/api/class-testconfig.mdx#test-config-projects) specified in the [configuration file](../test-configuration.mdx). Note that all properties of [TestProject] are available in the top-level [TestConfig], in which case they are shared between all projects.
+`TestProject` 封裝單一專案專屬的組態設定。專案在[組態設定檔](../test-configuration.mdx)中指定的 [testConfig.projects](/api/class-testconfig.mdx#test-config-projects) 中設定。請注意，[TestProject] 的所有屬性都可在最上層的 [TestConfig] 中使用，此時它們會在所有專案之間共用。例外是 [testProject.webServer](/api/class-testproject.mdx#test-project-web-server)：最上層伺服器會為整個執行另外啟動。
 
-Here is an example configuration that runs every test in Chromium, Firefox and WebKit, both Desktop and Mobile versions.
+以下範例組態設定會在 Chromium、Firefox 與 WebKit 中執行每個測試，包含桌面版與行動版。
 
 ```js title="playwright.config.ts"
 import { defineConfig, devices } from '@playwright/test';
@@ -55,13 +54,50 @@ export default defineConfig({
 
 ## 屬性 (Properties)
 
-### dependencies {#test-project-dependencies}
+### default {/* #test-project-default */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.31</font><x-search>testProject.dependencies</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.64</font><x-search>testProject.default</x-search>
 
-List of projects that need to run before any test in this project runs. Dependencies can be useful for configuring the global setup actions in a way that every action is in a form of a test. Passing `--no-deps` argument ignores the dependencies and behaves as if they were not specified.
+未傳入 `--project` 命令列選項時，專案是否執行。預設為 `true`。
 
-Using dependencies allows global setup to produce traces and other artifacts, see the setup steps in the test report, etc.
+若要執行 `default: false` 的專案，請使用 `--project` 命令列選項選取它。
+
+當另一個執行中的專案將 `default: false` 的專案列在 [testProject.dependencies](/api/class-testproject.mdx#test-project-dependencies) 或 [testProject.teardown](/api/class-testproject.mdx#test-project-teardown) 中時，該專案仍會執行。
+
+**使用方式**
+
+```js title="playwright.config.ts"
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  projects: [
+    {
+      name: 'chromium',
+      use: devices['Desktop Chrome'],
+    },
+    {
+      name: 'slow',
+      testDir: './slow-tests',
+      default: false,
+    },
+  ],
+});
+```
+
+現在 `npx playwright test` 只會執行 `chromium`，而 `npx playwright test --project=slow` 會執行 `slow`。
+
+**型別 (Type)**
+- [boolean]
+
+---
+
+### dependencies {/* #test-project-dependencies */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.31</font><x-search>testProject.dependencies</x-search>
+
+需要在本專案任何測試執行前先執行的專案清單。相依性可用於設定全域設定動作，讓每個動作都以測試的形式呈現。傳入 `--no-deps` 引數會忽略相依性，行為如同未指定它們一樣。
+
+使用相依性可讓全域設定產生追蹤與其他成品、在測試報告中查看設定步驟等。
 
 **使用方式**
 
@@ -98,13 +134,13 @@ export default defineConfig({
 
 ---
 
-### expect {#test-project-expect}
+### expect {/* #test-project-expect */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>testProject.expect</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>testProject.expect</x-search>
 
-Configuration for the `expect` assertion library.
+`expect` 斷言程式庫的組態設定。
 
-Use [testConfig.expect](/api/class-testconfig.mdx#test-config-expect) to change this option for all projects.
+使用 [testConfig.expect](/api/class-testconfig.mdx#test-config-expect) 可為所有專案變更此選項。
 
 **使用方式**
 
@@ -114,73 +150,82 @@ testProject.expect
 
 **型別 (Type)**
 - [Object]
-  - `timeout` [number] *(optional)*
+  - `timeout` [number] *（選填）*
     
-    Default timeout for async expect matchers in milliseconds, defaults to 5000ms.
-  - `toHaveScreenshot` [Object] *(optional)*
-    - `threshold` [number] *(optional)*
+    非同步 expect 比對器的預設逾時（毫秒），預設為 5000ms。
+  - `toHaveScreenshot` [Object] *（選填）*
+    - `threshold` [number] *（選填）*
       
-      an acceptable perceived color difference between the same pixel in compared images, ranging from `0` (strict) and `1` (lax). `"pixelmatch"` comparator computes color difference in [YIQ color space](https://en.wikipedia.org/wiki/YIQ) and defaults `threshold` value to `0.2`.
-    - `maxDiffPixels` [number] *(optional)*
+      比較影像中同一像素可接受的感知色彩差異，範圍從 `0`（嚴格）到 `1`（寬鬆）。`"pixelmatch"` 比較器會在 [YIQ 色彩空間](https://en.wikipedia.org/wiki/YIQ)中計算色彩差異，`threshold` 值預設為 `0.2`。
+    - `maxDiffPixels` [number] *（選填）*
       
-      an acceptable amount of pixels that could be different, unset by default.
-    - `maxDiffPixelRatio` [number] *(optional)*
+      可接受的不同像素數量，預設未設定。請注意，`threshold` 定義哪些像素會被視為不同。
+    - `maxDiffPixelRatio` [number] *（選填）*
       
-      an acceptable ratio of pixels that are different to the total amount of pixels, between `0` and `1` , unset by default.
-    - `animations` "allow" | "disabled" *(optional)*
+      不同像素占總像素數的可接受比例，介於 `0` 與 `1` 之間，預設未設定。請注意，`threshold` 定義哪些像素會被視為不同。
+    - `animations` "allow" | "disabled" *（選填）*
       
-      See [animations](/api/class-page.mdx#page-screenshot-option-animations) in [page.screenshot()](/api/class-page.mdx#page-screenshot). Defaults to `"disabled"`.
-    - `caret` "hide" | "initial" *(optional)*
+      請參閱 [page.screenshot()](/api/class-page.mdx#page-screenshot) 的 [animations](/api/class-page.mdx#page-screenshot-option-animations)。預設為 `"disabled"`。
+    - `caret` "hide" | "initial" *（選填）*
       
-      See [caret](/api/class-page.mdx#page-screenshot-option-caret) in [page.screenshot()](/api/class-page.mdx#page-screenshot). Defaults to `"hide"`.
-    - `scale` "css" | "device" *(optional)*
+      請參閱 [page.screenshot()](/api/class-page.mdx#page-screenshot) 的 [caret](/api/class-page.mdx#page-screenshot-option-caret)。預設為 `"hide"`。
+    - `scale` "css" | "device" *（選填）*
       
-      See [scale](/api/class-page.mdx#page-screenshot-option-scale) in [page.screenshot()](/api/class-page.mdx#page-screenshot). Defaults to `"css"`.
-    - `stylePath` [string] | [Array]&lt;[string]&gt; *(optional)*
+      請參閱 [page.screenshot()](/api/class-page.mdx#page-screenshot) 的 [scale](/api/class-page.mdx#page-screenshot-option-scale)。預設為 `"css"`。
+    - `stylePath` [string] | [Array]&lt;[string]&gt; *（選填）*
       
-      See [style](/api/class-page.mdx#page-screenshot-option-style) in [page.screenshot()](/api/class-page.mdx#page-screenshot).
-    - `pathTemplate` [string] *(optional)*
+      請參閱 [page.screenshot()](/api/class-page.mdx#page-screenshot) 的 [style](/api/class-page.mdx#page-screenshot-option-style)。
+    - `type` "png" | "webp" *（選填）*
       
-      A template controlling location of the screenshots. See [testProject.snapshotPathTemplate](/api/class-testproject.mdx#test-project-snapshot-path-template) for details.
+      省略快照名稱時所擷取螢幕截圖的格式，預設為 `"png"`。具有明確名稱的快照會使用與其 `.png` 或 `.webp` 副檔名相符的格式。
+    - `pathTemplate` [string] *（選填）*
+      
+      控制螢幕截圖位置的範本。詳細資訊請參閱 [testProject.snapshotPathTemplate](/api/class-testproject.mdx#test-project-snapshot-path-template)。
+    - `timeout` [number] *（選填）*
+      
+      [expect(page).toHaveScreenshot()](/api/class-pageassertions.mdx#page-assertions-to-have-screenshot-1) 的預設逾時（毫秒），預設為全域 expect 逾時。設定為 `0` 會停用逾時。
     
-    Configuration for the [expect(page).toHaveScreenshot()](/api/class-pageassertions.mdx#page-assertions-to-have-screenshot-1) method.
-  - `toMatchAriaSnapshot` [Object] *(optional)*
-    - `pathTemplate` [string] *(optional)*
+    [expect(page).toHaveScreenshot()](/api/class-pageassertions.mdx#page-assertions-to-have-screenshot-1) 方法的組態設定。
+  - `toMatchAriaSnapshot` [Object] *（選填）*
+    - `pathTemplate` [string] *（選填）*
       
-      A template controlling location of the aria snapshots. See [testProject.snapshotPathTemplate](/api/class-testproject.mdx#test-project-snapshot-path-template) for details.
+      控制 aria 快照位置的範本。詳細資訊請參閱 [testProject.snapshotPathTemplate](/api/class-testproject.mdx#test-project-snapshot-path-template)。
+    - `children` "contain"  | "equal"  | "deep-equal" *（選填）*
+      
+      控制快照根節點的子節點如何與實際的無障礙樹比對。這等同於在每個 aria 快照範本的頂層加入 `/children` 屬性。個別快照可以透過包含明確的 `/children` 屬性來覆寫此設定。
     
-    Configuration for the [expect(locator).toMatchAriaSnapshot()](/api/class-locatorassertions.mdx#locator-assertions-to-match-aria-snapshot-2) method.
-  - `toMatchSnapshot` [Object] *(optional)*
-    - `threshold` [number] *(optional)*
+    [expect(locator).toMatchAriaSnapshot()](/api/class-locatorassertions.mdx#locator-assertions-to-match-aria-snapshot-2) 方法的組態設定。
+  - `toMatchSnapshot` [Object] *（選填）*
+    - `threshold` [number] *（選填）*
       
-      an acceptable perceived color difference between the same pixel in compared images, ranging from `0` (strict) and `1` (lax). `"pixelmatch"` comparator computes color difference in [YIQ color space](https://en.wikipedia.org/wiki/YIQ) and defaults `threshold` value to `0.2`.
-    - `maxDiffPixels` [number] *(optional)*
+      比較影像中同一像素可接受的感知色彩差異，範圍從 `0`（嚴格）到 `1`（寬鬆）。`"pixelmatch"` 比較器會在 [YIQ 色彩空間](https://en.wikipedia.org/wiki/YIQ)中計算色彩差異，`threshold` 值預設為 `0.2`。
+    - `maxDiffPixels` [number] *（選填）*
       
-      an acceptable amount of pixels that could be different, unset by default.
-    - `maxDiffPixelRatio` [number] *(optional)*
+      可接受的不同像素數量，預設未設定。請注意，`threshold` 定義哪些像素會被視為不同。
+    - `maxDiffPixelRatio` [number] *（選填）*
       
-      an acceptable ratio of pixels that are different to the total amount of pixels, between `0` and `1` , unset by default.
+      不同像素占總像素數的可接受比例，介於 `0` 與 `1` 之間，預設未設定。請注意，`threshold` 定義哪些像素會被視為不同。
     
-    Configuration for the [expect(value).toMatchSnapshot()](/api/class-snapshotassertions.mdx#snapshot-assertions-to-match-snapshot-1) method.
-  - `toPass` [Object] *(optional)*
-    - `timeout` [number] *(optional)*
+    [expect(value).toMatchSnapshot()](/api/class-snapshotassertions.mdx#snapshot-assertions-to-match-snapshot-1) 方法的組態設定。
+  - `toPass` [Object] *（選填）*
+    - `timeout` [number] *（選填）*
       
-      timeout for toPass method in milliseconds.
-    - `intervals` [Array]&lt;[number]&gt; *(optional)*
+      toPass 方法的逾時（毫秒）。
+    - `intervals` [Array]&lt;[number]&gt; *（選填）*
       
-      probe intervals for toPass method in milliseconds.
+      toPass 方法的探測間隔（毫秒）。
     
-    Configuration for the [expect(value).toPass()](../test-assertions.mdx) method.
+    [expect(value).toPass()](../test-assertions.mdx) 方法的組態設定。
 
 ---
 
-### fullyParallel {#test-project-fully-parallel}
+### fullyParallel {/* #test-project-fully-parallel */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>testProject.fullyParallel</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>testProject.fullyParallel</x-search>
 
-Playwright Test runs tests in parallel. In order to achieve that, it runs several worker processes that run at the same time. By default, **test files** are run in parallel. Tests in a single file are run in order, in the same worker process.
+Playwright Test 會平行執行測試。為此，它會同時執行數個工作程序。預設情況下，**測試檔案**會平行執行。單一檔案內的測試則會在同一個工作程序中依序執行。
 
-You can configure entire test project to concurrently run all tests in all files using this option.
+您可以使用此選項，將整個測試專案設定為同時執行所有檔案中的所有測試。
 
 **使用方式**
 
@@ -193,13 +238,13 @@ testProject.fullyParallel
 
 ---
 
-### grep {#test-project-grep}
+### grep {/* #test-project-grep */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>testProject.grep</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>testProject.grep</x-search>
 
-Filter to only run tests with a title matching one of the patterns. For example, passing `grep: /cart/` should only run tests with "cart" in the title. Also available globally and in the [command line](../test-cli.mdx) with the `-g` option. The regular expression will be tested against the string that consists of the project name, the test file name, the `test.describe` name (if any), the test name and the test tags divided by spaces, e.g. `chromium my-test.spec.ts my-suite my-test`.
+篩選器，僅執行標題符合其中一個模式的測試。例如，傳入 `grep: /cart/` 應僅執行標題包含 "cart" 的測試。也可以全域設定，或在[命令列](../test-cli.mdx)中使用 `-g` 選項。正規表示式會比對由專案名稱、測試檔案名稱、`test.describe` 名稱（如有）、測試名稱與測試標籤以空格分隔組成的字串，例如 `chromium my-test.spec.ts my-suite my-test`。
 
-`grep` option is also useful for [tagging tests](../test-annotations.mdx#tag-tests).
+`grep` 選項也適用於[標記測試](../test-annotations.mdx#tag-tests)。
 
 **使用方式**
 
@@ -212,13 +257,13 @@ testProject.grep
 
 ---
 
-### grepInvert {#test-project-grep-invert}
+### grepInvert {/* #test-project-grep-invert */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>testProject.grepInvert</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>testProject.grepInvert</x-search>
 
-Filter to only run tests with a title **not** matching any of the patterns. This is the opposite of [testProject.grep](/api/class-testproject.mdx#test-project-grep). Also available globally and in the [command line](../test-cli.mdx) with the `--grep-invert` option.
+篩選器，僅執行標題**不**符合任何模式的測試。這與 [testProject.grep](/api/class-testproject.mdx#test-project-grep) 相反。也可以全域設定，或在[命令列](../test-cli.mdx)中使用 `--grep-invert` 選項。
 
-`grepInvert` option is also useful for [tagging tests](../test-annotations.mdx#tag-tests).
+`grepInvert` 選項也適用於[標記測試](../test-annotations.mdx#tag-tests)。
 
 **使用方式**
 
@@ -231,15 +276,15 @@ testProject.grepInvert
 
 ---
 
-### ignoreSnapshots {#test-project-ignore-snapshots}
+### ignoreSnapshots {/* #test-project-ignore-snapshots */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.44</font><x-search>testProject.ignoreSnapshots</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.44</font><x-search>testProject.ignoreSnapshots</x-search>
 
-Whether to skip snapshot expectations, such as `expect(value).toMatchSnapshot()` and `await expect(page).toHaveScreenshot()`.
+是否略過快照預期，例如 `expect(value).toMatchSnapshot()` 與 `await expect(page).toHaveScreenshot()`。
 
 **使用方式**
 
-The following example will only perform screenshot assertions on Chromium.
+以下範例只會在 Chromium 上執行螢幕截圖斷言。
 
 ```js title="playwright.config.ts"
 import { defineConfig } from '@playwright/test';
@@ -269,11 +314,11 @@ export default defineConfig({
 
 ---
 
-### metadata {#test-project-metadata}
+### metadata {/* #test-project-metadata */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>testProject.metadata</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>testProject.metadata</x-search>
 
-Metadata that will be put directly to the test report serialized as JSON.
+將直接以 JSON 序列化形式放入測試報告的元資料。
 
 **使用方式**
 
@@ -286,15 +331,15 @@ testProject.metadata
 
 ---
 
-### name {#test-project-name}
+### name {/* #test-project-name */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>testProject.name</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>testProject.name</x-search>
 
-Project name is visible in the report and during test execution.
+專案名稱會顯示在報告中與測試執行期間。
 
 :::warning
 
-Playwright executes the configuration file multiple times. Do not dynamically produce non-stable values in your configuration.
+Playwright 會多次執行組態設定檔。請勿在組態設定中動態產生不穩定的值。
 :::
 
 **使用方式**
@@ -308,15 +353,15 @@ testProject.name
 
 ---
 
-### outputDir {#test-project-output-dir}
+### outputDir {/* #test-project-output-dir */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>testProject.outputDir</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>testProject.outputDir</x-search>
 
-The output directory for files created during test execution. Defaults to `<package.json-directory>/test-results`.
+測試執行期間所建立檔案的輸出目錄。預設為 `<package.json-directory>/test-results`。
 
-This directory is cleaned at the start. When running a test, a unique subdirectory inside the [testProject.outputDir](/api/class-testproject.mdx#test-project-output-dir) is created, guaranteeing that test running in parallel do not conflict. This directory can be accessed by [testInfo.outputDir](/api/class-testinfo.mdx#test-info-output-dir) and [testInfo.outputPath()](/api/class-testinfo.mdx#test-info-output-path).
+此目錄會在開始時清除。執行測試時，會在 [testProject.outputDir](/api/class-testproject.mdx#test-project-output-dir) 內建立唯一的次目錄，確保平行執行的測試不會衝突。此目錄可透過 [testInfo.outputDir](/api/class-testinfo.mdx#test-info-output-dir) 與 [testInfo.outputPath()](/api/class-testinfo.mdx#test-info-output-path) 存取。
 
-Here is an example that uses [testInfo.outputPath()](/api/class-testinfo.mdx#test-info-output-path) to create a temporary file.
+以下範例使用 [testInfo.outputPath()](/api/class-testinfo.mdx#test-info-output-path) 建立暫存檔案。
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -328,7 +373,7 @@ test('example test', async ({}, testInfo) => {
 });
 ```
 
-Use [testConfig.outputDir](/api/class-testconfig.mdx#test-config-output-dir) to change this option for all projects.
+使用 [testConfig.outputDir](/api/class-testconfig.mdx#test-config-output-dir) 可為所有專案變更此選項。
 
 **使用方式**
 
@@ -341,13 +386,13 @@ testProject.outputDir
 
 ---
 
-### repeatEach {#test-project-repeat-each}
+### repeatEach {/* #test-project-repeat-each */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>testProject.repeatEach</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>testProject.repeatEach</x-search>
 
-The number of times to repeat each test, useful for debugging flaky tests.
+每個測試的重複執行次數，適用於除錯不穩定的測試。
 
-Use [testConfig.repeatEach](/api/class-testconfig.mdx#test-config-repeat-each) to change this option for all projects.
+使用 [testConfig.repeatEach](/api/class-testconfig.mdx#test-config-repeat-each) 可為所有專案變更此選項。
 
 **使用方式**
 
@@ -360,11 +405,11 @@ testProject.repeatEach
 
 ---
 
-### respectGitIgnore {#test-project-respect-git-ignore}
+### respectGitIgnore {/* #test-project-respect-git-ignore */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.45</font><x-search>testProject.respectGitIgnore</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.45</font><x-search>testProject.respectGitIgnore</x-search>
 
-Whether to skip entries from `.gitignore` when searching for test files. By default, if neither [testConfig.testDir](/api/class-testconfig.mdx#test-config-test-dir) nor [testProject.testDir](/api/class-testproject.mdx#test-project-test-dir) are explicitly specified, Playwright will ignore any test files matching `.gitignore` entries. This option allows to override that behavior.
+搜尋測試檔案時，是否略過 `.gitignore` 中的項目。預設情況下，若未明確指定 [testConfig.testDir](/api/class-testconfig.mdx#test-config-test-dir) 與 [testProject.testDir](/api/class-testproject.mdx#test-project-test-dir)，Playwright 會忽略任何符合 `.gitignore` 項目的測試檔案。此選項可覆寫該行為。
 
 **使用方式**
 
@@ -377,15 +422,17 @@ testProject.respectGitIgnore
 
 ---
 
-### retries {#test-project-retries}
+### retries {/* #test-project-retries */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>testProject.retries</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>testProject.retries</x-search>
 
-The maximum number of retry attempts given to failed tests. Learn more about [test retries](../test-retries.mdx#retries).
+失敗測試可獲得的重試次數上限。深入瞭解[測試重試](../test-retries.mdx#retries)。
 
-Use [test.describe.configure()](/api/class-test.mdx#test-describe-configure) to change the number of retries for a specific file or a group of tests.
+設定為清單可讓重試次數取決於錯誤，請參閱 [testConfig.retries](/api/class-testconfig.mdx#test-config-retries)。
 
-Use [testConfig.retries](/api/class-testconfig.mdx#test-config-retries) to change this option for all projects.
+使用 [test.describe.configure()](/api/class-test.mdx#test-describe-configure) 可變更特定檔案或一組測試的重試次數。
+
+使用 [testConfig.retries](/api/class-testconfig.mdx#test-config-retries) 可為所有專案變更此選項。
 
 **使用方式**
 
@@ -394,19 +441,25 @@ testProject.retries
 ```
 
 **型別 (Type)**
-- [number]
+- [number] | [Array]&lt;[Object]&gt;
+  - `count` [number]
+    
+    此項目適用時，失敗測試可獲得的重試次數上限。
+  - `condition` [RegExp] *（選填）*
+    
+    用來比對失敗嘗試錯誤訊息的正規表示式。沒有條件的項目一律適用。
 
 ---
 
-### snapshotDir {#test-project-snapshot-dir}
+### snapshotDir {/* #test-project-snapshot-dir */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>testProject.snapshotDir</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>testProject.snapshotDir</x-search>
 
-The base directory, relative to the config file, for snapshot files created with `toMatchSnapshot`. Defaults to [testProject.testDir](/api/class-testproject.mdx#test-project-test-dir).
+以 `toMatchSnapshot` 建立的快照檔案的基本目錄，相對於組態設定檔。預設為 [testProject.testDir](/api/class-testproject.mdx#test-project-test-dir)。
 
-The directory for each test can be accessed by [testInfo.snapshotDir](/api/class-testinfo.mdx#test-info-snapshot-dir) and [testInfo.snapshotPath()](/api/class-testinfo.mdx#test-info-snapshot-path).
+每個測試的目錄可透過 [testInfo.snapshotDir](/api/class-testinfo.mdx#test-info-snapshot-dir) 與 [testInfo.snapshotPath()](/api/class-testinfo.mdx#test-info-snapshot-path) 存取。
 
-This path will serve as the base directory for each test file snapshot directory. Setting `snapshotDir` to `'snapshots'`, the [testInfo.snapshotDir](/api/class-testinfo.mdx#test-info-snapshot-dir) would resolve to `snapshots/a.spec.js-snapshots`.
+此路徑將作為每個測試檔案快照目錄的基本目錄。將 `snapshotDir` 設定為 `'snapshots'` 時，[testInfo.snapshotDir](/api/class-testinfo.mdx#test-info-snapshot-dir) 會解析為 `snapshots/a.spec.js-snapshots`。
 
 **使用方式**
 
@@ -419,13 +472,13 @@ testProject.snapshotDir
 
 ---
 
-### snapshotPathTemplate {#test-project-snapshot-path-template}
+### snapshotPathTemplate {/* #test-project-snapshot-path-template */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.28</font><x-search>testProject.snapshotPathTemplate</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.28</font><x-search>testProject.snapshotPathTemplate</x-search>
 
-This option configures a template controlling location of snapshots generated by [expect(page).toHaveScreenshot()](/api/class-pageassertions.mdx#page-assertions-to-have-screenshot-1), [expect(locator).toMatchAriaSnapshot()](/api/class-locatorassertions.mdx#locator-assertions-to-match-aria-snapshot-2) and [expect(value).toMatchSnapshot()](/api/class-snapshotassertions.mdx#snapshot-assertions-to-match-snapshot-1).
+此選項設定範本，控制由 [expect(page).toHaveScreenshot()](/api/class-pageassertions.mdx#page-assertions-to-have-screenshot-1)、[expect(locator).toMatchAriaSnapshot()](/api/class-locatorassertions.mdx#locator-assertions-to-match-aria-snapshot-2) 與 [expect(value).toMatchSnapshot()](/api/class-snapshotassertions.mdx#snapshot-assertions-to-match-snapshot-1) 產生的快照位置。
 
-You can configure templates for each assertion separately in [testConfig.expect](/api/class-testconfig.mdx#test-config-expect).
+您可以在 [testConfig.expect](/api/class-testconfig.mdx#test-config-expect) 中為每個斷言分別設定範本。
 
 **使用方式**
 
@@ -453,11 +506,11 @@ export default defineConfig({
 **型別 (Type)**
 - [string]
 
-**Details**
+**詳細說明**
 
-The value might include some "tokens" that will be replaced with actual values during test execution.
+此值可能包含一些「token」，會在測試執行期間被實際值取代。
 
-Consider the following file structure:
+考慮以下檔案結構：
 
 ```txt
 playwright.config.ts
@@ -466,7 +519,7 @@ tests/
     └── page-click.spec.ts
 ```
 
-And the following `page-click.spec.ts` that uses `toHaveScreenshot()` call:
+以及以下使用 `toHaveScreenshot()` 呼叫的 `page-click.spec.ts`：
 
 ```js title="page-click.spec.ts"
 import { test, expect } from '@playwright/test';
@@ -478,30 +531,32 @@ test.describe('suite', () => {
 });
 ```
 
-The list of supported tokens:
-* `{arg}` - Relative snapshot path **without extension**. This comes from the arguments passed to `toHaveScreenshot()`, `toMatchAriaSnapshot()` or `toMatchSnapshot()`; if called without arguments, this will be an auto-generated snapshot name.
-  * Value: `foo/bar/baz`
-* `{ext}` - Snapshot extension (with the leading dot).
-  * Value: `.png`
-* `{platform}` - The value of `process.platform`.
-* `{projectName}` - Project's file-system-sanitized name, if any.
-  * Value: `''` (empty string).
-* `{snapshotDir}` - Project's [testProject.snapshotDir](/api/class-testproject.mdx#test-project-snapshot-dir).
-  * Value: `/home/playwright/tests` (since `snapshotDir` is not provided in config, it defaults to `testDir`)
-* `{testDir}` - Project's [testProject.testDir](/api/class-testproject.mdx#test-project-test-dir).
-  * Value: `/home/playwright/tests` (absolute path since `testDir` is resolved relative to directory with config)
-* `{testFileDir}` - Directories in relative path from `testDir` to **test file**.
-  * Value: `page`
-* `{testFileName}` - Test file name with extension.
-  * Value: `page-click.spec.ts`
-* `{testFilePath}` - Relative path from `testDir` to **test file**.
-  * Value: `page/page-click.spec.ts`
-* `{testName}` - File-system-sanitized test title, including parent describes but excluding file name.
-  * Value: `suite-test-should-work`
+支援的 token 清單：
+* `{arg}` — 相對快照路徑，**不含副檔名**。這來自傳給 `toHaveScreenshot()`、`toMatchAriaSnapshot()` 或 `toMatchSnapshot()` 的引數；若呼叫時未傳入引數，則會是自動產生的快照名稱。
+  * 值：`foo/bar/baz`
+* `{ext}` — 快照副檔名（包含開頭的點）。
+  * 值：`.png`
+* `{platform}` — `process.platform` 的值。
+* `{projectName}` — 專案經檔案系統清理後的名稱（如有）。
+  * 值：`''`（空字串）。
+* `{snapshotDir}` — 專案的 [testProject.snapshotDir](/api/class-testproject.mdx#test-project-snapshot-dir)。
+  * 值：`/home/playwright/tests`（由於組態設定中未提供 `snapshotDir`，預設為 `testDir`）
+* `{testDir}` — 專案的 [testProject.testDir](/api/class-testproject.mdx#test-project-test-dir)。
+  * 值：`/home/playwright/tests`（絕對路徑，因為 `testDir` 是相對於組態設定所在目錄解析）
+* `{testFileDir}` — 從 `testDir` 到**測試檔案**的相對路徑中的目錄。
+  * 值：`page`
+* `{testFileBaseName}` — 不含最後副檔名的測試檔案名稱。
+  * 值：`page-click.spec`
+* `{testFileName}` — 含副檔名的測試檔案名稱。
+  * 值：`page-click.spec.ts`
+* `{testFilePath}` — 從 `testDir` 到**測試檔案**的相對路徑。
+  * 值：`page/page-click.spec.ts`
+* `{testName}` — 經檔案系統清理的測試標題，包含上層 describe，但不含檔案名稱。
+  * 值：`suite-test-should-work`
 
-Each token can be preceded with a single character that will be used **only if** this token has non-empty value.
+每個 token 前可以加上一個字元，該字元**僅在**此 token 的值非空時才會使用。
 
-Consider the following config:
+考慮以下組態設定：
 
 ```js title="playwright.config.ts"
 import { defineConfig } from '@playwright/test';
@@ -516,25 +571,25 @@ export default defineConfig({
 });
 ```
 
-In this config:
-1. First project **does not** have a name, so its snapshots will be stored in `<configDir>/__screenshots__/example.spec.ts/...`.
-1. Second project **does** have a name, so its snapshots will be stored in `<configDir>/__screenshots__/chromium/example.spec.ts/..`.
-1. Since `snapshotPathTemplate` resolves to relative path, it will be resolved relative to `configDir`.
-1. Forward slashes `"/"` can be used as path separators on any platform.
+在此組態設定中：
+1. 第一個專案**沒有**名稱，因此其快照會儲存在 `<configDir>/__screenshots__/example.spec.ts/...` 中。
+1. 第二個專案**有**名稱，因此其快照會儲存在 `<configDir>/__screenshots__/chromium/example.spec.ts/..` 中。
+1. 由於 `snapshotPathTemplate` 解析為相對路徑，它會相對於 `configDir` 解析。
+1. 在任何平台上都可以使用正斜線 `"/"` 作為路徑分隔符號。
 
 ---
 
-### teardown {#test-project-teardown}
+### teardown {/* #test-project-teardown */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.34</font><x-search>testProject.teardown</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.34</font><x-search>testProject.teardown</x-search>
 
-Name of a project that needs to run after this and all dependent projects have finished. Teardown is useful to cleanup any resources acquired by this project.
+需要在本專案與所有相依專案完成後執行的專案名稱。拆除（teardown）適用於清理本專案取得的任何資源。
 
-Passing `--no-deps` argument ignores [testProject.teardown](/api/class-testproject.mdx#test-project-teardown) and behaves as if it was not specified.
+傳入 `--no-deps` 引數會忽略 [testProject.teardown](/api/class-testproject.mdx#test-project-teardown)，行為如同未指定它一樣。
 
 **使用方式**
 
-A common pattern is a "setup" dependency that has a corresponding "teardown":
+常見的模式是具有對應「teardown」的「setup」相依性：
 
 ```js title="playwright.config.ts"
 import { defineConfig } from '@playwright/test';
@@ -574,13 +629,13 @@ export default defineConfig({
 
 ---
 
-### testDir {#test-project-test-dir}
+### testDir {/* #test-project-test-dir */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>testProject.testDir</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>testProject.testDir</x-search>
 
-Directory that will be recursively scanned for test files. Defaults to the directory of the configuration file.
+將遞迴掃描以尋找測試檔案的目錄。預設為組態設定檔所在的目錄。
 
-Each project can use a different directory. Here is an example that runs smoke tests in three browsers and all other tests in stable Chrome browser.
+每個專案可以使用不同的目錄。以下範例在三個瀏覽器中執行煙霧測試（smoke tests），並在穩定版 Chrome 瀏覽器中執行所有其他測試。
 
 ```js title="playwright.config.ts"
 import { defineConfig } from '@playwright/test';
@@ -620,7 +675,7 @@ export default defineConfig({
 });
 ```
 
-Use [testConfig.testDir](/api/class-testconfig.mdx#test-config-test-dir) to change this option for all projects.
+使用 [testConfig.testDir](/api/class-testconfig.mdx#test-config-test-dir) 可為所有專案變更此選項。
 
 **使用方式**
 
@@ -633,15 +688,15 @@ testProject.testDir
 
 ---
 
-### testIgnore {#test-project-test-ignore}
+### testIgnore {/* #test-project-test-ignore */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>testProject.testIgnore</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>testProject.testIgnore</x-search>
 
-Files matching one of these patterns are not executed as test files. Matching is performed against the absolute file path. Strings are treated as glob patterns.
+符合其中一個模式的檔案不會作為測試檔案執行。比對是針對絕對檔案路徑進行。字串會被視為 glob 模式。
 
-For example, `'**/test-assets/**'` will ignore any files in the `test-assets` directory.
+例如，`'**/test-assets/**'` 會忽略 `test-assets` 目錄中的任何檔案。
 
-Use [testConfig.testIgnore](/api/class-testconfig.mdx#test-config-test-ignore) to change this option for all projects.
+使用 [testConfig.testIgnore](/api/class-testconfig.mdx#test-config-test-ignore) 可為所有專案變更此選項。
 
 **使用方式**
 
@@ -654,15 +709,15 @@ testProject.testIgnore
 
 ---
 
-### testMatch {#test-project-test-match}
+### testMatch {/* #test-project-test-match */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>testProject.testMatch</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>testProject.testMatch</x-search>
 
-Only the files matching one of these patterns are executed as test files. Matching is performed against the absolute file path. Strings are treated as glob patterns.
+只有符合其中一個模式的檔案會作為測試檔案執行。比對是針對絕對檔案路徑進行。字串會被視為 glob 模式。
 
-By default, Playwright looks for files matching the following glob pattern: `**/*.@(spec|test).?(c|m)[jt]s?(x)`. This means JavaScript or TypeScript files with `".test"` or `".spec"` suffix, for example `login-screen.wrong-credentials.spec.ts`.
+預設情況下，Playwright 會尋找符合以下 glob 模式的檔案：`**/*.@(spec|test).?(c|m)[jt]s?(x)`。這表示具有 `".test"` 或 `".spec"` 後綴的 JavaScript 或 TypeScript 檔案，例如 `login-screen.wrong-credentials.spec.ts`。
 
-Use [testConfig.testMatch](/api/class-testconfig.mdx#test-config-test-match) to change this option for all projects.
+使用 [testConfig.testMatch](/api/class-testconfig.mdx#test-config-test-match) 可為所有專案變更此選項。
 
 **使用方式**
 
@@ -675,15 +730,15 @@ testProject.testMatch
 
 ---
 
-### timeout {#test-project-timeout}
+### timeout {/* #test-project-timeout */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>testProject.timeout</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>testProject.timeout</x-search>
 
-Timeout for each test in milliseconds. Defaults to 30 seconds.
+每個測試的逾時（毫秒）。預設為 30 秒。
 
-This is a base timeout for all tests. Each test can configure its own timeout with [test.setTimeout()](/api/class-test.mdx#test-set-timeout). Each file or a group of tests can configure the timeout with [test.describe.configure()](/api/class-test.mdx#test-describe-configure).
+這是所有測試的基本逾時。每個測試可以使用 [test.setTimeout()](/api/class-test.mdx#test-set-timeout) 設定自己的逾時。每個檔案或一組測試可以使用 [test.describe.configure()](/api/class-test.mdx#test-describe-configure) 設定逾時。
 
-Use [testConfig.timeout](/api/class-testconfig.mdx#test-config-timeout) to change this option for all projects.
+使用 [testConfig.timeout](/api/class-testconfig.mdx#test-config-timeout) 可為所有專案變更此選項。
 
 **使用方式**
 
@@ -696,11 +751,11 @@ testProject.timeout
 
 ---
 
-### use {#test-project-use}
+### use {/* #test-project-use */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>testProject.use</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>testProject.use</x-search>
 
-Options for all tests in this project, for example [testOptions.browserName](/api/class-testoptions.mdx#test-options-browser-name). Learn more about [configuration](../test-configuration.mdx) and see [available options][TestOptions].
+此專案中所有測試的選項，例如 [testOptions.browserName](/api/class-testoptions.mdx#test-options-browser-name)。深入瞭解[組態設定](../test-configuration.mdx)，並查看[可用選項][TestOptions]。
 
 ```js title="playwright.config.ts"
 import { defineConfig } from '@playwright/test';
@@ -717,7 +772,7 @@ export default defineConfig({
 });
 ```
 
-Use [testConfig.use](/api/class-testconfig.mdx#test-config-use) to change this option for all projects.
+使用 [testConfig.use](/api/class-testconfig.mdx#test-config-use) 可為所有專案變更此選項。
 
 **使用方式**
 
@@ -730,17 +785,60 @@ testProject.use
 
 ---
 
-### workers {#test-project-workers}
+### webServer {/* #test-project-web-server */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.52</font><x-search>testProject.workers</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.66</font><x-search>testProject.webServer</x-search>
 
-The maximum number of concurrent worker processes to use for parallelizing tests from this project. Can also be set as percentage of logical CPU cores, e.g. `'50%'.`
+為此專案啟動開發用 Web 伺服器（或多個）。接受與 [testConfig.webServer](/api/class-testconfig.mdx#test-config-web-server) 相同的選項。
 
-This could be useful, for example, when all tests from a project share a single resource like a test account, and therefore cannot be executed in parallel. Limiting workers to one for such a project will prevent simultaneous use of the shared resource.
+專案伺服器會加入最上層伺服器，而不是繼承或取代它們。它們在 `globalSetup` 之後啟動，並在其傳回的拆除函式與 `globalTeardown` 之前停止。在命令列中，專案選擇控制哪些伺服器啟動，包括相依專案與拆除專案的伺服器。測試篩選器與分片不影響伺服器啟動。列出測試不會啟動專案伺服器。在 UI 模式與 VS Code 中，所有專案伺服器會隨全域設定啟動，並在多次測試執行之間保持運作，直到全域拆除或組態設定重新載入為止。
 
-Note that the global [testConfig.workers](/api/class-testconfig.mdx#test-config-workers) limit applies to the total number of worker processes. However, Playwright will limit the number of workers used for this project by the value of [testProject.workers](/api/class-testproject.mdx#test-project-workers).
+[fullProject.webServer](/api/class-fullproject.mdx#full-project-web-server) 會將這些設定公開為陣列，包括在 `globalSetup` 中。專案伺服器在 `globalSetup` 或 `globalTeardown` 期間無法使用。
 
-By default, there is no limit per project. See [testConfig.workers](/api/class-testconfig.mdx#test-config-workers) for the default of the total worker limit.
+對於具有 `port` 且沒有 `url` 的單一伺服器，專案的 [testOptions.baseURL](/api/class-testoptions.mdx#test-options-base-url) 預設為 `http://localhost:<port>`。明確設定的 `baseURL` 具有優先權。對於陣列或具有 `url` 的伺服器，請明確設定 `baseURL`。
+
+**使用方式**
+
+```js title="playwright.config.ts"
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  projects: [
+    {
+      name: 'local',
+      webServer: {
+        command: 'npm run start',
+        url: 'http://localhost:3000',
+        reuseExistingServer: !process.env.CI,
+      },
+      use: { baseURL: 'http://localhost:3000' },
+    },
+    {
+      name: 'production',
+      use: { baseURL: 'https://production.example' },
+    },
+  ],
+});
+```
+
+執行 `npx playwright test --project=production` 不會啟動本機伺服器。
+
+**型別 (Type)**
+- [Object] | [Array]&lt;[Object]&gt;
+
+---
+
+### workers {/* #test-project-workers */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.52</font><x-search>testProject.workers</x-search>
+
+用於平行執行此專案測試的並行工作程序數量上限。也可以設定為邏輯 CPU 核心的百分比，例如 `'50%'`。
+
+例如，當專案的所有測試共用單一資源（如測試帳號）而無法平行執行時，這會很有用。將此類專案的工作程序限制為一個，可避免同時使用共用資源。
+
+請注意，全域 [testConfig.workers](/api/class-testconfig.mdx#test-config-workers) 上限適用於工作程序的總數。不過，Playwright 會依 [testProject.workers](/api/class-testproject.mdx#test-project-workers) 的值限制此專案使用的工作程序數量。
+
+預設情況下，每個專案沒有上限。工作程序總數上限的預設值請參閱 [testConfig.workers](/api/class-testconfig.mdx#test-config-workers)。
 
 **使用方式**
 
@@ -766,12 +864,6 @@ export default defineConfig({
 - [number] | [string]
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -784,10 +876,11 @@ export default defineConfig({
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -806,6 +899,7 @@ export default defineConfig({
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -813,9 +907,18 @@ export default defineConfig({
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -833,6 +936,7 @@ export default defineConfig({
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -845,6 +949,7 @@ export default defineConfig({
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -866,6 +971,7 @@ export default defineConfig({
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

@@ -5,7 +5,6 @@ title: "Actions"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -23,7 +22,7 @@ page.getByRole(AriaRole.TEXTBOX).fill("Peter");
 page.getByLabel("Birth date").fill("2020-02-02");
 
 // Time input
-page.getByLabel("Appointment time").fill("13-15");
+page.getByLabel("Appointment time").fill("13:15");
 
 // Local datetime input
 page.getByLabel("Local time").fill("2020-03-02T05:15");
@@ -38,7 +37,7 @@ page.getByLabel("Local time").fill("2020-03-02T05:15");
 page.getByLabel("I agree to the terms above").check();
 
 // Assert the checked state
-assertTrue(page.getByLabel("Subscribe to newsletter")).isChecked();
+assertThat(page.getByLabel("Subscribe to newsletter")).isChecked();
 
 // Select the radio button
 page.getByLabel("XL").check();
@@ -91,7 +90,7 @@ page.getByText("Item").click(new Locator.ClickOptions().setPosition(0, 0));
 - 等待具有指定選擇器的元素出現在 DOM 中
 - 等待元素變為可顯示狀態，即不為空、沒有 `display:none`、沒有 `visibility:hidden`
 - 等待元素停止移動，例如等待 CSS 轉場效果完成
-- 將元素滾動到視圖中
+- 將元素捲動到檢視範圍內
 - 等待元素在操作點接收指標事件，例如等待元素不被其他元素遮蔽
 - 如果在上述任何檢查過程中元素被分離，則重試
 
@@ -115,7 +114,7 @@ page.getByRole(AriaRole.BUTTON).dispatchEvent("click");
 
 :::caution
 
-大多數情況下，您應該使用 [`Locator.fill()`](/api/class-locator.mdx#locator-fill) 來輸入文字。請參閱上面的[文字輸入](#文字輸入)部分。只有當頁面上有特殊的鍵盤處理時，才需要輸入字元。
+大多數情況下，您應該使用 [`Locator.fill()`](/api/class-locator.mdx#locator-fill) 來輸入文字。請參閱上面的[文字輸入](#text-input)部分。只有當頁面上有特殊的鍵盤處理時，才需要輸入字元。
 :::
 
 使用 [`Locator.pressSequentially()`](/api/class-locator.mdx#locator-press-sequentially) 逐個字元地輸入到欄位中，就像使用真實鍵盤的使用者一樣。
@@ -207,7 +206,7 @@ page.getByLabel("Password").focus();
 ## 拖放
 
 您可以使用 [`Locator.dragTo()`](/api/class-locator.mdx#locator-drag-to) 執行拖放操作。此方法會：
-- 懸停要拖動的元素。
+- 懸停要拖曳的元素。
 - 按下滑鼠左鍵。
 - 將滑鼠移動到將接收放置的元素。
 - 釋放滑鼠左鍵。
@@ -228,26 +227,26 @@ page.mouse().up();
 ```
 
 :::note
-如果您的頁面依賴於分派 `dragover` 事件，您需要至少兩次滑鼠移動才能在所有瀏覽器中觸發它。要可靠地發出第二次滑鼠移動，請重複您的 [`Mouse.move()`](/api/class-mouse.mdx#mouse-move) 或 [`Locator.hover()`](/api/class-locator.mdx#locator-hover) 兩次。操作序列應為：懸停拖動元素、滑鼠按下、懸停放置元素、第二次懸停放置元素、滑鼠釋放。
+如果您的頁面依賴於分派 `dragover` 事件，您需要至少兩次滑鼠移動才能在所有瀏覽器中觸發它。要可靠地發出第二次滑鼠移動，請重複您的 [`Mouse.move()`](/api/class-mouse.mdx#mouse-move) 或 [`Locator.hover()`](/api/class-locator.mdx#locator-hover) 兩次。操作序列應為：懸停拖曳元素、滑鼠按下、懸停放置元素、第二次懸停放置元素、滑鼠釋放。
 :::
 
-## 滾動
+## 捲動
 
-大多數情況下，Playwright 會在執行任何操作之前自動為您滾動。因此，您不需要明確地滾動。
+大多數情況下，Playwright 會在執行任何操作之前自動為您捲動。因此，您不需要明確地捲動。
 
 ```java
 // Scrolls automatically so that button is visible
 page.getByRole(AriaRole.BUTTON).click();
 ```
 
-然而，在極少數情況下，您可能需要手動滾動。例如，您可能想要強制「無限清單」載入更多元素，或者為特定螢幕截圖定位頁面。在這種情況下，最可靠的方法是找到您想要在底部顯示的元素，並將其滾動到視圖中。
+然而，在極少數情況下，您可能需要手動捲動。例如，您可能想要強制「無限清單」載入更多元素，或者為特定螢幕截圖定位頁面。在這種情況下，最可靠的方法是找到您想要在底部顯示的元素，並將其捲動到檢視範圍內。
 
 ```java
 // Scroll the footer into view, forcing an "infinite list" to load more content
 page.getByText("Footer text").scrollIntoViewIfNeeded();
 ```
 
-如果您想要更精確地控制滾動，請使用 [`Mouse.wheel()`](/api/class-mouse.mdx#mouse-wheel) 或 [`Locator.evaluate()`](/api/class-locator.mdx#locator-evaluate)：
+如果您想要更精確地控制捲動，請使用 [`Mouse.wheel()`](/api/class-mouse.mdx#mouse-wheel) 或 [`Locator.evaluate()`](/api/class-locator.mdx#locator-evaluate)：
 
 ```java
 // Position the mouse and scroll with the mouse wheel
@@ -269,6 +268,8 @@ page.getByTestId("scrolling-container").evaluate("e => e.scrollTop += 100");
 [CDPSession]: /api/class-cdpsession.mdx "CDPSession"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -290,15 +291,18 @@ page.getByTestId("scrolling-container").evaluate("e => e.scrollTop += 100");
 [RequestOptions]: /api/class-requestoptions.mdx "RequestOptions"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -311,6 +315,7 @@ page.getByTestId("scrolling-container").evaluate("e => e.scrollTop += 100");
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[BiConsumer]: https://docs.oracle.com/javase/8/docs/api/java/util/function/BiConsumer.html "BiConsumer"
 [boolean]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "boolean"
 [byte&#91;&#93;]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "byte[]"
 [Consumer]: https://docs.oracle.com/javase/8/docs/api/java/util/function/Consumer.html "Consumer"
@@ -318,6 +323,7 @@ page.getByTestId("scrolling-container").evaluate("e => e.scrollTop += 100");
 [double]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "double"
 [InputStream]: https://docs.oracle.com/javase/8/docs/api/java/io/InputStream.html "InputStream"
 [int]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "int"
+[Integer]: https://docs.oracle.com/javase/8/docs/api/java/lang/Integer.html "Integer"
 [long]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "long"
 [JsonObject]: https://www.javadoc.io/doc/com.google.code.gson/gson/latest/com.google.gson/com/google/gson/JsonObject.html "JsonObject"
 [List]: https://docs.oracle.com/javase/8/docs/api/java/util/List.html "List"

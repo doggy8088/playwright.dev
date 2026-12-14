@@ -5,7 +5,6 @@ title: "導航"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -27,6 +26,10 @@ await page.GotoAsync("https://example.com");
 如果頁面在 `load` 之前進行用戶端重新導向，[`Page.GotoAsync()`](/api/class-page.mdx#page-goto) 將等待重新導向的頁面觸發 `load` 事件。
 :::
 
+:::note
+在 Firefox 中，由頁面觸發的導航可能會以 `NS_BINDING_ABORTED` 錯誤中斷 [`Page.GotoAsync()`](/api/class-page.mdx#page-goto)。這是 [Firefox 的已知限制](https://github.com/microsoft/playwright/issues/20749)。
+:::
+
 ## 頁面何時載入？
 
 現代頁面在觸發 `load` 事件後會執行許多活動。它們會延遲載入資料、填充 UI、在 `load` 事件觸發後載入昂貴的資源、腳本和樣式。沒有辦法知道頁面已經「載入」，這取決於頁面、框架等。那麼您什麼時候可以開始與它互動呢？
@@ -46,7 +49,7 @@ Playwright 的操作就像一個非常快的使用者——它一看到按鈕就
 
 ## 水合（Hydration）
 
-在某個時間點，您會遇到 Playwright 執行動作但看似沒有任何反應的使用案例。或者您在輸入欄位中輸入一些文字，但它會消失。這背後最可能的原因是頁面[水合（hydration）](https://en.wikipedia.org/wiki/Hydration_(web_development))效能不佳。
+在某個時間點，您會遇到 Playwright 執行動作但看似沒有任何反應的使用案例。或者您在輸入欄位中輸入一些文字，但它會消失。這背後最可能的原因是頁面[水合（hydration）](https://en.wikipedia.org/wiki/Hydration_%28web_development%29)效能不佳。
 
 當頁面被水合時，首先，頁面的靜態版本會傳送到瀏覽器。然後傳送動態部分，頁面變為「活躍」狀態。作為一個非常快的使用者，Playwright 會在看到頁面的那一刻就開始與頁面互動。如果頁面上的按鈕已啟用，但監聽器尚未新增，Playwright 會執行其工作，但點擊不會有任何效果。
 
@@ -58,8 +61,18 @@ Playwright 的操作就像一個非常快的使用者——它一看到按鈕就
 
 ```csharp
 await page.GetByText("Click me").ClickAsync();
-await page.WaitForURL("**/login");
+await page.WaitForURLAsync("**/login");
 ```
+
+## 返回／前進快取（BFCache）
+
+現代瀏覽器會利用返回／前進快取（Back/Forward Cache，BFCache），在使用者返回上一頁或前進下一頁時立即載入頁面。其做法是將頁面的 DOM 與 JavaScript 堆積（heap）凍結在記憶體中，並在返回時解凍。
+
+預設情況下，Playwright 會在所有瀏覽器中停用 BFCache，以確保測試環境一致且乾淨。
+
+即使您明確啟用 BFCache，**也不支援測試 BFCache 還原**。由於 BFCache 還原會略過網路擷取階段，瀏覽器不會觸發標準的導航生命週期事件（例如 `commit`、`domcontentloaded` 或 `load`）。Playwright 內部的 `Page` 狀態高度依賴這些網路層級事件來保持同步。
+
+因此，觸發 BFCache 還原（例如透過 `page.goBack()`）將繞過 Playwright 的生命週期追蹤，導致逾時，並使 `Page` 物件完全失去同步，後續互動也會失敗。
 
 ## 導航事件
 
@@ -78,7 +91,6 @@ Playwright 將在頁面中顯示新文件的過程分為**導航**和**載入**�
 - 頁面執行動態載入的腳本
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -90,6 +102,8 @@ Playwright 將在頁面中顯示新文件的過程分為**導航**和**載入**�
 [CDPSessionEvent]: /api/class-cdpsessionevent.mdx "CDPSessionEvent"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -112,15 +126,18 @@ Playwright 將在頁面中顯示新文件的過程分為**導航**和**載入**�
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
