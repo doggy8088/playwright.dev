@@ -10,7 +10,7 @@ import HTMLCard from '@site/src/components/HTMLCard';
 
 [定位器][Locator] 是 Playwright 自動等待與重試能力的核心。簡而言之，定位器代表能在任意時刻於頁面上找到元素的方法。
 
-### 快速指南
+### 快速指南 {/* #quick-guide */}
 
 以下是建議優先使用的內建定位器：
 - [Page.getByRole()](#locate-by-role)：透過明確與隱含的無障礙屬性定位。
@@ -79,7 +79,7 @@ Locator locator = page
 locator.click();
 ```
 
-### 透過角色定位
+### 透過角色定位 {/* #locate-by-role */}
 
 [Page.getByRole()](/api/class-page.mdx#page-get-by-role) 反映使用者與輔助技術如何感知頁面，例如某元素是按鈕或核取方塊。使用角色定位時，通常也應該傳入可存取名稱，讓定位器能精準鎖定特定元素。
 
@@ -131,7 +131,7 @@ page.getByRole(AriaRole.BUTTON,
 我們建議優先使用角色定位器來定位元素，因為這最貼近使用者與輔助技術感知頁面的方式。
 :::
 
-### 透過標籤定位
+### 透過標籤定位 {/* #locate-by-label */}
 
 多數表單控制項通常有對應的標籤，可方便地與表單互動。此時可使用 [Page.getByLabel()](/api/class-page.mdx#page-get-by-label) 透過關聯標籤文字來定位控制項。
 
@@ -159,7 +159,7 @@ page.getByLabel("Password").fill("secret");
 在定位表單欄位時使用本定位器。
 :::
 
-### 透過 placeholder 定位
+### 透過 placeholder 定位 {/* #locate-by-placeholder */}
 
 輸入框可能帶有 placeholder 屬性，提示使用者應輸入的值。你可以使用 [Page.getByPlaceholder()](/api/class-page.mdx#page-get-by-placeholder) 來定位此類輸入框。
 
@@ -185,7 +185,7 @@ page.getByPlaceholder("name@example.com").fill("playwright@microsoft.com");
 當定位沒有標籤但有 placeholder 文字的表單元素時使用本定位器。
 :::
 
-### 透過文字定位
+### 透過文字定位 {/* #locate-by-text */}
 
 依元素所含文字來尋找元素。使用 [Page.getByText()](/api/class-page.mdx#page-get-by-text) 時，可以以子字串、完全相符或正規表示式進行比對。
 
@@ -233,7 +233,7 @@ assertThat(page
 
 你也可以[依文字過濾](#filter-by-text)，在從清單中尋找特定項目時相當實用。
 
-### 透過替代文字定位
+### 透過替代文字定位 {/* #locate-by-alt-text */}
 
 所有圖片都應有描述圖片內容的 `alt` 屬性。你可以使用 [Page.getByAltText()](/api/class-page.mdx#page-get-by-alt-text) 透過替代文字來定位圖片。
 
@@ -259,7 +259,7 @@ page.getByAltText("playwright logo").click();
 當你的元素支援替代文字（例如 `img` 與 `area` 元素）時使用本定位器。
 :::
 
-### 透過標題定位
+### 透過標題定位 {/* #locate-by-title */}
 
 使用 [Page.getByTitle()](/api/class-page.mdx#page-get-by-title) 透過 title 屬性定位元素。
 
@@ -285,7 +285,7 @@ assertThat(page.getByTitle("Issues count")).hasText("25 issues");
 當你的元素具有 `title` 屬性時使用本定位器。
 :::
 
-### 透過測試 ID 定位
+### 透過測試 ID 定位 {/* #locate-by-test-id */}
 
 透過測試 ID 測試是最具韌性的方式，因為即使文字或屬性的角色改變，測試仍能通過。QA 與開發者應定義明確的測試 ID，並使用 [Page.getByTestId()](/api/class-page.mdx#page-get-by-test-id) 來查詢。不過以測試 ID 測試並非面向使用者；若角色或文字值對你很重要，請考慮使用[角色](#locate-by-role)或[文字定位器](#locate-by-text)等面向使用者的定位方式。
 
@@ -450,7 +450,7 @@ assertThat(page.locator("x-details")).containsText("Details");
 ```
 </HTMLCard>
 
-### 依文字篩選
+### 依文字篩選 {/* #filter-by-text */}
 
 可使用 [Locator.filter()](/api/class-locator.mdx#locator-filter) 依文字篩選定位器。它會在元素內部（可能在後代元素中）搜尋特定字串，且不區分大小寫。也可傳入正規表示式。
 
@@ -484,7 +484,7 @@ assertThat(page.getByRole(AriaRole.LISTITEM)
     .hasCount(5);
 ```
 
-### 依子/後代元素篩選
+### 依子/後代元素篩選 {/* #filter-by-childdescendant */}
 
 定位器提供選項，僅選取擁有（或沒有）符合另一個定位器之後代的元素。因此你可以透過任一定位器來篩選，例如 [Locator.getByRole()](/api/class-locator.mdx#locator-get-by-role)、[Locator.getByTestId()](/api/class-locator.mdx#locator-get-by-test-id)、[Locator.getByText()](/api/class-locator.mdx#locator-get-by-text) 等。
 
@@ -565,7 +565,7 @@ assertThat(page
 
 ## 定位器運算元
 
-### 在定位器內部比對
+### 在定位器內部比對 {/* #matching-inside-a-locator */}
 
 你可以串接會建立定位器的方法，例如 [Page.getByText()](/api/class-page.mdx#page-get-by-text) 或 [Locator.getByRole()](/api/class-locator.mdx#locator-get-by-role)，以將搜尋範圍縮小到頁面的特定部分。
 
@@ -619,7 +619,7 @@ if (dialog.isVisible())
 newEmail.click();
 ```
 
-### 只比對可見元素
+### 只比對可見元素 {/* #matching-only-visible-elements */}
 
 :::note
 通常更好的做法是找出[更可靠](./locators.mdx#quick-guide)且能唯一識別該元素的方式，而不是檢查可見性。
@@ -714,7 +714,7 @@ assertThat(page
 
 有許多方法可以取得清單中的特定項目。
 
-#### 透過文字取得
+#### 透過文字取得 {/* #get-by-text */}
 
 使用 [Page.getByText()](/api/class-page.mdx#page-get-by-text) 依文字內容定位清單中的元素，然後點擊它。
 
@@ -776,7 +776,7 @@ page.getByRole(AriaRole.LISTITEM)
     .click();
 ```
 
-#### 透過測試 ID 取得
+#### 透過測試 ID 取得 {/* #get-by-test-id */}
 
 使用 [Page.getByTestId()](/api/class-page.mdx#page-get-by-test-id) 來定位清單中的元素。若你尚未有測試 ID，可能需要修改 HTML 來加入。
 
@@ -912,7 +912,7 @@ Object texts = rows.evaluateAll(
     "list => list.map(element => element.textContent)");
 ```
 
-## 嚴格性（Strictness）
+## 嚴格性（Strictness） {/* #strictness */}
 
 定位器具備嚴格性。也就是說，所有需要對應到目標 DOM 元素的定位器操作，若有多個元素符合就會拋出例外。例如，若 DOM 中有數個按鈕，下列呼叫會拋出例外：
 

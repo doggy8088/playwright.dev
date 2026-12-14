@@ -15,7 +15,7 @@ Playwright Test 平行執行測試。為了達到這一點，它會執行多個�
 
 你可以控制[平行工作程序的數量](#limit-workers)，並在整個測試套件中[限制失敗次數](#limit-failures-and-fail-fast)以提高效率。
 
-## Worker 程序
+## Worker 程序 {/* #worker-processes */}
 
 所有測試都在工作程序中執行。這些程序是作業系統程序，獨立執行，由測試執行器協調。所有工作程序都具有相同的環境，每個都會啟動自己的瀏覽器。
 
@@ -23,7 +23,7 @@ Playwright Test 平行執行測試。為了達到這一點，它會執行多個�
 
 工作程序總是在[測試失敗](./test-retries.mdx#failures)後關閉，以確保後續測試有乾淨的環境。
 
-## 限制工作程序
+## 限制工作程序 {/* #limit-workers */}
 
 你可以透過[命令列](./test-cli.mdx)或在[組態設定檔](./test-configuration.mdx)中控制平行工作程序的最大數量。
 
@@ -44,7 +44,7 @@ export default defineConfig({
 });
 ```
 
-## 停用平行處理
+## 停用平行處理 {/* #disable-parallelism */}
 
 你可以透過僅允許一個工作程序來停用任何平行處理。在組態設定檔中設定 `workers: 1` 選項，或向命令列傳遞 `--workers=1`。
 
@@ -52,7 +52,7 @@ export default defineConfig({
 npx playwright test --workers=1
 ```
 
-## 平行處理單一檔案中的測試
+## 平行處理單一檔案中的測試 {/* #parallelize-tests-in-a-single-file */}
 
 預設情況下，單一檔案中的測試會按順序執行。如果你在單一檔案中有許多獨立的測試，你可能會想要使用 [test.describe.configure()](/api/class-test.mdx#test-describe-configure) 讓它們平行執行。
 
@@ -94,7 +94,7 @@ export default defineConfig({
 });
 ```
 
-## 序列模式
+## 序列模式 {/* #serial-mode */}
 
 你可以將相互依賴的測試標註為序列執行。如果其中一個序列測試失敗，所有後續測試都會被跳過。群組中的所有測試會一起重試。
 
@@ -128,7 +128,7 @@ test('runs second', async () => {
 });
 ```
 
-## 測試鎖
+## 測試鎖 {/* #test-locks */}
 
 你的測試套件中可能有少數測試會存取不支援並行存取的共用資源，例如外部服務或全域帳號設定。你可以在這類測試上宣告具名鎖定，讓共用同一鎖定名稱的測試永遠不會同時執行，而所有其他測試仍繼續平行執行。鎖定可跨檔案、工作程序與[專案](./test-projects.mdx)運作。
 
@@ -228,7 +228,7 @@ test('exports a CSV', async ({ page }, testInfo) => {
 
 最重要的是，讓你的測試彼此[保持隔離](./writing-tests.mdx#test-isolation)。透過模組層級變數洩漏狀態、或依賴另一個測試副作用的測試，在依序執行時可以運作，但只要平行執行或以不同順序執行就會出錯。請在該測試本身或[佈置](./test-fixtures.mdx#creating-a-fixture)中設定測試所需的一切，永遠不要依賴另一個測試先執行過。
 
-## 在多台機器之間分片測試
+## 在多台機器之間分片測試 {/* #shard-tests-between-multiple-machines */}
 
 Playwright Test 可以分片測試套件，使其能夠在多台機器上執行。請參閱[分片指南](./test-sharding.mdx)了解更多詳細資訊。
 
@@ -236,7 +236,7 @@ Playwright Test 可以分片測試套件，使其能夠在多台機器上執行�
 npx playwright test --shard=2/3
 ```
 
-## 限制失敗並快速失敗
+## 限制失敗並快速失敗 {/* #limit-failures-and-fail-fast */}
 
 你可以透過設定 `maxFailures` 組態選項或傳遞 `--max-failures` 命令列旗標來限制整個測試套件中失敗測試的數量。
 
@@ -265,7 +265,7 @@ export default defineConfig({
 
 你可以從環境變數 `process.env.TEST_WORKER_INDEX` 和 `process.env.TEST_PARALLEL_INDEX` 讀取索引，或透過 [testInfo.workerIndex](/api/class-testinfo.mdx#test-info-worker-index) 和 [testInfo.parallelIndex](/api/class-testinfo.mdx#test-info-parallel-index) 存取它們。
 
-### 隔離平行工作程序之間的測試資料
+### 隔離平行工作程序之間的測試資料 {/* #isolate-test-data-between-parallel-workers */}
 
 你可以利用上面提到的 `process.env.TEST_WORKER_INDEX` 或 [testInfo.workerIndex](/api/class-testinfo.mdx#test-info-worker-index) 來隔離不同工作程序上執行的測試之間的資料庫使用者資料。所有由工作程序執行的測試會重複使用相同的使用者。
 

@@ -57,7 +57,7 @@ echo "playwright/.auth" >> .gitignore
 </TabItem>
 </Tabs>
 
-## 基本：所有測試共享帳戶
+## 基本：所有測試共享帳戶 {/* #basic-shared-account-in-all-tests */}
 
 這是針對**沒有伺服器端狀態**的測試的**建議**方法。在**設定專案**中進行一次驗證，儲存驗證狀態，然後重用它來引導每個測試，使其已經經過驗證。
 
@@ -148,13 +148,13 @@ test('test', async ({ page }) => {
 
 請注意，當儲存的狀態過期時，您需要刪除它。如果您不需要在測試執行之間保持狀態，請將瀏覽器狀態寫入[testProject.outputDir](/api/class-testproject.mdx#test-project-output-dir)下，這會在每次測試執行前自動清理。
 
-### 在 UI 模式中進行驗證
+### 在 UI 模式中進行驗證 {/* #authenticating-in-ui-mode */}
 
 預設情況下，UI 模式不會執行 `setup` 專案以提高測試速度。我們建議通過手動執行 `auth.setup.ts` 進行驗證，當現有驗證過期時偶爾執行。
 
 首先[在篩選器中啟用 `setup` 專案](./test-ui-mode#filtering-tests)，然後點選 `auth.setup.ts` 檔案旁邊的三角形按鈕，然後再次在篩選器中停用 `setup` 專案。
 
-## 中等：每個平行工作者一個帳戶
+## 中等：每個平行工作者一個帳戶 {/* #moderate-one-account-per-parallel-worker */}
 
 這是針對**修改伺服器端狀態**的測試的**建議**方法。在 Playwright 中，工作者程序以平行方式執行。在這種方法中，每個平行工作者都會進行一次驗證。由工作者執行的所有測試都重用相同的驗證狀態。我們需要多個測試帳戶，每個平行工作者一個。
 
