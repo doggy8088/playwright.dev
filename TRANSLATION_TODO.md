@@ -6,21 +6,20 @@
 
 ---
 
-總計：790 檔
+總計：905 檔
 
-更新時間：2025-08-30T16:00:41.925Z
+更新時間：2026-12-14T09:45:31.728Z
 
 ## 社群（community）（2）
 
 - [x] community/0-welcome.mdx
 - [x] community/ambassadors.mdx
 
-## Node.js（nodejs/docs）（139）
+## Node.js（nodejs/docs）（146）
 
 - [x] nodejs/docs/accessibility-testing.mdx
 - [x] nodejs/docs/actionability.mdx
 - [x] nodejs/docs/api-testing.mdx
-- [x] nodejs/docs/api/class-accessibility.mdx
 - [x] nodejs/docs/api/class-android.mdx
 - [x] nodejs/docs/api/class-androiddevice.mdx
 - [x] nodejs/docs/api/class-androidinput.mdx
@@ -28,66 +27,73 @@
 - [x] nodejs/docs/api/class-androidwebview.mdx
 - [x] nodejs/docs/api/class-apirequest.mdx
 - [x] nodejs/docs/api/class-apirequestcontext.mdx
-- [ ] nodejs/docs/api/class-apiresponse.mdx
-- [ ] nodejs/docs/api/class-apiresponseassertions.mdx
-- [ ] nodejs/docs/api/class-browser.mdx
-- [ ] nodejs/docs/api/class-browsercontext.mdx
-- [ ] nodejs/docs/api/class-browserserver.mdx
-- [ ] nodejs/docs/api/class-browsertype.mdx
-- [ ] nodejs/docs/api/class-cdpsession.mdx
-- [ ] nodejs/docs/api/class-clock.mdx
-- [ ] nodejs/docs/api/class-consolemessage.mdx
-- [ ] nodejs/docs/api/class-coverage.mdx
-- [ ] nodejs/docs/api/class-dialog.mdx
-- [ ] nodejs/docs/api/class-download.mdx
-- [ ] nodejs/docs/api/class-electron.mdx
-- [ ] nodejs/docs/api/class-electronapplication.mdx
-- [ ] nodejs/docs/api/class-elementhandle.mdx
-- [ ] nodejs/docs/api/class-filechooser.mdx
-- [ ] nodejs/docs/api/class-fixtures.mdx
-- [ ] nodejs/docs/api/class-frame.mdx
-- [ ] nodejs/docs/api/class-framelocator.mdx
-- [ ] nodejs/docs/api/class-fullconfig.mdx
-- [ ] nodejs/docs/api/class-fullproject.mdx
-- [ ] nodejs/docs/api/class-genericassertions.mdx
-- [ ] nodejs/docs/api/class-jshandle.mdx
-- [ ] nodejs/docs/api/class-keyboard.mdx
-- [ ] nodejs/docs/api/class-location.mdx
-- [ ] nodejs/docs/api/class-locator.mdx
-- [ ] nodejs/docs/api/class-locatorassertions.mdx
-- [ ] nodejs/docs/api/class-logger.mdx
-- [ ] nodejs/docs/api/class-mouse.mdx
-- [ ] nodejs/docs/api/class-page.mdx
-- [ ] nodejs/docs/api/class-pageassertions.mdx
-- [ ] nodejs/docs/api/class-playwright.mdx
-- [ ] nodejs/docs/api/class-playwrightassertions.mdx
-- [ ] nodejs/docs/api/class-reporter.mdx
-- [ ] nodejs/docs/api/class-request.mdx
-- [ ] nodejs/docs/api/class-response.mdx
-- [ ] nodejs/docs/api/class-route.mdx
-- [ ] nodejs/docs/api/class-selectors.mdx
-- [ ] nodejs/docs/api/class-snapshotassertions.mdx
-- [ ] nodejs/docs/api/class-suite.mdx
-- [ ] nodejs/docs/api/class-test.mdx
-- [ ] nodejs/docs/api/class-testcase.mdx
-- [ ] nodejs/docs/api/class-testconfig.mdx
-- [ ] nodejs/docs/api/class-testerror.mdx
-- [ ] nodejs/docs/api/class-testinfo.mdx
-- [ ] nodejs/docs/api/class-testinfoerror.mdx
-- [ ] nodejs/docs/api/class-testoptions.mdx
-- [ ] nodejs/docs/api/class-testproject.mdx
-- [ ] nodejs/docs/api/class-testresult.mdx
-- [ ] nodejs/docs/api/class-teststep.mdx
-- [ ] nodejs/docs/api/class-teststepinfo.mdx
-- [ ] nodejs/docs/api/class-timeouterror.mdx
-- [ ] nodejs/docs/api/class-touchscreen.mdx
-- [ ] nodejs/docs/api/class-tracing.mdx
-- [ ] nodejs/docs/api/class-video.mdx
-- [ ] nodejs/docs/api/class-weberror.mdx
-- [ ] nodejs/docs/api/class-websocket.mdx
-- [ ] nodejs/docs/api/class-websocketroute.mdx
-- [ ] nodejs/docs/api/class-worker.mdx
-- [ ] nodejs/docs/api/class-workerinfo.mdx
+- [x] nodejs/docs/api/class-apiresponse.mdx
+- [x] nodejs/docs/api/class-apiresponseassertions.mdx
+- [x] nodejs/docs/api/class-browser.mdx
+- [x] nodejs/docs/api/class-browsercontext.mdx
+- [x] nodejs/docs/api/class-browserserver.mdx
+- [x] nodejs/docs/api/class-browsertype.mdx
+- [x] nodejs/docs/api/class-cdpsession.mdx
+- [x] nodejs/docs/api/class-clock.mdx
+- [x] nodejs/docs/api/class-consolemessage.mdx
+- [x] nodejs/docs/api/class-coverage.mdx
+- [x] nodejs/docs/api/class-credentials.mdx
+- [x] nodejs/docs/api/class-debugger.mdx
+- [x] nodejs/docs/api/class-dialog.mdx
+- [x] nodejs/docs/api/class-disposable.mdx
+- [x] nodejs/docs/api/class-download.mdx
+- [x] nodejs/docs/api/class-electron.mdx
+- [x] nodejs/docs/api/class-electronapplication.mdx
+- [x] nodejs/docs/api/class-elementhandle.mdx
+- [x] nodejs/docs/api/class-filechooser.mdx
+- [x] nodejs/docs/api/class-fixtures.mdx
+- [x] nodejs/docs/api/class-frame.mdx
+- [x] nodejs/docs/api/class-framelocator.mdx
+- [x] nodejs/docs/api/class-fullconfig.mdx
+- [x] nodejs/docs/api/class-fullproject.mdx
+- [x] nodejs/docs/api/class-genericassertions.mdx
+- [x] nodejs/docs/api/class-jshandle.mdx
+- [x] nodejs/docs/api/class-keyboard.mdx
+- [x] nodejs/docs/api/class-location.mdx
+- [x] nodejs/docs/api/class-locator.mdx
+- [x] nodejs/docs/api/class-locatorassertions.mdx
+- [x] nodejs/docs/api/class-logger.mdx
+- [x] nodejs/docs/api/class-mouse.mdx
+- [x] nodejs/docs/api/class-page.mdx
+- [x] nodejs/docs/api/class-pageassertions.mdx
+- [x] nodejs/docs/api/class-playwright.mdx
+- [x] nodejs/docs/api/class-playwrightassertions.mdx
+- [x] nodejs/docs/api/class-reporter.mdx
+- [x] nodejs/docs/api/class-request.mdx
+- [x] nodejs/docs/api/class-response.mdx
+- [x] nodejs/docs/api/class-route.mdx
+- [x] nodejs/docs/api/class-screencast.mdx
+- [x] nodejs/docs/api/class-selectors.mdx
+- [x] nodejs/docs/api/class-snapshotassertions.mdx
+- [x] nodejs/docs/api/class-suite.mdx
+- [x] nodejs/docs/api/class-test.mdx
+- [x] nodejs/docs/api/class-testcase.mdx
+- [x] nodejs/docs/api/class-testconfig.mdx
+- [x] nodejs/docs/api/class-testerror.mdx
+- [x] nodejs/docs/api/class-testinfo.mdx
+- [x] nodejs/docs/api/class-testinfoerror.mdx
+- [x] nodejs/docs/api/class-testoptions.mdx
+- [x] nodejs/docs/api/class-testproject.mdx
+- [x] nodejs/docs/api/class-testresult.mdx
+- [x] nodejs/docs/api/class-testrun.mdx
+- [x] nodejs/docs/api/class-teststep.mdx
+- [x] nodejs/docs/api/class-teststepinfo.mdx
+- [x] nodejs/docs/api/class-timeouterror.mdx
+- [x] nodejs/docs/api/class-touchscreen.mdx
+- [x] nodejs/docs/api/class-tracing.mdx
+- [x] nodejs/docs/api/class-video.mdx
+- [x] nodejs/docs/api/class-weberror.mdx
+- [x] nodejs/docs/api/class-webmcp.mdx
+- [x] nodejs/docs/api/class-websocket.mdx
+- [x] nodejs/docs/api/class-websocketroute.mdx
+- [x] nodejs/docs/api/class-webstorage.mdx
+- [x] nodejs/docs/api/class-worker.mdx
+- [x] nodejs/docs/api/class-workerinfo.mdx
 - [x] nodejs/docs/aria-snapshots.mdx
 - [x] nodejs/docs/auth.mdx
 - [x] nodejs/docs/best-practices.mdx
@@ -129,7 +135,8 @@
 - [x] nodejs/docs/running-tests.mdx
 - [x] nodejs/docs/screenshots.mdx
 - [x] nodejs/docs/selenium-grid.mdx
-- [x] nodejs/docs/service-workers-experimental-network-events.mdx
+- [x] nodejs/docs/service-workers.mdx
+- [x] nodejs/docs/test-agents.mdx
 - [x] nodejs/docs/test-annotations.mdx
 - [x] nodejs/docs/test-assertions.mdx
 - [x] nodejs/docs/test-cli.mdx
@@ -157,12 +164,11 @@
 - [x] nodejs/docs/webview2.mdx
 - [x] nodejs/docs/writing-tests.mdx
 
-## Node.js（nodejs/versioned_docs）（139）
+## Node.js（nodejs/versioned_docs）（148）
 
 - [x] nodejs/versioned_docs/version-stable/accessibility-testing.mdx
 - [x] nodejs/versioned_docs/version-stable/actionability.mdx
 - [x] nodejs/versioned_docs/version-stable/api-testing.mdx
-- [x] nodejs/versioned_docs/version-stable/api/class-accessibility.mdx
 - [x] nodejs/versioned_docs/version-stable/api/class-android.mdx
 - [x] nodejs/versioned_docs/version-stable/api/class-androiddevice.mdx
 - [x] nodejs/versioned_docs/version-stable/api/class-androidinput.mdx
@@ -170,66 +176,73 @@
 - [x] nodejs/versioned_docs/version-stable/api/class-androidwebview.mdx
 - [x] nodejs/versioned_docs/version-stable/api/class-apirequest.mdx
 - [x] nodejs/versioned_docs/version-stable/api/class-apirequestcontext.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-apiresponse.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-apiresponseassertions.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-browser.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-browsercontext.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-browserserver.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-browsertype.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-cdpsession.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-clock.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-consolemessage.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-coverage.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-dialog.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-download.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-electron.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-electronapplication.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-elementhandle.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-filechooser.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-fixtures.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-frame.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-framelocator.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-fullconfig.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-fullproject.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-genericassertions.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-jshandle.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-keyboard.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-location.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-locator.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-locatorassertions.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-logger.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-mouse.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-page.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-pageassertions.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-playwright.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-playwrightassertions.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-reporter.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-request.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-response.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-route.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-selectors.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-snapshotassertions.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-suite.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-test.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-testcase.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-testconfig.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-testerror.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-testinfo.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-testinfoerror.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-testoptions.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-testproject.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-testresult.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-teststep.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-teststepinfo.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-timeouterror.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-touchscreen.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-tracing.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-video.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-weberror.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-websocket.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-websocketroute.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-worker.mdx
-- [ ] nodejs/versioned_docs/version-stable/api/class-workerinfo.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-apiresponse.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-apiresponseassertions.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-browser.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-browsercontext.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-browserserver.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-browsertype.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-cdpsession.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-clock.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-consolemessage.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-coverage.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-credentials.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-debugger.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-dialog.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-disposable.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-download.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-electron.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-electronapplication.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-elementhandle.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-filechooser.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-fixtures.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-frame.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-framelocator.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-fullconfig.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-fullproject.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-genericassertions.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-jshandle.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-keyboard.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-location.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-locator.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-locatorassertions.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-logger.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-mouse.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-page.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-pageassertions.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-playwright.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-playwrightassertions.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-reporter.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-request.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-response.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-route.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-screencast.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-selectors.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-snapshotassertions.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-suite.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-test.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-testcase.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-testconfig.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-testerror.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-testinfo.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-testinfoerror.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-testoptions.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-testproject.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-testresult.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-testrun.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-teststep.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-teststepinfo.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-timeouterror.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-touchscreen.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-tracing.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-video.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-weberror.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-webmcp.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-websocket.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-websocketroute.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-webstorage.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-worker.mdx
+- [x] nodejs/versioned_docs/version-stable/api/class-workerinfo.mdx
 - [x] nodejs/versioned_docs/version-stable/aria-snapshots.mdx
 - [x] nodejs/versioned_docs/version-stable/auth.mdx
 - [x] nodejs/versioned_docs/version-stable/best-practices.mdx
@@ -248,9 +261,11 @@
 - [x] nodejs/versioned_docs/version-stable/downloads.mdx
 - [x] nodejs/versioned_docs/version-stable/emulation.mdx
 - [x] nodejs/versioned_docs/version-stable/evaluating.mdx
-- [ ] nodejs/versioned_docs/version-stable/events.mdx
+- [x] nodejs/versioned_docs/version-stable/events.mdx
 - [x] nodejs/versioned_docs/version-stable/extensibility.mdx
 - [x] nodejs/versioned_docs/version-stable/frames.mdx
+- [x] nodejs/versioned_docs/version-stable/getting-started-cli.mdx
+- [x] nodejs/versioned_docs/version-stable/getting-started-mcp.mdx
 - [x] nodejs/versioned_docs/version-stable/getting-started-vscode.mdx
 - [x] nodejs/versioned_docs/version-stable/handles.mdx
 - [x] nodejs/versioned_docs/version-stable/input.mdx
@@ -271,7 +286,8 @@
 - [x] nodejs/versioned_docs/version-stable/running-tests.mdx
 - [x] nodejs/versioned_docs/version-stable/screenshots.mdx
 - [x] nodejs/versioned_docs/version-stable/selenium-grid.mdx
-- [x] nodejs/versioned_docs/version-stable/service-workers-experimental-network-events.mdx
+- [x] nodejs/versioned_docs/version-stable/service-workers.mdx
+- [x] nodejs/versioned_docs/version-stable/test-agents.mdx
 - [x] nodejs/versioned_docs/version-stable/test-annotations.mdx
 - [x] nodejs/versioned_docs/version-stable/test-assertions.mdx
 - [x] nodejs/versioned_docs/version-stable/test-cli.mdx
@@ -299,48 +315,54 @@
 - [x] nodejs/versioned_docs/version-stable/webview2.mdx
 - [x] nodejs/versioned_docs/version-stable/writing-tests.mdx
 
-## Python（python/docs）（83）
+## Python（python/docs）（90）
 
 - [x] python/docs/actionability.mdx
 - [x] python/docs/api-testing.mdx
-- [x] python/docs/api/class-accessibility.mdx
 - [x] python/docs/api/class-apirequest.mdx
 - [x] python/docs/api/class-apirequestcontext.mdx
-- [ ] python/docs/api/class-apiresponse.mdx
-- [ ] python/docs/api/class-apiresponseassertions.mdx
-- [ ] python/docs/api/class-browser.mdx
-- [ ] python/docs/api/class-browsercontext.mdx
-- [ ] python/docs/api/class-browsertype.mdx
-- [ ] python/docs/api/class-cdpsession.mdx
-- [ ] python/docs/api/class-clock.mdx
-- [ ] python/docs/api/class-consolemessage.mdx
-- [ ] python/docs/api/class-dialog.mdx
-- [ ] python/docs/api/class-download.mdx
-- [ ] python/docs/api/class-elementhandle.mdx
-- [ ] python/docs/api/class-error.mdx
-- [ ] python/docs/api/class-filechooser.mdx
-- [ ] python/docs/api/class-frame.mdx
-- [ ] python/docs/api/class-framelocator.mdx
-- [ ] python/docs/api/class-jshandle.mdx
-- [ ] python/docs/api/class-keyboard.mdx
-- [ ] python/docs/api/class-locator.mdx
-- [ ] python/docs/api/class-locatorassertions.mdx
-- [ ] python/docs/api/class-mouse.mdx
-- [ ] python/docs/api/class-page.mdx
-- [ ] python/docs/api/class-pageassertions.mdx
-- [ ] python/docs/api/class-playwright.mdx
-- [ ] python/docs/api/class-request.mdx
-- [ ] python/docs/api/class-response.mdx
-- [ ] python/docs/api/class-route.mdx
-- [ ] python/docs/api/class-selectors.mdx
-- [ ] python/docs/api/class-timeouterror.mdx
-- [ ] python/docs/api/class-touchscreen.mdx
-- [ ] python/docs/api/class-tracing.mdx
-- [ ] python/docs/api/class-video.mdx
-- [ ] python/docs/api/class-weberror.mdx
-- [ ] python/docs/api/class-websocket.mdx
-- [ ] python/docs/api/class-websocketroute.mdx
-- [ ] python/docs/api/class-worker.mdx
+- [x] python/docs/api/class-apiresponse.mdx
+- [x] python/docs/api/class-apiresponseassertions.mdx
+- [x] python/docs/api/class-browser.mdx
+- [x] python/docs/api/class-browsercontext.mdx
+- [x] python/docs/api/class-browsertype.mdx
+- [x] python/docs/api/class-cdpsession.mdx
+- [x] python/docs/api/class-clock.mdx
+- [x] python/docs/api/class-consolemessage.mdx
+- [x] python/docs/api/class-credentials.mdx
+- [x] python/docs/api/class-debugger.mdx
+- [x] python/docs/api/class-dialog.mdx
+- [x] python/docs/api/class-disposable.mdx
+- [x] python/docs/api/class-download.mdx
+- [x] python/docs/api/class-elementhandle.mdx
+- [x] python/docs/api/class-error.mdx
+- [x] python/docs/api/class-filechooser.mdx
+- [x] python/docs/api/class-formdata.mdx
+- [x] python/docs/api/class-frame.mdx
+- [x] python/docs/api/class-framelocator.mdx
+- [x] python/docs/api/class-jshandle.mdx
+- [x] python/docs/api/class-keyboard.mdx
+- [x] python/docs/api/class-locator.mdx
+- [x] python/docs/api/class-locatorassertions.mdx
+- [x] python/docs/api/class-mouse.mdx
+- [x] python/docs/api/class-page.mdx
+- [x] python/docs/api/class-pageassertions.mdx
+- [x] python/docs/api/class-playwright.mdx
+- [x] python/docs/api/class-request.mdx
+- [x] python/docs/api/class-response.mdx
+- [x] python/docs/api/class-route.mdx
+- [x] python/docs/api/class-screencast.mdx
+- [x] python/docs/api/class-selectors.mdx
+- [x] python/docs/api/class-timeouterror.mdx
+- [x] python/docs/api/class-touchscreen.mdx
+- [x] python/docs/api/class-tracing.mdx
+- [x] python/docs/api/class-video.mdx
+- [x] python/docs/api/class-weberror.mdx
+- [x] python/docs/api/class-webmcp.mdx
+- [x] python/docs/api/class-websocket.mdx
+- [x] python/docs/api/class-websocketroute.mdx
+- [x] python/docs/api/class-webstorage.mdx
+- [x] python/docs/api/class-worker.mdx
 - [x] python/docs/aria-snapshots.mdx
 - [x] python/docs/auth.mdx
 - [x] python/docs/browser-contexts.mdx
@@ -365,7 +387,7 @@
 - [x] python/docs/intro.mdx
 - [x] python/docs/languages.mdx
 - [x] python/docs/library.mdx
-- [ ] python/docs/locators.mdx
+- [x] python/docs/locators.mdx
 - [x] python/docs/mock.mdx
 - [x] python/docs/navigations.mdx
 - [x] python/docs/network.mdx
@@ -373,60 +395,67 @@
 - [x] python/docs/pages.mdx
 - [x] python/docs/pom.mdx
 - [x] python/docs/release-notes.mdx
-- [ ] python/docs/running-tests.mdx
+- [x] python/docs/running-tests.mdx
 - [x] python/docs/screenshots.mdx
 - [x] python/docs/selenium-grid.mdx
-- [ ] python/docs/test-assertions.mdx
+- [x] python/docs/service-workers.mdx
+- [x] python/docs/test-assertions.mdx
 - [x] python/docs/test-runners.mdx
 - [x] python/docs/touch-events.mdx
-- [ ] python/docs/trace-viewer-intro.mdx
+- [x] python/docs/trace-viewer-intro.mdx
 - [x] python/docs/trace-viewer.mdx
 - [x] python/docs/videos.mdx
 - [x] python/docs/webview2.mdx
 - [x] python/docs/writing-tests.mdx
 
-## Python（python/versioned_docs）（83）
+## Python（python/versioned_docs）（92）
 
 - [x] python/versioned_docs/version-stable/actionability.mdx
 - [x] python/versioned_docs/version-stable/api-testing.mdx
-- [x] python/versioned_docs/version-stable/api/class-accessibility.mdx
 - [x] python/versioned_docs/version-stable/api/class-apirequest.mdx
 - [x] python/versioned_docs/version-stable/api/class-apirequestcontext.mdx
-- [ ] python/versioned_docs/version-stable/api/class-apiresponse.mdx
-- [ ] python/versioned_docs/version-stable/api/class-apiresponseassertions.mdx
-- [ ] python/versioned_docs/version-stable/api/class-browser.mdx
-- [ ] python/versioned_docs/version-stable/api/class-browsercontext.mdx
-- [ ] python/versioned_docs/version-stable/api/class-browsertype.mdx
-- [ ] python/versioned_docs/version-stable/api/class-cdpsession.mdx
-- [ ] python/versioned_docs/version-stable/api/class-clock.mdx
-- [ ] python/versioned_docs/version-stable/api/class-consolemessage.mdx
-- [ ] python/versioned_docs/version-stable/api/class-dialog.mdx
-- [ ] python/versioned_docs/version-stable/api/class-download.mdx
-- [ ] python/versioned_docs/version-stable/api/class-elementhandle.mdx
-- [ ] python/versioned_docs/version-stable/api/class-error.mdx
-- [ ] python/versioned_docs/version-stable/api/class-filechooser.mdx
-- [ ] python/versioned_docs/version-stable/api/class-frame.mdx
-- [ ] python/versioned_docs/version-stable/api/class-framelocator.mdx
-- [ ] python/versioned_docs/version-stable/api/class-jshandle.mdx
-- [ ] python/versioned_docs/version-stable/api/class-keyboard.mdx
-- [ ] python/versioned_docs/version-stable/api/class-locator.mdx
-- [ ] python/versioned_docs/version-stable/api/class-locatorassertions.mdx
-- [ ] python/versioned_docs/version-stable/api/class-mouse.mdx
-- [ ] python/versioned_docs/version-stable/api/class-page.mdx
-- [ ] python/versioned_docs/version-stable/api/class-pageassertions.mdx
-- [ ] python/versioned_docs/version-stable/api/class-playwright.mdx
-- [ ] python/versioned_docs/version-stable/api/class-request.mdx
-- [ ] python/versioned_docs/version-stable/api/class-response.mdx
-- [ ] python/versioned_docs/version-stable/api/class-route.mdx
-- [ ] python/versioned_docs/version-stable/api/class-selectors.mdx
-- [ ] python/versioned_docs/version-stable/api/class-timeouterror.mdx
-- [ ] python/versioned_docs/version-stable/api/class-touchscreen.mdx
-- [ ] python/versioned_docs/version-stable/api/class-tracing.mdx
-- [ ] python/versioned_docs/version-stable/api/class-video.mdx
-- [ ] python/versioned_docs/version-stable/api/class-weberror.mdx
-- [ ] python/versioned_docs/version-stable/api/class-websocket.mdx
-- [ ] python/versioned_docs/version-stable/api/class-websocketroute.mdx
-- [ ] python/versioned_docs/version-stable/api/class-worker.mdx
+- [x] python/versioned_docs/version-stable/api/class-apiresponse.mdx
+- [x] python/versioned_docs/version-stable/api/class-apiresponseassertions.mdx
+- [x] python/versioned_docs/version-stable/api/class-browser.mdx
+- [x] python/versioned_docs/version-stable/api/class-browsercontext.mdx
+- [x] python/versioned_docs/version-stable/api/class-browsertype.mdx
+- [x] python/versioned_docs/version-stable/api/class-cdpsession.mdx
+- [x] python/versioned_docs/version-stable/api/class-clock.mdx
+- [x] python/versioned_docs/version-stable/api/class-consolemessage.mdx
+- [x] python/versioned_docs/version-stable/api/class-credentials.mdx
+- [x] python/versioned_docs/version-stable/api/class-debugger.mdx
+- [x] python/versioned_docs/version-stable/api/class-dialog.mdx
+- [x] python/versioned_docs/version-stable/api/class-disposable.mdx
+- [x] python/versioned_docs/version-stable/api/class-download.mdx
+- [x] python/versioned_docs/version-stable/api/class-elementhandle.mdx
+- [x] python/versioned_docs/version-stable/api/class-error.mdx
+- [x] python/versioned_docs/version-stable/api/class-filechooser.mdx
+- [x] python/versioned_docs/version-stable/api/class-formdata.mdx
+- [x] python/versioned_docs/version-stable/api/class-frame.mdx
+- [x] python/versioned_docs/version-stable/api/class-framelocator.mdx
+- [x] python/versioned_docs/version-stable/api/class-jshandle.mdx
+- [x] python/versioned_docs/version-stable/api/class-keyboard.mdx
+- [x] python/versioned_docs/version-stable/api/class-locator.mdx
+- [x] python/versioned_docs/version-stable/api/class-locatorassertions.mdx
+- [x] python/versioned_docs/version-stable/api/class-mouse.mdx
+- [x] python/versioned_docs/version-stable/api/class-page.mdx
+- [x] python/versioned_docs/version-stable/api/class-pageassertions.mdx
+- [x] python/versioned_docs/version-stable/api/class-playwright.mdx
+- [x] python/versioned_docs/version-stable/api/class-request.mdx
+- [x] python/versioned_docs/version-stable/api/class-response.mdx
+- [x] python/versioned_docs/version-stable/api/class-route.mdx
+- [x] python/versioned_docs/version-stable/api/class-screencast.mdx
+- [x] python/versioned_docs/version-stable/api/class-selectors.mdx
+- [x] python/versioned_docs/version-stable/api/class-timeouterror.mdx
+- [x] python/versioned_docs/version-stable/api/class-touchscreen.mdx
+- [x] python/versioned_docs/version-stable/api/class-tracing.mdx
+- [x] python/versioned_docs/version-stable/api/class-video.mdx
+- [x] python/versioned_docs/version-stable/api/class-weberror.mdx
+- [x] python/versioned_docs/version-stable/api/class-webmcp.mdx
+- [x] python/versioned_docs/version-stable/api/class-websocket.mdx
+- [x] python/versioned_docs/version-stable/api/class-websocketroute.mdx
+- [x] python/versioned_docs/version-stable/api/class-webstorage.mdx
+- [x] python/versioned_docs/version-stable/api/class-worker.mdx
 - [x] python/versioned_docs/version-stable/aria-snapshots.mdx
 - [x] python/versioned_docs/version-stable/auth.mdx
 - [x] python/versioned_docs/version-stable/browser-contexts.mdx
@@ -443,15 +472,17 @@
 - [x] python/versioned_docs/version-stable/downloads.mdx
 - [x] python/versioned_docs/version-stable/emulation.mdx
 - [x] python/versioned_docs/version-stable/evaluating.mdx
-- [ ] python/versioned_docs/version-stable/events.mdx
+- [x] python/versioned_docs/version-stable/events.mdx
 - [x] python/versioned_docs/version-stable/extensibility.mdx
 - [x] python/versioned_docs/version-stable/frames.mdx
+- [x] python/versioned_docs/version-stable/getting-started-cli.mdx
+- [x] python/versioned_docs/version-stable/getting-started-mcp.mdx
 - [x] python/versioned_docs/version-stable/handles.mdx
 - [x] python/versioned_docs/version-stable/input.mdx
 - [x] python/versioned_docs/version-stable/intro.mdx
 - [x] python/versioned_docs/version-stable/languages.mdx
 - [x] python/versioned_docs/version-stable/library.mdx
-- [ ] python/versioned_docs/version-stable/locators.mdx
+- [x] python/versioned_docs/version-stable/locators.mdx
 - [x] python/versioned_docs/version-stable/mock.mdx
 - [x] python/versioned_docs/version-stable/navigations.mdx
 - [x] python/versioned_docs/version-stable/network.mdx
@@ -459,64 +490,70 @@
 - [x] python/versioned_docs/version-stable/pages.mdx
 - [x] python/versioned_docs/version-stable/pom.mdx
 - [x] python/versioned_docs/version-stable/release-notes.mdx
-- [ ] python/versioned_docs/version-stable/running-tests.mdx
+- [x] python/versioned_docs/version-stable/running-tests.mdx
 - [x] python/versioned_docs/version-stable/screenshots.mdx
 - [x] python/versioned_docs/version-stable/selenium-grid.mdx
-- [ ] python/versioned_docs/version-stable/test-assertions.mdx
+- [x] python/versioned_docs/version-stable/service-workers.mdx
+- [x] python/versioned_docs/version-stable/test-assertions.mdx
 - [x] python/versioned_docs/version-stable/test-runners.mdx
 - [x] python/versioned_docs/version-stable/touch-events.mdx
-- [ ] python/versioned_docs/version-stable/trace-viewer-intro.mdx
+- [x] python/versioned_docs/version-stable/trace-viewer-intro.mdx
 - [x] python/versioned_docs/version-stable/trace-viewer.mdx
 - [x] python/versioned_docs/version-stable/videos.mdx
 - [x] python/versioned_docs/version-stable/webview2.mdx
 - [x] python/versioned_docs/version-stable/writing-tests.mdx
 
-## Java（java/docs）（87）
+## Java（java/docs）（92）
 
 - [x] java/docs/accessibility-testing.mdx
 - [x] java/docs/actionability.mdx
 - [x] java/docs/api-testing.mdx
 - [x] java/docs/api/class-apirequest.mdx
 - [x] java/docs/api/class-apirequestcontext.mdx
-- [ ] java/docs/api/class-apiresponse.mdx
-- [ ] java/docs/api/class-apiresponseassertions.mdx
-- [ ] java/docs/api/class-browser.mdx
-- [ ] java/docs/api/class-browsercontext.mdx
-- [ ] java/docs/api/class-browsertype.mdx
-- [ ] java/docs/api/class-cdpsession.mdx
-- [ ] java/docs/api/class-clock.mdx
-- [ ] java/docs/api/class-consolemessage.mdx
-- [ ] java/docs/api/class-dialog.mdx
-- [ ] java/docs/api/class-download.mdx
-- [ ] java/docs/api/class-elementhandle.mdx
-- [ ] java/docs/api/class-filechooser.mdx
-- [ ] java/docs/api/class-formdata.mdx
-- [ ] java/docs/api/class-frame.mdx
-- [ ] java/docs/api/class-framelocator.mdx
-- [ ] java/docs/api/class-jshandle.mdx
-- [ ] java/docs/api/class-keyboard.mdx
-- [ ] java/docs/api/class-locator.mdx
-- [ ] java/docs/api/class-locatorassertions.mdx
-- [ ] java/docs/api/class-mouse.mdx
-- [ ] java/docs/api/class-page.mdx
-- [ ] java/docs/api/class-pageassertions.mdx
-- [ ] java/docs/api/class-playwright.mdx
-- [ ] java/docs/api/class-playwrightassertions.mdx
-- [ ] java/docs/api/class-playwrightexception.mdx
-- [ ] java/docs/api/class-request.mdx
-- [ ] java/docs/api/class-requestoptions.mdx
-- [ ] java/docs/api/class-response.mdx
-- [ ] java/docs/api/class-route.mdx
-- [ ] java/docs/api/class-selectors.mdx
-- [ ] java/docs/api/class-timeouterror.mdx
-- [ ] java/docs/api/class-touchscreen.mdx
-- [ ] java/docs/api/class-tracing.mdx
-- [ ] java/docs/api/class-video.mdx
-- [ ] java/docs/api/class-weberror.mdx
-- [ ] java/docs/api/class-websocket.mdx
-- [ ] java/docs/api/class-websocketframe.mdx
-- [ ] java/docs/api/class-websocketroute.mdx
-- [ ] java/docs/api/class-worker.mdx
+- [x] java/docs/api/class-apiresponse.mdx
+- [x] java/docs/api/class-apiresponseassertions.mdx
+- [x] java/docs/api/class-browser.mdx
+- [x] java/docs/api/class-browsercontext.mdx
+- [x] java/docs/api/class-browsertype.mdx
+- [x] java/docs/api/class-cdpsession.mdx
+- [x] java/docs/api/class-clock.mdx
+- [x] java/docs/api/class-consolemessage.mdx
+- [x] java/docs/api/class-credentials.mdx
+- [x] java/docs/api/class-debugger.mdx
+- [x] java/docs/api/class-dialog.mdx
+- [x] java/docs/api/class-download.mdx
+- [x] java/docs/api/class-elementhandle.mdx
+- [x] java/docs/api/class-filechooser.mdx
+- [x] java/docs/api/class-formdata.mdx
+- [x] java/docs/api/class-frame.mdx
+- [x] java/docs/api/class-framelocator.mdx
+- [x] java/docs/api/class-jshandle.mdx
+- [x] java/docs/api/class-keyboard.mdx
+- [x] java/docs/api/class-locator.mdx
+- [x] java/docs/api/class-locatorassertions.mdx
+- [x] java/docs/api/class-mouse.mdx
+- [x] java/docs/api/class-page.mdx
+- [x] java/docs/api/class-pageassertions.mdx
+- [x] java/docs/api/class-playwright.mdx
+- [x] java/docs/api/class-playwrightassertions.mdx
+- [x] java/docs/api/class-playwrightexception.mdx
+- [x] java/docs/api/class-request.mdx
+- [x] java/docs/api/class-requestoptions.mdx
+- [x] java/docs/api/class-response.mdx
+- [x] java/docs/api/class-route.mdx
+- [x] java/docs/api/class-screencast.mdx
+- [x] java/docs/api/class-selectors.mdx
+- [x] java/docs/api/class-timeouterror.mdx
+- [x] java/docs/api/class-touchscreen.mdx
+- [x] java/docs/api/class-tracing.mdx
+- [x] java/docs/api/class-video.mdx
+- [x] java/docs/api/class-weberror.mdx
+- [x] java/docs/api/class-webmcp.mdx
+- [x] java/docs/api/class-websocket.mdx
+- [x] java/docs/api/class-websocketframe.mdx
+- [x] java/docs/api/class-websocketroute.mdx
+- [x] java/docs/api/class-webstorage.mdx
+- [x] java/docs/api/class-worker.mdx
 - [x] java/docs/aria-snapshots.mdx
 - [x] java/docs/auth.mdx
 - [x] java/docs/browser-contexts.mdx
@@ -540,7 +577,7 @@
 - [x] java/docs/intro.mdx
 - [x] java/docs/junit.mdx
 - [x] java/docs/languages.mdx
-- [ ] java/docs/locators.mdx
+- [x] java/docs/locators.mdx
 - [x] java/docs/mock.mdx
 - [x] java/docs/navigations.mdx
 - [x] java/docs/network.mdx
@@ -548,65 +585,70 @@
 - [x] java/docs/pages.mdx
 - [x] java/docs/pom.mdx
 - [x] java/docs/release-notes.mdx
-- [ ] java/docs/running-tests.mdx
+- [x] java/docs/running-tests.mdx
 - [x] java/docs/screenshots.mdx
 - [x] java/docs/selenium-grid.mdx
-- [ ] java/docs/test-assertions.mdx
+- [x] java/docs/test-assertions.mdx
 - [x] java/docs/test-runners.mdx
 - [x] java/docs/threading.mdx
 - [x] java/docs/touch-events.mdx
-- [ ] java/docs/trace-viewer-intro.mdx
+- [x] java/docs/trace-viewer-intro.mdx
 - [x] java/docs/trace-viewer.mdx
 - [x] java/docs/videos.mdx
 - [x] java/docs/webview2.mdx
 - [x] java/docs/writing-tests.mdx
 
-## Java（java/versioned_docs）（87）
+## Java（java/versioned_docs）（94）
 
 - [x] java/versioned_docs/version-stable/accessibility-testing.mdx
 - [x] java/versioned_docs/version-stable/actionability.mdx
 - [x] java/versioned_docs/version-stable/api-testing.mdx
 - [x] java/versioned_docs/version-stable/api/class-apirequest.mdx
 - [x] java/versioned_docs/version-stable/api/class-apirequestcontext.mdx
-- [ ] java/versioned_docs/version-stable/api/class-apiresponse.mdx
-- [ ] java/versioned_docs/version-stable/api/class-apiresponseassertions.mdx
-- [ ] java/versioned_docs/version-stable/api/class-browser.mdx
-- [ ] java/versioned_docs/version-stable/api/class-browsercontext.mdx
-- [ ] java/versioned_docs/version-stable/api/class-browsertype.mdx
-- [ ] java/versioned_docs/version-stable/api/class-cdpsession.mdx
-- [ ] java/versioned_docs/version-stable/api/class-clock.mdx
-- [ ] java/versioned_docs/version-stable/api/class-consolemessage.mdx
-- [ ] java/versioned_docs/version-stable/api/class-dialog.mdx
-- [ ] java/versioned_docs/version-stable/api/class-download.mdx
-- [ ] java/versioned_docs/version-stable/api/class-elementhandle.mdx
-- [ ] java/versioned_docs/version-stable/api/class-filechooser.mdx
-- [ ] java/versioned_docs/version-stable/api/class-formdata.mdx
-- [ ] java/versioned_docs/version-stable/api/class-frame.mdx
-- [ ] java/versioned_docs/version-stable/api/class-framelocator.mdx
-- [ ] java/versioned_docs/version-stable/api/class-jshandle.mdx
-- [ ] java/versioned_docs/version-stable/api/class-keyboard.mdx
-- [ ] java/versioned_docs/version-stable/api/class-locator.mdx
-- [ ] java/versioned_docs/version-stable/api/class-locatorassertions.mdx
-- [ ] java/versioned_docs/version-stable/api/class-mouse.mdx
-- [ ] java/versioned_docs/version-stable/api/class-page.mdx
-- [ ] java/versioned_docs/version-stable/api/class-pageassertions.mdx
-- [ ] java/versioned_docs/version-stable/api/class-playwright.mdx
-- [ ] java/versioned_docs/version-stable/api/class-playwrightassertions.mdx
-- [ ] java/versioned_docs/version-stable/api/class-playwrightexception.mdx
-- [ ] java/versioned_docs/version-stable/api/class-request.mdx
-- [ ] java/versioned_docs/version-stable/api/class-requestoptions.mdx
-- [ ] java/versioned_docs/version-stable/api/class-response.mdx
-- [ ] java/versioned_docs/version-stable/api/class-route.mdx
-- [ ] java/versioned_docs/version-stable/api/class-selectors.mdx
-- [ ] java/versioned_docs/version-stable/api/class-timeouterror.mdx
-- [ ] java/versioned_docs/version-stable/api/class-touchscreen.mdx
-- [ ] java/versioned_docs/version-stable/api/class-tracing.mdx
-- [ ] java/versioned_docs/version-stable/api/class-video.mdx
-- [ ] java/versioned_docs/version-stable/api/class-weberror.mdx
-- [ ] java/versioned_docs/version-stable/api/class-websocket.mdx
-- [ ] java/versioned_docs/version-stable/api/class-websocketframe.mdx
-- [ ] java/versioned_docs/version-stable/api/class-websocketroute.mdx
-- [ ] java/versioned_docs/version-stable/api/class-worker.mdx
+- [x] java/versioned_docs/version-stable/api/class-apiresponse.mdx
+- [x] java/versioned_docs/version-stable/api/class-apiresponseassertions.mdx
+- [x] java/versioned_docs/version-stable/api/class-browser.mdx
+- [x] java/versioned_docs/version-stable/api/class-browsercontext.mdx
+- [x] java/versioned_docs/version-stable/api/class-browsertype.mdx
+- [x] java/versioned_docs/version-stable/api/class-cdpsession.mdx
+- [x] java/versioned_docs/version-stable/api/class-clock.mdx
+- [x] java/versioned_docs/version-stable/api/class-consolemessage.mdx
+- [x] java/versioned_docs/version-stable/api/class-credentials.mdx
+- [x] java/versioned_docs/version-stable/api/class-debugger.mdx
+- [x] java/versioned_docs/version-stable/api/class-dialog.mdx
+- [x] java/versioned_docs/version-stable/api/class-download.mdx
+- [x] java/versioned_docs/version-stable/api/class-elementhandle.mdx
+- [x] java/versioned_docs/version-stable/api/class-filechooser.mdx
+- [x] java/versioned_docs/version-stable/api/class-formdata.mdx
+- [x] java/versioned_docs/version-stable/api/class-frame.mdx
+- [x] java/versioned_docs/version-stable/api/class-framelocator.mdx
+- [x] java/versioned_docs/version-stable/api/class-jshandle.mdx
+- [x] java/versioned_docs/version-stable/api/class-keyboard.mdx
+- [x] java/versioned_docs/version-stable/api/class-locator.mdx
+- [x] java/versioned_docs/version-stable/api/class-locatorassertions.mdx
+- [x] java/versioned_docs/version-stable/api/class-mouse.mdx
+- [x] java/versioned_docs/version-stable/api/class-page.mdx
+- [x] java/versioned_docs/version-stable/api/class-pageassertions.mdx
+- [x] java/versioned_docs/version-stable/api/class-playwright.mdx
+- [x] java/versioned_docs/version-stable/api/class-playwrightassertions.mdx
+- [x] java/versioned_docs/version-stable/api/class-playwrightexception.mdx
+- [x] java/versioned_docs/version-stable/api/class-request.mdx
+- [x] java/versioned_docs/version-stable/api/class-requestoptions.mdx
+- [x] java/versioned_docs/version-stable/api/class-response.mdx
+- [x] java/versioned_docs/version-stable/api/class-route.mdx
+- [x] java/versioned_docs/version-stable/api/class-screencast.mdx
+- [x] java/versioned_docs/version-stable/api/class-selectors.mdx
+- [x] java/versioned_docs/version-stable/api/class-timeouterror.mdx
+- [x] java/versioned_docs/version-stable/api/class-touchscreen.mdx
+- [x] java/versioned_docs/version-stable/api/class-tracing.mdx
+- [x] java/versioned_docs/version-stable/api/class-video.mdx
+- [x] java/versioned_docs/version-stable/api/class-weberror.mdx
+- [x] java/versioned_docs/version-stable/api/class-webmcp.mdx
+- [x] java/versioned_docs/version-stable/api/class-websocket.mdx
+- [x] java/versioned_docs/version-stable/api/class-websocketframe.mdx
+- [x] java/versioned_docs/version-stable/api/class-websocketroute.mdx
+- [x] java/versioned_docs/version-stable/api/class-webstorage.mdx
+- [x] java/versioned_docs/version-stable/api/class-worker.mdx
 - [x] java/versioned_docs/version-stable/aria-snapshots.mdx
 - [x] java/versioned_docs/version-stable/auth.mdx
 - [x] java/versioned_docs/version-stable/browser-contexts.mdx
@@ -622,15 +664,17 @@
 - [x] java/versioned_docs/version-stable/downloads.mdx
 - [x] java/versioned_docs/version-stable/emulation.mdx
 - [x] java/versioned_docs/version-stable/evaluating.mdx
-- [ ] java/versioned_docs/version-stable/events.mdx
+- [x] java/versioned_docs/version-stable/events.mdx
 - [x] java/versioned_docs/version-stable/extensibility.mdx
 - [x] java/versioned_docs/version-stable/frames.mdx
+- [x] java/versioned_docs/version-stable/getting-started-cli.mdx
+- [x] java/versioned_docs/version-stable/getting-started-mcp.mdx
 - [x] java/versioned_docs/version-stable/handles.mdx
 - [x] java/versioned_docs/version-stable/input.mdx
 - [x] java/versioned_docs/version-stable/intro.mdx
 - [x] java/versioned_docs/version-stable/junit.mdx
 - [x] java/versioned_docs/version-stable/languages.mdx
-- [ ] java/versioned_docs/version-stable/locators.mdx
+- [x] java/versioned_docs/version-stable/locators.mdx
 - [x] java/versioned_docs/version-stable/mock.mdx
 - [x] java/versioned_docs/version-stable/navigations.mdx
 - [x] java/versioned_docs/version-stable/network.mdx
@@ -638,64 +682,71 @@
 - [x] java/versioned_docs/version-stable/pages.mdx
 - [x] java/versioned_docs/version-stable/pom.mdx
 - [x] java/versioned_docs/version-stable/release-notes.mdx
-- [ ] java/versioned_docs/version-stable/running-tests.mdx
+- [x] java/versioned_docs/version-stable/running-tests.mdx
 - [x] java/versioned_docs/version-stable/screenshots.mdx
 - [x] java/versioned_docs/version-stable/selenium-grid.mdx
-- [ ] java/versioned_docs/version-stable/test-assertions.mdx
+- [x] java/versioned_docs/version-stable/test-assertions.mdx
 - [x] java/versioned_docs/version-stable/test-runners.mdx
 - [x] java/versioned_docs/version-stable/threading.mdx
 - [x] java/versioned_docs/version-stable/touch-events.mdx
-- [ ] java/versioned_docs/version-stable/trace-viewer-intro.mdx
+- [x] java/versioned_docs/version-stable/trace-viewer-intro.mdx
 - [x] java/versioned_docs/version-stable/trace-viewer.mdx
 - [x] java/versioned_docs/version-stable/videos.mdx
 - [x] java/versioned_docs/version-stable/webview2.mdx
 - [x] java/versioned_docs/version-stable/writing-tests.mdx
 
-## .NET（dotnet/docs）（85）
+## .NET（dotnet/docs）（92）
 
 - [x] dotnet/docs/actionability.mdx
 - [x] dotnet/docs/api-testing.mdx
-- [x] dotnet/docs/api/class-accessibility.mdx
 - [x] dotnet/docs/api/class-apirequest.mdx
 - [x] dotnet/docs/api/class-apirequestcontext.mdx
-- [ ] dotnet/docs/api/class-apiresponse.mdx
-- [ ] dotnet/docs/api/class-apiresponseassertions.mdx
-- [ ] dotnet/docs/api/class-browser.mdx
-- [ ] dotnet/docs/api/class-browsercontext.mdx
-- [ ] dotnet/docs/api/class-browsertype.mdx
-- [ ] dotnet/docs/api/class-cdpsession.mdx
-- [ ] dotnet/docs/api/class-cdpsessionevent.mdx
-- [ ] dotnet/docs/api/class-clock.mdx
-- [ ] dotnet/docs/api/class-consolemessage.mdx
-- [ ] dotnet/docs/api/class-dialog.mdx
-- [ ] dotnet/docs/api/class-download.mdx
-- [ ] dotnet/docs/api/class-elementhandle.mdx
-- [ ] dotnet/docs/api/class-filechooser.mdx
-- [ ] dotnet/docs/api/class-formdata.mdx
-- [ ] dotnet/docs/api/class-frame.mdx
-- [ ] dotnet/docs/api/class-framelocator.mdx
-- [ ] dotnet/docs/api/class-jshandle.mdx
-- [ ] dotnet/docs/api/class-keyboard.mdx
-- [ ] dotnet/docs/api/class-locator.mdx
-- [ ] dotnet/docs/api/class-locatorassertions.mdx
-- [ ] dotnet/docs/api/class-mouse.mdx
-- [ ] dotnet/docs/api/class-page.mdx
-- [ ] dotnet/docs/api/class-pageassertions.mdx
-- [ ] dotnet/docs/api/class-playwright.mdx
-- [ ] dotnet/docs/api/class-playwrightassertions.mdx
-- [ ] dotnet/docs/api/class-request.mdx
-- [ ] dotnet/docs/api/class-response.mdx
-- [ ] dotnet/docs/api/class-route.mdx
-- [ ] dotnet/docs/api/class-selectors.mdx
-- [ ] dotnet/docs/api/class-timeouterror.mdx
-- [ ] dotnet/docs/api/class-touchscreen.mdx
-- [ ] dotnet/docs/api/class-tracing.mdx
-- [ ] dotnet/docs/api/class-video.mdx
-- [ ] dotnet/docs/api/class-weberror.mdx
-- [ ] dotnet/docs/api/class-websocket.mdx
-- [ ] dotnet/docs/api/class-websocketframe.mdx
-- [ ] dotnet/docs/api/class-websocketroute.mdx
-- [ ] dotnet/docs/api/class-worker.mdx
+- [x] dotnet/docs/api/class-apiresponse.mdx
+- [x] dotnet/docs/api/class-apiresponseassertions.mdx
+- [x] dotnet/docs/api/class-browser.mdx
+- [x] dotnet/docs/api/class-browsercontext.mdx
+- [x] dotnet/docs/api/class-browsertype.mdx
+- [x] dotnet/docs/api/class-cdpsession.mdx
+- [x] dotnet/docs/api/class-cdpsessionevent.mdx
+- [x] dotnet/docs/api/class-clock.mdx
+- [x] dotnet/docs/api/class-consolemessage.mdx
+- [x] dotnet/docs/api/class-credentials.mdx
+- [x] dotnet/docs/api/class-debugger.mdx
+- [x] dotnet/docs/api/class-dialog.mdx
+- [x] dotnet/docs/api/class-download.mdx
+- [x] dotnet/docs/api/class-elementhandle.mdx
+- [x] dotnet/docs/api/class-filechooser.mdx
+- [x] dotnet/docs/api/class-formdata.mdx
+- [x] dotnet/docs/api/class-frame.mdx
+- [x] dotnet/docs/api/class-framelocator.mdx
+- [x] dotnet/docs/api/class-functionassertions.mdx
+- [x] dotnet/docs/api/class-jshandle.mdx
+- [x] dotnet/docs/api/class-keyboard.mdx
+- [x] dotnet/docs/api/class-locator.mdx
+- [x] dotnet/docs/api/class-locatorassertions.mdx
+- [x] dotnet/docs/api/class-mouse.mdx
+- [x] dotnet/docs/api/class-page.mdx
+- [x] dotnet/docs/api/class-pageassertions.mdx
+- [x] dotnet/docs/api/class-playwright.mdx
+- [x] dotnet/docs/api/class-playwrightassertionexception.mdx
+- [x] dotnet/docs/api/class-playwrightassertions.mdx
+- [x] dotnet/docs/api/class-playwrightexception.mdx
+- [x] dotnet/docs/api/class-request.mdx
+- [x] dotnet/docs/api/class-response.mdx
+- [x] dotnet/docs/api/class-route.mdx
+- [x] dotnet/docs/api/class-screencast.mdx
+- [x] dotnet/docs/api/class-selectors.mdx
+- [x] dotnet/docs/api/class-timeouterror.mdx
+- [x] dotnet/docs/api/class-touchscreen.mdx
+- [x] dotnet/docs/api/class-tracing.mdx
+- [x] dotnet/docs/api/class-video.mdx
+- [x] dotnet/docs/api/class-weberror.mdx
+- [x] dotnet/docs/api/class-webmcp.mdx
+- [x] dotnet/docs/api/class-websocket.mdx
+- [x] dotnet/docs/api/class-websocketframe.mdx
+- [x] dotnet/docs/api/class-websocketroute.mdx
+- [x] dotnet/docs/api/class-webstorage.mdx
+- [x] dotnet/docs/api/class-worker.mdx
 - [x] dotnet/docs/aria-snapshots.mdx
 - [x] dotnet/docs/auth.mdx
 - [x] dotnet/docs/browser-contexts.mdx
@@ -719,7 +770,7 @@
 - [x] dotnet/docs/intro.mdx
 - [x] dotnet/docs/languages.mdx
 - [x] dotnet/docs/library.mdx
-- [ ] dotnet/docs/locators.mdx
+- [x] dotnet/docs/locators.mdx
 - [x] dotnet/docs/mock.mdx
 - [x] dotnet/docs/navigations.mdx
 - [x] dotnet/docs/network.mdx
@@ -727,63 +778,70 @@
 - [x] dotnet/docs/pages.mdx
 - [x] dotnet/docs/pom.mdx
 - [x] dotnet/docs/release-notes.mdx
-- [ ] dotnet/docs/running-tests.mdx
+- [x] dotnet/docs/running-tests.mdx
 - [x] dotnet/docs/screenshots.mdx
 - [x] dotnet/docs/selenium-grid.mdx
-- [ ] dotnet/docs/test-assertions.mdx
+- [x] dotnet/docs/test-assertions.mdx
 - [x] dotnet/docs/test-runners.mdx
 - [x] dotnet/docs/touch-events.mdx
-- [ ] dotnet/docs/trace-viewer-intro.mdx
+- [x] dotnet/docs/trace-viewer-intro.mdx
 - [x] dotnet/docs/trace-viewer.mdx
 - [x] dotnet/docs/videos.mdx
 - [x] dotnet/docs/webview2.mdx
 - [x] dotnet/docs/writing-tests.mdx
 
-## .NET（dotnet/versioned_docs）（85）
+## .NET（dotnet/versioned_docs）（94）
 
 - [x] dotnet/versioned_docs/version-stable/actionability.mdx
 - [x] dotnet/versioned_docs/version-stable/api-testing.mdx
-- [x] dotnet/versioned_docs/version-stable/api/class-accessibility.mdx
 - [x] dotnet/versioned_docs/version-stable/api/class-apirequest.mdx
 - [x] dotnet/versioned_docs/version-stable/api/class-apirequestcontext.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-apiresponse.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-apiresponseassertions.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-browser.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-browsercontext.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-browsertype.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-cdpsession.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-cdpsessionevent.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-clock.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-consolemessage.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-dialog.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-download.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-elementhandle.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-filechooser.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-formdata.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-frame.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-framelocator.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-jshandle.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-keyboard.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-locator.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-locatorassertions.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-mouse.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-page.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-pageassertions.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-playwright.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-playwrightassertions.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-request.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-response.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-route.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-selectors.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-timeouterror.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-touchscreen.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-tracing.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-video.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-weberror.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-websocket.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-websocketframe.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-websocketroute.mdx
-- [ ] dotnet/versioned_docs/version-stable/api/class-worker.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-apiresponse.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-apiresponseassertions.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-browser.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-browsercontext.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-browsertype.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-cdpsession.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-cdpsessionevent.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-clock.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-consolemessage.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-credentials.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-debugger.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-dialog.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-download.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-elementhandle.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-filechooser.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-formdata.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-frame.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-framelocator.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-functionassertions.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-jshandle.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-keyboard.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-locator.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-locatorassertions.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-mouse.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-page.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-pageassertions.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-playwright.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-playwrightassertionexception.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-playwrightassertions.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-playwrightexception.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-request.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-response.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-route.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-screencast.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-selectors.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-timeouterror.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-touchscreen.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-tracing.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-video.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-weberror.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-webmcp.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-websocket.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-websocketframe.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-websocketroute.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-webstorage.mdx
+- [x] dotnet/versioned_docs/version-stable/api/class-worker.mdx
 - [x] dotnet/versioned_docs/version-stable/aria-snapshots.mdx
 - [x] dotnet/versioned_docs/version-stable/auth.mdx
 - [x] dotnet/versioned_docs/version-stable/browser-contexts.mdx
@@ -799,15 +857,17 @@
 - [x] dotnet/versioned_docs/version-stable/downloads.mdx
 - [x] dotnet/versioned_docs/version-stable/emulation.mdx
 - [x] dotnet/versioned_docs/version-stable/evaluating.mdx
-- [ ] dotnet/versioned_docs/version-stable/events.mdx
+- [x] dotnet/versioned_docs/version-stable/events.mdx
 - [x] dotnet/versioned_docs/version-stable/extensibility.mdx
 - [x] dotnet/versioned_docs/version-stable/frames.mdx
+- [x] dotnet/versioned_docs/version-stable/getting-started-cli.mdx
+- [x] dotnet/versioned_docs/version-stable/getting-started-mcp.mdx
 - [x] dotnet/versioned_docs/version-stable/handles.mdx
 - [x] dotnet/versioned_docs/version-stable/input.mdx
 - [x] dotnet/versioned_docs/version-stable/intro.mdx
 - [x] dotnet/versioned_docs/version-stable/languages.mdx
 - [x] dotnet/versioned_docs/version-stable/library.mdx
-- [ ] dotnet/versioned_docs/version-stable/locators.mdx
+- [x] dotnet/versioned_docs/version-stable/locators.mdx
 - [x] dotnet/versioned_docs/version-stable/mock.mdx
 - [x] dotnet/versioned_docs/version-stable/navigations.mdx
 - [x] dotnet/versioned_docs/version-stable/network.mdx
@@ -815,14 +875,73 @@
 - [x] dotnet/versioned_docs/version-stable/pages.mdx
 - [x] dotnet/versioned_docs/version-stable/pom.mdx
 - [x] dotnet/versioned_docs/version-stable/release-notes.mdx
-- [ ] dotnet/versioned_docs/version-stable/running-tests.mdx
+- [x] dotnet/versioned_docs/version-stable/running-tests.mdx
 - [x] dotnet/versioned_docs/version-stable/screenshots.mdx
 - [x] dotnet/versioned_docs/version-stable/selenium-grid.mdx
-- [ ] dotnet/versioned_docs/version-stable/test-assertions.mdx
+- [x] dotnet/versioned_docs/version-stable/test-assertions.mdx
 - [x] dotnet/versioned_docs/version-stable/test-runners.mdx
 - [x] dotnet/versioned_docs/version-stable/touch-events.mdx
-- [ ] dotnet/versioned_docs/version-stable/trace-viewer-intro.mdx
+- [x] dotnet/versioned_docs/version-stable/trace-viewer-intro.mdx
 - [x] dotnet/versioned_docs/version-stable/trace-viewer.mdx
 - [x] dotnet/versioned_docs/version-stable/videos.mdx
 - [x] dotnet/versioned_docs/version-stable/webview2.mdx
 - [x] dotnet/versioned_docs/version-stable/writing-tests.mdx
+
+## 其他（others）（55）
+
+- [x] agent-cli/capabilities.mdx
+- [x] agent-cli/commands/attach.mdx
+- [x] agent-cli/commands/codegen.mdx
+- [x] agent-cli/commands/console-eval.mdx
+- [x] agent-cli/commands/dialogs.mdx
+- [x] agent-cli/commands/interaction.mdx
+- [x] agent-cli/commands/keyboard-mouse.mdx
+- [x] agent-cli/commands/navigation.mdx
+- [x] agent-cli/commands/network-routing.mdx
+- [x] agent-cli/commands/screenshots-pdf.mdx
+- [x] agent-cli/commands/storage.mdx
+- [x] agent-cli/commands/tabs.mdx
+- [x] agent-cli/commands/test-debugging.mdx
+- [x] agent-cli/commands/tracing.mdx
+- [x] agent-cli/commands/video-recording.mdx
+- [x] agent-cli/configuration.mdx
+- [x] agent-cli/installation.mdx
+- [x] agent-cli/introduction.mdx
+- [x] agent-cli/quick-start.mdx
+- [x] agent-cli/sessions.mdx
+- [x] agent-cli/skills.mdx
+- [x] agent-cli/snapshots.mdx
+- [x] agent-cli/vision-mode.mdx
+- [x] mcp/capabilities.mdx
+- [x] mcp/clients/claude-code.mdx
+- [x] mcp/clients/claude-desktop.mdx
+- [x] mcp/clients/cursor.mdx
+- [x] mcp/clients/other-clients.mdx
+- [x] mcp/clients/vscode.mdx
+- [x] mcp/clients/windsurf.mdx
+- [x] mcp/configuration/browser-extension.mdx
+- [x] mcp/configuration/options.mdx
+- [x] mcp/configuration/user-profile.mdx
+- [x] mcp/installation.mdx
+- [x] mcp/introduction.mdx
+- [x] mcp/snapshots.mdx
+- [x] mcp/tools/assertions.mdx
+- [x] mcp/tools/code-execution.mdx
+- [x] mcp/tools/console.mdx
+- [x] mcp/tools/devtools.mdx
+- [x] mcp/tools/dialogs.mdx
+- [x] mcp/tools/file-upload.mdx
+- [x] mcp/tools/forms.mdx
+- [x] mcp/tools/interaction.mdx
+- [x] mcp/tools/keyboard-mouse.mdx
+- [x] mcp/tools/navigation.mdx
+- [x] mcp/tools/network-mocking.mdx
+- [x] mcp/tools/pdf.mdx
+- [x] mcp/tools/screenshots.mdx
+- [x] mcp/tools/storage.mdx
+- [x] mcp/tools/tabs.mdx
+- [x] mcp/tools/tracing.mdx
+- [x] mcp/tools/video.mdx
+- [x] mcp/tools/waiting.mdx
+- [x] mcp/vision-mode.mdx
+
