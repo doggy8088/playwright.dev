@@ -2,6 +2,16 @@ import { Video } from './types';
 
 const releaseVideos: Video[] = [
   {
+    version: '1.56',
+    id: "_AifxZGxwuk",
+    highlights: ['代理程式', 'planner', 'generator', 'healer'],
+  },
+  {
+    version: '1.52 & 1.53',
+    id: "6s4hQy5Nel0",
+    highlights: ['使用 AI 修復', '描述定位器', 'HTML 報告標題'],
+  },
+  {
     version: '1.51',
     id: "-xWHilObrS0",
     highlights: ['複製提示', 'Git 資訊', 'Firebase 驗證', '測試步驟'],
@@ -84,89 +94,89 @@ const releaseVideos: Video[] = [
   {
     version: '1.28',
     id: 'tVSq-0n-TY4',
-    highlights: ['VS Code 擴充功能', 'Playwright 檢查器', '快照路徑']
+    highlights: ['VS Code extension', 'Playwright inspector', 'snapshot path']
   },
   {
     version: '1.27',
     id: 'b84eqab3kwc',
-    highlights: ['定位器', '工作程序', 'HTML 報告器']
+    highlights: ['Locators', 'workers', 'html reporter']
   },
   {
     version: '1.25',
     id: 'NFLHA57a-so',
-    highlights: ['VS Code 擴充功能', '測試執行器', '--trace=on']
+    highlights: ['VS Code Extension', 'Test Runner', '--trace=on']
   },
   {
     version: '1.24',
     id: '9F05o1shxcY',
     highlights: [
-      '多個 Web 伺服器',
-      '匿名 describe',
-      '元件測試更新'
+      'Multiple Web Servers',
+      'Anonymous Describe',
+      'Component Tests Update'
     ]
   },
   {
     version: '1.23',
     id: 'NRGOV46P3kU',
     highlights: [
-      '網路重播',
-      '進階路由',
-      'Web-First 斷言更新'
+      'Network Replay',
+      'Advanced Routing',
+      'Web-First Assertions Update'
     ]
   },
   {
     version: '1.22',
     id: 'keV2CIgtBlg',
     highlights: [
-      '元件測試',
-      '定位器篩選',
-      'Web-First 斷言'
+      'Components Testing',
+      'Locator Filters',
+      'Web-First Assertions'
     ]
   },
   {
     version: '1.21',
     id: '45HZdbmgEw8',
-    highlights: ['螢幕截圖選項', 'expect.poll']
+    highlights: ['Screenshot Options', 'expect.poll']
   },
   {
     version: '1.20',
     id: '6vV-XXKsrbA',
-    highlights: ['螢幕截圖選項', 'maxDiffPixels', 'fullyParallel']
+    highlights: ['Screenshot Options', 'maxDiffPixels', 'fullyParallel']
   },
   {
     version: '1.19',
     id: 'z0EOFvlf14U',
-    highlights: ['軟性斷言', '自訂錯誤訊息', 'has 選項']
+    highlights: ['Soft Assertions', 'custom error message', 'has option']
   },
   {
     version: '1.18',
     id: 'ABLYpw2BN_g',
     highlights: [
-      '定位器改進',
-      'Testing API 改進',
+      'Locator Improvements',
+      'Testing API Improvements',
       'Create Playwright'
     ]
   },
   {
     version: '1.17',
     id: '7iyIdeoAP04',
-    highlights: ['框架定位器', '追蹤檢視器更新', 'HTML 報告更新']
+    highlights: ['Frame Locators', 'Trace Viewer Update', 'HTML Report Update']
   },
   ,
   {
     version: '1.16',
     id: 'OQKwFDmY64g',
-    highlights: ['API 測試', '回應攔截', '全新 HTML 報告器']
+    highlights: ['API Testing', 'Response Interception', 'New HTML reporter']
   },
   {
     version: '1.15',
     id: '6RwzsDeEj7Y',
-    highlights: ['滑鼠滾輪', '全新 Headers API', 'test.parallel()']
+    highlights: ['Mouse Wheel', 'New Headers API', 'test.parallel()']
   },
   {
     version: '1.14',
     id: 'LczBDR0gOhk',
-    highlights: ['定位器 API', 'Web-First 斷言', 'test.step']
+    highlights: ['Locators API', 'Web-First Assertions', 'test.step']
   }
 ];
 

@@ -28,6 +28,11 @@ module.exports = {
         },
         {
           type: 'link',
+          label: 'MCP 與 Agent 影片',
+          href: '/community/mcp-videos'
+        },
+        {
+          type: 'link',
           label: '教學影片',
           href: '/community/learn-videos'
         }

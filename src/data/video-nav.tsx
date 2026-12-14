@@ -20,7 +20,7 @@ const videoNav = [
     href: '/community/learn-videos'
   },
   {
-    label: 'MCP 影片',
+    label: 'MCP 與 Agent 影片',
     href: '/community/mcp-videos'
   }
 ];

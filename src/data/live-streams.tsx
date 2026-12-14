@@ -1,5 +1,28 @@
 const liveStreams = [
- 
+  {
+    title: 'Playwright 代理程式與 Playwright Test MCP',
+    description: '',
+    id: 'S4qzP07ZkOg',
+    year: '2025',
+    host: 'Playwright Live',
+    speakers: ["Debbie O'Brien", "Ben Fellows"]
+  },
+   {
+    title: '在 VS Code 中使用 Playwright',
+    description: '',
+    id: '8iZte7u4vlE',
+    year: '2025',
+    host: 'Playwright Live',
+    speakers: ["Debbie O'Brien", "Simon Knott"]
+  },
+  {
+    title: '探索最新功能：Playwright MCP',
+    description: '',
+    id: 'bKGYpXMBUZc',
+    year: '2025',
+    host: 'Playwright Live',
+    speakers: ["Debbie O'Brien", "Simon Knott"]
+  },
   {
     title: '使用 Playwright MCP（Model Context Protocol）的 AI 測試 + 現場示範',
     description: '',
@@ -61,7 +84,7 @@ const liveStreams = [
     description: '',
     id: 'WOBbNW-MApw',
     year: '2024',
-    host: 'Playwright Live 西語',
+    host: 'Playwright Live Spanish',
     speakers: ["Debbie O'Brien", "Carlos Gauto"]
   },
   {

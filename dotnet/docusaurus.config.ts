@@ -37,6 +37,8 @@ let plugins = [
   [
     require.resolve('@docusaurus/plugin-ideal-image'),
     {
+      // The plugin will take the min of this and the actual dimensions
+      // https://github.com/slorber/responsive-loader/blob/master/src/index.js#L187C32-L187C46
       max: 1024,
       min: 640,
       steps: 4,
@@ -58,7 +60,12 @@ export default {
   organizationName: "microsoft",
   projectName: "playwright.dev",
   onBrokenLinks: "throw",
-  onBrokenMarkdownLinks: "throw",
+  markdown: {
+    mermaid: true,
+    hooks: {
+      onBrokenMarkdownLinks: "throw",
+    },
+  },
   scripts: ["/dotnet/js/redirection.js"],
   favicon: "img/playwright-logo.ico",
   themeConfig: {
@@ -177,8 +184,8 @@ export default {
               href: "https://aka.ms/playwright/discord",
             },
             {
-              label: "Twitter",
-              href: "https://twitter.com/playwrightweb",
+              label: "X",
+              href: "https://x.com/playwrightweb",
             },
             {
               label: "LinkedIn",
@@ -205,6 +212,10 @@ export default {
               label: "推廣大使",
               href: "/community/ambassadors",
             },
+            {
+              label: "Microsoft 隱私權聲明",
+              href: "https://go.microsoft.com/fwlink/?LinkId=521839",
+            },
           ],
         },
       ],
@@ -225,6 +236,7 @@ export default {
       },
     ],
     '@docusaurus/theme-search-algolia',
+    '@docusaurus/theme-mermaid',
   ],
   plugins,
   customFields: {
@@ -232,7 +244,7 @@ export default {
   },
   trailingSlash: false,
   future: {
-    experimental_faster: true,
+    faster: true,
     v4: true,
   },
 } satisfies Config;

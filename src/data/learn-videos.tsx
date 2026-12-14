@@ -2,6 +2,24 @@ import { Video } from './types';
 
 const learnVideos: Video[] = [
   {
+    title: 'Playwright 測試代理程式：運作原理',
+    description: '',
+    id: 'HLegcP8qxVY',
+    year: '2025',
+  },
+  {
+    title: 'Playwright 新手入門：安裝與執行測試',
+    description: '',
+    id: 'SLhz2KmBh2Q',
+    year: '2025',
+  },
+  {
+    title: '在 VS Code 中開始使用 Playwright',
+    description: '',
+    id: 'WvsLGZnHmzw',
+    year: '2025',
+  },
+  {
     title: '在 Playwright 中處理可見性：getByText vs. getByRole',
     description: '',
     id: '4w0W8qYub2U',
@@ -64,7 +82,7 @@ const learnVideos: Video[] = [
     id: 'GKG9g_JGZPc',
   },
   {
-    title: '端到端測試入門：Playwright — 偵錯測試',
+    title: '端到端測試入門：Playwright — 除錯測試',
     description: '',
     id: 'oYCSzYG-Bbg',
   },

@@ -33,10 +33,32 @@ let plugins = [
       sidebarPath: require.resolve('./sidebarCommunity.js'),
     }),
   ],
+  [
+    'content-docs',
+    /** @type {import('@docusaurus/plugin-content-docs').Options} */
+    ({
+      id: 'mcp',
+      path: 'mcp',
+      routeBasePath: 'mcp',
+      sidebarPath: require.resolve('./sidebarMcp.js'),
+    }),
+  ],
+  [
+    'content-docs',
+    /** @type {import('@docusaurus/plugin-content-docs').Options} */
+    ({
+      id: 'agent-cli',
+      path: 'agent-cli',
+      routeBasePath: 'agent-cli',
+      sidebarPath: require.resolve('./sidebarAgentCli.js'),
+    }),
+  ],
   require.resolve("@docusaurus/plugin-content-pages"),
   [
     require.resolve('@docusaurus/plugin-ideal-image'),
     {
+      // The plugin will take the min of this and the actual dimensions 
+      // https://github.com/slorber/responsive-loader/blob/master/src/index.js#L187C32-L187C46
       max: 1024,
       min: 640,
       steps: 4,
@@ -58,7 +80,12 @@ export default {
   organizationName: "microsoft",
   projectName: "playwright.dev",
   onBrokenLinks: "throw",
-  onBrokenMarkdownLinks: "throw",
+  markdown: {
+    mermaid: true,
+    hooks: {
+      onBrokenMarkdownLinks: "throw",
+    },
+  },
   scripts: ["/js/redirection.js"],
   favicon: "img/playwright-logo.ico",
   themeConfig: {
@@ -83,6 +110,18 @@ export default {
           docId: "intro",
           label: "文件",
           position: "left",
+        },
+        {
+          to: '/mcp/introduction',
+          label: 'MCP',
+          position: 'left',
+          activeBaseRegex: `/mcp/`,
+        },
+        {
+          to: '/agent-cli/introduction',
+          label: 'CLI',
+          position: 'left',
+          activeBaseRegex: `/agent-cli/`,
         },
         {
           type: "doc",
@@ -177,8 +216,8 @@ export default {
               href: "https://aka.ms/playwright/discord",
             },
             {
-              label: "Twitter",
-              href: "https://twitter.com/playwrightweb",
+              label: "X",
+              href: "https://x.com/playwrightweb",
             },
             {
               label: "LinkedIn",
@@ -205,6 +244,10 @@ export default {
               label: "推廣大使",
               href: "/community/ambassadors",
             },
+            {
+              label: "Microsoft 隱私權聲明",
+              href: "https://go.microsoft.com/fwlink/?LinkId=521839",
+            },
           ],
         },
       ],
@@ -225,6 +268,7 @@ export default {
       },
     ],
     '@docusaurus/theme-search-algolia',
+    '@docusaurus/theme-mermaid',
   ],
   plugins,
   customFields: {
@@ -232,7 +276,7 @@ export default {
   },
   trailingSlash: false,
   future: {
-    experimental_faster: true,
+    faster: true,
     v4: true,
   },
 } satisfies Config;

@@ -1,6 +1,12 @@
 const featureVideos = [
   {
-    title: '使用 AI 偵錯',
+    title: 'Playwright 測試代理程式：運作原理',
+    description: '',
+    id: 'HLegcP8qxVY',
+    year: '2025',
+  },
+  {
+    title: '使用 AI 除錯',
     description: '',
     id: 'Ec_3h5Q8RHY',
     year: '2025',

@@ -30,7 +30,12 @@ module.exports = {
           type: 'link',
           label: '教學影片',
           href: '/community/learn-videos'
-        }
+        },
+        {
+          type: 'link',
+          label: 'MCP 與 Agent 影片',
+          href: '/community/mcp-videos'
+        },
       ],
       collapsed: false
     },
