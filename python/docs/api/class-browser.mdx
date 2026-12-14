@@ -5,10 +5,9 @@ title: "Browser"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 
-A Browser is created via [browser_type.launch()](/api/class-browsertype.mdx#browser-type-launch). An example of using a [Browser] to create a [Page]:
+Browser 是透過 [browser_type.launch()](/api/class-browsertype.mdx#browser-type-launch) 建立的。以下範例示範如何使用 [Browser] 建立 [Page]：
 
 <Tabs
   groupId="python-flavor"
@@ -62,20 +61,54 @@ asyncio.run(main())
 
 ## 方法 (Methods)
 
-### close {#browser-close}
+### bind {/* #browser-bind */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browser.close</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.59</font><x-search>browser.bind</x-search>
 
-In case this browser is obtained using [browser_type.launch()](/api/class-browsertype.mdx#browser-type-launch), closes the browser and all of its pages (if any were opened).
+將瀏覽器繫結至具名管道或 WebSocket，讓其他用戶端可以連線至此瀏覽器。
 
-In case this browser is connected to, clears all created contexts belonging to this browser and disconnects from the browser server.
+**使用方式**
+
+```python
+browser.bind(title)
+browser.bind(title, **kwargs)
+```
+
+**參數**
+- `title` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-bind-option-title"/><a href="#browser-bind-option-title" class="list-anchor">#</a>
+  
+  瀏覽器伺服器的標題，用於識別。
+- `host` [str] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-bind-option-host"/><a href="#browser-bind-option-host" class="list-anchor">#</a>
+  
+  要繫結 WebSocket 伺服器的主機。指定此選項時，會建立 WebSocket 伺服器而非具名管道。
+- `port` [int] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-bind-option-port"/><a href="#browser-bind-option-port" class="list-anchor">#</a>
+  
+  要繫結 WebSocket 伺服器的連接埠。指定此選項時，會建立 WebSocket 伺服器而非具名管道。使用 `0` 可讓作業系統挑選可用的連接埠。
+- `workspace_dir` [str] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-bind-option-workspace-dir"/><a href="#browser-bind-option-workspace-dir" class="list-anchor">#</a>
+  
+  與此瀏覽器伺服器相關聯的工作目錄。
+
+**傳回值**
+- [Dict]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-bind-return"/><a href="#browser-bind-return" class="list-anchor">#</a>
+  - `endpoint` [str]
+    
+    
+---
+
+### close {/* #browser-close */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browser.close</x-search>
+
+若此瀏覽器是透過 [browser_type.launch()](/api/class-browsertype.mdx#browser-type-launch) 取得，則關閉瀏覽器及其所有頁面（若有開啟的話）。
+
+若此瀏覽器是以連線方式取得，則清除屬於此瀏覽器的所有已建立情境，並中斷與瀏覽器伺服器的連線。
 
 :::note
 
-This is similar to force-quitting the browser. To close pages gracefully and ensure you receive page close events, call [browser_context.close()](/api/class-browsercontext.mdx#browser-context-close) on any [BrowserContext] instances you explicitly created earlier using [browser.new_context()](/api/class-browser.mdx#browser-new-context) **before** calling [browser.close()](/api/class-browser.mdx#browser-close).
+這類似於強制結束瀏覽器。若要妥善關閉頁面並確保收到頁面關閉事件，請在呼叫 [browser.close()](/api/class-browser.mdx#browser-close) **之前**，先對您先前使用 [browser.new_context()](/api/class-browser.mdx#browser-new-context) 明確建立的任何 [BrowserContext] 執行個體呼叫 [browser_context.close()](/api/class-browsercontext.mdx#browser-context-close)。
 :::
 
-The [Browser] object itself is considered to be disposed and cannot be used anymore.
+[Browser] 物件本身會被視為已處置，無法再使用。
 
 **使用方式**
 
@@ -85,25 +118,25 @@ browser.close(**kwargs)
 ```
 
 **參數**
-- `reason` [str] *(optional)* <font size="2">Added in: v1.40</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-close-option-reason"/><a href="#browser-close-option-reason" class="list-anchor">#</a>
+- `reason` [str] *(選填)* <font size="2">新增於 v1.40</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-close-option-reason"/><a href="#browser-close-option-reason" class="list-anchor">#</a>
   
-  The reason to be reported to the operations interrupted by the browser closure.
+  要回報給因瀏覽器關閉而中斷之作業的原因。
 
 **傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-close-return"/><a href="#browser-close-return" class="list-anchor">#</a>
 
 ---
 
-### new_browser_cdp_session {#browser-new-browser-cdp-session}
+### new_browser_cdp_session {/* #browser-new-browser-cdp-session */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.11</font><x-search>browser.new_browser_cdp_session</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.11</font><x-search>browser.new_browser_cdp_session</x-search>
 
 :::note
 
-CDP Sessions are only supported on Chromium-based browsers.
+CDP 工作階段僅支援以 Chromium 為基礎的瀏覽器。
 :::
 
-Returns the newly created browser session.
+傳回新建立的瀏覽器工作階段。
 
 **使用方式**
 
@@ -116,15 +149,15 @@ browser.new_browser_cdp_session()
 
 ---
 
-### new_context {#browser-new-context}
+### new_context {/* #browser-new-context */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browser.new_context</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browser.new_context</x-search>
 
-Creates a new browser context. It won't share cookies/cache with other browser contexts.
+建立新的瀏覽器情境。它不會與其他瀏覽器情境共用 cookie／快取。
 
 :::note
 
-If directly using this method to create [BrowserContext]s, it is best practice to explicitly close the returned context via [browser_context.close()](/api/class-browsercontext.mdx#browser-context-close) when your code is done with the [BrowserContext], and before calling [browser.close()](/api/class-browser.mdx#browser-close). This will ensure the `context` is closed gracefully and any artifacts—like HARs and videos—are fully flushed and saved.
+若直接使用此方法建立 [BrowserContext]，最佳實務是在您的程式碼使用完 [BrowserContext] 後、呼叫 [browser.close()](/api/class-browser.mdx#browser-close) 之前，透過 [browser_context.close()](/api/class-browsercontext.mdx#browser-context-close) 明確關閉傳回的情境。這可確保 `context` 妥善關閉，且任何成品——如 HAR 與影片——都完整寫入並儲存。
 :::
 
 **使用方式**
@@ -172,179 +205,184 @@ await browser.close()
 </Tabs>
 
 **參數**
-- `accept_downloads` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-accept-downloads"/><a href="#browser-new-context-option-accept-downloads" class="list-anchor">#</a>
+- `accept_downloads` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-accept-downloads"/><a href="#browser-new-context-option-accept-downloads" class="list-anchor">#</a>
   
-  Whether to automatically download all the attachments. Defaults to `true` where all the downloads are accepted.
-- `base_url` [str] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-base-url"/><a href="#browser-new-context-option-base-url" class="list-anchor">#</a>
+  是否自動下載所有附件。預設為 `true`，即接受所有下載。
+- `base_url` [str] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-base-url"/><a href="#browser-new-context-option-base-url" class="list-anchor">#</a>
   
-  When using [page.goto()](/api/class-page.mdx#page-goto), [page.route()](/api/class-page.mdx#page-route), [page.wait_for_url()](/api/class-page.mdx#page-wait-for-url), [page.expect_request()](/api/class-page.mdx#page-wait-for-request), or [page.expect_response()](/api/class-page.mdx#page-wait-for-response) it takes the base URL in consideration by using the [`URL()`](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL) constructor for building the corresponding URL. Unset by default. Examples:
-  * baseURL: `http://localhost:3000` and navigating to `/bar.html` results in `http://localhost:3000/bar.html`
-  * baseURL: `http://localhost:3000/foo/` and navigating to `./bar.html` results in `http://localhost:3000/foo/bar.html`
-  * baseURL: `http://localhost:3000/foo` (without trailing slash) and navigating to `./bar.html` results in `http://localhost:3000/bar.html`
-- `bypass_csp` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-bypass-csp"/><a href="#browser-new-context-option-bypass-csp" class="list-anchor">#</a>
+  使用 [page.goto()](/api/class-page.mdx#page-goto)、[page.route()](/api/class-page.mdx#page-route)、[page.wait_for_url()](/api/class-page.mdx#page-wait-for-url)、[page.expect_request()](/api/class-page.mdx#page-wait-for-request) 或 [page.expect_response()](/api/class-page.mdx#page-wait-for-response) 時，會透過 [`URL()`](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL) 建構函式建構對應的 URL，並將 base URL 納入考量。預設未設定。範例：
+  * baseURL：`http://localhost:3000`，導航至 `/bar.html` 的結果為 `http://localhost:3000/bar.html`
+  * baseURL：`http://localhost:3000/foo/`，導航至 `./bar.html` 的結果為 `http://localhost:3000/foo/bar.html`
+  * baseURL：`http://localhost:3000/foo`（無結尾斜線），導航至 `./bar.html` 的結果為 `http://localhost:3000/bar.html`
+- `bypass_csp` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-bypass-csp"/><a href="#browser-new-context-option-bypass-csp" class="list-anchor">#</a>
   
-  Toggles bypassing page's Content-Security-Policy. Defaults to `false`.
-- `client_certificates` [List]\[[Dict]\] *(optional)* <font size="2">Added in: 1.46</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-client-certificates"/><a href="#browser-new-context-option-client-certificates" class="list-anchor">#</a>
+  切換是否略過頁面的 Content-Security-Policy。預設為 `false`。
+- `client_certificates` [List]\[[Dict]\] *(選填)* <font size="2">新增於 v1.46</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-client-certificates"/><a href="#browser-new-context-option-client-certificates" class="list-anchor">#</a>
   - `origin` [str]
     
-    Exact origin that the certificate is valid for. Origin includes `https` protocol, a hostname and optionally a port.
-  - `certPath` [Union]\[[str], [pathlib.Path]\] *(optional)*
+    憑證有效適用的確切來源。來源包含 `https` 通訊協定、主機名稱，以及選用的連接埠。
+  - `certPath` [Union]\[[str], [pathlib.Path]\] *(選填)*
     
-    Path to the file with the certificate in PEM format.
-  - `cert` [bytes] *(optional)*
+    PEM 格式憑證檔案的路徑。
+  - `cert` [bytes] *(選填)*
     
-    Direct value of the certificate in PEM format.
-  - `keyPath` [Union]\[[str], [pathlib.Path]\] *(optional)*
+    PEM 格式憑證的直接值。
+  - `keyPath` [Union]\[[str], [pathlib.Path]\] *(選填)*
     
-    Path to the file with the private key in PEM format.
-  - `key` [bytes] *(optional)*
+    PEM 格式私密金鑰檔案的路徑。
+  - `key` [bytes] *(選填)*
     
-    Direct value of the private key in PEM format.
-  - `pfxPath` [Union]\[[str], [pathlib.Path]\] *(optional)*
+    PEM 格式私密金鑰的直接值。
+  - `pfxPath` [Union]\[[str], [pathlib.Path]\] *(選填)*
     
-    Path to the PFX or PKCS12 encoded private key and certificate chain.
-  - `pfx` [bytes] *(optional)*
+    PFX 或 PKCS12 編碼的私密金鑰與憑證鏈路徑。
+  - `pfx` [bytes] *(選填)*
     
-    Direct value of the PFX or PKCS12 encoded private key and certificate chain.
-  - `passphrase` [str] *(optional)*
+    PFX 或 PKCS12 編碼的私密金鑰與憑證鏈的直接值。
+  - `passphrase` [str] *(選填)*
     
-    Passphrase for the private key (PEM or PFX).
+    私密金鑰（PEM 或 PFX）的密碼片語。
   
-  TLS Client Authentication allows the server to request a client certificate and verify it.
+  TLS 用戶端身份驗證允許伺服器要求用戶端憑證並加以驗證。
   
-  **Details**
+  **詳細說明**
   
-  An array of client certificates to be used. Each certificate object must have either both `certPath` and `keyPath`, a single `pfxPath`, or their corresponding direct value equivalents (`cert` and `key`, or `pfx`). Optionally, `passphrase` property should be provided if the certificate is encrypted. The `origin` property should be provided with an exact match to the request origin that the certificate is valid for.
+  要使用的用戶端憑證陣列。每個憑證物件必須同時具有 `certPath` 與 `keyPath`、單一 `pfxPath`，或其對應的直接值等效項目（`cert` 與 `key`，或 `pfx`）。若憑證已加密，則應另外提供 `passphrase` 屬性。`origin` 屬性應與憑證有效適用的請求來源完全相符。
   
-  Client certificate authentication is only active when at least one client certificate is provided. If you want to reject all client certificates sent by the server, you need to provide a client certificate with an `origin` that does not match any of the domains you plan to visit.
+  用戶端憑證身份驗證僅在至少提供一個用戶端憑證時才會啟用。若您想拒絕伺服器傳送的所有用戶端憑證，需要提供一個 `origin` 與您計畫造訪的任何網域都不相符的用戶端憑證。
   
   :::note
   
-  When using WebKit on macOS, accessing `localhost` will not pick up client certificates. You can make it work by replacing `localhost` with `local.playwright`.
+  在 macOS 上使用 WebKit 時，存取 `localhost` 不會取得用戶端憑證。您可以將 `localhost` 替換為 `local.playwright` 來使其運作。
   :::
   
-- `color_scheme` "light" | "dark" | "no-preference" | "null" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-color-scheme"/><a href="#browser-new-context-option-color-scheme" class="list-anchor">#</a>
+- `color_scheme` "light" | "dark" | "no-preference" | "null" *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-color-scheme"/><a href="#browser-new-context-option-color-scheme" class="list-anchor">#</a>
   
-  Emulates [prefers-colors-scheme](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-color-scheme) media feature, supported values are `'light'` and `'dark'`. See [page.emulate_media()](/api/class-page.mdx#page-emulate-media) for more details. Passing `'null'` resets emulation to system defaults. Defaults to `'light'`.
-- `contrast` "no-preference" | "more" | "null" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-contrast"/><a href="#browser-new-context-option-contrast" class="list-anchor">#</a>
+  模擬 [prefers-colors-scheme](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-color-scheme) 媒體特性，支援的值為 `'light'` 與 `'dark'`。更多詳細資訊請參閱 [page.emulate_media()](/api/class-page.mdx#page-emulate-media)。傳入 `'null'` 會將模擬重設為系統預設值。預設為 `'light'`。
+- `contrast` "no-preference" | "more" | "null" *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-contrast"/><a href="#browser-new-context-option-contrast" class="list-anchor">#</a>
   
-  Emulates `'prefers-contrast'` media feature, supported values are `'no-preference'`, `'more'`. See [page.emulate_media()](/api/class-page.mdx#page-emulate-media) for more details. Passing `'null'` resets emulation to system defaults. Defaults to `'no-preference'`.
-- `device_scale_factor` [float] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-device-scale-factor"/><a href="#browser-new-context-option-device-scale-factor" class="list-anchor">#</a>
+  模擬 `'prefers-contrast'` 媒體特性，支援的值為 `'no-preference'`、`'more'`。更多詳細資訊請參閱 [page.emulate_media()](/api/class-page.mdx#page-emulate-media)。傳入 `'null'` 會將模擬重設為系統預設值。預設為 `'no-preference'`。
+- `device_scale_factor` [float] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-device-scale-factor"/><a href="#browser-new-context-option-device-scale-factor" class="list-anchor">#</a>
   
-  Specify device scale factor (can be thought of as dpr). Defaults to `1`. Learn more about [emulating devices with device scale factor](../emulation.mdx#devices).
-- `extra_http_headers` [Dict]\[[str], [str]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-extra-http-headers"/><a href="#browser-new-context-option-extra-http-headers" class="list-anchor">#</a>
+  指定裝置像素比（可理解為 dpr）。預設為 `1`。深入了解[以裝置像素比模擬裝置](../emulation.mdx#devices)。
+- `extra_http_headers` [Dict]\[[str], [str]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-extra-http-headers"/><a href="#browser-new-context-option-extra-http-headers" class="list-anchor">#</a>
   
-  An object containing additional HTTP headers to be sent with every request. Defaults to none.
-- `forced_colors` "active" | "none" | "null" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-forced-colors"/><a href="#browser-new-context-option-forced-colors" class="list-anchor">#</a>
+  包含要隨每個請求傳送之額外 HTTP 標頭的物件。預設為無。
+- `forced_colors` "active" | "none" | "null" *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-forced-colors"/><a href="#browser-new-context-option-forced-colors" class="list-anchor">#</a>
   
-  Emulates `'forced-colors'` media feature, supported values are `'active'`, `'none'`. See [page.emulate_media()](/api/class-page.mdx#page-emulate-media) for more details. Passing `'null'` resets emulation to system defaults. Defaults to `'none'`.
-- `geolocation` [Dict] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-geolocation"/><a href="#browser-new-context-option-geolocation" class="list-anchor">#</a>
+  模擬 `'forced-colors'` 媒體特性，支援的值為 `'active'`、`'none'`。更多詳細資訊請參閱 [page.emulate_media()](/api/class-page.mdx#page-emulate-media)。傳入 `'null'` 會將模擬重設為系統預設值。預設為 `'none'`。
+- `geolocation` [Dict] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-geolocation"/><a href="#browser-new-context-option-geolocation" class="list-anchor">#</a>
   - `latitude` [float]
     
-    Latitude between -90 and 90.
+    緯度，介於 -90 與 90 之間。
   - `longitude` [float]
     
-    Longitude between -180 and 180.
-  - `accuracy` [float] *(optional)*
+    經度，介於 -180 與 180 之間。
+  - `accuracy` [float] *(選填)*
     
-    Non-negative accuracy value. Defaults to `0`.
-- `has_touch` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-has-touch"/><a href="#browser-new-context-option-has-touch" class="list-anchor">#</a>
+    非負的精確度值。預設為 `0`。
+- `has_touch` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-has-touch"/><a href="#browser-new-context-option-has-touch" class="list-anchor">#</a>
   
-  Specifies if viewport supports touch events. Defaults to false. Learn more about [mobile emulation](../emulation.mdx#devices).
-- `http_credentials` [Dict] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-http-credentials"/><a href="#browser-new-context-option-http-credentials" class="list-anchor">#</a>
+  指定檢視區是否支援觸控事件。預設為 false。深入了解[行動裝置模擬](../emulation.mdx#devices)。
+- `http_credentials` [Dict] | [List]\[[Dict]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-http-credentials"/><a href="#browser-new-context-option-http-credentials" class="list-anchor">#</a>
   - `username` [str]
     
     
   - `password` [str]
     
     
-  - `origin` [str] *(optional)*
+  - `origin` [str] *(選填)*
     
-    Restrain sending http credentials on specific origin (scheme://host:port).
-  - `send` "unauthorized" | "always" *(optional)*
+    將 http 憑證的傳送限制在特定來源（scheme://host:port）。
+  - `send` "unauthorized" | "always" *(選填)*
     
-    This option only applies to the requests sent from corresponding [APIRequestContext] and does not affect requests sent from the browser. `'always'` - `Authorization` header with basic authentication credentials will be sent with the each API request. `'unauthorized` - the credentials are only sent when 401 (Unauthorized) response with `WWW-Authenticate` header is received. Defaults to `'unauthorized'`.
+    此選項僅適用於從對應 [APIRequestContext] 傳送的請求，不影響從瀏覽器傳送的請求。`'always'` - 每個 API 請求都會傳送帶有基本身份驗證憑證的 `Authorization` 標頭。`'unauthorized` - 僅在收到帶有 `WWW-Authenticate` 標頭的 401（Unauthorized）回應時才傳送憑證。預設為 `'unauthorized'`。
   
-  Credentials for [HTTP authentication](https://developer.mozilla.org/en-US/docs/Web/HTTP/Authentication). If no origin is specified, the username and password are sent to any servers upon unauthorized responses.
-- `ignore_https_errors` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-ignore-https-errors"/><a href="#browser-new-context-option-ignore-https-errors" class="list-anchor">#</a>
+  [HTTP 身份驗證](https://developer.mozilla.org/en-US/docs/Web/HTTP/Authentication)的憑證。若未指定來源，則在收到未授權回應時，會將使用者名稱與密碼傳送至任何伺服器。
   
-  Whether to ignore HTTPS errors when sending network requests. Defaults to `false`.
-- `is_mobile` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-is-mobile"/><a href="#browser-new-context-option-is-mobile" class="list-anchor">#</a>
+  傳入陣列可為不同來源使用不同憑證。會使用第一個與請求來源相符的項目，未指定來源的項目則與任何請求相符。
+- `ignore_https_errors` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-ignore-https-errors"/><a href="#browser-new-context-option-ignore-https-errors" class="list-anchor">#</a>
   
-  Whether the `meta viewport` tag is taken into account and touch events are enabled. isMobile is a part of device, so you don't actually need to set it manually. Defaults to `false` and is not supported in Firefox. Learn more about [mobile emulation](../emulation.mdx#ismobile).
-- `java_script_enabled` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-java-script-enabled"/><a href="#browser-new-context-option-java-script-enabled" class="list-anchor">#</a>
+  傳送網路請求時是否忽略 HTTPS 錯誤。預設為 `false`。
+- `is_mobile` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-is-mobile"/><a href="#browser-new-context-option-is-mobile" class="list-anchor">#</a>
   
-  Whether or not to enable JavaScript in the context. Defaults to `true`. Learn more about [disabling JavaScript](../emulation.mdx#javascript-enabled).
-- `locale` [str] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-locale"/><a href="#browser-new-context-option-locale" class="list-anchor">#</a>
+  是否將 `meta viewport` 標籤納入考量並啟用觸控事件。isMobile 是裝置的一部分，因此您實際上不需要手動設定。預設為 `false`。深入了解[行動裝置模擬](../emulation.mdx#ismobile)。
+- `java_script_enabled` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-java-script-enabled"/><a href="#browser-new-context-option-java-script-enabled" class="list-anchor">#</a>
   
-  Specify user locale, for example `en-GB`, `de-DE`, etc. Locale will affect `navigator.language` value, `Accept-Language` request header value as well as number and date formatting rules. Defaults to the system default locale. Learn more about emulation in our [emulation guide](../emulation.mdx#locale--timezone).
-- `no_viewport` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-no-viewport"/><a href="#browser-new-context-option-no-viewport" class="list-anchor">#</a>
+  是否在情境中啟用 JavaScript。預設為 `true`。深入了解[停用 JavaScript](../emulation.mdx#javascript-enabled)。
+- `locale` [str] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-locale"/><a href="#browser-new-context-option-locale" class="list-anchor">#</a>
   
-  Does not enforce fixed viewport, allows resizing window in the headed mode.
-- `offline` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-offline"/><a href="#browser-new-context-option-offline" class="list-anchor">#</a>
+  指定使用者地區設定，例如 `en-GB`、`de-DE` 等。地區設定會影響 `navigator.language` 值、`Accept-Language` 請求標頭值，以及數字與日期格式規則。預設為系統預設地區設定。深入了解模擬，請參閱我們的[模擬指南](../emulation.mdx#locale--timezone)。
+- `no_viewport` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-no-viewport"/><a href="#browser-new-context-option-no-viewport" class="list-anchor">#</a>
   
-  Whether to emulate network being offline. Defaults to `false`. Learn more about [network emulation](../emulation.mdx#offline).
-- `permissions` [List]\[[str]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-permissions"/><a href="#browser-new-context-option-permissions" class="list-anchor">#</a>
+  不強制固定檢視區，允許在有頭模式下調整視窗大小。
+- `offline` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-offline"/><a href="#browser-new-context-option-offline" class="list-anchor">#</a>
   
-  A list of permissions to grant to all pages in this context. See [browser_context.grant_permissions()](/api/class-browsercontext.mdx#browser-context-grant-permissions) for more details. Defaults to none.
-- `proxy` [Dict] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-proxy"/><a href="#browser-new-context-option-proxy" class="list-anchor">#</a>
+  是否模擬網路離線。預設為 `false`。深入了解[網路模擬](../emulation.mdx#offline)。
+- `permissions` [List]\[[str]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-permissions"/><a href="#browser-new-context-option-permissions" class="list-anchor">#</a>
+  
+  要授予此情境中所有頁面的權限清單。更多詳細資訊請參閱 [browser_context.grant_permissions()](/api/class-browsercontext.mdx#browser-context-grant-permissions)。預設為無。
+- `proxy` [Dict] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-proxy"/><a href="#browser-new-context-option-proxy" class="list-anchor">#</a>
   - `server` [str]
     
-    Proxy to be used for all requests. HTTP and SOCKS proxies are supported, for example `http://myproxy.com:3128` or `socks5://myproxy.com:3128`. Short form `myproxy.com:3128` is considered an HTTP proxy.
-  - `bypass` [str] *(optional)*
+    所有請求要使用的代理。支援 HTTP 與 SOCKS 代理，例如 `http://myproxy.com:3128` 或 `socks5://myproxy.com:3128`。簡短形式 `myproxy.com:3128` 會被視為 HTTP 代理。
+  - `bypass` [str] *(選填)*
     
-    Optional comma-separated domains to bypass proxy, for example `".com, chromium.org, .domain.com"`.
-  - `username` [str] *(optional)*
+    選用的逗號分隔網域，用於略過代理，例如 `".com, chromium.org, .domain.com"`。
+  - `username` [str] *(選填)*
     
-    Optional username to use if HTTP proxy requires authentication.
-  - `password` [str] *(optional)*
+    若 HTTP 代理需要身份驗證，要使用的選用使用者名稱。
+  - `password` [str] *(選填)*
     
-    Optional password to use if HTTP proxy requires authentication.
+    若 HTTP 代理需要身份驗證，要使用的選用密碼。
   
-  Network proxy settings to use with this context. Defaults to none.
-- `record_har_content` "omit" | "embed" | "attach" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-record-har-content"/><a href="#browser-new-context-option-record-har-content" class="list-anchor">#</a>
+  要與此情境搭配使用的網路代理設定。預設為無。
+- `record_har_content` "omit" | "embed" | "attach" *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-record-har-content"/><a href="#browser-new-context-option-record-har-content" class="list-anchor">#</a>
   
-  Optional setting to control resource content management. If `omit` is specified, content is not persisted. If `attach` is specified, resources are persisted as separate files and all of these files are archived along with the HAR file. Defaults to `embed`, which stores content inline the HAR file as per HAR specification.
-- `record_har_mode` "full" | "minimal" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-record-har-mode"/><a href="#browser-new-context-option-record-har-mode" class="list-anchor">#</a>
+  控制資源內容管理的選用設定。若指定 `omit`，內容不會被保存。若指定 `attach`，資源會以個別檔案保存，且所有這些檔案都會與 HAR 檔案一同封存。預設為 `embed`，會依照 HAR 規格將內容內嵌於 HAR 檔案中。
+- `record_har_mode` "full" | "minimal" *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-record-har-mode"/><a href="#browser-new-context-option-record-har-mode" class="list-anchor">#</a>
   
-  When set to `minimal`, only record information necessary for routing from HAR. This omits sizes, timing, page, cookies, security and other types of HAR information that are not used when replaying from HAR. Defaults to `full`.
-- `record_har_omit_content` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-record-har-omit-content"/><a href="#browser-new-context-option-record-har-omit-content" class="list-anchor">#</a>
+  設定為 `minimal` 時，僅記錄從 HAR 路由所需的資訊。這會省略大小、時間、頁面、cookie、安全性，以及其他從 HAR 重播時不使用的 HAR 資訊類型。預設為 `full`。
+- `record_har_omit_content` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-record-har-omit-content"/><a href="#browser-new-context-option-record-har-omit-content" class="list-anchor">#</a>
   
-  Optional setting to control whether to omit request content from the HAR. Defaults to `false`.
-- `record_har_path` [Union]\[[str], [pathlib.Path]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-record-har-path"/><a href="#browser-new-context-option-record-har-path" class="list-anchor">#</a>
+  控制是否從 HAR 中省略請求內容的選用設定。預設為 `false`。
+- `record_har_path` [Union]\[[str], [pathlib.Path]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-record-har-path"/><a href="#browser-new-context-option-record-har-path" class="list-anchor">#</a>
   
-  Enables [HAR](http://www.softwareishard.com/blog/har-12-spec) recording for all pages into the specified HAR file on the filesystem. If not specified, the HAR is not recorded. Make sure to call [browser_context.close()](/api/class-browsercontext.mdx#browser-context-close) for the HAR to be saved.
-- `record_har_url_filter` [str] | [Pattern] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-record-har-url-filter"/><a href="#browser-new-context-option-record-har-url-filter" class="list-anchor">#</a>
-- `record_video_dir` [Union]\[[str], [pathlib.Path]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-record-video-dir"/><a href="#browser-new-context-option-record-video-dir" class="list-anchor">#</a>
+  為所有頁面啟用 [HAR](http://www.softwareishard.com/blog/har-12-spec) 記錄，寫入檔案系統上指定的 HAR 檔案。若未指定，則不記錄 HAR。請務必呼叫 [browser_context.close()](/api/class-browsercontext.mdx#browser-context-close)，HAR 才會儲存。
+- `record_har_url_filter` [str] | [Pattern] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-record-har-url-filter"/><a href="#browser-new-context-option-record-har-url-filter" class="list-anchor">#</a>
+- `record_video_dir` [Union]\[[str], [pathlib.Path]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-record-video-dir"/><a href="#browser-new-context-option-record-video-dir" class="list-anchor">#</a>
   
-  Enables video recording for all pages into the specified directory. If not specified videos are not recorded. Make sure to call [browser_context.close()](/api/class-browsercontext.mdx#browser-context-close) for videos to be saved.
-- `record_video_size` [Dict] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-record-video-size"/><a href="#browser-new-context-option-record-video-size" class="list-anchor">#</a>
+  為所有頁面啟用影片錄製，寫入指定目錄。若未指定，則不錄製影片。請務必呼叫 [browser_context.close()](/api/class-browsercontext.mdx#browser-context-close)，影片才會儲存。
+- `record_video_fps` [int] *(選填)* <font size="2">新增於 v1.64</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-record-video-fps"/><a href="#browser-new-context-option-record-video-fps" class="list-anchor">#</a>
+  
+  錄製影片的影格率，以每秒影格數為單位。預設為 `25`。Firefox 與 WebKit 目前最高擷取每秒 25 影格。
+- `record_video_size` [Dict] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-record-video-size"/><a href="#browser-new-context-option-record-video-size" class="list-anchor">#</a>
   - `width` [int]
     
-    Video frame width.
+    影片影格寬度。
   - `height` [int]
     
-    Video frame height.
+    影片影格高度。
   
-  Dimensions of the recorded videos. If not specified the size will be equal to `viewport` scaled down to fit into 800x800. If `viewport` is not configured explicitly the video size defaults to 800x450. Actual picture of each page will be scaled down if necessary to fit the specified size.
-- `reduced_motion` "reduce" | "no-preference" | "null" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-reduced-motion"/><a href="#browser-new-context-option-reduced-motion" class="list-anchor">#</a>
+  錄製影片的尺寸。若未指定，大小將等於縮小至可放入 800x800 的 `viewport`。若未明確設定 `viewport`，影片大小預設為 800x450。必要時，每個頁面的實際畫面會縮小以符合指定大小。
+- `reduced_motion` "reduce" | "no-preference" | "null" *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-reduced-motion"/><a href="#browser-new-context-option-reduced-motion" class="list-anchor">#</a>
   
-  Emulates `'prefers-reduced-motion'` media feature, supported values are `'reduce'`, `'no-preference'`. See [page.emulate_media()](/api/class-page.mdx#page-emulate-media) for more details. Passing `'null'` resets emulation to system defaults. Defaults to `'no-preference'`.
-- `screen` [Dict] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-screen"/><a href="#browser-new-context-option-screen" class="list-anchor">#</a>
+  模擬 `'prefers-reduced-motion'` 媒體特性，支援的值為 `'reduce'`、`'no-preference'`。更多詳細資訊請參閱 [page.emulate_media()](/api/class-page.mdx#page-emulate-media)。傳入 `'null'` 會將模擬重設為系統預設值。預設為 `'no-preference'`。
+- `screen` [Dict] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-screen"/><a href="#browser-new-context-option-screen" class="list-anchor">#</a>
   - `width` [int]
     
-    page width in pixels.
+    頁面寬度，以像素為單位。
   - `height` [int]
     
-    page height in pixels.
+    頁面高度，以像素為單位。
   
-  Emulates consistent window screen size available inside web page via `window.screen`. Is only used when the [viewport](/api/class-browser.mdx#browser-new-context-option-viewport) is set.
-- `service_workers` "allow" | "block" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-service-workers"/><a href="#browser-new-context-option-service-workers" class="list-anchor">#</a>
+  模擬可透過網頁內的 `window.screen` 取得的一致視窗螢幕大小。僅在設定了 [viewport](/api/class-browser.mdx#browser-new-context-option-viewport) 時使用。
+- `service_workers` "allow" | "block" *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-service-workers"/><a href="#browser-new-context-option-service-workers" class="list-anchor">#</a>
   
-  Whether to allow sites to register Service workers. Defaults to `'allow'`.
-  * `'allow'`: [Service Workers](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API) can be registered.
-  * `'block'`: Playwright will block all registration of Service Workers.
-- `storage_state` [Union]\[[str], [pathlib.Path]\] | [Dict] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-storage-state"/><a href="#browser-new-context-option-storage-state" class="list-anchor">#</a>
+  是否允許網站註冊 Service Worker。預設為 `'allow'`。
+  * `'allow'`：可以註冊 [Service Worker](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API)。
+  * `'block'`：Playwright 會封鎖所有 Service Worker 的註冊。
+- `storage_state` [Union]\[[str], [pathlib.Path]\] | [Dict] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-storage-state"/><a href="#browser-new-context-option-storage-state" class="list-anchor">#</a>
   - `cookies` [List]\[[Dict]\]
     - `name` [str]
       
@@ -354,13 +392,13 @@ await browser.close()
       
     - `domain` [str]
       
-      Domain and path are required. For the cookie to apply to all subdomains as well, prefix domain with a dot, like this: ".example.com"
+      網域與路徑為必填。若要讓 cookie 也適用於所有子網域，請在網域前加上一個點，如下所示：".example.com"
     - `path` [str]
       
-      Domain and path are required
+      網域與路徑為必填
     - `expires` [float]
       
-      Unix time in seconds.
+      Unix 時間，以秒為單位。
     - `httpOnly` [bool]
       
       
@@ -369,9 +407,9 @@ await browser.close()
       
     - `sameSite` "Strict" | "Lax" | "None"
       
-      sameSite flag
+      sameSite 旗標
     
-    Cookies to set for context
+    要為情境設定的 cookie
   - `origins` [List]\[[Dict]\]
     - `origin` [str]
       
@@ -383,43 +421,43 @@ await browser.close()
       - `value` [str]
         
         
-      localStorage to set for context
+      要為情境設定的 localStorage
     
     
-  Learn more about [storage state and auth](../auth.mdx).
+  深入了解[儲存狀態與身份驗證](../auth.mdx)。
   
-  Populates context with given storage state. This option can be used to initialize context with logged-in information obtained via [browser_context.storage_state()](/api/class-browsercontext.mdx#browser-context-storage-state).
-- `strict_selectors` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-strict-selectors"/><a href="#browser-new-context-option-strict-selectors" class="list-anchor">#</a>
+  以給定的儲存狀態填入情境。此選項可用於以透過 [browser_context.storage_state()](/api/class-browsercontext.mdx#browser-context-storage-state) 取得的已登入資訊初始化情境。
+- `strict_selectors` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-strict-selectors"/><a href="#browser-new-context-option-strict-selectors" class="list-anchor">#</a>
   
-  If set to true, enables strict selectors mode for this context. In the strict selectors mode all operations on selectors that imply single target DOM element will throw when more than one element matches the selector. This option does not affect any Locator APIs (Locators are always strict). Defaults to `false`. See [Locator] to learn more about the strict mode.
-- `timezone_id` [str] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-timezone-id"/><a href="#browser-new-context-option-timezone-id" class="list-anchor">#</a>
+  若設定為 true，則為此情境啟用嚴格選擇器模式。在嚴格選擇器模式下，所有暗示單一目標 DOM 元素的選擇器作業，在有多個元素符合選擇器時都會擲出例外。此選項不影響任何 Locator API（Locator 一律為嚴格模式）。預設為 `false`。請參閱 [Locator] 以深入了解嚴格模式。
+- `timezone_id` [str] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-timezone-id"/><a href="#browser-new-context-option-timezone-id" class="list-anchor">#</a>
   
-  Changes the timezone of the context. See [ICU's metaZones.txt](https://cs.chromium.org/chromium/src/third_party/icu/source/data/misc/metaZones.txt?rcl=faee8bc70570192d82d2978a71e2a615788597d1) for a list of supported timezone IDs. Defaults to the system timezone.
-- `user_agent` [str] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-user-agent"/><a href="#browser-new-context-option-user-agent" class="list-anchor">#</a>
+  變更情境的時區。支援的時區 ID 清單請參閱 [ICU 的 metaZones.txt](https://cs.chromium.org/chromium/src/third_party/icu/source/data/misc/metaZones.txt?rcl=faee8bc70570192d82d2978a71e2a615788597d1)。預設為系統時區。
+- `user_agent` [str] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-user-agent"/><a href="#browser-new-context-option-user-agent" class="list-anchor">#</a>
   
-  Specific user agent to use in this context.
-- `viewport` [NoneType] | [Dict] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-viewport"/><a href="#browser-new-context-option-viewport" class="list-anchor">#</a>
+  在此情境中要使用的特定 user agent。
+- `viewport` [NoneType] | [Dict] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-option-viewport"/><a href="#browser-new-context-option-viewport" class="list-anchor">#</a>
   - `width` [int]
     
-    page width in pixels.
+    頁面寬度，以像素為單位。
   - `height` [int]
     
-    page height in pixels.
+    頁面高度，以像素為單位。
   
-  Sets a consistent viewport for each page. Defaults to an 1280x720 viewport. `no_viewport` disables the fixed viewport. Learn more about [viewport emulation](../emulation.mdx#viewport).
+  為每個頁面設定一致的檢視區。預設為 1280x720 的檢視區。`no_viewport` 會停用固定檢視區。深入了解[檢視區模擬](../emulation.mdx#viewport)。
 
 **傳回值**
 - [BrowserContext]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-context-return"/><a href="#browser-new-context-return" class="list-anchor">#</a>
 
 ---
 
-### new_page {#browser-new-page}
+### new_page {/* #browser-new-page */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browser.new_page</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browser.new_page</x-search>
 
-Creates a new page in a new browser context. Closing this page will close the context as well.
+在新的瀏覽器情境中建立新頁面。關閉此頁面也會關閉該情境。
 
-This is a convenience API that should only be used for the single-page scenarios and short snippets. Production code and testing frameworks should explicitly create [browser.new_context()](/api/class-browser.mdx#browser-new-context) followed by the [browser_context.new_page()](/api/class-browsercontext.mdx#browser-context-new-page) to control their exact life times.
+這是一個便利 API，僅應在單一頁面情境與簡短程式碼片段中使用。正式環境程式碼與測試框架應明確建立 [browser.new_context()](/api/class-browser.mdx#browser-new-context)，再接著呼叫 [browser_context.new_page()](/api/class-browsercontext.mdx#browser-context-new-page)，以控制其確切生命週期。
 
 **使用方式**
 
@@ -429,179 +467,184 @@ browser.new_page(**kwargs)
 ```
 
 **參數**
-- `accept_downloads` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-accept-downloads"/><a href="#browser-new-page-option-accept-downloads" class="list-anchor">#</a>
+- `accept_downloads` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-accept-downloads"/><a href="#browser-new-page-option-accept-downloads" class="list-anchor">#</a>
   
-  Whether to automatically download all the attachments. Defaults to `true` where all the downloads are accepted.
-- `base_url` [str] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-base-url"/><a href="#browser-new-page-option-base-url" class="list-anchor">#</a>
+  是否自動下載所有附件。預設為 `true`，即接受所有下載。
+- `base_url` [str] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-base-url"/><a href="#browser-new-page-option-base-url" class="list-anchor">#</a>
   
-  When using [page.goto()](/api/class-page.mdx#page-goto), [page.route()](/api/class-page.mdx#page-route), [page.wait_for_url()](/api/class-page.mdx#page-wait-for-url), [page.expect_request()](/api/class-page.mdx#page-wait-for-request), or [page.expect_response()](/api/class-page.mdx#page-wait-for-response) it takes the base URL in consideration by using the [`URL()`](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL) constructor for building the corresponding URL. Unset by default. Examples:
-  * baseURL: `http://localhost:3000` and navigating to `/bar.html` results in `http://localhost:3000/bar.html`
-  * baseURL: `http://localhost:3000/foo/` and navigating to `./bar.html` results in `http://localhost:3000/foo/bar.html`
-  * baseURL: `http://localhost:3000/foo` (without trailing slash) and navigating to `./bar.html` results in `http://localhost:3000/bar.html`
-- `bypass_csp` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-bypass-csp"/><a href="#browser-new-page-option-bypass-csp" class="list-anchor">#</a>
+  使用 [page.goto()](/api/class-page.mdx#page-goto)、[page.route()](/api/class-page.mdx#page-route)、[page.wait_for_url()](/api/class-page.mdx#page-wait-for-url)、[page.expect_request()](/api/class-page.mdx#page-wait-for-request) 或 [page.expect_response()](/api/class-page.mdx#page-wait-for-response) 時，會透過 [`URL()`](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL) 建構函式建構對應的 URL，並將 base URL 納入考量。預設未設定。範例：
+  * baseURL：`http://localhost:3000`，導航至 `/bar.html` 的結果為 `http://localhost:3000/bar.html`
+  * baseURL：`http://localhost:3000/foo/`，導航至 `./bar.html` 的結果為 `http://localhost:3000/foo/bar.html`
+  * baseURL：`http://localhost:3000/foo`（無結尾斜線），導航至 `./bar.html` 的結果為 `http://localhost:3000/bar.html`
+- `bypass_csp` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-bypass-csp"/><a href="#browser-new-page-option-bypass-csp" class="list-anchor">#</a>
   
-  Toggles bypassing page's Content-Security-Policy. Defaults to `false`.
-- `client_certificates` [List]\[[Dict]\] *(optional)* <font size="2">Added in: 1.46</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-client-certificates"/><a href="#browser-new-page-option-client-certificates" class="list-anchor">#</a>
+  切換是否略過頁面的 Content-Security-Policy。預設為 `false`。
+- `client_certificates` [List]\[[Dict]\] *(選填)* <font size="2">新增於 v1.46</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-client-certificates"/><a href="#browser-new-page-option-client-certificates" class="list-anchor">#</a>
   - `origin` [str]
     
-    Exact origin that the certificate is valid for. Origin includes `https` protocol, a hostname and optionally a port.
-  - `certPath` [Union]\[[str], [pathlib.Path]\] *(optional)*
+    憑證有效適用的確切來源。來源包含 `https` 通訊協定、主機名稱，以及選用的連接埠。
+  - `certPath` [Union]\[[str], [pathlib.Path]\] *(選填)*
     
-    Path to the file with the certificate in PEM format.
-  - `cert` [bytes] *(optional)*
+    PEM 格式憑證檔案的路徑。
+  - `cert` [bytes] *(選填)*
     
-    Direct value of the certificate in PEM format.
-  - `keyPath` [Union]\[[str], [pathlib.Path]\] *(optional)*
+    PEM 格式憑證的直接值。
+  - `keyPath` [Union]\[[str], [pathlib.Path]\] *(選填)*
     
-    Path to the file with the private key in PEM format.
-  - `key` [bytes] *(optional)*
+    PEM 格式私密金鑰檔案的路徑。
+  - `key` [bytes] *(選填)*
     
-    Direct value of the private key in PEM format.
-  - `pfxPath` [Union]\[[str], [pathlib.Path]\] *(optional)*
+    PEM 格式私密金鑰的直接值。
+  - `pfxPath` [Union]\[[str], [pathlib.Path]\] *(選填)*
     
-    Path to the PFX or PKCS12 encoded private key and certificate chain.
-  - `pfx` [bytes] *(optional)*
+    PFX 或 PKCS12 編碼的私密金鑰與憑證鏈路徑。
+  - `pfx` [bytes] *(選填)*
     
-    Direct value of the PFX or PKCS12 encoded private key and certificate chain.
-  - `passphrase` [str] *(optional)*
+    PFX 或 PKCS12 編碼的私密金鑰與憑證鏈的直接值。
+  - `passphrase` [str] *(選填)*
     
-    Passphrase for the private key (PEM or PFX).
+    私密金鑰（PEM 或 PFX）的密碼片語。
   
-  TLS Client Authentication allows the server to request a client certificate and verify it.
+  TLS 用戶端身份驗證允許伺服器要求用戶端憑證並加以驗證。
   
-  **Details**
+  **詳細說明**
   
-  An array of client certificates to be used. Each certificate object must have either both `certPath` and `keyPath`, a single `pfxPath`, or their corresponding direct value equivalents (`cert` and `key`, or `pfx`). Optionally, `passphrase` property should be provided if the certificate is encrypted. The `origin` property should be provided with an exact match to the request origin that the certificate is valid for.
+  要使用的用戶端憑證陣列。每個憑證物件必須同時具有 `certPath` 與 `keyPath`、單一 `pfxPath`，或其對應的直接值等效項目（`cert` 與 `key`，或 `pfx`）。若憑證已加密，則應另外提供 `passphrase` 屬性。`origin` 屬性應與憑證有效適用的請求來源完全相符。
   
-  Client certificate authentication is only active when at least one client certificate is provided. If you want to reject all client certificates sent by the server, you need to provide a client certificate with an `origin` that does not match any of the domains you plan to visit.
+  用戶端憑證身份驗證僅在至少提供一個用戶端憑證時才會啟用。若您想拒絕伺服器傳送的所有用戶端憑證，需要提供一個 `origin` 與您計畫造訪的任何網域都不相符的用戶端憑證。
   
   :::note
   
-  When using WebKit on macOS, accessing `localhost` will not pick up client certificates. You can make it work by replacing `localhost` with `local.playwright`.
+  在 macOS 上使用 WebKit 時，存取 `localhost` 不會取得用戶端憑證。您可以將 `localhost` 替換為 `local.playwright` 來使其運作。
   :::
   
-- `color_scheme` "light" | "dark" | "no-preference" | "null" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-color-scheme"/><a href="#browser-new-page-option-color-scheme" class="list-anchor">#</a>
+- `color_scheme` "light" | "dark" | "no-preference" | "null" *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-color-scheme"/><a href="#browser-new-page-option-color-scheme" class="list-anchor">#</a>
   
-  Emulates [prefers-colors-scheme](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-color-scheme) media feature, supported values are `'light'` and `'dark'`. See [page.emulate_media()](/api/class-page.mdx#page-emulate-media) for more details. Passing `'null'` resets emulation to system defaults. Defaults to `'light'`.
-- `contrast` "no-preference" | "more" | "null" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-contrast"/><a href="#browser-new-page-option-contrast" class="list-anchor">#</a>
+  模擬 [prefers-colors-scheme](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-color-scheme) 媒體特性，支援的值為 `'light'` 與 `'dark'`。更多詳細資訊請參閱 [page.emulate_media()](/api/class-page.mdx#page-emulate-media)。傳入 `'null'` 會將模擬重設為系統預設值。預設為 `'light'`。
+- `contrast` "no-preference" | "more" | "null" *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-contrast"/><a href="#browser-new-page-option-contrast" class="list-anchor">#</a>
   
-  Emulates `'prefers-contrast'` media feature, supported values are `'no-preference'`, `'more'`. See [page.emulate_media()](/api/class-page.mdx#page-emulate-media) for more details. Passing `'null'` resets emulation to system defaults. Defaults to `'no-preference'`.
-- `device_scale_factor` [float] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-device-scale-factor"/><a href="#browser-new-page-option-device-scale-factor" class="list-anchor">#</a>
+  模擬 `'prefers-contrast'` 媒體特性，支援的值為 `'no-preference'`、`'more'`。更多詳細資訊請參閱 [page.emulate_media()](/api/class-page.mdx#page-emulate-media)。傳入 `'null'` 會將模擬重設為系統預設值。預設為 `'no-preference'`。
+- `device_scale_factor` [float] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-device-scale-factor"/><a href="#browser-new-page-option-device-scale-factor" class="list-anchor">#</a>
   
-  Specify device scale factor (can be thought of as dpr). Defaults to `1`. Learn more about [emulating devices with device scale factor](../emulation.mdx#devices).
-- `extra_http_headers` [Dict]\[[str], [str]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-extra-http-headers"/><a href="#browser-new-page-option-extra-http-headers" class="list-anchor">#</a>
+  指定裝置像素比（可理解為 dpr）。預設為 `1`。深入了解[以裝置像素比模擬裝置](../emulation.mdx#devices)。
+- `extra_http_headers` [Dict]\[[str], [str]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-extra-http-headers"/><a href="#browser-new-page-option-extra-http-headers" class="list-anchor">#</a>
   
-  An object containing additional HTTP headers to be sent with every request. Defaults to none.
-- `forced_colors` "active" | "none" | "null" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-forced-colors"/><a href="#browser-new-page-option-forced-colors" class="list-anchor">#</a>
+  包含要隨每個請求傳送之額外 HTTP 標頭的物件。預設為無。
+- `forced_colors` "active" | "none" | "null" *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-forced-colors"/><a href="#browser-new-page-option-forced-colors" class="list-anchor">#</a>
   
-  Emulates `'forced-colors'` media feature, supported values are `'active'`, `'none'`. See [page.emulate_media()](/api/class-page.mdx#page-emulate-media) for more details. Passing `'null'` resets emulation to system defaults. Defaults to `'none'`.
-- `geolocation` [Dict] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-geolocation"/><a href="#browser-new-page-option-geolocation" class="list-anchor">#</a>
+  模擬 `'forced-colors'` 媒體特性，支援的值為 `'active'`、`'none'`。更多詳細資訊請參閱 [page.emulate_media()](/api/class-page.mdx#page-emulate-media)。傳入 `'null'` 會將模擬重設為系統預設值。預設為 `'none'`。
+- `geolocation` [Dict] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-geolocation"/><a href="#browser-new-page-option-geolocation" class="list-anchor">#</a>
   - `latitude` [float]
     
-    Latitude between -90 and 90.
+    緯度，介於 -90 與 90 之間。
   - `longitude` [float]
     
-    Longitude between -180 and 180.
-  - `accuracy` [float] *(optional)*
+    經度，介於 -180 與 180 之間。
+  - `accuracy` [float] *(選填)*
     
-    Non-negative accuracy value. Defaults to `0`.
-- `has_touch` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-has-touch"/><a href="#browser-new-page-option-has-touch" class="list-anchor">#</a>
+    非負的精確度值。預設為 `0`。
+- `has_touch` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-has-touch"/><a href="#browser-new-page-option-has-touch" class="list-anchor">#</a>
   
-  Specifies if viewport supports touch events. Defaults to false. Learn more about [mobile emulation](../emulation.mdx#devices).
-- `http_credentials` [Dict] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-http-credentials"/><a href="#browser-new-page-option-http-credentials" class="list-anchor">#</a>
+  指定檢視區是否支援觸控事件。預設為 false。深入了解[行動裝置模擬](../emulation.mdx#devices)。
+- `http_credentials` [Dict] | [List]\[[Dict]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-http-credentials"/><a href="#browser-new-page-option-http-credentials" class="list-anchor">#</a>
   - `username` [str]
     
     
   - `password` [str]
     
     
-  - `origin` [str] *(optional)*
+  - `origin` [str] *(選填)*
     
-    Restrain sending http credentials on specific origin (scheme://host:port).
-  - `send` "unauthorized" | "always" *(optional)*
+    將 http 憑證的傳送限制在特定來源（scheme://host:port）。
+  - `send` "unauthorized" | "always" *(選填)*
     
-    This option only applies to the requests sent from corresponding [APIRequestContext] and does not affect requests sent from the browser. `'always'` - `Authorization` header with basic authentication credentials will be sent with the each API request. `'unauthorized` - the credentials are only sent when 401 (Unauthorized) response with `WWW-Authenticate` header is received. Defaults to `'unauthorized'`.
+    此選項僅適用於從對應 [APIRequestContext] 傳送的請求，不影響從瀏覽器傳送的請求。`'always'` - 每個 API 請求都會傳送帶有基本身份驗證憑證的 `Authorization` 標頭。`'unauthorized` - 僅在收到帶有 `WWW-Authenticate` 標頭的 401（Unauthorized）回應時才傳送憑證。預設為 `'unauthorized'`。
   
-  Credentials for [HTTP authentication](https://developer.mozilla.org/en-US/docs/Web/HTTP/Authentication). If no origin is specified, the username and password are sent to any servers upon unauthorized responses.
-- `ignore_https_errors` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-ignore-https-errors"/><a href="#browser-new-page-option-ignore-https-errors" class="list-anchor">#</a>
+  [HTTP 身份驗證](https://developer.mozilla.org/en-US/docs/Web/HTTP/Authentication)的憑證。若未指定來源，則在收到未授權回應時，會將使用者名稱與密碼傳送至任何伺服器。
   
-  Whether to ignore HTTPS errors when sending network requests. Defaults to `false`.
-- `is_mobile` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-is-mobile"/><a href="#browser-new-page-option-is-mobile" class="list-anchor">#</a>
+  傳入陣列可為不同來源使用不同憑證。會使用第一個與請求來源相符的項目，未指定來源的項目則與任何請求相符。
+- `ignore_https_errors` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-ignore-https-errors"/><a href="#browser-new-page-option-ignore-https-errors" class="list-anchor">#</a>
   
-  Whether the `meta viewport` tag is taken into account and touch events are enabled. isMobile is a part of device, so you don't actually need to set it manually. Defaults to `false` and is not supported in Firefox. Learn more about [mobile emulation](../emulation.mdx#ismobile).
-- `java_script_enabled` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-java-script-enabled"/><a href="#browser-new-page-option-java-script-enabled" class="list-anchor">#</a>
+  傳送網路請求時是否忽略 HTTPS 錯誤。預設為 `false`。
+- `is_mobile` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-is-mobile"/><a href="#browser-new-page-option-is-mobile" class="list-anchor">#</a>
   
-  Whether or not to enable JavaScript in the context. Defaults to `true`. Learn more about [disabling JavaScript](../emulation.mdx#javascript-enabled).
-- `locale` [str] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-locale"/><a href="#browser-new-page-option-locale" class="list-anchor">#</a>
+  是否將 `meta viewport` 標籤納入考量並啟用觸控事件。isMobile 是裝置的一部分，因此您實際上不需要手動設定。預設為 `false`。深入了解[行動裝置模擬](../emulation.mdx#ismobile)。
+- `java_script_enabled` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-java-script-enabled"/><a href="#browser-new-page-option-java-script-enabled" class="list-anchor">#</a>
   
-  Specify user locale, for example `en-GB`, `de-DE`, etc. Locale will affect `navigator.language` value, `Accept-Language` request header value as well as number and date formatting rules. Defaults to the system default locale. Learn more about emulation in our [emulation guide](../emulation.mdx#locale--timezone).
-- `no_viewport` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-no-viewport"/><a href="#browser-new-page-option-no-viewport" class="list-anchor">#</a>
+  是否在情境中啟用 JavaScript。預設為 `true`。深入了解[停用 JavaScript](../emulation.mdx#javascript-enabled)。
+- `locale` [str] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-locale"/><a href="#browser-new-page-option-locale" class="list-anchor">#</a>
   
-  Does not enforce fixed viewport, allows resizing window in the headed mode.
-- `offline` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-offline"/><a href="#browser-new-page-option-offline" class="list-anchor">#</a>
+  指定使用者地區設定，例如 `en-GB`、`de-DE` 等。地區設定會影響 `navigator.language` 值、`Accept-Language` 請求標頭值，以及數字與日期格式規則。預設為系統預設地區設定。深入了解模擬，請參閱我們的[模擬指南](../emulation.mdx#locale--timezone)。
+- `no_viewport` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-no-viewport"/><a href="#browser-new-page-option-no-viewport" class="list-anchor">#</a>
   
-  Whether to emulate network being offline. Defaults to `false`. Learn more about [network emulation](../emulation.mdx#offline).
-- `permissions` [List]\[[str]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-permissions"/><a href="#browser-new-page-option-permissions" class="list-anchor">#</a>
+  不強制固定檢視區，允許在有頭模式下調整視窗大小。
+- `offline` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-offline"/><a href="#browser-new-page-option-offline" class="list-anchor">#</a>
   
-  A list of permissions to grant to all pages in this context. See [browser_context.grant_permissions()](/api/class-browsercontext.mdx#browser-context-grant-permissions) for more details. Defaults to none.
-- `proxy` [Dict] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-proxy"/><a href="#browser-new-page-option-proxy" class="list-anchor">#</a>
+  是否模擬網路離線。預設為 `false`。深入了解[網路模擬](../emulation.mdx#offline)。
+- `permissions` [List]\[[str]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-permissions"/><a href="#browser-new-page-option-permissions" class="list-anchor">#</a>
+  
+  要授予此情境中所有頁面的權限清單。更多詳細資訊請參閱 [browser_context.grant_permissions()](/api/class-browsercontext.mdx#browser-context-grant-permissions)。預設為無。
+- `proxy` [Dict] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-proxy"/><a href="#browser-new-page-option-proxy" class="list-anchor">#</a>
   - `server` [str]
     
-    Proxy to be used for all requests. HTTP and SOCKS proxies are supported, for example `http://myproxy.com:3128` or `socks5://myproxy.com:3128`. Short form `myproxy.com:3128` is considered an HTTP proxy.
-  - `bypass` [str] *(optional)*
+    所有請求要使用的代理。支援 HTTP 與 SOCKS 代理，例如 `http://myproxy.com:3128` 或 `socks5://myproxy.com:3128`。簡短形式 `myproxy.com:3128` 會被視為 HTTP 代理。
+  - `bypass` [str] *(選填)*
     
-    Optional comma-separated domains to bypass proxy, for example `".com, chromium.org, .domain.com"`.
-  - `username` [str] *(optional)*
+    選用的逗號分隔網域，用於略過代理，例如 `".com, chromium.org, .domain.com"`。
+  - `username` [str] *(選填)*
     
-    Optional username to use if HTTP proxy requires authentication.
-  - `password` [str] *(optional)*
+    若 HTTP 代理需要身份驗證，要使用的選用使用者名稱。
+  - `password` [str] *(選填)*
     
-    Optional password to use if HTTP proxy requires authentication.
+    若 HTTP 代理需要身份驗證，要使用的選用密碼。
   
-  Network proxy settings to use with this context. Defaults to none.
-- `record_har_content` "omit" | "embed" | "attach" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-record-har-content"/><a href="#browser-new-page-option-record-har-content" class="list-anchor">#</a>
+  要與此情境搭配使用的網路代理設定。預設為無。
+- `record_har_content` "omit" | "embed" | "attach" *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-record-har-content"/><a href="#browser-new-page-option-record-har-content" class="list-anchor">#</a>
   
-  Optional setting to control resource content management. If `omit` is specified, content is not persisted. If `attach` is specified, resources are persisted as separate files and all of these files are archived along with the HAR file. Defaults to `embed`, which stores content inline the HAR file as per HAR specification.
-- `record_har_mode` "full" | "minimal" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-record-har-mode"/><a href="#browser-new-page-option-record-har-mode" class="list-anchor">#</a>
+  控制資源內容管理的選用設定。若指定 `omit`，內容不會被保存。若指定 `attach`，資源會以個別檔案保存，且所有這些檔案都會與 HAR 檔案一同封存。預設為 `embed`，會依照 HAR 規格將內容內嵌於 HAR 檔案中。
+- `record_har_mode` "full" | "minimal" *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-record-har-mode"/><a href="#browser-new-page-option-record-har-mode" class="list-anchor">#</a>
   
-  When set to `minimal`, only record information necessary for routing from HAR. This omits sizes, timing, page, cookies, security and other types of HAR information that are not used when replaying from HAR. Defaults to `full`.
-- `record_har_omit_content` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-record-har-omit-content"/><a href="#browser-new-page-option-record-har-omit-content" class="list-anchor">#</a>
+  設定為 `minimal` 時，僅記錄從 HAR 路由所需的資訊。這會省略大小、時間、頁面、cookie、安全性，以及其他從 HAR 重播時不使用的 HAR 資訊類型。預設為 `full`。
+- `record_har_omit_content` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-record-har-omit-content"/><a href="#browser-new-page-option-record-har-omit-content" class="list-anchor">#</a>
   
-  Optional setting to control whether to omit request content from the HAR. Defaults to `false`.
-- `record_har_path` [Union]\[[str], [pathlib.Path]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-record-har-path"/><a href="#browser-new-page-option-record-har-path" class="list-anchor">#</a>
+  控制是否從 HAR 中省略請求內容的選用設定。預設為 `false`。
+- `record_har_path` [Union]\[[str], [pathlib.Path]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-record-har-path"/><a href="#browser-new-page-option-record-har-path" class="list-anchor">#</a>
   
-  Enables [HAR](http://www.softwareishard.com/blog/har-12-spec) recording for all pages into the specified HAR file on the filesystem. If not specified, the HAR is not recorded. Make sure to call [browser_context.close()](/api/class-browsercontext.mdx#browser-context-close) for the HAR to be saved.
-- `record_har_url_filter` [str] | [Pattern] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-record-har-url-filter"/><a href="#browser-new-page-option-record-har-url-filter" class="list-anchor">#</a>
-- `record_video_dir` [Union]\[[str], [pathlib.Path]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-record-video-dir"/><a href="#browser-new-page-option-record-video-dir" class="list-anchor">#</a>
+  為所有頁面啟用 [HAR](http://www.softwareishard.com/blog/har-12-spec) 記錄，寫入檔案系統上指定的 HAR 檔案。若未指定，則不記錄 HAR。請務必呼叫 [browser_context.close()](/api/class-browsercontext.mdx#browser-context-close)，HAR 才會儲存。
+- `record_har_url_filter` [str] | [Pattern] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-record-har-url-filter"/><a href="#browser-new-page-option-record-har-url-filter" class="list-anchor">#</a>
+- `record_video_dir` [Union]\[[str], [pathlib.Path]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-record-video-dir"/><a href="#browser-new-page-option-record-video-dir" class="list-anchor">#</a>
   
-  Enables video recording for all pages into the specified directory. If not specified videos are not recorded. Make sure to call [browser_context.close()](/api/class-browsercontext.mdx#browser-context-close) for videos to be saved.
-- `record_video_size` [Dict] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-record-video-size"/><a href="#browser-new-page-option-record-video-size" class="list-anchor">#</a>
+  為所有頁面啟用影片錄製，寫入指定目錄。若未指定，則不錄製影片。請務必呼叫 [browser_context.close()](/api/class-browsercontext.mdx#browser-context-close)，影片才會儲存。
+- `record_video_fps` [int] *(選填)* <font size="2">新增於 v1.64</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-record-video-fps"/><a href="#browser-new-page-option-record-video-fps" class="list-anchor">#</a>
+  
+  錄製影片的影格率，以每秒影格數為單位。預設為 `25`。Firefox 與 WebKit 目前最高擷取每秒 25 影格。
+- `record_video_size` [Dict] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-record-video-size"/><a href="#browser-new-page-option-record-video-size" class="list-anchor">#</a>
   - `width` [int]
     
-    Video frame width.
+    影片影格寬度。
   - `height` [int]
     
-    Video frame height.
+    影片影格高度。
   
-  Dimensions of the recorded videos. If not specified the size will be equal to `viewport` scaled down to fit into 800x800. If `viewport` is not configured explicitly the video size defaults to 800x450. Actual picture of each page will be scaled down if necessary to fit the specified size.
-- `reduced_motion` "reduce" | "no-preference" | "null" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-reduced-motion"/><a href="#browser-new-page-option-reduced-motion" class="list-anchor">#</a>
+  錄製影片的尺寸。若未指定，大小將等於縮小至可放入 800x800 的 `viewport`。若未明確設定 `viewport`，影片大小預設為 800x450。必要時，每個頁面的實際畫面會縮小以符合指定大小。
+- `reduced_motion` "reduce" | "no-preference" | "null" *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-reduced-motion"/><a href="#browser-new-page-option-reduced-motion" class="list-anchor">#</a>
   
-  Emulates `'prefers-reduced-motion'` media feature, supported values are `'reduce'`, `'no-preference'`. See [page.emulate_media()](/api/class-page.mdx#page-emulate-media) for more details. Passing `'null'` resets emulation to system defaults. Defaults to `'no-preference'`.
-- `screen` [Dict] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-screen"/><a href="#browser-new-page-option-screen" class="list-anchor">#</a>
+  模擬 `'prefers-reduced-motion'` 媒體特性，支援的值為 `'reduce'`、`'no-preference'`。更多詳細資訊請參閱 [page.emulate_media()](/api/class-page.mdx#page-emulate-media)。傳入 `'null'` 會將模擬重設為系統預設值。預設為 `'no-preference'`。
+- `screen` [Dict] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-screen"/><a href="#browser-new-page-option-screen" class="list-anchor">#</a>
   - `width` [int]
     
-    page width in pixels.
+    頁面寬度，以像素為單位。
   - `height` [int]
     
-    page height in pixels.
+    頁面高度，以像素為單位。
   
-  Emulates consistent window screen size available inside web page via `window.screen`. Is only used when the [viewport](/api/class-browser.mdx#browser-new-page-option-viewport) is set.
-- `service_workers` "allow" | "block" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-service-workers"/><a href="#browser-new-page-option-service-workers" class="list-anchor">#</a>
+  模擬可透過網頁內的 `window.screen` 取得的一致視窗螢幕大小。僅在設定了 [viewport](/api/class-browser.mdx#browser-new-page-option-viewport) 時使用。
+- `service_workers` "allow" | "block" *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-service-workers"/><a href="#browser-new-page-option-service-workers" class="list-anchor">#</a>
   
-  Whether to allow sites to register Service workers. Defaults to `'allow'`.
-  * `'allow'`: [Service Workers](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API) can be registered.
-  * `'block'`: Playwright will block all registration of Service Workers.
-- `storage_state` [Union]\[[str], [pathlib.Path]\] | [Dict] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-storage-state"/><a href="#browser-new-page-option-storage-state" class="list-anchor">#</a>
+  是否允許網站註冊 Service Worker。預設為 `'allow'`。
+  * `'allow'`：可以註冊 [Service Worker](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API)。
+  * `'block'`：Playwright 會封鎖所有 Service Worker 的註冊。
+- `storage_state` [Union]\[[str], [pathlib.Path]\] | [Dict] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-storage-state"/><a href="#browser-new-page-option-storage-state" class="list-anchor">#</a>
   - `cookies` [List]\[[Dict]\]
     - `name` [str]
       
@@ -611,13 +654,13 @@ browser.new_page(**kwargs)
       
     - `domain` [str]
       
-      Domain and path are required. For the cookie to apply to all subdomains as well, prefix domain with a dot, like this: ".example.com"
+      網域與路徑為必填。若要讓 cookie 也適用於所有子網域，請在網域前加上一個點，如下所示：".example.com"
     - `path` [str]
       
-      Domain and path are required
+      網域與路徑為必填
     - `expires` [float]
       
-      Unix time in seconds.
+      Unix 時間，以秒為單位。
     - `httpOnly` [bool]
       
       
@@ -626,9 +669,9 @@ browser.new_page(**kwargs)
       
     - `sameSite` "Strict" | "Lax" | "None"
       
-      sameSite flag
+      sameSite 旗標
     
-    Cookies to set for context
+    要為情境設定的 cookie
   - `origins` [List]\[[Dict]\]
     - `origin` [str]
       
@@ -640,46 +683,46 @@ browser.new_page(**kwargs)
       - `value` [str]
         
         
-      localStorage to set for context
+      要為情境設定的 localStorage
     
     
-  Learn more about [storage state and auth](../auth.mdx).
+  深入了解[儲存狀態與身份驗證](../auth.mdx)。
   
-  Populates context with given storage state. This option can be used to initialize context with logged-in information obtained via [browser_context.storage_state()](/api/class-browsercontext.mdx#browser-context-storage-state).
-- `strict_selectors` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-strict-selectors"/><a href="#browser-new-page-option-strict-selectors" class="list-anchor">#</a>
+  以給定的儲存狀態填入情境。此選項可用於以透過 [browser_context.storage_state()](/api/class-browsercontext.mdx#browser-context-storage-state) 取得的已登入資訊初始化情境。
+- `strict_selectors` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-strict-selectors"/><a href="#browser-new-page-option-strict-selectors" class="list-anchor">#</a>
   
-  If set to true, enables strict selectors mode for this context. In the strict selectors mode all operations on selectors that imply single target DOM element will throw when more than one element matches the selector. This option does not affect any Locator APIs (Locators are always strict). Defaults to `false`. See [Locator] to learn more about the strict mode.
-- `timezone_id` [str] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-timezone-id"/><a href="#browser-new-page-option-timezone-id" class="list-anchor">#</a>
+  若設定為 true，則為此情境啟用嚴格選擇器模式。在嚴格選擇器模式下，所有暗示單一目標 DOM 元素的選擇器作業，在有多個元素符合選擇器時都會擲出例外。此選項不影響任何 Locator API（Locator 一律為嚴格模式）。預設為 `false`。請參閱 [Locator] 以深入了解嚴格模式。
+- `timezone_id` [str] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-timezone-id"/><a href="#browser-new-page-option-timezone-id" class="list-anchor">#</a>
   
-  Changes the timezone of the context. See [ICU's metaZones.txt](https://cs.chromium.org/chromium/src/third_party/icu/source/data/misc/metaZones.txt?rcl=faee8bc70570192d82d2978a71e2a615788597d1) for a list of supported timezone IDs. Defaults to the system timezone.
-- `user_agent` [str] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-user-agent"/><a href="#browser-new-page-option-user-agent" class="list-anchor">#</a>
+  變更情境的時區。支援的時區 ID 清單請參閱 [ICU 的 metaZones.txt](https://cs.chromium.org/chromium/src/third_party/icu/source/data/misc/metaZones.txt?rcl=faee8bc70570192d82d2978a71e2a615788597d1)。預設為系統時區。
+- `user_agent` [str] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-user-agent"/><a href="#browser-new-page-option-user-agent" class="list-anchor">#</a>
   
-  Specific user agent to use in this context.
-- `viewport` [NoneType] | [Dict] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-viewport"/><a href="#browser-new-page-option-viewport" class="list-anchor">#</a>
+  在此情境中要使用的特定 user agent。
+- `viewport` [NoneType] | [Dict] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-option-viewport"/><a href="#browser-new-page-option-viewport" class="list-anchor">#</a>
   - `width` [int]
     
-    page width in pixels.
+    頁面寬度，以像素為單位。
   - `height` [int]
     
-    page height in pixels.
+    頁面高度，以像素為單位。
   
-  Sets a consistent viewport for each page. Defaults to an 1280x720 viewport. `no_viewport` disables the fixed viewport. Learn more about [viewport emulation](../emulation.mdx#viewport).
+  為每個頁面設定一致的檢視區。預設為 1280x720 的檢視區。`no_viewport` 會停用固定檢視區。深入了解[檢視區模擬](../emulation.mdx#viewport)。
 
 **傳回值**
 - [Page]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-new-page-return"/><a href="#browser-new-page-return" class="list-anchor">#</a>
 
 ---
 
-### start_tracing {#browser-start-tracing}
+### start_tracing {/* #browser-start-tracing */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.11</font><x-search>browser.start_tracing</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.11</font><x-search>browser.start_tracing</x-search>
 
 :::note
 
-This API controls [Chromium Tracing](https://www.chromium.org/developers/how-tos/trace-event-profiling-tool) which is a low-level chromium-specific debugging tool. API to control [Playwright Tracing](../trace-viewer) could be found [here](./class-tracing).
+此 API 控制 [Chromium 追蹤](https://www.chromium.org/developers/how-tos/trace-event-profiling-tool)，這是一個低階的 Chromium 專屬除錯工具。控制 [Playwright 追蹤](../trace-viewer) 的 API 可在[此處](./class-tracing)找到。
 :::
 
-You can use [browser.start_tracing()](/api/class-browser.mdx#browser-start-tracing) and [browser.stop_tracing()](/api/class-browser.mdx#browser-stop-tracing) to create a trace file that can be opened in Chrome DevTools performance panel.
+您可以使用 [browser.start_tracing()](/api/class-browser.mdx#browser-start-tracing) 與 [browser.stop_tracing()](/api/class-browser.mdx#browser-stop-tracing) 建立追蹤檔案，並在 Chrome DevTools 的效能面板中開啟。
 
 **使用方式**
 
@@ -712,34 +755,34 @@ await browser.stop_tracing()
 </Tabs>
 
 **參數**
-- `page` [Page] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-start-tracing-option-page"/><a href="#browser-start-tracing-option-page" class="list-anchor">#</a>
+- `categories` [List]\[[str]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-start-tracing-option-categories"/><a href="#browser-start-tracing-option-categories" class="list-anchor">#</a>
   
-  Optional, if specified, tracing includes screenshots of the given page.
-- `categories` [List]\[[str]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-start-tracing-option-categories"/><a href="#browser-start-tracing-option-categories" class="list-anchor">#</a>
+  指定要使用的自訂類別，以取代預設類別。
+- `page` [Page] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-start-tracing-option-page"/><a href="#browser-start-tracing-option-page" class="list-anchor">#</a>
   
-  specify custom categories to use instead of default.
-- `path` [Union]\[[str], [pathlib.Path]\] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-start-tracing-option-path"/><a href="#browser-start-tracing-option-path" class="list-anchor">#</a>
+  選用，若有指定，追蹤會包含給定頁面的螢幕截圖。
+- `path` [Union]\[[str], [pathlib.Path]\] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-start-tracing-option-path"/><a href="#browser-start-tracing-option-path" class="list-anchor">#</a>
   
-  A path to write the trace file to.
-- `screenshots` [bool] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-start-tracing-option-screenshots"/><a href="#browser-start-tracing-option-screenshots" class="list-anchor">#</a>
+  要寫入追蹤檔案的路徑。
+- `screenshots` [bool] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-start-tracing-option-screenshots"/><a href="#browser-start-tracing-option-screenshots" class="list-anchor">#</a>
   
-  captures screenshots in the trace.
+  在追蹤中擷取螢幕截圖。
 
 **傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-start-tracing-return"/><a href="#browser-start-tracing-return" class="list-anchor">#</a>
 
 ---
 
-### stop_tracing {#browser-stop-tracing}
+### stop_tracing {/* #browser-stop-tracing */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.11</font><x-search>browser.stop_tracing</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.11</font><x-search>browser.stop_tracing</x-search>
 
 :::note
 
-This API controls [Chromium Tracing](https://www.chromium.org/developers/how-tos/trace-event-profiling-tool) which is a low-level chromium-specific debugging tool. API to control [Playwright Tracing](../trace-viewer) could be found [here](./class-tracing).
+此 API 控制 [Chromium 追蹤](https://www.chromium.org/developers/how-tos/trace-event-profiling-tool)，這是一個低階的 Chromium 專屬除錯工具。控制 [Playwright 追蹤](../trace-viewer) 的 API 可在[此處](./class-tracing)找到。
 :::
 
-Returns the buffer with trace data.
+傳回包含追蹤資料的緩衝區。
 
 **使用方式**
 
@@ -752,13 +795,30 @@ browser.stop_tracing()
 
 ---
 
+### unbind {/* #browser-unbind */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.59</font><x-search>browser.unbind</x-search>
+
+解除先前以 [browser.bind()](/api/class-browser.mdx#browser-bind) 繫結的瀏覽器伺服器。
+
+**使用方式**
+
+```python
+browser.unbind()
+```
+
+**傳回值**
+- [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-unbind-return"/><a href="#browser-unbind-return" class="list-anchor">#</a>
+
+---
+
 ## 屬性 (Properties)
 
-### browser_type {#browser-browser-type}
+### browser_type {/* #browser-browser-type */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.23</font><x-search>browser.browser_type</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.23</font><x-search>browser.browser_type</x-search>
 
-Get the browser type (chromium, firefox or webkit) that the browser belongs to.
+取得瀏覽器所屬的瀏覽器類型（chromium、firefox 或 webkit）。
 
 **使用方式**
 
@@ -771,11 +831,11 @@ browser.browser_type
 
 ---
 
-### contexts {#browser-contexts}
+### contexts {/* #browser-contexts */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browser.contexts</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browser.contexts</x-search>
 
-Returns an array of all open browser contexts. In a newly created browser, this will return zero browser contexts.
+傳回所有開啟中瀏覽器情境的陣列。在新建立的瀏覽器中，這會傳回零個瀏覽器情境。
 
 **使用方式**
 
@@ -814,11 +874,11 @@ print(len(browser.contexts)) # prints `1`
 
 ---
 
-### is_connected {#browser-is-connected}
+### is_connected {/* #browser-is-connected */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browser.is_connected</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browser.is_connected</x-search>
 
-Indicates that the browser is connected.
+指出瀏覽器是否已連線。
 
 **使用方式**
 
@@ -831,11 +891,11 @@ browser.is_connected()
 
 ---
 
-### version {#browser-version}
+### version {/* #browser-version */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browser.version</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browser.version</x-search>
 
-Returns the browser version.
+傳回瀏覽器版本。
 
 **使用方式**
 
@@ -850,13 +910,30 @@ browser.version
 
 ## 事件 (Events)
 
-### on("disconnected") {#browser-event-disconnected}
+### on("context") {/* #browser-event-context */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browser.on("disconnected")</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.60</font><x-search>browser.on("context")</x-search>
 
-Emitted when Browser gets disconnected from the browser application. This might happen because of one of the following:
-* Browser application is closed or crashed.
-* The [browser.close()](/api/class-browser.mdx#browser-close) method was called.
+建立新的瀏覽器情境時發出。
+
+**使用方式**
+
+```python
+browser.on("context", handler)
+```
+
+**事件資料**
+- [BrowserContext]
+
+---
+
+### on("disconnected") {/* #browser-event-disconnected */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browser.on("disconnected")</x-search>
+
+當 Browser 與瀏覽器應用程式中斷連線時發出。這可能是因為下列原因之一：
+* 瀏覽器應用程式已關閉或當機。
+* 呼叫了 [browser.close()](/api/class-browser.mdx#browser-close) 方法。
 
 **使用方式**
 
@@ -868,7 +945,6 @@ browser.on("disconnected", handler)
 - [Browser]
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -879,11 +955,15 @@ browser.on("disconnected", handler)
 [CDPSession]: /api/class-cdpsession.mdx "CDPSession"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [Error]: /api/class-error.mdx "Error"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
+[FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
@@ -897,14 +977,17 @@ browser.on("disconnected", handler)
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

@@ -7,94 +7,94 @@ import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
 
 
-[WebMCP] exposes the tools that a frame registers through the experimental [WebMCP](https://webmachinelearning.github.io/webmcp/) browser API, `navigator.modelContext`. It lists the tools and calls them.
+[WebMCP] 會公開框架透過實驗性的 [WebMCP](https://webmachinelearning.github.io/webmcp/) 瀏覽器 API（`navigator.modelContext`）所註冊的工具，可用來列出這些工具並呼叫它們。
 
-Instances are accessed through [Frame.Webmcp](/api/class-frame.mdx#frame-webmcp). [Page.Webmcp](/api/class-page.mdx#page-webmcp) is the instance of the main frame.
+執行個體可透過 [Frame.Webmcp](/api/class-frame.mdx#frame-webmcp) 存取；[Page.Webmcp](/api/class-page.mdx#page-webmcp) 則是主框架的執行個體。
 
 :::note
 
-WebMCP is an experimental browser feature. Chromium enables it with the `--enable-features=WebMCP` launch argument, Firefox with the `dom.modelcontext.enabled` and `dom.modelcontext.testing.enabled` preferences. WebKit does not implement it.
+WebMCP 是實驗性的瀏覽器功能。Chromium 可透過啟動參數 `--enable-features=WebMCP` 啟用，Firefox 則需啟用 `dom.modelcontext.enabled` 與 `dom.modelcontext.testing.enabled` 偏好設定；WebKit 尚未實作此功能。
 :::
 
-Tool names, descriptions, input schemas and results are provided by the page, so treat them as untrusted input.
+工具名稱、說明、輸入結構描述（schema）與結果皆由頁面提供，請將其視為不可信任的輸入。
 
 
 ---
 
-## Methods
+## 方法 (Methods)
 
 ### CallToolAsync {/* #web-mcp-call-tool */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.64</font><x-search>webMCP.CallToolAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.64</font><x-search>webMCP.CallToolAsync</x-search>
 
-Calls a tool registered by the frame and returns its result. The result is whatever the tool's `execute` function resolved to, typically an object with a `content` array. A result with `isError: true` is returned as is. The method throws when the tool is not registered or its `execute` function throws.
+呼叫框架所註冊的工具並傳回其結果。結果即工具的 `execute` 函式所 resolve 的值，通常是含有 `content` 陣列的物件；若結果帶有 `isError: true`，會原樣傳回。當工具未註冊，或其 `execute` 函式拋出例外時，此方法會拋出例外。
 
-**Usage**
+**使用方式**
 
 ```csharp
 await WebMCP.CallToolAsync(name, input, options);
 ```
 
-**Arguments**
+**參數**
 - `name` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-mcp-call-tool-option-name"/><a href="#web-mcp-call-tool-option-name" class="list-anchor">#</a>
   
-  Name of the tool, as reported by [WebMCP.ToolsAsync()](/api/class-webmcp.mdx#web-mcp-tools).
-- `input` [object]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-mcp-call-tool-option-input"/><a href="#web-mcp-call-tool-option-input" class="list-anchor">#</a>
+  工具名稱，即 [WebMCP.ToolsAsync()](/api/class-webmcp.mdx#web-mcp-tools) 所回報的名稱。
+- `input` [object]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-mcp-call-tool-option-input"/><a href="#web-mcp-call-tool-option-input" class="list-anchor">#</a>
   
-  Input for the tool, matching its `inputSchema`. Defaults to an empty object.
-- `options` `WebMCPCallToolOptions?` *(optional)*
-  - `Timeout` [float]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-mcp-call-tool-option-timeout"/><a href="#web-mcp-call-tool-option-timeout" class="list-anchor">#</a>
+  工具的輸入，需符合其 `inputSchema`。預設為空物件。
+- `options` `WebMCPCallToolOptions?` *（選填）*
+  - `Timeout` [float]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-mcp-call-tool-option-timeout"/><a href="#web-mcp-call-tool-option-timeout" class="list-anchor">#</a>
     
-    Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
+    最長等待時間（毫秒）。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。預設值可透過 [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 或 [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) 方法變更。
 
-**Returns**
+**傳回值**
 - [object]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-mcp-call-tool-return"/><a href="#web-mcp-call-tool-return" class="list-anchor">#</a>
 
 ---
 
 ### ToolsAsync {/* #web-mcp-tools */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.64</font><x-search>webMCP.ToolsAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.64</font><x-search>webMCP.ToolsAsync</x-search>
 
-Returns the tools currently registered by the frame. Throws if the browser was launched without WebMCP support, see the note above for the launch options that enable it.
+傳回框架目前已註冊的工具。若瀏覽器啟動時未啟用 WebMCP 支援，將拋出例外；啟用所需的啟動選項請見上方注意事項。
 
-[Page.Webmcp](/api/class-page.mdx#page-webmcp) covers the main frame only, child frames list their tools through their own [Frame.Webmcp](/api/class-frame.mdx#frame-webmcp).
+[Page.Webmcp](/api/class-page.mdx#page-webmcp) 僅涵蓋主框架；子框架需透過各自的 [Frame.Webmcp](/api/class-frame.mdx#frame-webmcp) 列出其工具。
 
-**Usage**
+**使用方式**
 
 ```csharp
 await WebMCP.ToolsAsync(options);
 ```
 
-**Arguments**
-- `options` `WebMCPToolsOptions?` *(optional)*
-  - `Timeout` [float]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-mcp-tools-option-timeout"/><a href="#web-mcp-tools-option-timeout" class="list-anchor">#</a>
+**參數**
+- `options` `WebMCPToolsOptions?` *（選填）*
+  - `Timeout` [float]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-mcp-tools-option-timeout"/><a href="#web-mcp-tools-option-timeout" class="list-anchor">#</a>
     
-    Maximum time in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) methods.
+    最長等待時間（毫秒）。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。預設值可透過 [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 或 [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) 方法變更。
 
-**Returns**
+**傳回值**
 - [IReadOnlyList]&lt;Tools&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-mcp-tools-return"/><a href="#web-mcp-tools-return" class="list-anchor">#</a>
   - `name` [string]
     
-    Tool name, unique within the frame.
+    工具名稱，在框架內唯一。
   - `description` [string]
     
-    Tool description.
-  - `inputSchema` [object]? *(optional)*
+    工具說明。
+  - `inputSchema` [object]? *（選填）*
     
-    JSON Schema of the tool input, when the page provides one.
-  - `annotations` Annotations? *(optional)*
-    - `readOnly` [bool]? *(optional)*
+    工具輸入的 JSON Schema（若頁面有提供）。
+  - `annotations` Annotations? *（選填）*
+    - `readOnly` [bool]? *（選填）*
       
-      The tool does not modify any state.
-    - `untrustedContent` [bool]? *(optional)*
+      此工具不會修改任何狀態。
+    - `untrustedContent` [bool]? *（選填）*
       
-      The tool output may contain third-party content.
-    - `consequential` [bool]? *(optional)*
+      此工具的輸出可能包含第三方內容。
+    - `consequential` [bool]? *（選填）*
       
-      The tool takes a consequential action, such as placing an order.
+      此工具會執行具重大影響的動作，例如下訂單。
     
-    Hints the page provides about the tool.
+    頁面提供的工具提示資訊。
 
 
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"

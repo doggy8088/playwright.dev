@@ -5,12 +5,11 @@ title: "Fixtures"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 
-Playwright Test is based on the concept of the [test fixtures](../test-fixtures.mdx). Test fixtures are used to establish environment for each test, giving the test everything it needs and nothing else.
+Playwright Test 以[測試佈置（test fixtures）](../test-fixtures.mdx)的概念為基礎。測試佈置用來為每個測試建立環境，讓測試取得它需要的一切，不多也不少。
 
-Playwright Test looks at each test declaration, analyses the set of fixtures the test needs and prepares those fixtures specifically for the test. Values prepared by the fixtures are merged into a single object that is available to the `test`, hooks, annotations and other fixtures as a first parameter.
+Playwright Test 會檢視每個測試宣告，分析該測試所需的佈置集合，並專門為該測試準備這些佈置。佈置準備好的值會合併成單一物件，作為第一個參數提供給 `test`、掛勾、註解與其他佈置使用。
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -20,22 +19,70 @@ test('basic test', async ({ page }) => {
 });
 ```
 
-Given the test above, Playwright Test will set up the `page` fixture before running the test, and tear it down after the test has finished. `page` fixture provides a [Page] object that is available to the test.
+以上述測試為例，Playwright Test 會在執行測試前設定 `page` 佈置，並在測試結束後將其拆除。`page` 佈置提供一個可供測試使用的 [Page] 物件。
 
-Playwright Test comes with builtin fixtures listed below, and you can add your own fixtures as well. Playwright Test also [provides options][TestOptions] to  configure [fixtures.browser](/api/class-fixtures.mdx#fixtures-browser), [fixtures.context](/api/class-fixtures.mdx#fixtures-context) and [fixtures.page](/api/class-fixtures.mdx#fixtures-page).
+Playwright Test 內建以下列出的佈置，您也可以新增自己的佈置。Playwright Test 也[提供選項][TestOptions]，可用來設定 [fixtures.browser](/api/class-fixtures.mdx#fixtures-browser)、[fixtures.context](/api/class-fixtures.mdx#fixtures-context) 與 [fixtures.page](/api/class-fixtures.mdx#fixtures-page)。
 
+
+---
+
+## 方法 (Methods)
+
+### mount {/* #fixtures-mount */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.62</font><x-search>fixtures.mount</x-search>
+
+掛載（mount）一個元件 story，並傳回指向該 story 所呈現之根元素的 [Locator]。請從傳回的定位器開始查詢範圍：使用 `component.getByRole('button')`，而非 `page.getByRole('button')`。
+
+**story** 是一個小型包裝元件，將受測元件嵌入某個特定情境中：寫死的 props、模擬資料、providers、記錄下來的回呼函式。Story 由您實作並在 [testOptions.baseURL](/api/class-testoptions.mdx#test-options-base-url) 提供服務的 **gallery** 頁面負責呈現。Gallery 會公開 `window.mount(params)` 與 `window.unmount()` 函式，將 story 呈現到其根元素中。每次呼叫 [fixtures.mount()](/api/class-fixtures.mdx#fixtures-mount) 都會導航至 [testOptions.baseURL](/api/class-testoptions.mdx#test-options-base-url)，並以 story id 與 props 呼叫 `window.mount()`，因此各測試之間完全隔離。
+
+**使用方式**
+
+```js
+test('click should expand', async ({ mount }) => {
+  const component = await mount('components/Expandable/Stateful');
+  await component.getByRole('button').click();
+  await expect(component.getByTestId('expanded')).toHaveValue('true');
+});
+```
+
+將 story 型別作為範本引數傳入，即可對 props 進行型別檢查：
+
+```js
+import type { WithTitle } from './Button.story';
+
+test('renders the title', async ({ mount }) => {
+  const component = await mount<typeof WithTitle>('Button/WithTitle', { title: 'Hello' });
+  await expect(component).toContainText('Hello');
+});
+```
+
+傳回的定位器額外具備兩個方法：
+* `update(props)` - 以新的 props 重新呈現同一個 story，不重新掛載，並保留元件狀態；
+* `unmount()` - 卸載該 story。
+
+**參數**
+- `storyId` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="fixtures-mount-option-story-id"/><a href="#fixtures-mount-option-story-id" class="list-anchor">#</a>
+  
+  要掛載的 story 識別碼，由 gallery 頁面解析。慣例上為 story 檔案路徑加上匯出的 story 名稱，例如 `'components/Button/Primary'`。
+- `props` [Object] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="fixtures-mount-option-props"/><a href="#fixtures-mount-option-props" class="list-anchor">#</a>
+  
+  傳給 story 的選填 props，須為單純且可序列化的值。
+
+**傳回值**
+- [Locator]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="fixtures-mount-return"/><a href="#fixtures-mount-return" class="list-anchor">#</a>
 
 ---
 
 ## 屬性 (Properties)
 
-### browser {#fixtures-browser}
+### browser {/* #fixtures-browser */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>fixtures.browser</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>fixtures.browser</x-search>
 
-[Browser] instance is shared between all tests in the [same worker](../test-parallel.mdx) - this makes testing efficient. However, each test runs in an isolated [BrowserContext]  and gets a fresh environment.
+[Browser] 執行個體會在[同一個工作程序](../test-parallel.mdx)的所有測試之間共用——這讓測試更有效率。不過，每個測試都在隔離的 [BrowserContext] 中執行，並取得全新的環境。
 
-Learn how to [configure browser](../test-configuration.mdx) and see [available options][TestOptions].
+瞭解如何[設定瀏覽器](../test-configuration.mdx)，並查看[可用選項][TestOptions]。
 
 **使用方式**
 
@@ -51,11 +98,11 @@ test.beforeAll(async ({ browser }) => {
 
 ---
 
-### browserName {#fixtures-browser-name}
+### browserName {/* #fixtures-browser-name */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>fixtures.browserName</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>fixtures.browserName</x-search>
 
-Name of the browser that runs tests. Defaults to `'chromium'`. Useful to [annotate tests](../test-annotations.mdx) based on the browser.
+執行測試的瀏覽器名稱。預設為 `'chromium'`。可用來依瀏覽器[為測試加上註解](../test-annotations.mdx)。
 
 **使用方式**
 
@@ -71,15 +118,15 @@ test('skip this test in Firefox', async ({ page, browserName }) => {
 
 ---
 
-### context {#fixtures-context}
+### context {/* #fixtures-context */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>fixtures.context</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>fixtures.context</x-search>
 
-Isolated [BrowserContext] instance, created for each test. Since contexts are isolated between each other, every test gets a fresh environment, even when multiple tests run in a single [Browser] for maximum efficiency.
+為每個測試建立的隔離 [BrowserContext] 執行個體。由於各情境彼此隔離，即使多個測試為了最高效率在單一 [Browser] 中執行，每個測試仍能取得全新的環境。
 
-Learn how to [configure context](../test-configuration.mdx) and see [available options][TestOptions].
+瞭解如何[設定情境](../test-configuration.mdx)，並查看[可用選項][TestOptions]。
 
-Default [fixtures.page](/api/class-fixtures.mdx#fixtures-page) belongs to this context.
+預設的 [fixtures.page](/api/class-fixtures.mdx#fixtures-page) 屬於此情境。
 
 **使用方式**
 
@@ -95,13 +142,13 @@ test('example test', async ({ page, context }) => {
 
 ---
 
-### page {#fixtures-page}
+### page {/* #fixtures-page */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>fixtures.page</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>fixtures.page</x-search>
 
-Isolated [Page] instance, created for each test. Pages are isolated between tests due to [fixtures.context](/api/class-fixtures.mdx#fixtures-context) isolation.
+為每個測試建立的隔離 [Page] 執行個體。由於 [fixtures.context](/api/class-fixtures.mdx#fixtures-context) 的隔離，各測試之間的頁面彼此隔離。
 
-This is the most common fixture used in a test.
+這是測試中最常使用的佈置。
 
 **使用方式**
 
@@ -122,11 +169,21 @@ test('basic test', async ({ page }) => {
 
 ---
 
-### request {#fixtures-request}
+### request {/* #fixtures-request */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>fixtures.request</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>fixtures.request</x-search>
 
-Isolated [APIRequestContext] instance for each test.
+為每個測試建立的隔離 [APIRequestContext] 執行個體。
+
+如同 [fixtures.context](/api/class-fixtures.mdx#fixtures-context) 佈置，此執行個體會遵循 [testOptions.storageState](/api/class-testoptions.mdx#test-options-storage-state)、[testOptions.extraHTTPHeaders](/api/class-testoptions.mdx#test-options-extra-http-headers) 與 [testOptions.baseURL](/api/class-testoptions.mdx#test-options-base-url) 等組態選項。所設定 `storageState` 中的 cookie 會隨相符的請求一併送出，可用來驗證這些請求的身份。
+
+若要讓 `request` 佈置在啟動時不帶已儲存的 cookie，請覆寫 `storageState`：
+
+```js
+test.use({ storageState: { cookies: [], origins: [] } });
+```
+
+或者，使用 `playwright.request.newContext({ storageState: undefined })` 建立另一個 [APIRequestContext]，以忽略所設定的儲存狀態。這些覆寫不會清除身份驗證標頭或 HTTP 憑證；若有設定，請另行覆寫 [testOptions.extraHTTPHeaders](/api/class-testoptions.mdx#test-options-extra-http-headers) 或 [testOptions.httpCredentials](/api/class-testoptions.mdx#test-options-http-credentials)。
 
 **使用方式**
 
@@ -148,12 +205,6 @@ test('basic test', async ({ request }) => {
 - [APIRequestContext]
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -166,10 +217,11 @@ test('basic test', async ({ request }) => {
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -188,6 +240,7 @@ test('basic test', async ({ request }) => {
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -195,9 +248,18 @@ test('basic test', async ({ request }) => {
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -215,6 +277,7 @@ test('basic test', async ({ request }) => {
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -227,6 +290,7 @@ test('basic test', async ({ request }) => {
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -248,6 +312,7 @@ test('basic test', async ({ request }) => {
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

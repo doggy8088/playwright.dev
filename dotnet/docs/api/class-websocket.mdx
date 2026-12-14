@@ -5,23 +5,22 @@ title: "WebSocket"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 
-The [WebSocket] class represents WebSocket connections within a page. It provides the ability to inspect and manipulate the data being transmitted and received.
+[WebSocket] 類別代表頁面內的 WebSocket 連線。它提供檢查與操作傳送及接收資料的能力。
 
-If you want to intercept or modify WebSocket frames, consider using [WebSocketRoute].
+如果您想攔截或修改 WebSocket 訊框，請考慮使用 [WebSocketRoute]。
 
 
 ---
 
 ## 方法 (Methods)
 
-### IsClosed {#web-socket-is-closed}
+### IsClosed {/* #web-socket-is-closed */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>webSocket.IsClosed</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>webSocket.IsClosed</x-search>
 
-Indicates that the web socket has been closed.
+表示 WebSocket 已關閉。
 
 **使用方式**
 
@@ -34,11 +33,121 @@ WebSocket.IsClosed
 
 ---
 
-### Url {#web-socket-url}
+### RunAndWaitForFrameReceivedAsync {/* #web-socket-wait-for-frame-received */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>webSocket.Url</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>webSocket.RunAndWaitForFrameReceivedAsync</x-search>
 
-Contains the URL of the WebSocket.
+執行操作並等待接收到幀。如果提供了述詞（predicate），會將 [WebSocketFrame] 值傳入 `predicate` 函式，並等待 `predicate(webSocketFrame)` 傳回真值（truthy）。如果在接收到幀之前 WebSocket 或 Page 已關閉，將擲出錯誤。
+
+**使用方式**
+
+```csharp
+await WebSocket.RunAndWaitForFrameReceivedAsync(action, options);
+```
+
+**參數**
+- `action` [Func]&lt;[Task]&gt; <font size="2">新增於 v1.66</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-wait-for-frame-received-option-action"/><a href="#web-socket-wait-for-frame-received-option-action" class="list-anchor">#</a>
+  
+  觸發事件的操作。
+- `options` `WebSocketRunAndWaitForFrameReceivedOptions?` *（選填）*
+  - `Predicate` [Func]&lt;[WebSocketFrame]?, bool&gt; *（選填）* <font size="2">新增於 v1.9</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-wait-for-frame-received-option-predicate"/><a href="#web-socket-wait-for-frame-received-option-predicate" class="list-anchor">#</a>
+    
+    接收 [WebSocketFrame] 物件，並在等待應結束時解析為真值（truthy）。
+  - `Timeout` [float]? *（選填）* <font size="2">新增於 v1.9</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-wait-for-frame-received-option-timeout"/><a href="#web-socket-wait-for-frame-received-option-timeout" class="list-anchor">#</a>
+    
+    最長等待時間，單位為毫秒。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。預設值可透過 [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 變更。
+
+**傳回值**
+- [WebSocketFrame]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-wait-for-frame-received-return"/><a href="#web-socket-wait-for-frame-received-return" class="list-anchor">#</a>
+
+---
+
+### WaitForFrameReceivedAsync {/* #web-socket-wait-for-frame-received */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>webSocket.WaitForFrameReceivedAsync</x-search>
+
+執行操作並等待接收到幀。如果提供了述詞（predicate），會將 [WebSocketFrame] 值傳入 `predicate` 函式，並等待 `predicate(webSocketFrame)` 傳回真值（truthy）。如果在接收到幀之前 WebSocket 或 Page 已關閉，將擲出錯誤。
+
+**使用方式**
+
+```csharp
+await WebSocket.WaitForFrameReceivedAsync(action, options);
+```
+
+**參數**
+- `options` `WebSocketRunAndWaitForFrameReceivedOptions?` *（選填）*
+  - `Predicate` [Func]&lt;[WebSocketFrame]?, bool&gt; *（選填）* <font size="2">新增於 v1.9</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-wait-for-frame-received-option-predicate"/><a href="#web-socket-wait-for-frame-received-option-predicate" class="list-anchor">#</a>
+    
+    接收 [WebSocketFrame] 物件，並在等待應結束時解析為真值（truthy）。
+  - `Timeout` [float]? *（選填）* <font size="2">新增於 v1.9</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-wait-for-frame-received-option-timeout"/><a href="#web-socket-wait-for-frame-received-option-timeout" class="list-anchor">#</a>
+    
+    最長等待時間，單位為毫秒。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。預設值可透過 [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 變更。
+
+**傳回值**
+- [WebSocketFrame]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-wait-for-frame-received-return"/><a href="#web-socket-wait-for-frame-received-return" class="list-anchor">#</a>
+
+---
+
+### RunAndWaitForFrameSentAsync {/* #web-socket-wait-for-frame-sent */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>webSocket.RunAndWaitForFrameSentAsync</x-search>
+
+執行操作並等待幀送出。如果提供了述詞（predicate），會將 [WebSocketFrame] 值傳入 `predicate` 函式，並等待 `predicate(webSocketFrame)` 傳回真值（truthy）。如果在幀送出之前 WebSocket 或 Page 已關閉，將擲出錯誤。
+
+**使用方式**
+
+```csharp
+await WebSocket.RunAndWaitForFrameSentAsync(action, options);
+```
+
+**參數**
+- `action` [Func]&lt;[Task]&gt; <font size="2">新增於 v1.66</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-wait-for-frame-sent-option-action"/><a href="#web-socket-wait-for-frame-sent-option-action" class="list-anchor">#</a>
+  
+  觸發事件的操作。
+- `options` `WebSocketRunAndWaitForFrameSentOptions?` *（選填）*
+  - `Predicate` [Func]&lt;[WebSocketFrame]?, bool&gt; *（選填）* <font size="2">新增於 v1.9</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-wait-for-frame-sent-option-predicate"/><a href="#web-socket-wait-for-frame-sent-option-predicate" class="list-anchor">#</a>
+    
+    接收 [WebSocketFrame] 物件，並在等待應結束時解析為真值（truthy）。
+  - `Timeout` [float]? *（選填）* <font size="2">新增於 v1.9</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-wait-for-frame-sent-option-timeout"/><a href="#web-socket-wait-for-frame-sent-option-timeout" class="list-anchor">#</a>
+    
+    最長等待時間，單位為毫秒。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。預設值可透過 [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 變更。
+
+**傳回值**
+- [WebSocketFrame]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-wait-for-frame-sent-return"/><a href="#web-socket-wait-for-frame-sent-return" class="list-anchor">#</a>
+
+---
+
+### WaitForFrameSentAsync {/* #web-socket-wait-for-frame-sent */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>webSocket.WaitForFrameSentAsync</x-search>
+
+執行操作並等待幀送出。如果提供了述詞（predicate），會將 [WebSocketFrame] 值傳入 `predicate` 函式，並等待 `predicate(webSocketFrame)` 傳回真值（truthy）。如果在幀送出之前 WebSocket 或 Page 已關閉，將擲出錯誤。
+
+**使用方式**
+
+```csharp
+await WebSocket.WaitForFrameSentAsync(action, options);
+```
+
+**參數**
+- `options` `WebSocketRunAndWaitForFrameSentOptions?` *（選填）*
+  - `Predicate` [Func]&lt;[WebSocketFrame]?, bool&gt; *（選填）* <font size="2">新增於 v1.9</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-wait-for-frame-sent-option-predicate"/><a href="#web-socket-wait-for-frame-sent-option-predicate" class="list-anchor">#</a>
+    
+    接收 [WebSocketFrame] 物件，並在等待應結束時解析為真值（truthy）。
+  - `Timeout` [float]? *（選填）* <font size="2">新增於 v1.9</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-wait-for-frame-sent-option-timeout"/><a href="#web-socket-wait-for-frame-sent-option-timeout" class="list-anchor">#</a>
+    
+    最長等待時間，單位為毫秒。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。預設值可透過 [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 變更。
+
+**傳回值**
+- [WebSocketFrame]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-wait-for-frame-sent-return"/><a href="#web-socket-wait-for-frame-sent-return" class="list-anchor">#</a>
+
+---
+
+### Url {/* #web-socket-url */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>webSocket.Url</x-search>
+
+包含 WebSocket 的 URL。
 
 **使用方式**
 
@@ -53,11 +162,11 @@ WebSocket.Url
 
 ## 事件 (Events)
 
-### event Close {#web-socket-event-close}
+### event Close {/* #web-socket-event-close */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>webSocket.event Close</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>webSocket.event Close</x-search>
 
-Fired when the websocket closes.
+WebSocket 關閉時觸發。
 
 **使用方式**
 
@@ -70,11 +179,11 @@ WebSocket.Close += async (_, webSocket) => {};
 
 ---
 
-### event FrameReceived {#web-socket-event-frame-received}
+### event FrameReceived {/* #web-socket-event-frame-received */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>webSocket.event FrameReceived</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9</font><x-search>webSocket.event FrameReceived</x-search>
 
-Fired when the websocket receives a frame.
+WebSocket 接收到幀時觸發。
 
 **使用方式**
 
@@ -87,11 +196,11 @@ WebSocket.FrameReceived += async (_, webSocketFrame) => {};
 
 ---
 
-### event FrameSent {#web-socket-event-frame-sent}
+### event FrameSent {/* #web-socket-event-frame-sent */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>webSocket.event FrameSent</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9</font><x-search>webSocket.event FrameSent</x-search>
 
-Fired when the websocket sends a frame.
+WebSocket 送出幀時觸發。
 
 **使用方式**
 
@@ -104,11 +213,11 @@ WebSocket.FrameSent += async (_, webSocketFrame) => {};
 
 ---
 
-### event SocketError {#web-socket-event-socket-error}
+### event SocketError {/* #web-socket-event-socket-error */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>webSocket.event SocketError</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9</font><x-search>webSocket.event SocketError</x-search>
 
-Fired when the websocket has an error.
+WebSocket 發生錯誤時觸發。
 
 **使用方式**
 
@@ -120,7 +229,6 @@ WebSocket.SocketError += async (_, value) => {};
 - [string]
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -132,6 +240,8 @@ WebSocket.SocketError += async (_, value) => {};
 [CDPSessionEvent]: /api/class-cdpsessionevent.mdx "CDPSessionEvent"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -139,6 +249,7 @@ WebSocket.SocketError += async (_, value) => {};
 [FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
+[FunctionAssertions]: /api/class-functionassertions.mdx "FunctionAssertions"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
 [Keyboard]: /api/class-keyboard.mdx "Keyboard"
 [Locator]: /api/class-locator.mdx "Locator"
@@ -147,19 +258,24 @@ WebSocket.SocketError += async (_, value) => {};
 [Page]: /api/class-page.mdx "Page"
 [PageAssertions]: /api/class-pageassertions.mdx "PageAssertions"
 [Playwright]: /api/class-playwright.mdx "Playwright"
+[PlaywrightAssertionException]: /api/class-playwrightassertionexception.mdx "PlaywrightAssertionException"
 [PlaywrightAssertions]: /api/class-playwrightassertions.mdx "PlaywrightAssertions"
+[PlaywrightException]: /api/class-playwrightexception.mdx "PlaywrightException"
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

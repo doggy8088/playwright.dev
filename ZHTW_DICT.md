@@ -297,3 +297,35 @@
 - client certificate → 用戶端憑證；trace / video modes → 追蹤模式／影片模式
 - artifact collection → 成品收集；job-level timeout → 工作層級的逾時
 - dedicated worker → 專用工作程序；content script → 內容腳本；payload stream → 酬載串流
+
+## 新增術語（API 文件，2026-12-14）
+- optional（參數標記）→ 選填；Added in vX → 新增於 vX；Added before vX → 新增於 vX 之前
+- Usage / Arguments / Returns / Details → 使用方式／參數／傳回值／詳細說明；extends → 繼承自
+- discouraged → 不建議使用；deprecated → 已棄用；truthy → 真值；no-op → 不執行任何動作
+- garbage collection → 垃圾回收；circular references → 循環參照；memory leak → 記憶體洩漏
+- selector engine → 選擇器引擎；strictness → 嚴格性；resilient locator → 韌性定位器
+- frame locator → 框架定位器；main frame → 主框架；frame tree → 框架樹；WebSocket frame → 訊框
+- text caret → 文字插入點；mask（截圖）→ 遮罩；padding box → 內距框；alt text → 替代文字
+- accessible description → 無障礙說明；pseudo-element → 虛擬元素；indeterminate state → 不確定（混合）狀態
+- case-insensitive match → 不區分大小寫的比對；normalize → 正規化；dispatch（事件）→ 派發；emit → 發出
+- passphrase → 密碼片語；private key → 私密金鑰；certificate chain → 憑證鏈；relying party → 信賴方
+- signature counter → 簽章計數器；seed（credential）→ 植入；ceremony（WebAuthn）→ 儀式
+- partition key → 分割金鑰；origin private file system (OPFS) → 來源私有檔案系統；cookie jar → cookie 儲存區
+- ephemeral context → 暫時性情境；persistent context → 持久瀏覽器情境；base URL → 基底 URL
+- resource timing → 資源計時；redirect chain → 重新導向鏈；handshake → 交握；subprotocol → 子協定
+- close code / reason → 關閉代碼／關閉原因；payload → 酬載；forbidden header → 禁止的標頭
+- trace chunk → 追蹤區塊；HAR recording → HAR 錄製；overlay → 覆蓋層；chapter overlay → 章節覆蓋層
+- action decoration → 動作裝飾；annotation（測試）→ 註釋，（影片動作）→ 標註
+- suite → 測試套件；test case → 測試案例；named lock → 具名鎖；retry strategy → 重試策略
+- logger → 記錄器；logger sink → 記錄器接收端；severity → 嚴重程度；event data → 事件資料
+- callback → 回呼函式；constructor → 建構函式；dispose → 釋放；disposable → 可釋放物件
+- content script → 內容腳本；init script → 初始化腳本；declarative shadow DOM → 宣告式 shadow DOM
+- host element → 宿主元素；fine-grained keyboard events → 細粒度鍵盤事件
+- web-first assertions → 網頁優先斷言；clock emulation → 時鐘模擬；fake timer → 假計時器
+- tap → 輕點；swipe → 滑動；long tap → 長按；drag → 拖曳；touchscreen → 觸控螢幕
+- virtual keyboard → 虛擬鍵盤；suggested filename → 建議檔案名稱；file extension → 檔案副檔名
+- loopback interface → 迴路介面；bundled browser → 隨附瀏覽器；stock browsers → 原廠瀏覽器
+- locale → 地區設定；user agent → 使用者代理程式；distribution channel → 發行頻道
+- consequential action → 有重大影響的動作；untrusted input/content → 不受信任的輸入／內容
+- input schema → 輸入結構描述；readable stream → 可讀串流；sanitize → 清理
+- racy / race → 競態；fallback（route）→ 備援；graceful shutdown → 正常關閉

@@ -5,14 +5,13 @@ title: "BrowserContext"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 
-BrowserContexts provide a way to operate multiple independent browser sessions.
+BrowserContext 提供操作多個獨立瀏覽器工作階段的方式。
 
-If a page opens another page, e.g. with a `window.open` call, the popup will belong to the parent page's browser context.
+若某個頁面開啟另一個頁面（例如透過 `window.open` 呼叫），該彈出視窗將屬於父頁面的瀏覽器情境。
 
-Playwright allows creating isolated non-persistent browser contexts with [Browser.NewContextAsync()](/api/class-browser.mdx#browser-new-context) method. Non-persistent browser contexts don't write any browsing data to disk.
+Playwright 允許使用 [Browser.NewContextAsync()](/api/class-browser.mdx#browser-new-context) 方法建立隔離的非持久瀏覽器情境。非持久瀏覽器情境不會將任何瀏覽資料寫入磁碟。
 
 ```csharp
 using var playwright = await Playwright.CreateAsync();
@@ -31,11 +30,11 @@ await context.CloseAsync();
 
 ## 方法 (Methods)
 
-### AddCookiesAsync {#browser-context-add-cookies}
+### AddCookiesAsync {/* #browser-context-add-cookies */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.AddCookiesAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browserContext.AddCookiesAsync</x-search>
 
-Adds cookies into this browser context. All pages within this context will have these cookies installed. Cookies can be obtained via [BrowserContext.CookiesAsync()](/api/class-browsercontext.mdx#browser-context-cookies).
+將 cookie 加入此瀏覽器情境。此情境中的所有頁面都會安裝這些 cookie。Cookie 可透過 [BrowserContext.CookiesAsync()](/api/class-browsercontext.mdx#browser-context-cookies) 取得。
 
 **使用方式**
 
@@ -51,49 +50,49 @@ await context.AddCookiesAsync(new[] { cookie1, cookie2 });
   - `Value` [string]
     
     
-  - `Url` [string]? *(optional)*
+  - `Url` [string]? *（選填）*
     
-    Either url or domain / path are required. Optional.
-  - `Domain` [string]? *(optional)*
+    需要 `url`，或同時需要 `domain` 與 `path`。選用。
+  - `Domain` [string]? *（選填）*
     
-    For the cookie to apply to all subdomains as well, prefix domain with a dot, like this: ".example.com". Either url or domain / path are required. Optional.
-  - `Path` [string]? *(optional)*
+    若要讓 cookie 也適用於所有子網域，請在網域前加上點號，例如：".example.com"。需要 `url`，或同時需要 `domain` 與 `path`。選用。
+  - `Path` [string]? *（選填）*
     
-    Either url or domain / path are required Optional.
-  - `Expires` [float]? *(optional)*
+    需要 `url`，或同時需要 `domain` 與 `path`。選用。
+  - `Expires` [float]? *（選填）*
     
-    Unix time in seconds. Optional.
-  - `HttpOnly` [bool]? *(optional)*
+    Unix 時間，單位為秒。選用。
+  - `HttpOnly` [bool]? *（選填）*
     
-    Optional.
-  - `Secure` [bool]? *(optional)*
+    選用。
+  - `Secure` [bool]? *（選填）*
     
-    Optional.
-  - `SameSite` `enum SameSiteAttribute { Strict, Lax, None }?` *(optional)*
+    選用。
+  - `SameSite` `enum SameSiteAttribute { Strict, Lax, None }?` *（選填）*
     
-    Optional.
-  - `PartitionKey` [string]? *(optional)*
+    選用。
+  - `PartitionKey` [string]? *（選填）*
     
-    For partitioned third-party cookies (aka [CHIPS](https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/Privacy_sandbox/Partitioned_cookies)), the partition key. Optional.
+    對於分割的第三方 cookie（又稱 [CHIPS](https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/Privacy_sandbox/Partitioned_cookies)），此為分割金鑰。選用。
 
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-add-cookies-return"/><a href="#browser-context-add-cookies-return" class="list-anchor">#</a>
 
 ---
 
-### AddInitScriptAsync {#browser-context-add-init-script}
+### AddInitScriptAsync {/* #browser-context-add-init-script */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.AddInitScriptAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browserContext.AddInitScriptAsync</x-search>
 
-Adds a script which would be evaluated in one of the following scenarios:
-* Whenever a page is created in the browser context or is navigated.
-* Whenever a child frame is attached or navigated in any page in the browser context. In this case, the script is evaluated in the context of the newly attached frame.
+加入一個會在下列情境之一求值的腳本：
+* 每當頁面在瀏覽器情境中建立或導航時。
+* 每當子框架在瀏覽器情境的任何頁面中附加或導航時。在此情況下，腳本會在新附加框架的情境中求值。
 
-The script is evaluated after the document was created but before any of its scripts were run. This is useful to amend the JavaScript environment, e.g. to seed `Math.random`.
+腳本會在文件建立之後、其任何腳本執行之前求值。這對於修改 JavaScript 環境很有用，例如為 `Math.random` 設定種子。
 
 **使用方式**
 
-An example of overriding `Math.random` before the page loads:
+在頁面載入前覆寫 `Math.random` 的範例：
 
 ```js
 // preload.js
@@ -105,46 +104,24 @@ await Context.AddInitScriptAsync(scriptPath: "preload.js");
 ```
 
 :::note
-The order of evaluation of multiple scripts installed via [BrowserContext.AddInitScriptAsync()](/api/class-browsercontext.mdx#browser-context-add-init-script) and [Page.AddInitScriptAsync()](/api/class-page.mdx#page-add-init-script) is not defined.
+透過 [BrowserContext.AddInitScriptAsync()](/api/class-browsercontext.mdx#browser-context-add-init-script) 與 [Page.AddInitScriptAsync()](/api/class-page.mdx#page-add-init-script) 安裝的多個腳本，其求值順序未定義。
 :::
 
 **參數**
 - `script` [string] | [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-add-init-script-option-script"/><a href="#browser-context-add-init-script-option-script" class="list-anchor">#</a>
   
-  Script to be evaluated in all pages in the browser context.
+  要在瀏覽器情境所有頁面中求值的腳本。
 
 **傳回值**
-- [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-add-init-script-return"/><a href="#browser-context-add-init-script-return" class="list-anchor">#</a>
+- [Disposable]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-add-init-script-return"/><a href="#browser-context-add-init-script-return" class="list-anchor">#</a>
 
 ---
 
-### BackgroundPages {#browser-context-background-pages}
+### Browser {/* #browser-context-browser */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.11</font><x-search>browserContext.BackgroundPages</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browserContext.Browser</x-search>
 
-:::note
-
-Background pages are only supported on Chromium-based browsers.
-:::
-
-All existing background pages in the context.
-
-**使用方式**
-
-```csharp
-BrowserContext.BackgroundPages
-```
-
-**傳回值**
-- [IReadOnlyList]&lt;[Page]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-background-pages-return"/><a href="#browser-context-background-pages-return" class="list-anchor">#</a>
-
----
-
-### Browser {#browser-context-browser}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.Browser</x-search>
-
-Gets the browser instance that owns the context. Returns `null` if the context is created outside of normal browser, e.g. Android or Electron.
+取得擁有此情境的瀏覽器執行個體。若情境是在一般瀏覽器之外建立（例如 Android 或 Electron），則傳回 `null`。
 
 **使用方式**
 
@@ -157,11 +134,11 @@ BrowserContext.Browser
 
 ---
 
-### ClearCookiesAsync {#browser-context-clear-cookies}
+### ClearCookiesAsync {/* #browser-context-clear-cookies */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.ClearCookiesAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browserContext.ClearCookiesAsync</x-search>
 
-Removes cookies from context. Accepts optional filter.
+從情境中移除 cookie。接受選用的篩選器。
 
 **使用方式**
 
@@ -174,27 +151,27 @@ await context.ClearCookiesAsync(new() { Name = "session-id", Domain = "my-origin
 ```
 
 **參數**
-- `options` `BrowserContextClearCookiesOptions?` *(optional)*
-  - `Domain|DomainRegex` [string]? | [Regex]? *(optional)* <font size="2">Added in: v1.43</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-clear-cookies-option-domain"/><a href="#browser-context-clear-cookies-option-domain" class="list-anchor">#</a>
+- `options` `BrowserContextClearCookiesOptions?` *（選填）*
+  - `Domain|DomainRegex` [string]? | [Regex]? *（選填）* <font size="2">新增於 v1.43</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-clear-cookies-option-domain"/><a href="#browser-context-clear-cookies-option-domain" class="list-anchor">#</a>
     
-    Only removes cookies with the given domain.
-  - `Name|NameRegex` [string]? | [Regex]? *(optional)* <font size="2">Added in: v1.43</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-clear-cookies-option-name"/><a href="#browser-context-clear-cookies-option-name" class="list-anchor">#</a>
+    僅移除具有指定網域的 cookie。
+  - `Name|NameRegex` [string]? | [Regex]? *（選填）* <font size="2">新增於 v1.43</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-clear-cookies-option-name"/><a href="#browser-context-clear-cookies-option-name" class="list-anchor">#</a>
     
-    Only removes cookies with the given name.
-  - `Path|PathRegex` [string]? | [Regex]? *(optional)* <font size="2">Added in: v1.43</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-clear-cookies-option-path"/><a href="#browser-context-clear-cookies-option-path" class="list-anchor">#</a>
+    僅移除具有指定名稱的 cookie。
+  - `Path|PathRegex` [string]? | [Regex]? *（選填）* <font size="2">新增於 v1.43</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-clear-cookies-option-path"/><a href="#browser-context-clear-cookies-option-path" class="list-anchor">#</a>
     
-    Only removes cookies with the given path.
+    僅移除具有指定路徑的 cookie。
 
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-clear-cookies-return"/><a href="#browser-context-clear-cookies-return" class="list-anchor">#</a>
 
 ---
 
-### ClearPermissionsAsync {#browser-context-clear-permissions}
+### ClearPermissionsAsync {/* #browser-context-clear-permissions */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.ClearPermissionsAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browserContext.ClearPermissionsAsync</x-search>
 
-Clears all permission overrides for the browser context.
+清除瀏覽器情境的所有權限覆寫。
 
 **使用方式**
 
@@ -212,15 +189,15 @@ await context.ClearPermissionsAsync();
 
 ---
 
-### CloseAsync {#browser-context-close}
+### CloseAsync {/* #browser-context-close */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.CloseAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browserContext.CloseAsync</x-search>
 
-Closes the browser context. All the pages that belong to the browser context will be closed.
+關閉瀏覽器情境。屬於該瀏覽器情境的所有頁面都會關閉。
 
 :::note
 
-The default browser context cannot be closed.
+預設瀏覽器情境無法關閉。
 :::
 
 **使用方式**
@@ -230,21 +207,21 @@ await BrowserContext.CloseAsync(options);
 ```
 
 **參數**
-- `options` `BrowserContextCloseOptions?` *(optional)*
-  - `Reason` [string]? *(optional)* <font size="2">Added in: v1.40</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-close-option-reason"/><a href="#browser-context-close-option-reason" class="list-anchor">#</a>
+- `options` `BrowserContextCloseOptions?` *（選填）*
+  - `Reason` [string]? *（選填）* <font size="2">新增於 v1.40</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-close-option-reason"/><a href="#browser-context-close-option-reason" class="list-anchor">#</a>
     
-    The reason to be reported to the operations interrupted by the context closure.
+    要回報給因情境關閉而中斷之作業的原因。
 
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-close-return"/><a href="#browser-context-close-return" class="list-anchor">#</a>
 
 ---
 
-### CookiesAsync {#browser-context-cookies}
+### CookiesAsync {/* #browser-context-cookies */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.CookiesAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browserContext.CookiesAsync</x-search>
 
-If no URLs are specified, this method returns all cookies. If URLs are specified, only cookies that affect those URLs are returned.
+若未指定 URL，此方法會傳回所有 cookie。若指定了 URL，則僅傳回影響那些 URL 的 cookie。
 
 **使用方式**
 
@@ -253,9 +230,9 @@ await BrowserContext.CookiesAsync(urls);
 ```
 
 **參數**
-- `urls` [string]? | [IEnumerable]?&lt;[string]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-cookies-option-urls"/><a href="#browser-context-cookies-option-urls" class="list-anchor">#</a>
+- `urls` [string]? | [IEnumerable]?&lt;[string]&gt; *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-cookies-option-urls"/><a href="#browser-context-cookies-option-urls" class="list-anchor">#</a>
   
-  Optional list of URLs.
+  選用的 URL 清單。
 
 **傳回值**
 - [IReadOnlyList]&lt;`BrowserContextCookiesResult`&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-cookies-return"/><a href="#browser-context-cookies-return" class="list-anchor">#</a>
@@ -273,7 +250,7 @@ await BrowserContext.CookiesAsync(urls);
     
   - `expires` [float]
     
-    Unix time in seconds.
+    Unix 時間，單位為秒。
   - `httpOnly` [bool]
     
     
@@ -283,24 +260,24 @@ await BrowserContext.CookiesAsync(urls);
   - `sameSite` `enum SameSiteAttribute { Strict, Lax, None }`
     
     
-  - `partitionKey` [string]? *(optional)*
+  - `partitionKey` [string]? *（選填）*
     
     
 ---
 
-### ExposeBindingAsync {#browser-context-expose-binding}
+### ExposeBindingAsync {/* #browser-context-expose-binding */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.ExposeBindingAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browserContext.ExposeBindingAsync</x-search>
 
-The method adds a function called [name](/api/class-browsercontext.mdx#browser-context-expose-binding-option-name) on the `window` object of every frame in every page in the context. When called, the function executes [callback](/api/class-browsercontext.mdx#browser-context-expose-binding-option-callback) and returns a [Promise] which resolves to the return value of [callback](/api/class-browsercontext.mdx#browser-context-expose-binding-option-callback). If the [callback](/api/class-browsercontext.mdx#browser-context-expose-binding-option-callback) returns a [Promise], it will be awaited.
+此方法會在情境中每個頁面的每個框架的 `window` 物件上，加入一個名為 [name](/api/class-browsercontext.mdx#browser-context-expose-binding-option-name) 的函式。呼叫時，該函式會執行 [callback](/api/class-browsercontext.mdx#browser-context-expose-binding-option-callback)，並傳回一個 [Promise]，其解析值為 [callback](/api/class-browsercontext.mdx#browser-context-expose-binding-option-callback) 的傳回值。若 [callback](/api/class-browsercontext.mdx#browser-context-expose-binding-option-callback) 傳回 [Promise]，則會等待它。
 
-The first argument of the [callback](/api/class-browsercontext.mdx#browser-context-expose-binding-option-callback) function contains information about the caller: `{ browserContext: BrowserContext, page: Page, frame: Frame }`.
+[callback](/api/class-browsercontext.mdx#browser-context-expose-binding-option-callback) 函式的第一個引數包含呼叫者的相關資訊：`{ browserContext: BrowserContext, page: Page, frame: Frame }`。
 
-See [Page.ExposeBindingAsync()](/api/class-page.mdx#page-expose-binding) for page-only version.
+僅適用於頁面的版本請參閱 [Page.ExposeBindingAsync()](/api/class-page.mdx#page-expose-binding)。
 
 **使用方式**
 
-An example of exposing page URL to all frames in all pages in the context:
+將頁面 URL 公開給情境中所有頁面的所有框架的範例：
 
 ```csharp
 using Microsoft.Playwright;
@@ -324,38 +301,29 @@ await page.GetByRole(AriaRole.Button).ClickAsync();
 **參數**
 - `name` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-expose-binding-option-name"/><a href="#browser-context-expose-binding-option-name" class="list-anchor">#</a>
   
-  Name of the function on the window object.
+  window 物件上函式的名稱。
 - `callback` [Action]&lt;BindingSource, T, [TResult]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-expose-binding-option-callback"/><a href="#browser-context-expose-binding-option-callback" class="list-anchor">#</a>
   
-  Callback function that will be called in the Playwright's context.
-- `options` `BrowserContextExposeBindingOptions?` *(optional)*
-  - `Handle` [bool]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-expose-binding-option-handle"/><a href="#browser-context-expose-binding-option-handle" class="list-anchor">#</a>
-    
-    :::warning[Deprecated]
-    This option will be removed in the future.
-    :::
-    
-    
-    Whether to pass the argument as a handle, instead of passing by value. When passing a handle, only one argument is supported. When passing by value, multiple arguments are supported.
+  將在 Playwright 情境中呼叫的回呼函式。
 
 **傳回值**
-- [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-expose-binding-return"/><a href="#browser-context-expose-binding-return" class="list-anchor">#</a>
+- [Disposable]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-expose-binding-return"/><a href="#browser-context-expose-binding-return" class="list-anchor">#</a>
 
 ---
 
-### ExposeFunctionAsync {#browser-context-expose-function}
+### ExposeFunctionAsync {/* #browser-context-expose-function */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.ExposeFunctionAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browserContext.ExposeFunctionAsync</x-search>
 
-The method adds a function called [name](/api/class-browsercontext.mdx#browser-context-expose-function-option-name) on the `window` object of every frame in every page in the context. When called, the function executes [callback](/api/class-browsercontext.mdx#browser-context-expose-function-option-callback) and returns a [Promise] which resolves to the return value of [callback](/api/class-browsercontext.mdx#browser-context-expose-function-option-callback).
+此方法會在情境中每個頁面的每個框架的 `window` 物件上，加入一個名為 [name](/api/class-browsercontext.mdx#browser-context-expose-function-option-name) 的函式。呼叫時，該函式會執行 [callback](/api/class-browsercontext.mdx#browser-context-expose-function-option-callback)，並傳回一個 [Promise]，其解析值為 [callback](/api/class-browsercontext.mdx#browser-context-expose-function-option-callback) 的傳回值。
 
-If the [callback](/api/class-browsercontext.mdx#browser-context-expose-function-option-callback) returns a [Promise], it will be awaited.
+若 [callback](/api/class-browsercontext.mdx#browser-context-expose-function-option-callback) 傳回 [Promise]，則會等待它。
 
-See [Page.ExposeFunctionAsync()](/api/class-page.mdx#page-expose-function) for page-only version.
+僅適用於頁面的版本請參閱 [Page.ExposeFunctionAsync()](/api/class-page.mdx#page-expose-function)。
 
 **使用方式**
 
-An example of adding a `sha256` function to all pages in the context:
+將 `sha256` 函式加入情境中所有頁面的範例：
 
 ```csharp
 using Microsoft.Playwright;
@@ -395,21 +363,21 @@ class BrowserContextExamples
 **參數**
 - `name` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-expose-function-option-name"/><a href="#browser-context-expose-function-option-name" class="list-anchor">#</a>
   
-  Name of the function on the window object.
+  window 物件上函式的名稱。
 - `callback` [Action]&lt;T, [TResult]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-expose-function-option-callback"/><a href="#browser-context-expose-function-option-callback" class="list-anchor">#</a>
   
-  Callback function that will be called in the Playwright's context.
+  將在 Playwright 情境中呼叫的回呼函式。
 
 **傳回值**
-- [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-expose-function-return"/><a href="#browser-context-expose-function-return" class="list-anchor">#</a>
+- [Disposable]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-expose-function-return"/><a href="#browser-context-expose-function-return" class="list-anchor">#</a>
 
 ---
 
-### GrantPermissionsAsync {#browser-context-grant-permissions}
+### GrantPermissionsAsync {/* #browser-context-grant-permissions */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.GrantPermissionsAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browserContext.GrantPermissionsAsync</x-search>
 
-Grants specified permissions to the browser context. Only grants corresponding permissions to the given origin if specified.
+將指定的權限授予瀏覽器情境。若有指定來源，則僅將對應權限授予該來源。
 
 **使用方式**
 
@@ -420,14 +388,14 @@ await BrowserContext.GrantPermissionsAsync(permissions, options);
 **參數**
 - `permissions` [IEnumerable]&lt;[string]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-grant-permissions-option-permissions"/><a href="#browser-context-grant-permissions-option-permissions" class="list-anchor">#</a>
   
-  A list of permissions to grant.
+  要授予的權限清單。
   
   :::danger
   
-  Supported permissions differ between browsers, and even between different versions of the same browser. Any permission may stop working after an update.
+  支援的權限因瀏覽器而異，甚至同一瀏覽器的不同版本之間也有差異。任何權限都可能在更新後停止運作。
   :::
   
-  Here are some permissions that may be supported by some browsers:
+  以下是某些瀏覽器可能支援的一些權限：
   * `'accelerometer'`
   * `'ambient-light-sensor'`
   * `'background-sync'`
@@ -436,34 +404,53 @@ await BrowserContext.GrantPermissionsAsync(permissions, options);
   * `'clipboard-write'`
   * `'geolocation'`
   * `'gyroscope'`
+  * `'local-fonts'`
+  * `'local-network-access'`
   * `'magnetometer'`
   * `'microphone'`
-  * `'midi-sysex'` (system-exclusive midi)
+  * `'midi-sysex'`（系統專屬 midi）
   * `'midi'`
   * `'notifications'`
   * `'payment-handler'`
   * `'storage-access'`
-  * `'local-fonts'`
-- `options` `BrowserContextGrantPermissionsOptions?` *(optional)*
-  - `Origin` [string]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-grant-permissions-option-origin"/><a href="#browser-context-grant-permissions-option-origin" class="list-anchor">#</a>
+  * `'screen-wake-lock'`
+- `options` `BrowserContextGrantPermissionsOptions?` *（選填）*
+  - `Origin` [string]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-grant-permissions-option-origin"/><a href="#browser-context-grant-permissions-option-origin" class="list-anchor">#</a>
     
-    The [origin] to grant permissions to, e.g. "https://example.com".
+    要授予權限的 [origin]，例如 "https://example.com"。
 
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-grant-permissions-return"/><a href="#browser-context-grant-permissions-return" class="list-anchor">#</a>
 
 ---
 
-### NewCDPSessionAsync {#browser-context-new-cdp-session}
+### IsClosed {/* #browser-context-is-closed */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.11</font><x-search>browserContext.NewCDPSessionAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.59</font><x-search>browserContext.IsClosed</x-search>
+
+指出瀏覽器情境是否正在關閉中或已經關閉。
+
+**使用方式**
+
+```csharp
+BrowserContext.IsClosed
+```
+
+**傳回值**
+- [bool]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-is-closed-return"/><a href="#browser-context-is-closed-return" class="list-anchor">#</a>
+
+---
+
+### NewCDPSessionAsync {/* #browser-context-new-cdp-session */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.11</font><x-search>browserContext.NewCDPSessionAsync</x-search>
 
 :::note
 
-CDP sessions are only supported on Chromium-based browsers.
+CDP 工作階段僅支援以 Chromium 為基礎的瀏覽器。
 :::
 
-Returns the newly created session.
+傳回新建立的工作階段。
 
 **使用方式**
 
@@ -474,35 +461,41 @@ await BrowserContext.NewCDPSessionAsync(page);
 **參數**
 - `page` [Page] | [Frame]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-new-cdp-session-option-page"/><a href="#browser-context-new-cdp-session-option-page" class="list-anchor">#</a>
   
-  Target to create new session for. For backwards-compatibility, this parameter is named `page`, but it can be a `Page` or `Frame` type.
+  要為其建立新工作階段的目標。為了向後相容，此參數命名為 `page`，但它可以是 `Page` 或 `Frame` 型別。
 
 **傳回值**
 - [CDPSession]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-new-cdp-session-return"/><a href="#browser-context-new-cdp-session-return" class="list-anchor">#</a>
 
 ---
 
-### NewPageAsync {#browser-context-new-page}
+### NewPageAsync {/* #browser-context-new-page */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.NewPageAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browserContext.NewPageAsync</x-search>
 
-Creates a new page in the browser context.
+在瀏覽器情境中建立新頁面。
 
 **使用方式**
 
 ```csharp
-await BrowserContext.NewPageAsync();
+await BrowserContext.NewPageAsync(options);
 ```
+
+**參數**
+- `options` `BrowserContextNewPageOptions?` *（選填）*
+  - `Background` [bool]? *（選填）* <font size="2">新增於 v1.66</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-new-page-option-background"/><a href="#browser-context-new-page-option-background" class="list-anchor">#</a>
+    
+    是否在背景開啟頁面，而不選取它並將它帶到前景。預設為 `false`。
 
 **傳回值**
 - [Page]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-new-page-return"/><a href="#browser-context-new-page-return" class="list-anchor">#</a>
 
 ---
 
-### Pages {#browser-context-pages}
+### Pages {/* #browser-context-pages */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.Pages</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browserContext.Pages</x-search>
 
-Returns all open pages in the context.
+傳回情境中所有開啟的頁面。
 
 **使用方式**
 
@@ -515,20 +508,20 @@ BrowserContext.Pages
 
 ---
 
-### RouteAsync {#browser-context-route}
+### RouteAsync {/* #browser-context-route */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.RouteAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browserContext.RouteAsync</x-search>
 
-Routing provides the capability to modify network requests that are made by any page in the browser context. Once route is enabled, every request matching the url pattern will stall unless it's continued, fulfilled or aborted.
+路由提供修改瀏覽器情境中任何頁面所發出網路請求的能力。啟用路由後，每個符合 URL 模式的請求都會停滯，除非它被繼續、直接回應或中止。
 
 :::note
 
-[BrowserContext.RouteAsync()](/api/class-browsercontext.mdx#browser-context-route) will not intercept requests intercepted by Service Worker. See [this](https://github.com/microsoft/playwright/issues/1090) issue. We recommend disabling Service Workers when using request interception by setting [ServiceWorkers](/api/class-browser.mdx#browser-new-context-option-service-workers) to `'block'`.
+[BrowserContext.RouteAsync()](/api/class-browsercontext.mdx#browser-context-route) 不會攔截被 Service Worker 攔截的請求。請參閱[此](https://github.com/microsoft/playwright/issues/1090)議題。我們建議在使用請求攔截時，將 [ServiceWorkers](/api/class-browser.mdx#browser-new-context-option-service-workers) 設為 `'block'` 以停用 Service Worker。
 :::
 
 **使用方式**
 
-An example of a naive handler that aborts all image requests:
+中止所有圖片請求的簡單處理器範例：
 
 ```csharp
 var context = await browser.NewContextAsync();
@@ -538,7 +531,7 @@ await page.GotoAsync("https://theverge.com");
 await browser.CloseAsync();
 ```
 
-or the same snippet using a regex pattern instead:
+或改用正規表示式模式的相同程式碼片段：
 
 ```csharp
 var context = await browser.NewContextAsync();
@@ -548,7 +541,7 @@ await page.GotoAsync("https://theverge.com");
 await browser.CloseAsync();
 ```
 
-It is possible to examine the request to decide the route action. For example, mocking all requests that contain some post data, and leaving all other requests as is:
+可以檢查請求來決定路由動作。例如，模擬所有包含某些 POST 資料的請求，並讓所有其他請求保持原樣：
 
 ```csharp
 await page.RouteAsync("/api/**", async r =>
@@ -560,39 +553,39 @@ await page.RouteAsync("/api/**", async r =>
 });
 ```
 
-Page routes (set up with [Page.RouteAsync()](/api/class-page.mdx#page-route)) take precedence over browser context routes when request matches both handlers.
+當請求同時符合兩個處理器時，頁面路由（以 [Page.RouteAsync()](/api/class-page.mdx#page-route) 設定）優先於瀏覽器情境路由。
 
-To remove a route with its handler you can use [BrowserContext.UnrouteAsync()](/api/class-browsercontext.mdx#browser-context-unroute).
+若要移除路由及其處理器，可以使用 [BrowserContext.UnrouteAsync()](/api/class-browsercontext.mdx#browser-context-unroute)。
 
 :::note
 
-Enabling routing disables http cache.
+啟用路由會停用 http 快取。
 :::
 
 **參數**
 - `url` [string] | [Regex] | [Func]&lt;[string], bool&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-option-url"/><a href="#browser-context-route-option-url" class="list-anchor">#</a>
   
-  A glob pattern, regex pattern, or predicate that receives a [URL] to match during routing. If [BaseURL](/api/class-browser.mdx#browser-new-context-option-base-url) is set in the context options and the provided URL is a string that does not start with `*`, it is resolved using the [`new URL()`](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL) constructor.
+  glob 模式、正規表示式模式，或在路由期間接收 [URL] 進行比對的述詞。若情境選項中設定了 [BaseURL](/api/class-browser.mdx#browser-new-context-option-base-url)，且提供的 URL 是不以 `*` 開頭的字串，則會使用 [`new URL()`](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL) 建構函式解析它。
 - `handler` [Action]&lt;[Route]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-option-handler"/><a href="#browser-context-route-option-handler" class="list-anchor">#</a>
   
-  handler function to route the request.
-- `options` `BrowserContextRouteOptions?` *(optional)*
-  - `Times` [int]? *(optional)* <font size="2">Added in: v1.15</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-option-times"/><a href="#browser-context-route-option-times" class="list-anchor">#</a>
+  路由請求的處理器函式。
+- `options` `BrowserContextRouteOptions?` *（選填）*
+  - `Times` [int]? *（選填）* <font size="2">新增於 v1.15</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-option-times"/><a href="#browser-context-route-option-times" class="list-anchor">#</a>
     
-    How often a route should be used. By default it will be used every time.
+    路由應使用的次數。預設情況下每次都會使用。
 
 **傳回值**
-- [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-return"/><a href="#browser-context-route-return" class="list-anchor">#</a>
+- [Disposable]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-return"/><a href="#browser-context-route-return" class="list-anchor">#</a>
 
 ---
 
-### RouteFromHARAsync {#browser-context-route-from-har}
+### RouteFromHARAsync {/* #browser-context-route-from-har */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.23</font><x-search>browserContext.RouteFromHARAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.23</font><x-search>browserContext.RouteFromHARAsync</x-search>
 
-If specified the network requests that are made in the context will be served from the HAR file. Read more about [Replaying from HAR](../mock.mdx#replaying-from-har).
+若指定，在情境中發出的網路請求將從 HAR 檔案提供。深入了解[從 HAR 重播](../mock.mdx#replaying-from-har)。
 
-Playwright will not serve requests intercepted by Service Worker from the HAR file. See [this](https://github.com/microsoft/playwright/issues/1090) issue. We recommend disabling Service Workers when using request interception by setting [ServiceWorkers](/api/class-browser.mdx#browser-new-context-option-service-workers) to `'block'`.
+Playwright 不會從 HAR 檔案提供被 Service Worker 攔截的請求。請參閱[此](https://github.com/microsoft/playwright/issues/1090)議題。我們建議在使用請求攔截時，將 [ServiceWorkers](/api/class-browser.mdx#browser-new-context-option-service-workers) 設為 `'block'` 以停用 Service Worker。
 
 **使用方式**
 
@@ -603,72 +596,72 @@ await BrowserContext.RouteFromHARAsync(har, options);
 **參數**
 - `har` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-from-har-option-har"/><a href="#browser-context-route-from-har-option-har" class="list-anchor">#</a>
   
-  Path to a [HAR](http://www.softwareishard.com/blog/har-12-spec) file with prerecorded network data. If `path` is a relative path, then it is resolved relative to the current working directory.
-- `options` `BrowserContextRouteFromHAROptions?` *(optional)*
-  - `NotFound` `enum HarNotFound { Abort, Fallback }?` *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-from-har-option-not-found"/><a href="#browser-context-route-from-har-option-not-found" class="list-anchor">#</a>
-    * If set to 'abort' any request not found in the HAR file will be aborted.
-    * If set to 'fallback' falls through to the next route handler in the handler chain.
+  含有預錄網路資料的 [HAR](http://www.softwareishard.com/blog/har-12-spec) 檔案路徑。若 `path` 是相對路徑，則會相對於目前的工作目錄解析。
+- `options` `BrowserContextRouteFromHAROptions?` *（選填）*
+  - `NotFound` `enum HarNotFound { Abort, Fallback }?` *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-from-har-option-not-found"/><a href="#browser-context-route-from-har-option-not-found" class="list-anchor">#</a>
+    * 若設為 'abort'，任何在 HAR 檔案中找不到的請求都會被中止。
+    * 若設為 'fallback'，則會落到處理器鏈中的下一個路由處理器。
     
-    Defaults to abort.
-  - `Update` [bool]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-from-har-option-update"/><a href="#browser-context-route-from-har-option-update" class="list-anchor">#</a>
+    預設為 abort。
+  - `Update` [bool]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-from-har-option-update"/><a href="#browser-context-route-from-har-option-update" class="list-anchor">#</a>
     
-    If specified, updates the given HAR with the actual network information instead of serving from file. The file is written to disk when [BrowserContext.CloseAsync()](/api/class-browsercontext.mdx#browser-context-close) is called.
-  - `UpdateContent` `enum RouteFromHarUpdateContentPolicy { Embed, Attach }?` *(optional)* <font size="2">Added in: v1.32</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-from-har-option-update-content"/><a href="#browser-context-route-from-har-option-update-content" class="list-anchor">#</a>
+    若指定，會以實際網路資訊更新給定的 HAR，而非從檔案提供。呼叫 [BrowserContext.CloseAsync()](/api/class-browsercontext.mdx#browser-context-close) 時，檔案會寫入磁碟。
+  - `UpdateContent` `enum RouteFromHarUpdateContentPolicy { Embed, Attach }?` *（選填）* <font size="2">新增於 v1.32</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-from-har-option-update-content"/><a href="#browser-context-route-from-har-option-update-content" class="list-anchor">#</a>
     
-    Optional setting to control resource content management. If `attach` is specified, resources are persisted as separate files or entries in the ZIP archive. If `embed` is specified, content is stored inline the HAR file.
-  - `UpdateMode` `enum HarMode { Full, Minimal }?` *(optional)* <font size="2">Added in: v1.32</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-from-har-option-update-mode"/><a href="#browser-context-route-from-har-option-update-mode" class="list-anchor">#</a>
+    控制資源內容管理的選用設定。若指定 `attach`，資源會以個別檔案或 ZIP 封存檔中的項目持久保存。若指定 `embed`，內容會內嵌儲存在 HAR 檔案中。
+  - `UpdateMode` `enum HarMode { Full, Minimal }?` *（選填）* <font size="2">新增於 v1.32</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-from-har-option-update-mode"/><a href="#browser-context-route-from-har-option-update-mode" class="list-anchor">#</a>
     
-    When set to `minimal`, only record information necessary for routing from HAR. This omits sizes, timing, page, cookies, security and other types of HAR information that are not used when replaying from HAR. Defaults to `minimal`.
-  - `Url|UrlRegex` [string]? | [Regex]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-from-har-option-url"/><a href="#browser-context-route-from-har-option-url" class="list-anchor">#</a>
+    設為 `minimal` 時，僅記錄從 HAR 進行路由所需的資訊。這會省略大小、時間、頁面、cookie、安全性及其他在從 HAR 重播時不會用到的 HAR 資訊類型。預設為 `minimal`。
+  - `Url|UrlRegex` [string]? | [Regex]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-from-har-option-url"/><a href="#browser-context-route-from-har-option-url" class="list-anchor">#</a>
     
-    A glob pattern, regular expression or predicate to match the request URL. Only requests with URL matching the pattern will be served from the HAR file. If not specified, all requests are served from the HAR file.
+    用來比對請求 URL 的 glob 模式、正規表示式或述詞。僅 URL 符合模式的請求會從 HAR 檔案提供。若未指定，所有請求都會從 HAR 檔案提供。
 
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-from-har-return"/><a href="#browser-context-route-from-har-return" class="list-anchor">#</a>
 
 ---
 
-### RouteWebSocketAsync {#browser-context-route-web-socket}
+### RouteWebSocketAsync {/* #browser-context-route-web-socket */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.48</font><x-search>browserContext.RouteWebSocketAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.48</font><x-search>browserContext.RouteWebSocketAsync</x-search>
 
-This method allows to modify websocket connections that are made by any page in the browser context.
+此方法允許修改瀏覽器情境中任何頁面所建立的 WebSocket 連線。
 
-Note that only `WebSocket`s created after this method was called will be routed. It is recommended to call this method before creating any pages.
+請注意，僅在此方法呼叫之後建立的 `WebSocket` 會被路由。建議在建立任何頁面之前呼叫此方法。
 
 **使用方式**
 
-Below is an example of a simple handler that blocks some websocket messages. See [WebSocketRoute] for more details and examples.
+以下是一個封鎖某些 WebSocket 訊息的簡單處理器範例。詳情與範例請參閱 [WebSocketRoute]。
 
 ```csharp
-await context.RouteWebSocketAsync("/ws", async ws => {
-  ws.RouteSend(message => {
-    if (message == "to-be-blocked")
+await context.RouteWebSocketAsync("/ws", ws => {
+  var server = ws.ConnectToServer();
+  ws.OnMessage(frame => {
+    if (frame.Text == "to-be-blocked")
       return;
-    ws.Send(message);
+    server.Send(frame.Text);
   });
-  await ws.ConnectAsync();
 });
 ```
 
 **參數**
 - `url` [string] | [Regex] | [Func]&lt;[string], bool&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-web-socket-option-url"/><a href="#browser-context-route-web-socket-option-url" class="list-anchor">#</a>
   
-  Only WebSockets with the url matching this pattern will be routed. A string pattern can be relative to the [BaseURL](/api/class-browser.mdx#browser-new-context-option-base-url) context option.
+  僅 URL 符合此模式的 WebSocket 會被路由。字串模式可以相對於 [BaseURL](/api/class-browser.mdx#browser-new-context-option-base-url) 情境選項。
 - `handler` [Action]&lt;[WebSocketRoute]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-web-socket-option-handler"/><a href="#browser-context-route-web-socket-option-handler" class="list-anchor">#</a>
   
-  Handler function to route the WebSocket.
+  路由 WebSocket 的處理器函式。
 
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-route-web-socket-return"/><a href="#browser-context-route-web-socket-return" class="list-anchor">#</a>
 
 ---
 
-### RunAndWaitForConsoleMessageAsync {#browser-context-wait-for-console-message}
+### RunAndWaitForConsoleMessageAsync {/* #browser-context-wait-for-console-message */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.34</font><x-search>browserContext.RunAndWaitForConsoleMessageAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.34</font><x-search>browserContext.RunAndWaitForConsoleMessageAsync</x-search>
 
-Performs action and waits for a [ConsoleMessage] to be logged by in the pages in the context. If predicate is provided, it passes [ConsoleMessage] value into the `predicate` function and waits for `predicate(message)` to return a truthy value. Will throw an error if the page is closed before the [BrowserContext.Console](/api/class-browsercontext.mdx#browser-context-event-console) event is fired.
+執行動作並等待情境中頁面記錄 [ConsoleMessage]。若提供了述詞，會將 [ConsoleMessage] 值傳入 `predicate` 函式，並等待 `predicate(message)` 傳回真值。若頁面在 [BrowserContext.Console](/api/class-browsercontext.mdx#browser-context-event-console) 事件觸發前關閉，將擲出錯誤。
 
 **使用方式**
 
@@ -679,25 +672,25 @@ await BrowserContext.RunAndWaitForConsoleMessageAsync(action, options);
 **參數**
 - `action` [Func]&lt;[Task]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-console-message-option-action"/><a href="#browser-context-wait-for-console-message-option-action" class="list-anchor">#</a>
   
-  Action that triggers the event.
-- `options` `BrowserContextRunAndWaitForConsoleMessageOptions?` *(optional)*
-  - `Predicate` [Func]&lt;[ConsoleMessage]?, bool&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-console-message-option-predicate"/><a href="#browser-context-wait-for-console-message-option-predicate" class="list-anchor">#</a>
+  觸發事件的動作。
+- `options` `BrowserContextRunAndWaitForConsoleMessageOptions?` *（選填）*
+  - `Predicate` [Func]&lt;[ConsoleMessage]?, bool&gt; *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-console-message-option-predicate"/><a href="#browser-context-wait-for-console-message-option-predicate" class="list-anchor">#</a>
     
-    Receives the [ConsoleMessage] object and resolves to truthy value when the waiting should resolve.
-  - `Timeout` [float]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-console-message-option-timeout"/><a href="#browser-context-wait-for-console-message-option-timeout" class="list-anchor">#</a>
+    接收 [ConsoleMessage] 物件，並在等待應解析時解析為真值。
+  - `Timeout` [float]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-console-message-option-timeout"/><a href="#browser-context-wait-for-console-message-option-timeout" class="list-anchor">#</a>
     
-    Maximum time to wait for in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout).
+    等待的最長時間，單位為毫秒。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。預設值可使用 [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 變更。
 
 **傳回值**
 - [ConsoleMessage]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-console-message-return"/><a href="#browser-context-wait-for-console-message-return" class="list-anchor">#</a>
 
 ---
 
-### WaitForConsoleMessageAsync {#browser-context-wait-for-console-message}
+### WaitForConsoleMessageAsync {/* #browser-context-wait-for-console-message */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.34</font><x-search>browserContext.WaitForConsoleMessageAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.34</font><x-search>browserContext.WaitForConsoleMessageAsync</x-search>
 
-Performs action and waits for a [ConsoleMessage] to be logged by in the pages in the context. If predicate is provided, it passes [ConsoleMessage] value into the `predicate` function and waits for `predicate(message)` to return a truthy value. Will throw an error if the page is closed before the [BrowserContext.Console](/api/class-browsercontext.mdx#browser-context-event-console) event is fired.
+執行動作並等待情境中頁面記錄 [ConsoleMessage]。若提供了述詞，會將 [ConsoleMessage] 值傳入 `predicate` 函式，並等待 `predicate(message)` 傳回真值。若頁面在 [BrowserContext.Console](/api/class-browsercontext.mdx#browser-context-event-console) 事件觸發前關閉，將擲出錯誤。
 
 **使用方式**
 
@@ -706,24 +699,24 @@ await BrowserContext.WaitForConsoleMessageAsync(action, options);
 ```
 
 **參數**
-- `options` `BrowserContextRunAndWaitForConsoleMessageOptions?` *(optional)*
-  - `Predicate` [Func]&lt;[ConsoleMessage]?, bool&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-console-message-option-predicate"/><a href="#browser-context-wait-for-console-message-option-predicate" class="list-anchor">#</a>
+- `options` `BrowserContextRunAndWaitForConsoleMessageOptions?` *（選填）*
+  - `Predicate` [Func]&lt;[ConsoleMessage]?, bool&gt; *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-console-message-option-predicate"/><a href="#browser-context-wait-for-console-message-option-predicate" class="list-anchor">#</a>
     
-    Receives the [ConsoleMessage] object and resolves to truthy value when the waiting should resolve.
-  - `Timeout` [float]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-console-message-option-timeout"/><a href="#browser-context-wait-for-console-message-option-timeout" class="list-anchor">#</a>
+    接收 [ConsoleMessage] 物件，並在等待應解析時解析為真值。
+  - `Timeout` [float]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-console-message-option-timeout"/><a href="#browser-context-wait-for-console-message-option-timeout" class="list-anchor">#</a>
     
-    Maximum time to wait for in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout).
+    等待的最長時間，單位為毫秒。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。預設值可使用 [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 變更。
 
 **傳回值**
 - [ConsoleMessage]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-console-message-return"/><a href="#browser-context-wait-for-console-message-return" class="list-anchor">#</a>
 
 ---
 
-### RunAndWaitForPageAsync {#browser-context-wait-for-page}
+### RunAndWaitForPageAsync {/* #browser-context-wait-for-page */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>browserContext.RunAndWaitForPageAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9</font><x-search>browserContext.RunAndWaitForPageAsync</x-search>
 
-Performs action and waits for a new [Page] to be created in the context. If predicate is provided, it passes [Page] value into the `predicate` function and waits for `predicate(event)` to return a truthy value. Will throw an error if the context closes before new [Page] is created.
+執行動作並等待在情境中建立新的 [Page]。若提供了述詞，會將 [Page] 值傳入 `predicate` 函式，並等待 `predicate(event)` 傳回真值。若情境在建立新 [Page] 前關閉，將擲出錯誤。
 
 **使用方式**
 
@@ -732,27 +725,27 @@ await BrowserContext.RunAndWaitForPageAsync(action, options);
 ```
 
 **參數**
-- `action` [Func]&lt;[Task]&gt; <font size="2">Added in: v1.12</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-page-option-action"/><a href="#browser-context-wait-for-page-option-action" class="list-anchor">#</a>
+- `action` [Func]&lt;[Task]&gt; <font size="2">新增於 v1.12</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-page-option-action"/><a href="#browser-context-wait-for-page-option-action" class="list-anchor">#</a>
   
-  Action that triggers the event.
-- `options` `BrowserContextRunAndWaitForPageOptions?` *(optional)*
-  - `Predicate` [Func]&lt;[Page]?, bool&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-page-option-predicate"/><a href="#browser-context-wait-for-page-option-predicate" class="list-anchor">#</a>
+  觸發事件的動作。
+- `options` `BrowserContextRunAndWaitForPageOptions?` *（選填）*
+  - `Predicate` [Func]&lt;[Page]?, bool&gt; *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-page-option-predicate"/><a href="#browser-context-wait-for-page-option-predicate" class="list-anchor">#</a>
     
-    Receives the [Page] object and resolves to truthy value when the waiting should resolve.
-  - `Timeout` [float]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-page-option-timeout"/><a href="#browser-context-wait-for-page-option-timeout" class="list-anchor">#</a>
+    接收 [Page] 物件，並在等待應解析時解析為真值。
+  - `Timeout` [float]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-page-option-timeout"/><a href="#browser-context-wait-for-page-option-timeout" class="list-anchor">#</a>
     
-    Maximum time to wait for in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout).
+    等待的最長時間，單位為毫秒。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。預設值可使用 [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 變更。
 
 **傳回值**
 - [Page]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-page-return"/><a href="#browser-context-wait-for-page-return" class="list-anchor">#</a>
 
 ---
 
-### WaitForPageAsync {#browser-context-wait-for-page}
+### WaitForPageAsync {/* #browser-context-wait-for-page */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>browserContext.WaitForPageAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9</font><x-search>browserContext.WaitForPageAsync</x-search>
 
-Performs action and waits for a new [Page] to be created in the context. If predicate is provided, it passes [Page] value into the `predicate` function and waits for `predicate(event)` to return a truthy value. Will throw an error if the context closes before new [Page] is created.
+執行動作並等待在情境中建立新的 [Page]。若提供了述詞，會將 [Page] 值傳入 `predicate` 函式，並等待 `predicate(event)` 傳回真值。若情境在建立新 [Page] 前關閉，將擲出錯誤。
 
 **使用方式**
 
@@ -761,24 +754,24 @@ await BrowserContext.WaitForPageAsync(action, options);
 ```
 
 **參數**
-- `options` `BrowserContextRunAndWaitForPageOptions?` *(optional)*
-  - `Predicate` [Func]&lt;[Page]?, bool&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-page-option-predicate"/><a href="#browser-context-wait-for-page-option-predicate" class="list-anchor">#</a>
+- `options` `BrowserContextRunAndWaitForPageOptions?` *（選填）*
+  - `Predicate` [Func]&lt;[Page]?, bool&gt; *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-page-option-predicate"/><a href="#browser-context-wait-for-page-option-predicate" class="list-anchor">#</a>
     
-    Receives the [Page] object and resolves to truthy value when the waiting should resolve.
-  - `Timeout` [float]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-page-option-timeout"/><a href="#browser-context-wait-for-page-option-timeout" class="list-anchor">#</a>
+    接收 [Page] 物件，並在等待應解析時解析為真值。
+  - `Timeout` [float]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-page-option-timeout"/><a href="#browser-context-wait-for-page-option-timeout" class="list-anchor">#</a>
     
-    Maximum time to wait for in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout).
+    等待的最長時間，單位為毫秒。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。預設值可使用 [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 變更。
 
 **傳回值**
 - [Page]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-wait-for-page-return"/><a href="#browser-context-wait-for-page-return" class="list-anchor">#</a>
 
 ---
 
-### SetDefaultNavigationTimeout {#browser-context-set-default-navigation-timeout}
+### SetDefaultNavigationTimeout {/* #browser-context-set-default-navigation-timeout */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.SetDefaultNavigationTimeout</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browserContext.SetDefaultNavigationTimeout</x-search>
 
-This setting will change the default maximum navigation time for the following methods and related shortcuts:
+此設定將變更下列方法與相關簡寫的預設最長導航時間：
 * [Page.GoBackAsync()](/api/class-page.mdx#page-go-back)
 * [Page.GoForwardAsync()](/api/class-page.mdx#page-go-forward)
 * [Page.GotoAsync()](/api/class-page.mdx#page-goto)
@@ -788,7 +781,7 @@ This setting will change the default maximum navigation time for the following m
 
 :::note
 
-[Page.SetDefaultNavigationTimeout()](/api/class-page.mdx#page-set-default-navigation-timeout) and [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) take priority over [BrowserContext.SetDefaultNavigationTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-navigation-timeout).
+[Page.SetDefaultNavigationTimeout()](/api/class-page.mdx#page-set-default-navigation-timeout) 與 [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) 優先於 [BrowserContext.SetDefaultNavigationTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-navigation-timeout)。
 :::
 
 **使用方式**
@@ -800,19 +793,19 @@ BrowserContext.SetDefaultNavigationTimeout(timeout);
 **參數**
 - `timeout` [float]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-default-navigation-timeout-option-timeout"/><a href="#browser-context-set-default-navigation-timeout-option-timeout" class="list-anchor">#</a>
   
-  Maximum navigation time in milliseconds
+  最長導航時間，單位為毫秒
 
 ---
 
-### SetDefaultTimeout {#browser-context-set-default-timeout}
+### SetDefaultTimeout {/* #browser-context-set-default-timeout */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.SetDefaultTimeout</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browserContext.SetDefaultTimeout</x-search>
 
-This setting will change the default maximum time for all the methods accepting [timeout](/api/class-browsercontext.mdx#browser-context-set-default-timeout-option-timeout) option.
+此設定將變更所有接受 [timeout](/api/class-browsercontext.mdx#browser-context-set-default-timeout-option-timeout) 選項之方法的預設最長時間。
 
 :::note
 
-[Page.SetDefaultNavigationTimeout()](/api/class-page.mdx#page-set-default-navigation-timeout), [Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) and [BrowserContext.SetDefaultNavigationTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-navigation-timeout) take priority over [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout).
+[Page.SetDefaultNavigationTimeout()](/api/class-page.mdx#page-set-default-navigation-timeout)、[Page.SetDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) 與 [BrowserContext.SetDefaultNavigationTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-navigation-timeout) 優先於 [BrowserContext.SetDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout)。
 :::
 
 **使用方式**
@@ -824,19 +817,19 @@ BrowserContext.SetDefaultTimeout(timeout);
 **參數**
 - `timeout` [float]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-default-timeout-option-timeout"/><a href="#browser-context-set-default-timeout-option-timeout" class="list-anchor">#</a>
   
-  Maximum time in milliseconds. Pass `0` to disable timeout.
+  最長時間，單位為毫秒。傳入 `0` 可停用逾時。
 
 ---
 
-### SetExtraHTTPHeadersAsync {#browser-context-set-extra-http-headers}
+### SetExtraHTTPHeadersAsync {/* #browser-context-set-extra-http-headers */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.SetExtraHTTPHeadersAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browserContext.SetExtraHTTPHeadersAsync</x-search>
 
-The extra HTTP headers will be sent with every request initiated by any page in the context. These headers are merged with page-specific extra HTTP headers set with [Page.SetExtraHTTPHeadersAsync()](/api/class-page.mdx#page-set-extra-http-headers). If page overrides a particular header, page-specific header value will be used instead of the browser context header value.
+額外的 HTTP 標頭會隨情境中任何頁面發起的每個請求一起傳送。這些標頭會與以 [Page.SetExtraHTTPHeadersAsync()](/api/class-page.mdx#page-set-extra-http-headers) 設定的頁面專屬額外 HTTP 標頭合併。若頁面覆寫了某個標頭，將改用頁面專屬的標頭值，而非瀏覽器情境的標頭值。
 
 :::note
 
-[BrowserContext.SetExtraHTTPHeadersAsync()](/api/class-browsercontext.mdx#browser-context-set-extra-http-headers) does not guarantee the order of headers in the outgoing requests.
+[BrowserContext.SetExtraHTTPHeadersAsync()](/api/class-browsercontext.mdx#browser-context-set-extra-http-headers) 不保證外送請求中標頭的順序。
 :::
 
 **使用方式**
@@ -848,18 +841,18 @@ await BrowserContext.SetExtraHTTPHeadersAsync(headers);
 **參數**
 - `headers` [IDictionary]&lt;[string], [string]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-extra-http-headers-option-headers"/><a href="#browser-context-set-extra-http-headers-option-headers" class="list-anchor">#</a>
   
-  An object containing additional HTTP headers to be sent with every request. All header values must be strings.
+  包含要隨每個請求傳送之額外 HTTP 標頭的物件。所有標頭值都必須是字串。
 
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-extra-http-headers-return"/><a href="#browser-context-set-extra-http-headers-return" class="list-anchor">#</a>
 
 ---
 
-### SetGeolocationAsync {#browser-context-set-geolocation}
+### SetGeolocationAsync {/* #browser-context-set-geolocation */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.SetGeolocationAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browserContext.SetGeolocationAsync</x-search>
 
-Sets the context's geolocation. Passing `null` or `undefined` emulates position unavailable.
+設定情境的地理位置。傳入 `null` 或 `undefined` 會模擬位置無法取得。
 
 **使用方式**
 
@@ -872,29 +865,70 @@ await context.SetGeolocationAsync(new Geolocation()
 ```
 
 :::note
-Consider using [BrowserContext.GrantPermissionsAsync()](/api/class-browsercontext.mdx#browser-context-grant-permissions) to grant permissions for the browser context pages to read its geolocation.
+請考慮使用 [BrowserContext.GrantPermissionsAsync()](/api/class-browsercontext.mdx#browser-context-grant-permissions) 授予瀏覽器情境頁面讀取其地理位置的權限。
 :::
 
 **參數**
 - `geolocation` Geolocation?<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-geolocation-option-geolocation"/><a href="#browser-context-set-geolocation-option-geolocation" class="list-anchor">#</a>
   - `Latitude` [float]
     
-    Latitude between -90 and 90.
+    -90 到 90 之間的緯度。
   - `Longitude` [float]
     
-    Longitude between -180 and 180.
-  - `Accuracy` [float]? *(optional)*
+    -180 到 180 之間的經度。
+  - `Accuracy` [float]? *（選填）*
     
-    Non-negative accuracy value. Defaults to `0`.
+    非負的精確度值。預設為 `0`。
 
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-geolocation-return"/><a href="#browser-context-set-geolocation-return" class="list-anchor">#</a>
 
 ---
 
-### SetOfflineAsync {#browser-context-set-offline}
+### SetHTTPCredentialsAsync {/* #browser-context-set-http-credentials */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.SetOfflineAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browserContext.SetHTTPCredentialsAsync</x-search>
+
+為此瀏覽器情境設定 HTTP 身份驗證的憑證。
+
+:::note
+
+瀏覽器在身份驗證成功後，可能會依來源快取憑證，因此變更已驗證來源的憑證可能沒有效果。
+:::
+
+**使用方式**
+
+```csharp
+await BrowserContext.SetHTTPCredentialsAsync(httpCredentials);
+```
+
+**參數**
+- `httpCredentials` HttpCredentials | [IEnumerable]&lt;HttpCredentials&gt; <font size="2">新增於 v1.66</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-http-credentials-option-http-credentials"/><a href="#browser-context-set-http-credentials-option-http-credentials" class="list-anchor">#</a>
+  - `Username` [string]
+    
+    
+  - `Password` [string]
+    
+    
+  - `Origin` [string]? *（選填）*
+    
+    限制僅對特定來源（scheme://host:port）傳送 http 憑證。
+  - `Send` `enum HttpCredentialsSend { Unauthorized, Always }?` *（選填）*
+    
+    此選項僅適用於從對應 [APIRequestContext] 傳送的請求，不影響從瀏覽器傳送的請求。`'always'`－每個 API 請求都會附帶含有基本身份驗證憑證的 `Authorization` 標頭傳送。`'unauthorized`－僅在收到附帶 `WWW-Authenticate` 標頭的 401（Unauthorized）回應時才傳送憑證。預設為 `'unauthorized'`。
+  
+  [HTTP 身份驗證](https://developer.mozilla.org/en-US/docs/Web/HTTP/Authentication)的憑證。若未指定來源，使用者名稱與密碼會在收到未授權回應時傳送給任何伺服器。
+  
+  傳入陣列可為不同來源使用不同憑證。會使用第一個與請求來源相符的項目，而沒有來源的項目可與任何請求相符。
+
+**傳回值**
+- [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-http-credentials-return"/><a href="#browser-context-set-http-credentials-return" class="list-anchor">#</a>
+
+---
+
+### SetOfflineAsync {/* #browser-context-set-offline */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browserContext.SetOfflineAsync</x-search>
 
 **使用方式**
 
@@ -905,18 +939,50 @@ await BrowserContext.SetOfflineAsync(offline);
 **參數**
 - `offline` [bool]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-offline-option-offline"/><a href="#browser-context-set-offline-option-offline" class="list-anchor">#</a>
   
-  Whether to emulate network being offline for the browser context.
-
+  是否為瀏覽器情境模擬網路離線。
+  
+  :::note
+  
+  離線模擬會影響 HTTP 請求，例如頁面導航、`fetch()` 與 `XMLHttpRequest`。
+  
+  WebSocket 行為取決於瀏覽器以及連線是否已建立。Chromium 與 Firefox 在離線時會使新的 WebSocket 連線失敗，但不會關閉已開啟的連線。Chromium 可以延遲傳入訊息，直到情境恢復上線，而不是遺失它們；Firefox 在離線時可以繼續傳遞訊息。WebKit 在離線時可以允許新的 WebSocket 連線以及已建立連線上的流量。不要依賴離線模擬來測試 WebSocket 訊息遺失或連線關閉。
+  
+  離線模擬不影響 WebRTC 流量：已建立的 `RTCPeerConnection` 會繼續透過 UDP 傳送與接收媒體。若要測試 WebRTC 連線遺失，請在瀏覽器外中斷連線，例如停止 TURN 伺服器或使用作業系統層級的防火牆。
+  :::
+  
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-offline-return"/><a href="#browser-context-set-offline-return" class="list-anchor">#</a>
 
 ---
 
-### StorageStateAsync {#browser-context-storage-state}
+### SetStorageStateAsync {/* #browser-context-set-storage-state */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.StorageStateAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.59</font><x-search>browserContext.SetStorageStateAsync</x-search>
 
-Returns storage state for this browser context, contains current cookies, local storage snapshot and IndexedDB snapshot.
+清除現有的 cookie、本機儲存、IndexedDB 項目、來源私有檔案系統項目與虛擬 WebAuthn 憑證，並設定新的儲存狀態。當儲存狀態包含憑證時，會安裝虛擬 WebAuthn 驗證器（等同於 [Credentials.InstallAsync()](/api/class-credentials.mdx#credentials-install)），阻止所有真實驗證器在此情境中運作。
+
+**使用方式**
+
+```csharp
+// Load storage state from a file and apply it to the context.
+await context.SetStorageStateAsync("state.json");
+```
+
+**參數**
+- `storageStatePath` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-storage-state-option-storage-state"/><a href="#browser-context-set-storage-state-option-storage-state" class="list-anchor">#</a>
+  
+  以給定的儲存狀態填入情境。此選項可用來以透過 [BrowserContext.StorageStateAsync()](/api/class-browsercontext.mdx#browser-context-storage-state) 取得的登入資訊初始化情境。儲存了儲存狀態之檔案的路徑。
+
+**傳回值**
+- [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-set-storage-state-return"/><a href="#browser-context-set-storage-state-return" class="list-anchor">#</a>
+
+---
+
+### StorageStateAsync {/* #browser-context-storage-state */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browserContext.StorageStateAsync</x-search>
+
+傳回此瀏覽器情境的儲存狀態，包含目前的 cookie、本機儲存快照、IndexedDB 快照、來源私有檔案系統快照與虛擬 WebAuthn 憑證。
 
 **使用方式**
 
@@ -925,24 +991,36 @@ await BrowserContext.StorageStateAsync(options);
 ```
 
 **參數**
-- `options` `BrowserContextStorageStateOptions?` *(optional)*
-  - `IndexedDB` [bool]? *(optional)* <font size="2">Added in: v1.51</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-storage-state-option-indexed-db"/><a href="#browser-context-storage-state-option-indexed-db" class="list-anchor">#</a>
+- `options` `BrowserContextStorageStateOptions?` *（選填）*
+  - `Credentials` [bool]? *（選填）* <font size="2">新增於 v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-storage-state-option-credentials"/><a href="#browser-context-storage-state-option-credentials" class="list-anchor">#</a>
     
-    Set to `true` to include [IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API) in the storage state snapshot. If your application uses IndexedDB to store authentication tokens, like Firebase Authentication, enable this.
-  - `Path` [string]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-storage-state-option-path"/><a href="#browser-context-storage-state-option-path" class="list-anchor">#</a>
+    設為 `true` 可將情境的虛擬 WebAuthn [BrowserContext.Credentials](/api/class-browsercontext.mdx#browser-context-credentials)（通行金鑰）包含在儲存狀態快照中。擷取的憑證帶有其私密金鑰與簽章計數器，因此可以透過 [StorageState](/api/class-browser.mdx#browser-new-context-option-storage-state) 選項或 [BrowserContext.SetStorageStateAsync()](/api/class-browsercontext.mdx#browser-context-set-storage-state) 重新植入後續的情境。請注意，還原包含憑證的儲存狀態會自動安裝虛擬 WebAuthn 驗證器（參閱 [Credentials.InstallAsync()](/api/class-credentials.mdx#credentials-install)），並阻止所有真實驗證器在此情境中運作。
+  - `IndexedDB` [bool]? *（選填）* <font size="2">新增於 v1.51</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-storage-state-option-indexed-db"/><a href="#browser-context-storage-state-option-indexed-db" class="list-anchor">#</a>
     
-    The file path to save the storage state to. If [Path](/api/class-browsercontext.mdx#browser-context-storage-state-option-path) is a relative path, then it is resolved relative to current working directory. If no path is provided, storage state is still returned, but won't be saved to the disk.
+    設為 `true` 可將 [IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API) 包含在儲存狀態快照中。若您的應用程式使用 IndexedDB 儲存身份驗證權杖（例如 Firebase Authentication），請啟用此選項。
+  - `Opfs` [bool]? *（選填）* <font size="2">新增於 v1.63</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-storage-state-option-opfs"/><a href="#browser-context-storage-state-option-opfs" class="list-anchor">#</a>
+    
+    設為 `true` 可將[來源私有檔案系統](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system)包含在儲存狀態快照中。
+    
+    :::note
+    
+    OPFS 目前不支援暫時性 WebKit 情境。
+    :::
+    
+  - `Path` [string]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-storage-state-option-path"/><a href="#browser-context-storage-state-option-path" class="list-anchor">#</a>
+    
+    儲存儲存狀態的檔案路徑。若 [Path](/api/class-browsercontext.mdx#browser-context-storage-state-option-path) 是相對路徑，則會相對於目前的工作目錄解析。若未提供路徑，仍會傳回儲存狀態，但不會儲存到磁碟。
 
 **傳回值**
 - [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-storage-state-return"/><a href="#browser-context-storage-state-return" class="list-anchor">#</a>
 
 ---
 
-### UnrouteAsync {#browser-context-unroute}
+### UnrouteAsync {/* #browser-context-unroute */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.UnrouteAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browserContext.UnrouteAsync</x-search>
 
-Removes a route created with [BrowserContext.RouteAsync()](/api/class-browsercontext.mdx#browser-context-route). When [handler](/api/class-browsercontext.mdx#browser-context-unroute-option-handler) is not specified, removes all routes for the [url](/api/class-browsercontext.mdx#browser-context-unroute-option-url).
+移除以 [BrowserContext.RouteAsync()](/api/class-browsercontext.mdx#browser-context-route) 建立的路由。當未指定 [handler](/api/class-browsercontext.mdx#browser-context-unroute-option-handler) 時，會移除 [url](/api/class-browsercontext.mdx#browser-context-unroute-option-url) 的所有路由。
 
 **使用方式**
 
@@ -953,21 +1031,21 @@ await BrowserContext.UnrouteAsync(url, handler);
 **參數**
 - `url` [string] | [Regex] | [Func]&lt;[string], bool&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-unroute-option-url"/><a href="#browser-context-unroute-option-url" class="list-anchor">#</a>
   
-  A glob pattern, regex pattern or predicate receiving [URL] used to register a routing with [BrowserContext.RouteAsync()](/api/class-browsercontext.mdx#browser-context-route).
-- `handler` [Action]&lt;[Route]?&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-unroute-option-handler"/><a href="#browser-context-unroute-option-handler" class="list-anchor">#</a>
+  用來以 [BrowserContext.RouteAsync()](/api/class-browsercontext.mdx#browser-context-route) 註冊路由的 glob 模式、正規表示式模式，或接收 [URL] 的述詞。
+- `handler` [Action]&lt;[Route]?&gt; *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-unroute-option-handler"/><a href="#browser-context-unroute-option-handler" class="list-anchor">#</a>
   
-  Optional handler function used to register a routing with [BrowserContext.RouteAsync()](/api/class-browsercontext.mdx#browser-context-route).
+  用來以 [BrowserContext.RouteAsync()](/api/class-browsercontext.mdx#browser-context-route) 註冊路由的選用處理器函式。
 
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-unroute-return"/><a href="#browser-context-unroute-return" class="list-anchor">#</a>
 
 ---
 
-### UnrouteAllAsync {#browser-context-unroute-all}
+### UnrouteAllAsync {/* #browser-context-unroute-all */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.41</font><x-search>browserContext.UnrouteAllAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.41</font><x-search>browserContext.UnrouteAllAsync</x-search>
 
-Removes all routes created with [BrowserContext.RouteAsync()](/api/class-browsercontext.mdx#browser-context-route) and [BrowserContext.RouteFromHARAsync()](/api/class-browsercontext.mdx#browser-context-route-from-har).
+移除以 [BrowserContext.RouteAsync()](/api/class-browsercontext.mdx#browser-context-route) 與 [BrowserContext.RouteFromHARAsync()](/api/class-browsercontext.mdx#browser-context-route-from-har) 建立的所有路由。
 
 **使用方式**
 
@@ -976,13 +1054,13 @@ await BrowserContext.UnrouteAllAsync(options);
 ```
 
 **參數**
-- `options` `BrowserContextUnrouteAllOptions?` *(optional)*
-  - `Behavior` `enum UnrouteBehavior { Wait, IgnoreErrors, Default }?` *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-unroute-all-option-behavior"/><a href="#browser-context-unroute-all-option-behavior" class="list-anchor">#</a>
+- `options` `BrowserContextUnrouteAllOptions?` *（選填）*
+  - `Behavior` `enum UnrouteBehavior { Wait, IgnoreErrors, Default }?` *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-unroute-all-option-behavior"/><a href="#browser-context-unroute-all-option-behavior" class="list-anchor">#</a>
     
-    Specifies whether to wait for already running handlers and what to do if they throw errors:
-    * `'default'` - do not wait for current handler calls (if any) to finish, if unrouted handler throws, it may result in unhandled error
-    * `'wait'` - wait for current handler calls (if any) to finish
-    * `'ignoreErrors'` - do not wait for current handler calls (if any) to finish, all errors thrown by the handlers after unrouting are silently caught
+    指定是否等待已在執行中的處理器，以及它們擲出錯誤時要怎麼做：
+    * `'default'`－不等待目前的處理器呼叫（若有）完成，若取消路由的處理器擲出錯誤，可能導致未處理的錯誤
+    * `'wait'`－等待目前的處理器呼叫（若有）完成
+    * `'ignoreErrors'`－不等待目前的處理器呼叫（若有）完成，取消路由後處理器擲出的所有錯誤都會被靜默攔截
 
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-unroute-all-return"/><a href="#browser-context-unroute-all-return" class="list-anchor">#</a>
@@ -991,11 +1069,11 @@ await BrowserContext.UnrouteAllAsync(options);
 
 ## 屬性 (Properties)
 
-### APIRequest {#browser-context-request}
+### APIRequest {/* #browser-context-request */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>browserContext.APIRequest</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.16</font><x-search>browserContext.APIRequest</x-search>
 
-API testing helper associated with this context. Requests made with this API will use context cookies.
+與此情境相關聯的 API 測試輔助工具。使用此 API 發出的請求會使用情境的 cookie。
 
 **使用方式**
 
@@ -1003,16 +1081,16 @@ API testing helper associated with this context. Requests made with this API wil
 BrowserContext.APIRequest
 ```
 
-**型別 (Type)**
+**型別**
 - [APIRequestContext]
 
 ---
 
-### Clock {#browser-context-clock}
+### Clock {/* #browser-context-clock */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.45</font><x-search>browserContext.Clock</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.45</font><x-search>browserContext.Clock</x-search>
 
-Playwright has ability to mock clock and passage of time.
+Playwright 具有模擬時鐘與時間流逝的能力。
 
 **使用方式**
 
@@ -1020,14 +1098,48 @@ Playwright has ability to mock clock and passage of time.
 BrowserContext.Clock
 ```
 
-**型別 (Type)**
+**型別**
 - [Clock]
 
 ---
 
-### Tracing {#browser-context-tracing}
+### Credentials {/* #browser-context-credentials */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.12</font><x-search>browserContext.Tracing</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.61</font><x-search>browserContext.Credentials</x-search>
+
+此情境的虛擬 WebAuthn 驗證器。讓測試可以植入憑證，並攔截 `navigator.credentials.create()`／`navigator.credentials.get()` 儀式。
+
+**使用方式**
+
+```csharp
+BrowserContext.Credentials
+```
+
+**型別**
+- [Credentials]
+
+---
+
+### Debugger {/* #browser-context-debugger */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.59</font><x-search>browserContext.Debugger</x-search>
+
+除錯器允許暫停與繼續執行。
+
+**使用方式**
+
+```csharp
+BrowserContext.Debugger
+```
+
+**型別**
+- [Debugger]
+
+---
+
+### Tracing {/* #browser-context-tracing */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.12</font><x-search>browserContext.Tracing</x-search>
 
 **使用方式**
 
@@ -1035,51 +1147,21 @@ BrowserContext.Clock
 BrowserContext.Tracing
 ```
 
-**型別 (Type)**
+**型別**
 - [Tracing]
 
 ---
 
 ## 事件 (Events)
 
-### event BackgroundPage {#browser-context-event-background-page}
+### event Close {/* #browser-context-event-close */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.11</font><x-search>browserContext.event BackgroundPage</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browserContext.event Close</x-search>
 
-:::note
-
-Only works with Chromium browser's persistent context.
-:::
-
-Emitted when new background page is created in the context.
-
-```csharp
-context.BackgroundPage += (_, backgroundPage) =>
-{
-    Console.WriteLine(backgroundPage.Url);
-};
-
-```
-
-**使用方式**
-
-```csharp
-BrowserContext.BackgroundPage += async (_, page) => {};
-```
-
-**事件資料**
-- [Page]
-
----
-
-### event Close {#browser-context-event-close}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.event Close</x-search>
-
-Emitted when Browser context gets closed. This might happen because of one of the following:
-* Browser context is closed.
-* Browser application is closed or crashed.
-* The [Browser.CloseAsync()](/api/class-browser.mdx#browser-close) method was called.
+瀏覽器情境關閉時發出。這可能因下列原因之一而發生：
+* 瀏覽器情境已關閉。
+* 瀏覽器應用程式已關閉或當機。
+* 已呼叫 [Browser.CloseAsync()](/api/class-browser.mdx#browser-close) 方法。
 
 **使用方式**
 
@@ -1092,13 +1174,13 @@ BrowserContext.Close += async (_, browserContext) => {};
 
 ---
 
-### event Console {#browser-context-event-console}
+### event Console {/* #browser-context-event-console */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.34</font><x-search>browserContext.event Console</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.34</font><x-search>browserContext.event Console</x-search>
 
-Emitted when JavaScript within the page calls one of console API methods, e.g. `console.log` or `console.dir`.
+頁面內的 JavaScript 呼叫主控台 API 方法之一時發出，例如 `console.log` 或 `console.dir`。
 
-The arguments passed into `console.log` and the page are available on the [ConsoleMessage] event handler argument.
+傳入 `console.log` 的引數與頁面可在 [ConsoleMessage] 事件處理器引數上取得。
 
 **使用方式**
 
@@ -1117,11 +1199,11 @@ await page.EvaluateAsync("console.log('hello', 5, { foo: 'bar' })");
 
 ---
 
-### event Dialog {#browser-context-event-dialog}
+### event Dialog {/* #browser-context-event-dialog */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.34</font><x-search>browserContext.event Dialog</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.34</font><x-search>browserContext.event Dialog</x-search>
 
-Emitted when a JavaScript dialog appears, such as `alert`, `prompt`, `confirm` or `beforeunload`. Listener **must** either [Dialog.AcceptAsync()](/api/class-dialog.mdx#dialog-accept) or [Dialog.DismissAsync()](/api/class-dialog.mdx#dialog-dismiss) the dialog - otherwise the page will [freeze](https://developer.mozilla.org/en-US/docs/Web/JavaScript/EventLoop#never_blocking) waiting for the dialog, and actions like click will never finish.
+JavaScript 對話框出現時發出，例如 `alert`、`prompt`、`confirm` 或 `beforeunload`。監聽器**必須** [Dialog.AcceptAsync()](/api/class-dialog.mdx#dialog-accept) 或 [Dialog.DismissAsync()](/api/class-dialog.mdx#dialog-dismiss) 該對話框－否則頁面會[凍結](https://developer.mozilla.org/en-US/docs/Web/JavaScript/EventLoop#never_blocking)等待對話框，而點擊等動作將永遠無法完成。
 
 **使用方式**
 
@@ -1133,7 +1215,7 @@ Context.Dialog += async (_, dialog) =>
 ```
 
 :::note
-When no [Page.Dialog](/api/class-page.mdx#page-event-dialog) or [BrowserContext.Dialog](/api/class-browsercontext.mdx#browser-context-event-dialog) listeners are present, all dialogs are automatically dismissed, except `beforeunload` dialogs, which are automatically accepted.
+當沒有 [Page.Dialog](/api/class-page.mdx#page-event-dialog) 或 [BrowserContext.Dialog](/api/class-browsercontext.mdx#browser-context-event-dialog) 監聽器時，所有對話框都會自動關閉，但 `beforeunload` 對話框除外，它會自動接受。
 :::
 
 **事件資料**
@@ -1141,13 +1223,98 @@ When no [Page.Dialog](/api/class-page.mdx#page-event-dialog) or [BrowserContext.
 
 ---
 
-### event Page {#browser-context-event-page}
+### event DialogClosed {/* #browser-context-event-dialog-closed */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>browserContext.event Page</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.63</font><x-search>browserContext.event DialogClosed</x-search>
 
-The event is emitted when a new Page is created in the BrowserContext. The page may still be loading. The event will also fire for popup pages. See also [Page.Popup](/api/class-page.mdx#page-event-popup) to receive events about popups relevant to a specific page.
+屬於此情境的任何頁面中的 JavaScript 對話框已關閉時發出，無論是透過 [Dialog.AcceptAsync()](/api/class-dialog.mdx#dialog-accept)、[Dialog.DismissAsync()](/api/class-dialog.mdx#dialog-dismiss)，或由使用者在有頭瀏覽器中手動關閉。
 
-The earliest moment that page is available is when it has navigated to the initial url. For example, when opening a popup with `window.open('http://example.com')`, this event will fire when the network request to "http://example.com" is done and its response has started loading in the popup. If you would like to route/listen to this network request, use [BrowserContext.RouteAsync()](/api/class-browsercontext.mdx#browser-context-route) and [BrowserContext.Request](/api/class-browsercontext.mdx#browser-context-event-request) respectively instead of similar methods on the [Page].
+**使用方式**
+
+```csharp
+BrowserContext.DialogClosed += async (_, dialog) => {};
+```
+
+**事件資料**
+- [Dialog]
+
+---
+
+### event Download {/* #browser-context-event-download */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.60</font><x-search>browserContext.event Download</x-search>
+
+屬於此情境的任何頁面開始下載附件時發出。使用者可以透過傳入的 [Download] 執行個體存取下載內容的基本檔案操作。另請參閱 [Page.Download](/api/class-page.mdx#page-event-download) 以接收特定頁面的事件。
+
+**使用方式**
+
+```csharp
+BrowserContext.Download += async (_, download) => {};
+```
+
+**事件資料**
+- [Download]
+
+---
+
+### event FrameAttached {/* #browser-context-event-frame-attached */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.60</font><x-search>browserContext.event FrameAttached</x-search>
+
+框架附加到屬於此情境的任何頁面時發出。另請參閱 [Page.FrameAttached](/api/class-page.mdx#page-event-frame-attached) 以接收特定頁面的事件。
+
+**使用方式**
+
+```csharp
+BrowserContext.FrameAttached += async (_, frame) => {};
+```
+
+**事件資料**
+- [Frame]
+
+---
+
+### event FrameDetached {/* #browser-context-event-frame-detached */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.60</font><x-search>browserContext.event FrameDetached</x-search>
+
+框架從屬於此情境的任何頁面分離時發出。另請參閱 [Page.FrameDetached](/api/class-page.mdx#page-event-frame-detached) 以接收特定頁面的事件。
+
+**使用方式**
+
+```csharp
+BrowserContext.FrameDetached += async (_, frame) => {};
+```
+
+**事件資料**
+- [Frame]
+
+---
+
+### event FrameNavigated {/* #browser-context-event-frame-navigated */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.60</font><x-search>browserContext.event FrameNavigated</x-search>
+
+屬於此情境的任何頁面中的框架導航至新 URL 時發出。另請參閱 [Page.FrameNavigated](/api/class-page.mdx#page-event-frame-navigated) 以接收特定頁面導航的事件。
+
+**使用方式**
+
+```csharp
+BrowserContext.FrameNavigated += async (_, frame) => {};
+```
+
+**事件資料**
+- [Frame]
+
+---
+
+### event Page {/* #browser-context-event-page */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9 之前</font><x-search>browserContext.event Page</x-search>
+
+在 BrowserContext 中建立新 Page 時發出此事件。該頁面可能仍在載入中。此事件也會對彈出頁面觸發。另請參閱 [Page.Popup](/api/class-page.mdx#page-event-popup) 以接收與特定頁面相關的彈出視窗事件。
+
+頁面可用的最早時刻是它已導航至初始 URL 時。例如，以 `window.open('http://example.com')` 開啟彈出視窗時，此事件會在對 "http://example.com" 的網路請求完成、且其回應已開始在彈出視窗中載入時觸發。若您想路由／監聽此網路請求，請分別使用 [BrowserContext.RouteAsync()](/api/class-browsercontext.mdx#browser-context-route) 與 [BrowserContext.Request](/api/class-browsercontext.mdx#browser-context-event-request)，而不是 [Page] 上的類似方法。
 
 ```csharp
 var popup = await context.RunAndWaitForPageAsync(async =>
@@ -1158,7 +1325,7 @@ Console.WriteLine(await popup.EvaluateAsync<string>("location.href"));
 ```
 
 :::note
-Use [Page.WaitForLoadStateAsync()](/api/class-page.mdx#page-wait-for-load-state) to wait until the page gets to a particular state (you should not need it in most cases).
+使用 [Page.WaitForLoadStateAsync()](/api/class-page.mdx#page-wait-for-load-state) 等待頁面進入特定狀態（大多數情況下您不應需要它）。
 :::
 
 **使用方式**
@@ -1172,13 +1339,47 @@ BrowserContext.Page += async (_, page) => {};
 
 ---
 
-### event Request {#browser-context-event-request}
+### event PageClose {/* #browser-context-event-page-close */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.12</font><x-search>browserContext.event Request</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.60</font><x-search>browserContext.event PageClose</x-search>
 
-Emitted when a request is issued from any pages created through this context. The [request] object is read-only. To only listen for requests from a particular page, use [Page.Request](/api/class-page.mdx#page-event-request).
+此情境中的頁面關閉時發出。另請參閱 [Page.Close](/api/class-page.mdx#page-event-close) 以接收特定頁面的事件。
 
-In order to intercept and mutate requests, see [BrowserContext.RouteAsync()](/api/class-browsercontext.mdx#browser-context-route) or [Page.RouteAsync()](/api/class-page.mdx#page-route).
+**使用方式**
+
+```csharp
+BrowserContext.PageClose += async (_, page) => {};
+```
+
+**事件資料**
+- [Page]
+
+---
+
+### event PageLoad {/* #browser-context-event-page-load */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.60</font><x-search>browserContext.event PageLoad</x-search>
+
+JavaScript [`load`](https://developer.mozilla.org/en-US/docs/Web/Events/load) 事件在屬於此情境的任何頁面中派送時發出。另請參閱 [Page.Load](/api/class-page.mdx#page-event-load) 以接收特定頁面的事件。
+
+**使用方式**
+
+```csharp
+BrowserContext.PageLoad += async (_, page) => {};
+```
+
+**事件資料**
+- [Page]
+
+---
+
+### event Request {/* #browser-context-event-request */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.12</font><x-search>browserContext.event Request</x-search>
+
+請求從透過此情境建立的任何頁面發出時發出。[request] 物件為唯讀。若僅要監聽特定頁面的請求，請使用 [Page.Request](/api/class-page.mdx#page-event-request)。
+
+若要攔截與變更請求，請參閱 [BrowserContext.RouteAsync()](/api/class-browsercontext.mdx#browser-context-route) 或 [Page.RouteAsync()](/api/class-page.mdx#page-route)。
 
 **使用方式**
 
@@ -1191,15 +1392,15 @@ BrowserContext.Request += async (_, request) => {};
 
 ---
 
-### event RequestFailed {#browser-context-event-request-failed}
+### event RequestFailed {/* #browser-context-event-request-failed */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.12</font><x-search>browserContext.event RequestFailed</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.12</font><x-search>browserContext.event RequestFailed</x-search>
 
-Emitted when a request fails, for example by timing out. To only listen for failed requests from a particular page, use [Page.RequestFailed](/api/class-page.mdx#page-event-request-failed).
+請求失敗時發出，例如因逾時。若僅要監聽特定頁面的失敗請求，請使用 [Page.RequestFailed](/api/class-page.mdx#page-event-request-failed)。
 
 :::note
 
-HTTP Error responses, such as 404 or 503, are still successful responses from HTTP standpoint, so request will complete with [BrowserContext.RequestFinished](/api/class-browsercontext.mdx#browser-context-event-request-finished) event and not with [BrowserContext.RequestFailed](/api/class-browsercontext.mdx#browser-context-event-request-failed).
+HTTP 錯誤回應（例如 404 或 503）從 HTTP 的角度來看仍是成功的回應，因此請求會以 [BrowserContext.RequestFinished](/api/class-browsercontext.mdx#browser-context-event-request-finished) 事件完成，而不是 [BrowserContext.RequestFailed](/api/class-browsercontext.mdx#browser-context-event-request-failed)。
 :::
 
 **使用方式**
@@ -1213,11 +1414,11 @@ BrowserContext.RequestFailed += async (_, request) => {};
 
 ---
 
-### event RequestFinished {#browser-context-event-request-finished}
+### event RequestFinished {/* #browser-context-event-request-finished */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.12</font><x-search>browserContext.event RequestFinished</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.12</font><x-search>browserContext.event RequestFinished</x-search>
 
-Emitted when a request finishes successfully after downloading the response body. For a successful response, the sequence of events is `request`, `response` and `requestfinished`. To listen for successful requests from a particular page, use [Page.RequestFinished](/api/class-page.mdx#page-event-request-finished).
+請求在下載回應主體後成功完成時發出。對於成功的回應，事件順序為 `request`、`response` 與 `requestfinished`。若要監聽特定頁面的成功請求，請使用 [Page.RequestFinished](/api/class-page.mdx#page-event-request-finished)。
 
 **使用方式**
 
@@ -1230,11 +1431,11 @@ BrowserContext.RequestFinished += async (_, request) => {};
 
 ---
 
-### event Response {#browser-context-event-response}
+### event Response {/* #browser-context-event-response */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.12</font><x-search>browserContext.event Response</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.12</font><x-search>browserContext.event Response</x-search>
 
-Emitted when [response] status and headers are received for a request. For a successful response, the sequence of events is `request`, `response` and `requestfinished`. To listen for response events from a particular page, use [Page.Response](/api/class-page.mdx#page-event-response).
+收到請求的 [response] 狀態與標頭時發出。對於成功的回應，事件順序為 `request`、`response` 與 `requestfinished`。若要監聽特定頁面的回應事件，請使用 [Page.Response](/api/class-page.mdx#page-event-response)。
 
 **使用方式**
 
@@ -1247,11 +1448,11 @@ BrowserContext.Response += async (_, response) => {};
 
 ---
 
-### event WebError {#browser-context-event-web-error}
+### event WebError {/* #browser-context-event-web-error */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.38</font><x-search>browserContext.event WebError</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.38</font><x-search>browserContext.event WebError</x-search>
 
-Emitted when exception is unhandled in any of the pages in this context. To listen for errors from a particular page, use [Page.PageError](/api/class-page.mdx#page-event-page-error) instead.
+此情境任何頁面中的例外未處理時發出。若要監聽特定頁面的錯誤，請改用 [Page.PageError](/api/class-page.mdx#page-event-page-error)。
 
 **使用方式**
 
@@ -1262,8 +1463,57 @@ BrowserContext.WebError += async (_, webError) => {};
 **事件資料**
 - [WebError]
 
+---
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
+## 已棄用
+
+### event BackgroundPage {/* #browser-context-event-background-page */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.11</font><x-search>browserContext.event BackgroundPage</x-search>
+
+:::warning[已棄用]
+
+背景頁面已隨著 Manifest V2 擴充功能一同從 Chromium 中移除。
+
+:::
+
+
+此事件不會發出。
+
+**使用方式**
+
+```csharp
+BrowserContext.BackgroundPage += async (_, page) => {};
+```
+
+**事件資料**
+- [Page]
+
+---
+
+### BackgroundPages {/* #browser-context-background-pages */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.11</font><x-search>browserContext.BackgroundPages</x-search>
+
+:::warning[已棄用]
+
+背景頁面已隨著 Manifest V2 擴充功能一同從 Chromium 中移除。
+
+:::
+
+
+傳回空清單。
+
+**使用方式**
+
+```csharp
+BrowserContext.BackgroundPages
+```
+
+**傳回值**
+- [IReadOnlyList]&lt;[Page]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-context-background-pages-return"/><a href="#browser-context-background-pages-return" class="list-anchor">#</a>
+
+
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -1275,6 +1525,8 @@ BrowserContext.WebError += async (_, webError) => {};
 [CDPSessionEvent]: /api/class-cdpsessionevent.mdx "CDPSessionEvent"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -1282,6 +1534,7 @@ BrowserContext.WebError += async (_, webError) => {};
 [FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
+[FunctionAssertions]: /api/class-functionassertions.mdx "FunctionAssertions"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
 [Keyboard]: /api/class-keyboard.mdx "Keyboard"
 [Locator]: /api/class-locator.mdx "Locator"
@@ -1290,19 +1543,24 @@ BrowserContext.WebError += async (_, webError) => {};
 [Page]: /api/class-page.mdx "Page"
 [PageAssertions]: /api/class-pageassertions.mdx "PageAssertions"
 [Playwright]: /api/class-playwright.mdx "Playwright"
+[PlaywrightAssertionException]: /api/class-playwrightassertionexception.mdx "PlaywrightAssertionException"
 [PlaywrightAssertions]: /api/class-playwrightassertions.mdx "PlaywrightAssertions"
+[PlaywrightException]: /api/class-playwrightexception.mdx "PlaywrightException"
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

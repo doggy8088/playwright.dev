@@ -5,10 +5,9 @@ title: "PageAssertions"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 
-The [PageAssertions] class provides assertion methods that can be used to make assertions about the [Page] state in the tests.
+[PageAssertions] 類別提供斷言方法，可用於在測試中對 [Page] 狀態進行斷言。
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -25,93 +24,101 @@ test('navigates to login', async ({ page }) => {
 
 ## 方法 (Methods)
 
-### toHaveScreenshot(name) {#page-assertions-to-have-screenshot-1}
+### toHaveScreenshot(name) {/* #page-assertions-to-have-screenshot-1 */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.23</font><x-search>pageAssertions.toHaveScreenshot(name)</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.23</font><x-search>pageAssertions.toHaveScreenshot(name)</x-search>
 
-This function will wait until two consecutive page screenshots yield the same result, and then compare the last screenshot with the expectation.
+此函式會等待到連續兩次頁面螢幕截圖產生相同結果，然後將最後一張螢幕截圖與預期進行比較。
 
 **使用方式**
 
 ```js
 await expect(page).toHaveScreenshot('image.png');
+
+// Store the snapshot in the WebP format.
+await expect(page).toHaveScreenshot('image.webp');
 ```
 
-Note that screenshot assertions only work with Playwright test runner.
+請注意，螢幕截圖斷言僅適用於 Playwright 測試執行器。
 
 **參數**
 - `name` [string] | [Array]&lt;[string]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-1-option-name"/><a href="#page-assertions-to-have-screenshot-1-option-name" class="list-anchor">#</a>
   
-  Snapshot name.
-- `options` [Object] *(optional)*
-  - `animations` "disabled" | "allow" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-1-option-animations"/><a href="#page-assertions-to-have-screenshot-1-option-animations" class="list-anchor">#</a>
+  快照名稱。必須具有 `.png` 或 `.webp` 副檔名，螢幕截圖會以對應的格式擷取。兩種格式都是無損的。
+- `options` [Object] *（選填）*
+  - `animations` "disabled" | "allow" *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-1-option-animations"/><a href="#page-assertions-to-have-screenshot-1-option-animations" class="list-anchor">#</a>
     
-    When set to `"disabled"`, stops CSS animations, CSS transitions and Web Animations. Animations get different treatment depending on their duration:
-    * finite animations are fast-forwarded to completion, so they'll fire `transitionend` event.
-    * infinite animations are canceled to initial state, and then played over after the screenshot.
+    設定為 `"disabled"` 時，會停止 CSS 動畫、CSS 轉場與 Web Animations。動畫會依其持續時間受到不同的處理：
+    * 有限的動畫會快轉到完成，因此會觸發 `transitionend` 事件。
+    * 無限的動畫會取消回到初始狀態，然後在螢幕截圖後重新播放。
     
-    Defaults to `"disabled"` that disables animations.
-  - `caret` "hide" | "initial" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-1-option-caret"/><a href="#page-assertions-to-have-screenshot-1-option-caret" class="list-anchor">#</a>
+    預設為 `"disabled"`，會停用動畫。
+  - `caret` "hide" | "initial" *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-1-option-caret"/><a href="#page-assertions-to-have-screenshot-1-option-caret" class="list-anchor">#</a>
     
-    When set to `"hide"`, screenshot will hide text caret. When set to `"initial"`, text caret behavior will not be changed.  Defaults to `"hide"`.
-  - `clip` [Object] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-1-option-clip"/><a href="#page-assertions-to-have-screenshot-1-option-clip" class="list-anchor">#</a>
+    設定為 `"hide"` 時，螢幕截圖會隱藏文字插入點。設定為 `"initial"` 時，文字插入點的行為不會改變。預設為 `"hide"`。
+  - `clip` [Object] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-1-option-clip"/><a href="#page-assertions-to-have-screenshot-1-option-clip" class="list-anchor">#</a>
     - `x` [number]
       
-      x-coordinate of top-left corner of clip area
+      裁切區域左上角的 x 座標
     - `y` [number]
       
-      y-coordinate of top-left corner of clip area
+      裁切區域左上角的 y 座標
     - `width` [number]
       
-      width of clipping area
+      裁切區域的寬度
     - `height` [number]
       
-      height of clipping area
+      裁切區域的高度
     
-    An object which specifies clipping of the resulting image.
-  - `fullPage` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-1-option-full-page"/><a href="#page-assertions-to-have-screenshot-1-option-full-page" class="list-anchor">#</a>
+    指定結果影像裁切方式的物件。
+  - `fullPage` [boolean] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-1-option-full-page"/><a href="#page-assertions-to-have-screenshot-1-option-full-page" class="list-anchor">#</a>
     
-    When true, takes a screenshot of the full scrollable page, instead of the currently visible viewport. Defaults to `false`.
-  - `mask` [Array]&lt;[Locator]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-1-option-mask"/><a href="#page-assertions-to-have-screenshot-1-option-mask" class="list-anchor">#</a>
+    為 true 時，會拍攝完整可捲動頁面的螢幕截圖，而不是目前可見的檢視區。預設為 `false`。
+  - `mask` [Array]&lt;[Locator]&gt; *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-1-option-mask"/><a href="#page-assertions-to-have-screenshot-1-option-mask" class="list-anchor">#</a>
     
-    Specify locators that should be masked when the screenshot is taken. Masked elements will be overlaid with a pink box `#FF00FF` (customized by [maskColor](/api/class-pageassertions.mdx#page-assertions-to-have-screenshot-1-option-mask-color)) that completely covers its bounding box. The mask is also applied to invisible elements, see [Matching only visible elements](../locators.mdx#matching-only-visible-elements) to disable that.
-  - `maskColor` [string] *(optional)* <font size="2">Added in: v1.35</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-1-option-mask-color"/><a href="#page-assertions-to-have-screenshot-1-option-mask-color" class="list-anchor">#</a>
+    指定拍攝螢幕截圖時應遮罩的定位器。被遮罩的元素會覆蓋一個粉紅色方框 `#FF00FF`（可透過 [maskColor](/api/class-pageassertions.mdx#page-assertions-to-have-screenshot-1-option-mask-color) 自訂），完全覆蓋其邊界框。遮罩也會套用到不可見的元素，若要停用此行為，請參閱[僅比對可見元素](../locators.mdx#matching-only-visible-elements)。
+  - `maskColor` [string] *（選填）* <font size="2">新增於 v1.35</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-1-option-mask-color"/><a href="#page-assertions-to-have-screenshot-1-option-mask-color" class="list-anchor">#</a>
     
-    Specify the color of the overlay box for masked elements, in [CSS color format](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value). Default color is pink `#FF00FF`.
-  - `maxDiffPixelRatio` [number] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-1-option-max-diff-pixel-ratio"/><a href="#page-assertions-to-have-screenshot-1-option-max-diff-pixel-ratio" class="list-anchor">#</a>
+    以 [CSS 色彩格式](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value) 指定被遮罩元素的覆蓋方框顏色。預設顏色為粉紅色 `#FF00FF`。
+  - `maxDiffPixelRatio` [number] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-1-option-max-diff-pixel-ratio"/><a href="#page-assertions-to-have-screenshot-1-option-max-diff-pixel-ratio" class="list-anchor">#</a>
     
-    An acceptable ratio of pixels that are different to the total amount of pixels, between `0` and `1`. Default is configurable with `TestConfig.expect`. Unset by default.
-  - `maxDiffPixels` [number] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-1-option-max-diff-pixels"/><a href="#page-assertions-to-have-screenshot-1-option-max-diff-pixels" class="list-anchor">#</a>
+    可接受的不同像素占總像素數的比例，介於 `0` 與 `1` 之間。預設值可用 `TestConfig.expect` 設定。請注意，[threshold](/api/class-pageassertions.mdx#page-assertions-to-have-screenshot-1-option-threshold) 定義了哪些像素會被視為不同。
+  - `maxDiffPixels` [number] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-1-option-max-diff-pixels"/><a href="#page-assertions-to-have-screenshot-1-option-max-diff-pixels" class="list-anchor">#</a>
     
-    An acceptable amount of pixels that could be different. Default is configurable with `TestConfig.expect`. Unset by default.
-  - `omitBackground` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-1-option-omit-background"/><a href="#page-assertions-to-have-screenshot-1-option-omit-background" class="list-anchor">#</a>
+    可接受的不同像素數量。預設值可用 `TestConfig.expect` 設定。請注意，[threshold](/api/class-pageassertions.mdx#page-assertions-to-have-screenshot-1-option-threshold) 定義了哪些像素會被視為不同。
+  - `omitBackground` [boolean] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-1-option-omit-background"/><a href="#page-assertions-to-have-screenshot-1-option-omit-background" class="list-anchor">#</a>
     
-    Hides default white background and allows capturing screenshots with transparency. Not applicable to `jpeg` images. Defaults to `false`.
-  - `scale` "css" | "device" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-1-option-scale"/><a href="#page-assertions-to-have-screenshot-1-option-scale" class="list-anchor">#</a>
+    隱藏預設的白色背景，並允許擷取具有透明度的螢幕截圖。不適用於 `jpeg` 影像。預設為 `false`。
+  - `scale` "css" | "device" *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-1-option-scale"/><a href="#page-assertions-to-have-screenshot-1-option-scale" class="list-anchor">#</a>
     
-    When set to `"css"`, screenshot will have a single pixel per each css pixel on the page. For high-dpi devices, this will keep screenshots small. Using `"device"` option will produce a single pixel per each device pixel, so screenshots of high-dpi devices will be twice as large or even larger.
+    設定為 `"css"` 時，螢幕截圖中頁面上的每個 CSS 像素對應單一像素。對於高 dpi 裝置，這會讓螢幕截圖保持較小。使用 `"device"` 選項則每個裝置像素對應單一像素，因此高 dpi 裝置的螢幕截圖會大兩倍甚至更大。
     
-    Defaults to `"css"`.
-  - `stylePath` [string] | [Array]&lt;[string]&gt; *(optional)* <font size="2">Added in: v1.41</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-1-option-style-path"/><a href="#page-assertions-to-have-screenshot-1-option-style-path" class="list-anchor">#</a>
+    預設為 `"css"`。
+  - `signal` [AbortSignal] *（選填）* <font size="2">新增於 v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-1-option-signal"/><a href="#page-assertions-to-have-screenshot-1-option-signal" class="list-anchor">#</a>
     
-    File name containing the stylesheet to apply while making the screenshot. This is where you can hide dynamic elements, make elements invisible or change their properties to help you creating repeatable screenshots. This stylesheet pierces the Shadow DOM and applies to the inner frames.
-  - `threshold` [number] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-1-option-threshold"/><a href="#page-assertions-to-have-screenshot-1-option-threshold" class="list-anchor">#</a>
+    選用的 [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal)，可取消此斷言。中止該訊號會使斷言像逾時一樣失敗：如果在斷言重試期間中止訊號，或在斷言開始前訊號就已被中止，斷言會失敗且不再重試。
+  - `stylePath` [string] | [Array]&lt;[string]&gt; *（選填）* <font size="2">新增於 v1.41</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-1-option-style-path"/><a href="#page-assertions-to-have-screenshot-1-option-style-path" class="list-anchor">#</a>
     
-    An acceptable perceived color difference in the [YIQ color space](https://en.wikipedia.org/wiki/YIQ) between the same pixel in compared images, between zero (strict) and one (lax), default is configurable with `TestConfig.expect`. Defaults to `0.2`.
-  - `timeout` [number] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-1-option-timeout"/><a href="#page-assertions-to-have-screenshot-1-option-timeout" class="list-anchor">#</a>
+    包含在拍攝螢幕截圖時要套用的樣式表的檔案名稱。您可以在這裡隱藏動態元素、讓元素不可見或變更其屬性，以協助建立可重複的螢幕截圖。此樣式表會穿透 Shadow DOM，並套用到內部框架。
+  - `threshold` [number] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-1-option-threshold"/><a href="#page-assertions-to-have-screenshot-1-option-threshold" class="list-anchor">#</a>
     
-    Time to retry the assertion for in milliseconds. Defaults to `timeout` in `TestConfig.expect`.
+    比較影像中同一像素在 [YIQ 色彩空間](https://en.wikipedia.org/wiki/YIQ) 中可接受的感知色彩差異，介於零（嚴格）與一（寬鬆）之間，預設值可用 `TestConfig.expect` 設定。預設為 `0.2`。
+  - `timeout` [number] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-1-option-timeout"/><a href="#page-assertions-to-have-screenshot-1-option-timeout" class="list-anchor">#</a>
+    
+    重試斷言的時間，以毫秒為單位。預設為 `TestConfig.expect` 中的 `timeout`。
 
 **傳回值**
 - [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-1-return"/><a href="#page-assertions-to-have-screenshot-1-return" class="list-anchor">#</a>
 
 ---
 
-### toHaveScreenshot(options) {#page-assertions-to-have-screenshot-2}
+### toHaveScreenshot(options) {/* #page-assertions-to-have-screenshot-2 */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.23</font><x-search>pageAssertions.toHaveScreenshot(options)</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.23</font><x-search>pageAssertions.toHaveScreenshot(options)</x-search>
 
-This function will wait until two consecutive page screenshots yield the same result, and then compare the last screenshot with the expectation.
+此函式會等待到連續兩次頁面螢幕截圖產生相同結果，然後將最後一張螢幕截圖與預期進行比較。
+
+快照以 PNG 格式儲存。若要改以 WebP 格式儲存，請傳入具有 `.webp` 副檔名的快照名稱。
 
 **使用方式**
 
@@ -119,78 +126,81 @@ This function will wait until two consecutive page screenshots yield the same re
 await expect(page).toHaveScreenshot();
 ```
 
-Note that screenshot assertions only work with Playwright test runner.
+請注意，螢幕截圖斷言僅適用於 Playwright 測試執行器。
 
 **參數**
-- `options` [Object] *(optional)*
-  - `animations` "disabled" | "allow" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-2-option-animations"/><a href="#page-assertions-to-have-screenshot-2-option-animations" class="list-anchor">#</a>
+- `options` [Object] *（選填）*
+  - `animations` "disabled" | "allow" *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-2-option-animations"/><a href="#page-assertions-to-have-screenshot-2-option-animations" class="list-anchor">#</a>
     
-    When set to `"disabled"`, stops CSS animations, CSS transitions and Web Animations. Animations get different treatment depending on their duration:
-    * finite animations are fast-forwarded to completion, so they'll fire `transitionend` event.
-    * infinite animations are canceled to initial state, and then played over after the screenshot.
+    設定為 `"disabled"` 時，會停止 CSS 動畫、CSS 轉場與 Web Animations。動畫會依其持續時間受到不同的處理：
+    * 有限的動畫會快轉到完成，因此會觸發 `transitionend` 事件。
+    * 無限的動畫會取消回到初始狀態，然後在螢幕截圖後重新播放。
     
-    Defaults to `"disabled"` that disables animations.
-  - `caret` "hide" | "initial" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-2-option-caret"/><a href="#page-assertions-to-have-screenshot-2-option-caret" class="list-anchor">#</a>
+    預設為 `"disabled"`，會停用動畫。
+  - `caret` "hide" | "initial" *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-2-option-caret"/><a href="#page-assertions-to-have-screenshot-2-option-caret" class="list-anchor">#</a>
     
-    When set to `"hide"`, screenshot will hide text caret. When set to `"initial"`, text caret behavior will not be changed.  Defaults to `"hide"`.
-  - `clip` [Object] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-2-option-clip"/><a href="#page-assertions-to-have-screenshot-2-option-clip" class="list-anchor">#</a>
+    設定為 `"hide"` 時，螢幕截圖會隱藏文字插入點。設定為 `"initial"` 時，文字插入點的行為不會改變。預設為 `"hide"`。
+  - `clip` [Object] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-2-option-clip"/><a href="#page-assertions-to-have-screenshot-2-option-clip" class="list-anchor">#</a>
     - `x` [number]
       
-      x-coordinate of top-left corner of clip area
+      裁切區域左上角的 x 座標
     - `y` [number]
       
-      y-coordinate of top-left corner of clip area
+      裁切區域左上角的 y 座標
     - `width` [number]
       
-      width of clipping area
+      裁切區域的寬度
     - `height` [number]
       
-      height of clipping area
+      裁切區域的高度
     
-    An object which specifies clipping of the resulting image.
-  - `fullPage` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-2-option-full-page"/><a href="#page-assertions-to-have-screenshot-2-option-full-page" class="list-anchor">#</a>
+    指定結果影像裁切方式的物件。
+  - `fullPage` [boolean] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-2-option-full-page"/><a href="#page-assertions-to-have-screenshot-2-option-full-page" class="list-anchor">#</a>
     
-    When true, takes a screenshot of the full scrollable page, instead of the currently visible viewport. Defaults to `false`.
-  - `mask` [Array]&lt;[Locator]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-2-option-mask"/><a href="#page-assertions-to-have-screenshot-2-option-mask" class="list-anchor">#</a>
+    為 true 時，會拍攝完整可捲動頁面的螢幕截圖，而不是目前可見的檢視區。預設為 `false`。
+  - `mask` [Array]&lt;[Locator]&gt; *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-2-option-mask"/><a href="#page-assertions-to-have-screenshot-2-option-mask" class="list-anchor">#</a>
     
-    Specify locators that should be masked when the screenshot is taken. Masked elements will be overlaid with a pink box `#FF00FF` (customized by [maskColor](/api/class-pageassertions.mdx#page-assertions-to-have-screenshot-2-option-mask-color)) that completely covers its bounding box. The mask is also applied to invisible elements, see [Matching only visible elements](../locators.mdx#matching-only-visible-elements) to disable that.
-  - `maskColor` [string] *(optional)* <font size="2">Added in: v1.35</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-2-option-mask-color"/><a href="#page-assertions-to-have-screenshot-2-option-mask-color" class="list-anchor">#</a>
+    指定拍攝螢幕截圖時應遮罩的定位器。被遮罩的元素會覆蓋一個粉紅色方框 `#FF00FF`（可透過 [maskColor](/api/class-pageassertions.mdx#page-assertions-to-have-screenshot-2-option-mask-color) 自訂），完全覆蓋其邊界框。遮罩也會套用到不可見的元素，若要停用此行為，請參閱[僅比對可見元素](../locators.mdx#matching-only-visible-elements)。
+  - `maskColor` [string] *（選填）* <font size="2">新增於 v1.35</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-2-option-mask-color"/><a href="#page-assertions-to-have-screenshot-2-option-mask-color" class="list-anchor">#</a>
     
-    Specify the color of the overlay box for masked elements, in [CSS color format](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value). Default color is pink `#FF00FF`.
-  - `maxDiffPixelRatio` [number] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-2-option-max-diff-pixel-ratio"/><a href="#page-assertions-to-have-screenshot-2-option-max-diff-pixel-ratio" class="list-anchor">#</a>
+    以 [CSS 色彩格式](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value) 指定被遮罩元素的覆蓋方框顏色。預設顏色為粉紅色 `#FF00FF`。
+  - `maxDiffPixelRatio` [number] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-2-option-max-diff-pixel-ratio"/><a href="#page-assertions-to-have-screenshot-2-option-max-diff-pixel-ratio" class="list-anchor">#</a>
     
-    An acceptable ratio of pixels that are different to the total amount of pixels, between `0` and `1`. Default is configurable with `TestConfig.expect`. Unset by default.
-  - `maxDiffPixels` [number] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-2-option-max-diff-pixels"/><a href="#page-assertions-to-have-screenshot-2-option-max-diff-pixels" class="list-anchor">#</a>
+    可接受的不同像素占總像素數的比例，介於 `0` 與 `1` 之間。預設值可用 `TestConfig.expect` 設定。請注意，[threshold](/api/class-pageassertions.mdx#page-assertions-to-have-screenshot-2-option-threshold) 定義了哪些像素會被視為不同。
+  - `maxDiffPixels` [number] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-2-option-max-diff-pixels"/><a href="#page-assertions-to-have-screenshot-2-option-max-diff-pixels" class="list-anchor">#</a>
     
-    An acceptable amount of pixels that could be different. Default is configurable with `TestConfig.expect`. Unset by default.
-  - `omitBackground` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-2-option-omit-background"/><a href="#page-assertions-to-have-screenshot-2-option-omit-background" class="list-anchor">#</a>
+    可接受的不同像素數量。預設值可用 `TestConfig.expect` 設定。請注意，[threshold](/api/class-pageassertions.mdx#page-assertions-to-have-screenshot-2-option-threshold) 定義了哪些像素會被視為不同。
+  - `omitBackground` [boolean] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-2-option-omit-background"/><a href="#page-assertions-to-have-screenshot-2-option-omit-background" class="list-anchor">#</a>
     
-    Hides default white background and allows capturing screenshots with transparency. Not applicable to `jpeg` images. Defaults to `false`.
-  - `scale` "css" | "device" *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-2-option-scale"/><a href="#page-assertions-to-have-screenshot-2-option-scale" class="list-anchor">#</a>
+    隱藏預設的白色背景，並允許擷取具有透明度的螢幕截圖。不適用於 `jpeg` 影像。預設為 `false`。
+  - `scale` "css" | "device" *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-2-option-scale"/><a href="#page-assertions-to-have-screenshot-2-option-scale" class="list-anchor">#</a>
     
-    When set to `"css"`, screenshot will have a single pixel per each css pixel on the page. For high-dpi devices, this will keep screenshots small. Using `"device"` option will produce a single pixel per each device pixel, so screenshots of high-dpi devices will be twice as large or even larger.
+    設定為 `"css"` 時，螢幕截圖中頁面上的每個 CSS 像素對應單一像素。對於高 dpi 裝置，這會讓螢幕截圖保持較小。使用 `"device"` 選項則每個裝置像素對應單一像素，因此高 dpi 裝置的螢幕截圖會大兩倍甚至更大。
     
-    Defaults to `"css"`.
-  - `stylePath` [string] | [Array]&lt;[string]&gt; *(optional)* <font size="2">Added in: v1.41</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-2-option-style-path"/><a href="#page-assertions-to-have-screenshot-2-option-style-path" class="list-anchor">#</a>
+    預設為 `"css"`。
+  - `signal` [AbortSignal] *（選填）* <font size="2">新增於 v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-2-option-signal"/><a href="#page-assertions-to-have-screenshot-2-option-signal" class="list-anchor">#</a>
     
-    File name containing the stylesheet to apply while making the screenshot. This is where you can hide dynamic elements, make elements invisible or change their properties to help you creating repeatable screenshots. This stylesheet pierces the Shadow DOM and applies to the inner frames.
-  - `threshold` [number] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-2-option-threshold"/><a href="#page-assertions-to-have-screenshot-2-option-threshold" class="list-anchor">#</a>
+    選用的 [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal)，可取消此斷言。中止該訊號會使斷言像逾時一樣失敗：如果在斷言重試期間中止訊號，或在斷言開始前訊號就已被中止，斷言會失敗且不再重試。
+  - `stylePath` [string] | [Array]&lt;[string]&gt; *（選填）* <font size="2">新增於 v1.41</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-2-option-style-path"/><a href="#page-assertions-to-have-screenshot-2-option-style-path" class="list-anchor">#</a>
     
-    An acceptable perceived color difference in the [YIQ color space](https://en.wikipedia.org/wiki/YIQ) between the same pixel in compared images, between zero (strict) and one (lax), default is configurable with `TestConfig.expect`. Defaults to `0.2`.
-  - `timeout` [number] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-2-option-timeout"/><a href="#page-assertions-to-have-screenshot-2-option-timeout" class="list-anchor">#</a>
+    包含在拍攝螢幕截圖時要套用的樣式表的檔案名稱。您可以在這裡隱藏動態元素、讓元素不可見或變更其屬性，以協助建立可重複的螢幕截圖。此樣式表會穿透 Shadow DOM，並套用到內部框架。
+  - `threshold` [number] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-2-option-threshold"/><a href="#page-assertions-to-have-screenshot-2-option-threshold" class="list-anchor">#</a>
     
-    Time to retry the assertion for in milliseconds. Defaults to `timeout` in `TestConfig.expect`.
+    比較影像中同一像素在 [YIQ 色彩空間](https://en.wikipedia.org/wiki/YIQ) 中可接受的感知色彩差異，介於零（嚴格）與一（寬鬆）之間，預設值可用 `TestConfig.expect` 設定。預設為 `0.2`。
+  - `timeout` [number] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-2-option-timeout"/><a href="#page-assertions-to-have-screenshot-2-option-timeout" class="list-anchor">#</a>
+    
+    重試斷言的時間，以毫秒為單位。預設為 `TestConfig.expect` 中的 `timeout`。
 
 **傳回值**
 - [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-screenshot-2-return"/><a href="#page-assertions-to-have-screenshot-2-return" class="list-anchor">#</a>
 
 ---
 
-### toHaveTitle {#page-assertions-to-have-title}
+### toHaveTitle {/* #page-assertions-to-have-title */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.20</font><x-search>pageAssertions.toHaveTitle</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.20</font><x-search>pageAssertions.toHaveTitle</x-search>
 
-Ensures the page has the given title.
+確保頁面具有所給的標題。
 
 **使用方式**
 
@@ -199,24 +209,27 @@ await expect(page).toHaveTitle(/.*checkout/);
 ```
 
 **參數**
-- `titleOrRegExp` [string] | [RegExp] <font size="2">Added in: v1.18</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-title-option-title-or-reg-exp"/><a href="#page-assertions-to-have-title-option-title-or-reg-exp" class="list-anchor">#</a>
+- `titleOrRegExp` [string] | [RegExp] <font size="2">新增於 v1.18</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-title-option-title-or-reg-exp"/><a href="#page-assertions-to-have-title-option-title-or-reg-exp" class="list-anchor">#</a>
   
-  Expected title or RegExp.
-- `options` [Object] *(optional)*
-  - `timeout` [number] *(optional)* <font size="2">Added in: v1.18</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-title-option-timeout"/><a href="#page-assertions-to-have-title-option-timeout" class="list-anchor">#</a>
+  預期的標題或 RegExp。
+- `options` [Object] *（選填）*
+  - `signal` [AbortSignal] *（選填）* <font size="2">新增於 v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-title-option-signal"/><a href="#page-assertions-to-have-title-option-signal" class="list-anchor">#</a>
     
-    Time to retry the assertion for in milliseconds. Defaults to `timeout` in `TestConfig.expect`.
+    選用的 [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal)，可取消此斷言。中止該訊號會使斷言像逾時一樣失敗：如果在斷言重試期間中止訊號，或在斷言開始前訊號就已被中止，斷言會失敗且不再重試。
+  - `timeout` [number] *（選填）* <font size="2">新增於 v1.18</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-title-option-timeout"/><a href="#page-assertions-to-have-title-option-timeout" class="list-anchor">#</a>
+    
+    重試斷言的時間，以毫秒為單位。預設為 `TestConfig.expect` 中的 `timeout`。
 
 **傳回值**
 - [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-title-return"/><a href="#page-assertions-to-have-title-return" class="list-anchor">#</a>
 
 ---
 
-### toHaveURL {#page-assertions-to-have-url}
+### toHaveURL {/* #page-assertions-to-have-url */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.20</font><x-search>pageAssertions.toHaveURL</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.20</font><x-search>pageAssertions.toHaveURL</x-search>
 
-Ensures the page is navigated to the given URL.
+確保頁面已導航到所給的 URL。
 
 **使用方式**
 
@@ -227,6 +240,9 @@ await expect(page).toHaveURL('https://playwright.dev/docs/intro');
 // Check for the page URL to contain 'doc', followed by an optional 's', followed by '/'
 await expect(page).toHaveURL(/docs?\//);
 
+// Check for the page URL to match the URL pattern
+await expect(page).toHaveURL(new URLPattern({ pathname: '/docs/*' }));
+
 // Check for the predicate to be satisfied
 // For example: verify query strings
 await expect(page).toHaveURL(url => {
@@ -236,50 +252,108 @@ await expect(page).toHaveURL(url => {
 ```
 
 **參數**
-- `url` [string] | [RegExp] | [function]\([URL]\):[boolean] <font size="2">Added in: v1.18</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-url-option-url"/><a href="#page-assertions-to-have-url-option-url" class="list-anchor">#</a>
+- `url` [string] | [RegExp] | [URLPattern] | [function]\([URL]\):[boolean] <font size="2">新增於 v1.18</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-url-option-url"/><a href="#page-assertions-to-have-url-option-url" class="list-anchor">#</a>
   
-  Expected URL string, RegExp, or predicate receiving [URL] to match. When [baseURL](/api/class-browser.mdx#browser-new-context-option-base-url) is provided via the context options and the `url` argument is a string, the two values are merged via the [`new URL()`](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL) constructor and used for the comparison against the current browser URL.
-- `options` [Object] *(optional)*
-  - `ignoreCase` [boolean] *(optional)* <font size="2">Added in: v1.44</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-url-option-ignore-case"/><a href="#page-assertions-to-have-url-option-ignore-case" class="list-anchor">#</a>
+  預期的 URL 字串、RegExp，或接收 [URL] 進行比對的述詞（predicate）。當透過情境選項提供 [baseURL](/api/class-browser.mdx#browser-new-context-option-base-url)，且 `url` 引數是字串時，這兩個值會透過 [`new URL()`](https://developer.mozilla.org/en-US/docs/Web/API/URL/URL) 建構函式合併，並用於與目前的瀏覽器 URL 進行比較。
+- `options` [Object] *（選填）*
+  - `ignoreCase` [boolean] *（選填）* <font size="2">新增於 v1.44</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-url-option-ignore-case"/><a href="#page-assertions-to-have-url-option-ignore-case" class="list-anchor">#</a>
     
-    Whether to perform case-insensitive match. [ignoreCase](/api/class-pageassertions.mdx#page-assertions-to-have-url-option-ignore-case) option takes precedence over the corresponding regular expression parameter if specified. A provided predicate ignores this flag.
-  - `timeout` [number] *(optional)* <font size="2">Added in: v1.18</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-url-option-timeout"/><a href="#page-assertions-to-have-url-option-timeout" class="list-anchor">#</a>
+    是否執行不區分大小寫的比對。如果有指定，[ignoreCase](/api/class-pageassertions.mdx#page-assertions-to-have-url-option-ignore-case) 選項會優先於對應的正規表示式參數。所提供的述詞會忽略此旗標。
+  - `signal` [AbortSignal] *（選填）* <font size="2">新增於 v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-url-option-signal"/><a href="#page-assertions-to-have-url-option-signal" class="list-anchor">#</a>
     
-    Time to retry the assertion for in milliseconds. Defaults to `timeout` in `TestConfig.expect`.
+    選用的 [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal)，可取消此斷言。中止該訊號會使斷言像逾時一樣失敗：如果在斷言重試期間中止訊號，或在斷言開始前訊號就已被中止，斷言會失敗且不再重試。
+  - `timeout` [number] *（選填）* <font size="2">新增於 v1.18</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-url-option-timeout"/><a href="#page-assertions-to-have-url-option-timeout" class="list-anchor">#</a>
+    
+    重試斷言的時間，以毫秒為單位。預設為 `TestConfig.expect` 中的 `timeout`。
 
 **傳回值**
 - [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-have-url-return"/><a href="#page-assertions-to-have-url-return" class="list-anchor">#</a>
 
 ---
 
-## 屬性 (Properties)
+### toMatchAriaSnapshot(expected) {/* #page-assertions-to-match-aria-snapshot */}
 
-### not {#page-assertions-not}
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.60</font><x-search>pageAssertions.toMatchAriaSnapshot(expected)</x-search>
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.20</font><x-search>pageAssertions.not</x-search>
-
-Makes the assertion check for the opposite condition. For example, this code tests that the page URL doesn't contain `"error"`:
-
-```js
-await expect(page).not.toHaveURL('error');
-```
+斷言頁面主體與所給的[無障礙快照](../aria-snapshots.mdx)相符。
 
 **使用方式**
 
 ```js
-expect(page).not
+await page.goto('https://demo.playwright.dev/todomvc/');
+await expect(page).toMatchAriaSnapshot(`
+  - heading "todos"
+  - textbox "What needs to be done?"
+`);
+```
+
+**參數**
+- `expected` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-match-aria-snapshot-option-expected"/><a href="#page-assertions-to-match-aria-snapshot-option-expected" class="list-anchor">#</a>
+- `options` [Object] *（選填）*
+  - `signal` [AbortSignal] *（選填）* <font size="2">新增於 v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-match-aria-snapshot-option-signal"/><a href="#page-assertions-to-match-aria-snapshot-option-signal" class="list-anchor">#</a>
+    
+    選用的 [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal)，可取消此斷言。中止該訊號會使斷言像逾時一樣失敗：如果在斷言重試期間中止訊號，或在斷言開始前訊號就已被中止，斷言會失敗且不再重試。
+  - `timeout` [number] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-match-aria-snapshot-option-timeout"/><a href="#page-assertions-to-match-aria-snapshot-option-timeout" class="list-anchor">#</a>
+    
+    重試斷言的時間，以毫秒為單位。預設為 `TestConfig.expect` 中的 `timeout`。
+
+**傳回值**
+- [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-match-aria-snapshot-return"/><a href="#page-assertions-to-match-aria-snapshot-return" class="list-anchor">#</a>
+
+---
+
+### toMatchAriaSnapshot(options) {/* #page-assertions-to-match-aria-snapshot-2 */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.60</font><x-search>pageAssertions.toMatchAriaSnapshot(options)</x-search>
+
+斷言頁面主體與所給的[無障礙快照](../aria-snapshots.mdx)相符。
+
+快照儲存在個別的 `.aria.yml` 檔案中，位置由組態檔中的 `expect.toMatchAriaSnapshot.pathTemplate` 和／或 `snapshotPathTemplate` 屬性設定。
+
+**使用方式**
+
+```js
+await expect(page).toMatchAriaSnapshot();
+await expect(page).toMatchAriaSnapshot({ name: 'home.aria.yml' });
+```
+
+**參數**
+- `options` [Object] *（選填）*
+  - `name` [string] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-match-aria-snapshot-2-option-name"/><a href="#page-assertions-to-match-aria-snapshot-2-option-name" class="list-anchor">#</a>
+    
+    要儲存在與此測試對應的快照資料夾中的快照名稱。如果未指定，會產生連續的名稱。
+  - `signal` [AbortSignal] *（選填）* <font size="2">新增於 v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-match-aria-snapshot-2-option-signal"/><a href="#page-assertions-to-match-aria-snapshot-2-option-signal" class="list-anchor">#</a>
+    
+    選用的 [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal)，可取消此斷言。中止該訊號會使斷言像逾時一樣失敗：如果在斷言重試期間中止訊號，或在斷言開始前訊號就已被中止，斷言會失敗且不再重試。
+  - `timeout` [number] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-match-aria-snapshot-2-option-timeout"/><a href="#page-assertions-to-match-aria-snapshot-2-option-timeout" class="list-anchor">#</a>
+    
+    重試斷言的時間，以毫秒為單位。預設為 `TestConfig.expect` 中的 `timeout`。
+
+**傳回值**
+- [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="page-assertions-to-match-aria-snapshot-2-return"/><a href="#page-assertions-to-match-aria-snapshot-2-return" class="list-anchor">#</a>
+
+---
+
+## 屬性 (Properties)
+
+### not {/* #page-assertions-not */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.20</font><x-search>pageAssertions.not</x-search>
+
+讓斷言檢查相反的條件。
+
+**使用方式**
+
+例如，這段程式碼測試頁面 URL 不包含 `"error"`：
+
+```js
+await expect(page).not.toHaveURL('error');
 ```
 
 **型別 (Type)**
 - [PageAssertions]
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -292,10 +366,11 @@ expect(page).not
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -314,6 +389,7 @@ expect(page).not
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -321,9 +397,18 @@ expect(page).not
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -341,6 +426,7 @@ expect(page).not
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -353,6 +439,7 @@ expect(page).not
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -374,6 +461,7 @@ expect(page).not
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

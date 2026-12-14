@@ -5,29 +5,165 @@ title: "APIRequestContext"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 
-This API is used for the Web API testing. You can use it to trigger API endpoints, configure micro-services, prepare environment or the service to your e2e test.
+此 API 用於 Web API 測試。您可以用它來觸發 API 端點、設定微服務，或為您的 e2e 測試準備環境或服務。
 
-Each Playwright browser context has associated with it [APIRequestContext] instance which shares cookie storage with the browser context and can be accessed via [browserContext.request](/api/class-browsercontext.mdx#browser-context-request) or [page.request](/api/class-page.mdx#page-request). It is also possible to create a new APIRequestContext instance manually by calling [apiRequest.newContext()](/api/class-apirequest.mdx#api-request-new-context).
+每個 Playwright 瀏覽器情境都有一個相關聯的 [APIRequestContext]，可透過 [browserContext.request](/api/class-browsercontext.mdx#browser-context-request) 或 [page.request](/api/class-page.mdx#page-request) 存取（兩者傳回
 
-**Cookie management**
+**同一個執行個體**——`page.request` 是 `page.context().request` 的簡寫）。您也可以使用 [apiRequest.newContext()](/api/class-apirequest.mdx#api-request-new-context) 建立獨立、隔離的執行個體。
 
-[APIRequestContext] returned by [browserContext.request](/api/class-browsercontext.mdx#browser-context-request) and [page.request](/api/class-page.mdx#page-request) shares cookie storage with the corresponding [BrowserContext]. Each API request will have `Cookie` header populated with the values from the browser context. If the API response contains `Set-Cookie` header it will automatically update [BrowserContext] cookies and requests made from the page will pick them up. This means that if you log in using this API, your e2e test will be logged in and vice versa.
+**Cookie 管理**
 
-If you want API requests to not interfere with the browser cookies you should create a new [APIRequestContext] by calling [apiRequest.newContext()](/api/class-apirequest.mdx#api-request-new-context). Such `APIRequestContext` object will have its own isolated cookie storage.
+[browserContext.request](/api/class-browsercontext.mdx#browser-context-request) 與
+
+[page.request](/api/class-page.mdx#page-request) 傳回的 [APIRequestContext]，使用與其 [BrowserContext] 相同的 cookie jar：
+
+若您希望 API 請求**不**與瀏覽器共用 cookie，請透過 [apiRequest.newContext()](/api/class-apirequest.mdx#api-request-new-context) 建立隔離的情境。這樣的 `APIRequestContext` 物件會有自己獨立的 cookie 儲存空間。
 
 
 ---
 
 ## 方法 (Methods)
 
-### delete {#api-request-context-delete}
+### addCookies {/* #api-request-context-add-cookies */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.delete</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.64</font><x-search>apiRequestContext.addCookies</x-search>
 
-Sends HTTP(S) [DELETE](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/DELETE) request and returns its response. The method will populate request cookies from the context and update context cookies from the response. The method will automatically follow redirects.
+將 cookie 加入此請求情境。它們會隨後續相符的請求一併送出。對於 [browserContext.request](/api/class-browsercontext.mdx#browser-context-request) 與 [page.request](/api/class-page.mdx#page-request)，這等同於在對應的瀏覽器情境上呼叫 [browserContext.addCookies()](/api/class-browsercontext.mdx#browser-context-add-cookies)。
+
+**使用方式**
+
+```js
+await request.addCookies([cookieObject1, cookieObject2]);
+```
+
+**參數**
+- `cookies` [Array]&lt;[Object]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-add-cookies-option-cookies"/><a href="#api-request-context-add-cookies-option-cookies" class="list-anchor">#</a>
+  - `name` [string]
+    
+    
+  - `value` [string]
+    
+    
+  - `url` [string] *（選填）*
+    
+    必須提供 `url`，或同時提供 `domain` 與 `path`。選填。
+  - `domain` [string] *（選填）*
+    
+    若要讓 cookie 也適用於所有子網域，請在 domain 前加上一個點，例如：".example.com"。必須提供 `url`，或同時提供 `domain` 與 `path`。選填。
+  - `path` [string] *（選填）*
+    
+    必須提供 `url`，或同時提供 `domain` 與 `path`。選填。
+  - `expires` [number] *（選填）*
+    
+    Unix 時間，以秒為單位。選填。
+  - `httpOnly` [boolean] *（選填）*
+    
+    選填。
+  - `secure` [boolean] *（選填）*
+    
+    選填。
+  - `sameSite` "Strict" | "Lax" | "None" *（選填）*
+    
+    選填。
+  - `partitionKey` [string] *（選填）*
+    
+    對於分區的第三方 cookie（又稱 [CHIPS](https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/Privacy_sandbox/Partitioned_cookies)），此為分區鍵。選填。
+
+**傳回值**
+- [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-add-cookies-return"/><a href="#api-request-context-add-cookies-return" class="list-anchor">#</a>
+
+---
+
+### clearCookies {/* #api-request-context-clear-cookies */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.64</font><x-search>apiRequestContext.clearCookies</x-search>
+
+從此請求情境中移除 cookie。可接受選填的篩選條件。對於 [browserContext.request](/api/class-browsercontext.mdx#browser-context-request) 與 [page.request](/api/class-page.mdx#page-request)，這等同於在對應的瀏覽器情境上呼叫 [browserContext.clearCookies()](/api/class-browsercontext.mdx#browser-context-clear-cookies)。
+
+**使用方式**
+
+```js
+await request.clearCookies();
+await request.clearCookies({ name: 'session-id' });
+await request.clearCookies({ domain: 'my-origin.com' });
+await request.clearCookies({ domain: /.*my-origin\.com/ });
+await request.clearCookies({ path: '/api/v1' });
+await request.clearCookies({ name: 'session-id', domain: 'my-origin.com' });
+```
+
+**參數**
+- `options` [Object] *（選填）*
+  - `domain` [string] | [RegExp] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-clear-cookies-option-domain"/><a href="#api-request-context-clear-cookies-option-domain" class="list-anchor">#</a>
+    
+    僅移除具有指定 domain 的 cookie。
+  - `name` [string] | [RegExp] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-clear-cookies-option-name"/><a href="#api-request-context-clear-cookies-option-name" class="list-anchor">#</a>
+    
+    僅移除具有指定 name 的 cookie。
+  - `path` [string] | [RegExp] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-clear-cookies-option-path"/><a href="#api-request-context-clear-cookies-option-path" class="list-anchor">#</a>
+    
+    僅移除具有指定 path 的 cookie。
+
+**傳回值**
+- [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-clear-cookies-return"/><a href="#api-request-context-clear-cookies-return" class="list-anchor">#</a>
+
+---
+
+### cookies {/* #api-request-context-cookies */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.64</font><x-search>apiRequestContext.cookies</x-search>
+
+若未指定 URL，此方法會傳回所有 cookie。若指定了 URL，則僅傳回會影響那些 URL 的 cookie。對於 [browserContext.request](/api/class-browsercontext.mdx#browser-context-request) 與 [page.request](/api/class-page.mdx#page-request)，這等同於在對應的瀏覽器情境上呼叫 [browserContext.cookies()](/api/class-browsercontext.mdx#browser-context-cookies)。
+
+**使用方式**
+
+```js
+await apiRequestContext.cookies();
+await apiRequestContext.cookies(urls);
+```
+
+**參數**
+- `urls` [string] | [Array]&lt;[string]&gt; *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-cookies-option-urls"/><a href="#api-request-context-cookies-option-urls" class="list-anchor">#</a>
+  
+  選填的 URL 清單。
+
+**傳回值**
+- [Promise]&lt;[Array]&lt;[Object]&gt;&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-cookies-return"/><a href="#api-request-context-cookies-return" class="list-anchor">#</a>
+  - `name` [string]
+    
+    
+  - `value` [string]
+    
+    
+  - `domain` [string]
+    
+    
+  - `path` [string]
+    
+    
+  - `expires` [number]
+    
+    Unix 時間，以秒為單位。
+  - `httpOnly` [boolean]
+    
+    
+  - `secure` [boolean]
+    
+    
+  - `sameSite` "Strict" | "Lax" | "None"
+    
+    
+  - `partitionKey` [string] *（選填）*
+    
+    
+---
+
+### delete {/* #api-request-context-delete */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.16</font><x-search>apiRequestContext.delete</x-search>
+
+送出 HTTP(S) [DELETE](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/DELETE) 請求並傳回其回應。此方法會從情境填入請求 cookie，並依回應更新情境 cookie。此方法會自動跟隨重新導向。
 
 **使用方式**
 
@@ -39,58 +175,65 @@ await apiRequestContext.delete(url, options);
 **參數**
 - `url` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-option-url"/><a href="#api-request-context-delete-option-url" class="list-anchor">#</a>
   
-  Target URL.
-- `options` [Object] *(optional)*
-  - `data` [string] | [Buffer] | [Serializable] *(optional)* <font size="2">Added in: v1.17</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-option-data"/><a href="#api-request-context-delete-option-data" class="list-anchor">#</a>
+  目標 URL。
+- `options` [Object] *（選填）*
+  - `data` [string] | [Buffer] | [Serializable] *（選填）* <font size="2">新增於 v1.17</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-option-data"/><a href="#api-request-context-delete-option-data" class="list-anchor">#</a>
     
-    Allows to set post data of the request. If the data parameter is an object, it will be serialized to json string and `content-type` header will be set to `application/json` if not explicitly set. Otherwise the `content-type` header will be set to `application/octet-stream` if not explicitly set.
-  - `failOnStatusCode` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-option-fail-on-status-code"/><a href="#api-request-context-delete-option-fail-on-status-code" class="list-anchor">#</a>
+    可設定請求的 post 資料。若 data 參數是 [Buffer] 以外的物件，它會被序列化為 JSON，且若未明確設定，`content-type` 標頭會被設為 `application/json`。
     
-    Whether to throw on response codes other than 2xx and 3xx. By default response object is returned for all status codes.
-  - `form` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [FormData] *(optional)* <font size="2">Added in: v1.17</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-option-form"/><a href="#api-request-context-delete-option-form" class="list-anchor">#</a>
+    若 data 參數是字串，且明確設定的 `content-type` 是 `application/json`（不區分大小寫，可帶 `charset=utf-8` 等選填參數），則當該字串可解析為 JSON 時會原樣送出。否則，它會被 JSON 編碼為字串，包含引號與跳脫。其他 content type 的字串則原樣送出。
     
-    Provides an object that will be serialized as html form using `application/x-www-form-urlencoded` encoding and sent as this request body. If this parameter is specified `content-type` header will be set to `application/x-www-form-urlencoded` unless explicitly provided.
-  - `headers` [Object]&lt;[string], [string]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-option-headers"/><a href="#api-request-context-delete-option-headers" class="list-anchor">#</a>
+    傳入 [Buffer]（例如 `Buffer.from(body, 'utf8')`），即可送出精確的位元組而不進行 JSON 編碼，例如送出刻意格式錯誤的 JSON，或用來計算簽章的主體。對於字串與 buffer，若未明確設定，`content-type` 標頭預設為 `application/octet-stream`。
+  - `failOnStatusCode` [boolean] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-option-fail-on-status-code"/><a href="#api-request-context-delete-option-fail-on-status-code" class="list-anchor">#</a>
     
-    Allows to set HTTP headers. These headers will apply to the fetched request as well as any redirects initiated by it.
-  - `ignoreHTTPSErrors` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-option-ignore-https-errors"/><a href="#api-request-context-delete-option-ignore-https-errors" class="list-anchor">#</a>
+    是否在回應碼不是 2xx 與 3xx 時擲出錯誤。預設情況下，所有狀態碼都會傳回回應物件。
+  - `form` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [FormData] *（選填）* <font size="2">新增於 v1.17</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-option-form"/><a href="#api-request-context-delete-option-form" class="list-anchor">#</a>
     
-    Whether to ignore HTTPS errors when sending network requests. Defaults to `false`.
-  - `maxRedirects` [number] *(optional)* <font size="2">Added in: v1.26</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-option-max-redirects"/><a href="#api-request-context-delete-option-max-redirects" class="list-anchor">#</a>
+    提供一個物件，它會以 `application/x-www-form-urlencoded` 編碼序列化為 html 表單，並作為此請求的主體送出。若指定此參數，除非明確提供，否則 `content-type` 標頭會被設為 `application/x-www-form-urlencoded`。
+  - `headers` [Object]&lt;[string], [string]&gt; *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-option-headers"/><a href="#api-request-context-delete-option-headers" class="list-anchor">#</a>
     
-    Maximum number of request redirects that will be followed automatically. An error will be thrown if the number is exceeded. Defaults to `20`. Pass `0` to not follow redirects.
-  - `maxRetries` [number] *(optional)* <font size="2">Added in: v1.46</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-option-max-retries"/><a href="#api-request-context-delete-option-max-retries" class="list-anchor">#</a>
+    可設定 HTTP 標頭。這些標頭會套用到所擷取的請求，以及由它引發的任何重新導向。
+  - `ignoreHTTPSErrors` [boolean] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-option-ignore-https-errors"/><a href="#api-request-context-delete-option-ignore-https-errors" class="list-anchor">#</a>
     
-    Maximum number of times network errors should be retried. Currently only `ECONNRESET` error is retried. Does not retry based on HTTP response codes. An error will be thrown if the limit is exceeded. Defaults to `0` - no retries.
-  - `multipart` [FormData] | [Object]&lt;[string], [string] | [number] | [boolean] | [ReadStream] | [Object]&gt; *(optional)* <font size="2">Added in: v1.17</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-option-multipart"/><a href="#api-request-context-delete-option-multipart" class="list-anchor">#</a>
+    送出網路請求時是否忽略 HTTPS 錯誤。預設為 `false`。
+  - `maxRedirects` [number] *（選填）* <font size="2">新增於 v1.26</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-option-max-redirects"/><a href="#api-request-context-delete-option-max-redirects" class="list-anchor">#</a>
+    
+    自動跟隨的請求重新導向次數上限。超過此數字將擲出錯誤。預設為 `20`。傳入 `0` 則不跟隨重新導向。
+  - `maxRetries` [number] *（選填）* <font size="2">新增於 v1.46</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-option-max-retries"/><a href="#api-request-context-delete-option-max-retries" class="list-anchor">#</a>
+    
+    網路錯誤應重試的次數上限。目前僅重試 `ECONNRESET` 錯誤。不會依 HTTP 回應碼重試。超過上限將擲出錯誤。預設為 `0`——不重試。
+  - `multipart` [FormData] | [Object]&lt;[string], [string] | [number] | [boolean] | [ReadStream] | [Object]&gt; *（選填）* <font size="2">新增於 v1.17</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-option-multipart"/><a href="#api-request-context-delete-option-multipart" class="list-anchor">#</a>
     - `name` [string]
       
-      File name
+      檔案名稱
     - `mimeType` [string]
       
-      File type
+      檔案類型
     - `buffer` [Buffer]
       
-      File content
+      檔案內容
     
-    Provides an object that will be serialized as html form using `multipart/form-data` encoding and sent as this request body. If this parameter is specified `content-type` header will be set to `multipart/form-data` unless explicitly provided. File values can be passed either as [`fs.ReadStream`](https://nodejs.org/api/fs.html#fs_class_fs_readstream) or as file-like object containing file name, mime-type and its content.
-  - `params` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [URLSearchParams] | [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-option-params"/><a href="#api-request-context-delete-option-params" class="list-anchor">#</a>
+    提供一個物件，它會以 `multipart/form-data` 編碼序列化為 html 表單，並作為此請求的主體送出。若指定此參數，除非明確提供，否則 `content-type` 標頭會被設為 `multipart/form-data`。檔案值可以 [`fs.ReadStream`](https://nodejs.org/api/fs.html#fs_class_fs_readstream) 傳入，或以包含檔案名稱、mime-type 及其內容的類檔案物件傳入。
+  - `params` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [URLSearchParams] | [string] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-option-params"/><a href="#api-request-context-delete-option-params" class="list-anchor">#</a>
     
-    Query parameters to be sent with the URL.
-  - `timeout` [number] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-option-timeout"/><a href="#api-request-context-delete-option-timeout" class="list-anchor">#</a>
+    要隨 URL 一併送出的查詢參數。
+  - `signal` [AbortSignal] *（選填）* <font size="2">新增於 v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-option-signal"/><a href="#api-request-context-delete-option-signal" class="list-anchor">#</a>
     
-    Request timeout in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout.
+    可使用 [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal) 取消此操作。若 signal 被中止，操作將被中止並擲出錯誤。請注意，提供 signal 並不會停用預設逾時；預設逾時可使用 [browserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 或 [page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) 變更；傳入 `timeout: 0` 可完全停用逾時。
+  - `timeout` [number] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-option-timeout"/><a href="#api-request-context-delete-option-timeout" class="list-anchor">#</a>
+    
+    請求逾時，以毫秒為單位。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。
 
 **傳回值**
 - [Promise]&lt;[APIResponse]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-return"/><a href="#api-request-context-delete-return" class="list-anchor">#</a>
 
 ---
 
-### dispose {#api-request-context-dispose}
+### dispose {/* #api-request-context-dispose */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.dispose</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.16</font><x-search>apiRequestContext.dispose</x-search>
 
-All responses returned by [apiRequestContext.get()](/api/class-apirequestcontext.mdx#api-request-context-get) and similar methods are stored in the memory, so that you can later call [apiResponse.body()](/api/class-apiresponse.mdx#api-response-body).This method discards all its resources, calling any method on disposed [APIRequestContext] will throw an exception.
+[apiRequestContext.get()](/api/class-apirequestcontext.mdx#api-request-context-get) 與類似方法傳回的所有回應都會儲存在記憶體中，以便您之後呼叫 [apiResponse.body()](/api/class-apiresponse.mdx#api-response-body)。此方法會捨棄其所有資源；在已釋放的 [APIRequestContext] 上呼叫任何方法都會擲出例外。
 
 **使用方式**
 
@@ -100,25 +243,25 @@ await apiRequestContext.dispose(options);
 ```
 
 **參數**
-- `options` [Object] *(optional)*
-  - `reason` [string] *(optional)* <font size="2">Added in: v1.45</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-dispose-option-reason"/><a href="#api-request-context-dispose-option-reason" class="list-anchor">#</a>
+- `options` [Object] *（選填）*
+  - `reason` [string] *（選填）* <font size="2">新增於 v1.45</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-dispose-option-reason"/><a href="#api-request-context-dispose-option-reason" class="list-anchor">#</a>
     
-    The reason to be reported to the operations interrupted by the context disposal.
+    要回報給因情境釋放而中斷之操作的原因。
 
 **傳回值**
 - [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-dispose-return"/><a href="#api-request-context-dispose-return" class="list-anchor">#</a>
 
 ---
 
-### fetch {#api-request-context-fetch}
+### fetch {/* #api-request-context-fetch */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.fetch</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.16</font><x-search>apiRequestContext.fetch</x-search>
 
-Sends HTTP(S) request and returns its response. The method will populate request cookies from the context and update context cookies from the response. The method will automatically follow redirects.
+送出 HTTP(S) 請求並傳回其回應。此方法會從情境填入請求 cookie，並依回應更新情境 cookie。此方法會自動跟隨重新導向。
 
 **使用方式**
 
-JSON objects can be passed directly to the request:
+JSON 物件可以直接傳給請求：
 
 ```js
 await request.fetch('https://example.com/api/createBook', {
@@ -130,7 +273,7 @@ await request.fetch('https://example.com/api/createBook', {
 });
 ```
 
-The common way to send file(s) in the body of a request is to upload them as form fields with `multipart/form-data` encoding, by specifiying the `multipart` parameter:
+在請求主體中送出檔案的常見方式，是透過指定 `multipart` 參數，以 `multipart/form-data` 編碼將它們作為表單欄位上傳：
 
 ```js
 const form = new FormData();
@@ -147,65 +290,72 @@ await request.fetch('https://example.com/api/uploadForm', {
 **參數**
 - `urlOrRequest` [string] | [Request]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-option-url-or-request"/><a href="#api-request-context-fetch-option-url-or-request" class="list-anchor">#</a>
   
-  Target URL or Request to get all parameters from.
-- `options` [Object] *(optional)*
-  - `data` [string] | [Buffer] | [Serializable] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-option-data"/><a href="#api-request-context-fetch-option-data" class="list-anchor">#</a>
+  目標 URL，或要從中取得所有參數的 Request。
+- `options` [Object] *（選填）*
+  - `data` [string] | [Buffer] | [Serializable] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-option-data"/><a href="#api-request-context-fetch-option-data" class="list-anchor">#</a>
     
-    Allows to set post data of the request. If the data parameter is an object, it will be serialized to json string and `content-type` header will be set to `application/json` if not explicitly set. Otherwise the `content-type` header will be set to `application/octet-stream` if not explicitly set.
-  - `failOnStatusCode` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-option-fail-on-status-code"/><a href="#api-request-context-fetch-option-fail-on-status-code" class="list-anchor">#</a>
+    可設定請求的 post 資料。若 data 參數是 [Buffer] 以外的物件，它會被序列化為 JSON，且若未明確設定，`content-type` 標頭會被設為 `application/json`。
     
-    Whether to throw on response codes other than 2xx and 3xx. By default response object is returned for all status codes.
-  - `form` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [FormData] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-option-form"/><a href="#api-request-context-fetch-option-form" class="list-anchor">#</a>
+    若 data 參數是字串，且明確設定的 `content-type` 是 `application/json`（不區分大小寫，可帶 `charset=utf-8` 等選填參數），則當該字串可解析為 JSON 時會原樣送出。否則，它會被 JSON 編碼為字串，包含引號與跳脫。其他 content type 的字串則原樣送出。
     
-    Provides an object that will be serialized as html form using `application/x-www-form-urlencoded` encoding and sent as this request body. If this parameter is specified `content-type` header will be set to `application/x-www-form-urlencoded` unless explicitly provided.
-  - `headers` [Object]&lt;[string], [string]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-option-headers"/><a href="#api-request-context-fetch-option-headers" class="list-anchor">#</a>
+    傳入 [Buffer]（例如 `Buffer.from(body, 'utf8')`），即可送出精確的位元組而不進行 JSON 編碼，例如送出刻意格式錯誤的 JSON，或用來計算簽章的主體。對於字串與 buffer，若未明確設定，`content-type` 標頭預設為 `application/octet-stream`。
+  - `failOnStatusCode` [boolean] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-option-fail-on-status-code"/><a href="#api-request-context-fetch-option-fail-on-status-code" class="list-anchor">#</a>
     
-    Allows to set HTTP headers. These headers will apply to the fetched request as well as any redirects initiated by it.
-  - `ignoreHTTPSErrors` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-option-ignore-https-errors"/><a href="#api-request-context-fetch-option-ignore-https-errors" class="list-anchor">#</a>
+    是否在回應碼不是 2xx 與 3xx 時擲出錯誤。預設情況下，所有狀態碼都會傳回回應物件。
+  - `form` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [FormData] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-option-form"/><a href="#api-request-context-fetch-option-form" class="list-anchor">#</a>
     
-    Whether to ignore HTTPS errors when sending network requests. Defaults to `false`.
-  - `maxRedirects` [number] *(optional)* <font size="2">Added in: v1.26</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-option-max-redirects"/><a href="#api-request-context-fetch-option-max-redirects" class="list-anchor">#</a>
+    提供一個物件，它會以 `application/x-www-form-urlencoded` 編碼序列化為 html 表單，並作為此請求的主體送出。若指定此參數，除非明確提供，否則 `content-type` 標頭會被設為 `application/x-www-form-urlencoded`。
+  - `headers` [Object]&lt;[string], [string]&gt; *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-option-headers"/><a href="#api-request-context-fetch-option-headers" class="list-anchor">#</a>
     
-    Maximum number of request redirects that will be followed automatically. An error will be thrown if the number is exceeded. Defaults to `20`. Pass `0` to not follow redirects.
-  - `maxRetries` [number] *(optional)* <font size="2">Added in: v1.46</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-option-max-retries"/><a href="#api-request-context-fetch-option-max-retries" class="list-anchor">#</a>
+    可設定 HTTP 標頭。這些標頭會套用到所擷取的請求，以及由它引發的任何重新導向。
+  - `ignoreHTTPSErrors` [boolean] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-option-ignore-https-errors"/><a href="#api-request-context-fetch-option-ignore-https-errors" class="list-anchor">#</a>
     
-    Maximum number of times network errors should be retried. Currently only `ECONNRESET` error is retried. Does not retry based on HTTP response codes. An error will be thrown if the limit is exceeded. Defaults to `0` - no retries.
-  - `method` [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-option-method"/><a href="#api-request-context-fetch-option-method" class="list-anchor">#</a>
+    送出網路請求時是否忽略 HTTPS 錯誤。預設為 `false`。
+  - `maxRedirects` [number] *（選填）* <font size="2">新增於 v1.26</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-option-max-redirects"/><a href="#api-request-context-fetch-option-max-redirects" class="list-anchor">#</a>
     
-    If set changes the fetch method (e.g. [PUT](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/PUT) or [POST](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/POST)). If not specified, GET method is used.
-  - `multipart` [FormData] | [Object]&lt;[string], [string] | [number] | [boolean] | [ReadStream] | [Object]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-option-multipart"/><a href="#api-request-context-fetch-option-multipart" class="list-anchor">#</a>
+    自動跟隨的請求重新導向次數上限。超過此數字將擲出錯誤。預設為 `20`。傳入 `0` 則不跟隨重新導向。
+  - `maxRetries` [number] *（選填）* <font size="2">新增於 v1.46</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-option-max-retries"/><a href="#api-request-context-fetch-option-max-retries" class="list-anchor">#</a>
+    
+    網路錯誤應重試的次數上限。目前僅重試 `ECONNRESET` 錯誤。不會依 HTTP 回應碼重試。超過上限將擲出錯誤。預設為 `0`——不重試。
+  - `method` [string] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-option-method"/><a href="#api-request-context-fetch-option-method" class="list-anchor">#</a>
+    
+    若設定，會變更 fetch 方法（例如 [PUT](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/PUT) 或 [POST](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/POST)）。若未指定，則使用 GET 方法。
+  - `multipart` [FormData] | [Object]&lt;[string], [string] | [number] | [boolean] | [ReadStream] | [Object]&gt; *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-option-multipart"/><a href="#api-request-context-fetch-option-multipart" class="list-anchor">#</a>
     - `name` [string]
       
-      File name
+      檔案名稱
     - `mimeType` [string]
       
-      File type
+      檔案類型
     - `buffer` [Buffer]
       
-      File content
+      檔案內容
     
-    Provides an object that will be serialized as html form using `multipart/form-data` encoding and sent as this request body. If this parameter is specified `content-type` header will be set to `multipart/form-data` unless explicitly provided. File values can be passed either as [`fs.ReadStream`](https://nodejs.org/api/fs.html#fs_class_fs_readstream) or as file-like object containing file name, mime-type and its content.
-  - `params` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [URLSearchParams] | [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-option-params"/><a href="#api-request-context-fetch-option-params" class="list-anchor">#</a>
+    提供一個物件，它會以 `multipart/form-data` 編碼序列化為 html 表單，並作為此請求的主體送出。若指定此參數，除非明確提供，否則 `content-type` 標頭會被設為 `multipart/form-data`。檔案值可以 [`fs.ReadStream`](https://nodejs.org/api/fs.html#fs_class_fs_readstream) 傳入，或以包含檔案名稱、mime-type 及其內容的類檔案物件傳入。
+  - `params` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [URLSearchParams] | [string] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-option-params"/><a href="#api-request-context-fetch-option-params" class="list-anchor">#</a>
     
-    Query parameters to be sent with the URL.
-  - `timeout` [number] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-option-timeout"/><a href="#api-request-context-fetch-option-timeout" class="list-anchor">#</a>
+    要隨 URL 一併送出的查詢參數。
+  - `signal` [AbortSignal] *（選填）* <font size="2">新增於 v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-option-signal"/><a href="#api-request-context-fetch-option-signal" class="list-anchor">#</a>
     
-    Request timeout in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout.
+    可使用 [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal) 取消此操作。若 signal 被中止，操作將被中止並擲出錯誤。請注意，提供 signal 並不會停用預設逾時；預設逾時可使用 [browserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 或 [page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) 變更；傳入 `timeout: 0` 可完全停用逾時。
+  - `timeout` [number] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-option-timeout"/><a href="#api-request-context-fetch-option-timeout" class="list-anchor">#</a>
+    
+    請求逾時，以毫秒為單位。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。
 
 **傳回值**
 - [Promise]&lt;[APIResponse]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-return"/><a href="#api-request-context-fetch-return" class="list-anchor">#</a>
 
 ---
 
-### get {#api-request-context-get}
+### get {/* #api-request-context-get */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.get</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.16</font><x-search>apiRequestContext.get</x-search>
 
-Sends HTTP(S) [GET](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/GET) request and returns its response. The method will populate request cookies from the context and update context cookies from the response. The method will automatically follow redirects.
+送出 HTTP(S) [GET](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/GET) 請求並傳回其回應。此方法會從情境填入請求 cookie，並依回應更新情境 cookie。此方法會自動跟隨重新導向。
 
 **使用方式**
 
-Request parameters can be configured with `params` option, they will be serialized into the URL search parameters:
+請求參數可使用 `params` 選項設定，它們會被序列化為 URL 搜尋參數：
 
 ```js
 // Passing params as object
@@ -231,58 +381,65 @@ await request.get('https://example.com/api/getText', { params: queryString });
 **參數**
 - `url` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-option-url"/><a href="#api-request-context-get-option-url" class="list-anchor">#</a>
   
-  Target URL.
-- `options` [Object] *(optional)*
-  - `data` [string] | [Buffer] | [Serializable] *(optional)* <font size="2">Added in: v1.26</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-option-data"/><a href="#api-request-context-get-option-data" class="list-anchor">#</a>
+  目標 URL。
+- `options` [Object] *（選填）*
+  - `data` [string] | [Buffer] | [Serializable] *（選填）* <font size="2">新增於 v1.26</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-option-data"/><a href="#api-request-context-get-option-data" class="list-anchor">#</a>
     
-    Allows to set post data of the request. If the data parameter is an object, it will be serialized to json string and `content-type` header will be set to `application/json` if not explicitly set. Otherwise the `content-type` header will be set to `application/octet-stream` if not explicitly set.
-  - `failOnStatusCode` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-option-fail-on-status-code"/><a href="#api-request-context-get-option-fail-on-status-code" class="list-anchor">#</a>
+    可設定請求的 post 資料。若 data 參數是 [Buffer] 以外的物件，它會被序列化為 JSON，且若未明確設定，`content-type` 標頭會被設為 `application/json`。
     
-    Whether to throw on response codes other than 2xx and 3xx. By default response object is returned for all status codes.
-  - `form` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [FormData] *(optional)* <font size="2">Added in: v1.26</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-option-form"/><a href="#api-request-context-get-option-form" class="list-anchor">#</a>
+    若 data 參數是字串，且明確設定的 `content-type` 是 `application/json`（不區分大小寫，可帶 `charset=utf-8` 等選填參數），則當該字串可解析為 JSON 時會原樣送出。否則，它會被 JSON 編碼為字串，包含引號與跳脫。其他 content type 的字串則原樣送出。
     
-    Provides an object that will be serialized as html form using `application/x-www-form-urlencoded` encoding and sent as this request body. If this parameter is specified `content-type` header will be set to `application/x-www-form-urlencoded` unless explicitly provided.
-  - `headers` [Object]&lt;[string], [string]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-option-headers"/><a href="#api-request-context-get-option-headers" class="list-anchor">#</a>
+    傳入 [Buffer]（例如 `Buffer.from(body, 'utf8')`），即可送出精確的位元組而不進行 JSON 編碼，例如送出刻意格式錯誤的 JSON，或用來計算簽章的主體。對於字串與 buffer，若未明確設定，`content-type` 標頭預設為 `application/octet-stream`。
+  - `failOnStatusCode` [boolean] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-option-fail-on-status-code"/><a href="#api-request-context-get-option-fail-on-status-code" class="list-anchor">#</a>
     
-    Allows to set HTTP headers. These headers will apply to the fetched request as well as any redirects initiated by it.
-  - `ignoreHTTPSErrors` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-option-ignore-https-errors"/><a href="#api-request-context-get-option-ignore-https-errors" class="list-anchor">#</a>
+    是否在回應碼不是 2xx 與 3xx 時擲出錯誤。預設情況下，所有狀態碼都會傳回回應物件。
+  - `form` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [FormData] *（選填）* <font size="2">新增於 v1.26</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-option-form"/><a href="#api-request-context-get-option-form" class="list-anchor">#</a>
     
-    Whether to ignore HTTPS errors when sending network requests. Defaults to `false`.
-  - `maxRedirects` [number] *(optional)* <font size="2">Added in: v1.26</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-option-max-redirects"/><a href="#api-request-context-get-option-max-redirects" class="list-anchor">#</a>
+    提供一個物件，它會以 `application/x-www-form-urlencoded` 編碼序列化為 html 表單，並作為此請求的主體送出。若指定此參數，除非明確提供，否則 `content-type` 標頭會被設為 `application/x-www-form-urlencoded`。
+  - `headers` [Object]&lt;[string], [string]&gt; *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-option-headers"/><a href="#api-request-context-get-option-headers" class="list-anchor">#</a>
     
-    Maximum number of request redirects that will be followed automatically. An error will be thrown if the number is exceeded. Defaults to `20`. Pass `0` to not follow redirects.
-  - `maxRetries` [number] *(optional)* <font size="2">Added in: v1.46</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-option-max-retries"/><a href="#api-request-context-get-option-max-retries" class="list-anchor">#</a>
+    可設定 HTTP 標頭。這些標頭會套用到所擷取的請求，以及由它引發的任何重新導向。
+  - `ignoreHTTPSErrors` [boolean] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-option-ignore-https-errors"/><a href="#api-request-context-get-option-ignore-https-errors" class="list-anchor">#</a>
     
-    Maximum number of times network errors should be retried. Currently only `ECONNRESET` error is retried. Does not retry based on HTTP response codes. An error will be thrown if the limit is exceeded. Defaults to `0` - no retries.
-  - `multipart` [FormData] | [Object]&lt;[string], [string] | [number] | [boolean] | [ReadStream] | [Object]&gt; *(optional)* <font size="2">Added in: v1.26</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-option-multipart"/><a href="#api-request-context-get-option-multipart" class="list-anchor">#</a>
+    送出網路請求時是否忽略 HTTPS 錯誤。預設為 `false`。
+  - `maxRedirects` [number] *（選填）* <font size="2">新增於 v1.26</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-option-max-redirects"/><a href="#api-request-context-get-option-max-redirects" class="list-anchor">#</a>
+    
+    自動跟隨的請求重新導向次數上限。超過此數字將擲出錯誤。預設為 `20`。傳入 `0` 則不跟隨重新導向。
+  - `maxRetries` [number] *（選填）* <font size="2">新增於 v1.46</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-option-max-retries"/><a href="#api-request-context-get-option-max-retries" class="list-anchor">#</a>
+    
+    網路錯誤應重試的次數上限。目前僅重試 `ECONNRESET` 錯誤。不會依 HTTP 回應碼重試。超過上限將擲出錯誤。預設為 `0`——不重試。
+  - `multipart` [FormData] | [Object]&lt;[string], [string] | [number] | [boolean] | [ReadStream] | [Object]&gt; *（選填）* <font size="2">新增於 v1.26</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-option-multipart"/><a href="#api-request-context-get-option-multipart" class="list-anchor">#</a>
     - `name` [string]
       
-      File name
+      檔案名稱
     - `mimeType` [string]
       
-      File type
+      檔案類型
     - `buffer` [Buffer]
       
-      File content
+      檔案內容
     
-    Provides an object that will be serialized as html form using `multipart/form-data` encoding and sent as this request body. If this parameter is specified `content-type` header will be set to `multipart/form-data` unless explicitly provided. File values can be passed either as [`fs.ReadStream`](https://nodejs.org/api/fs.html#fs_class_fs_readstream) or as file-like object containing file name, mime-type and its content.
-  - `params` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [URLSearchParams] | [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-option-params"/><a href="#api-request-context-get-option-params" class="list-anchor">#</a>
+    提供一個物件，它會以 `multipart/form-data` 編碼序列化為 html 表單，並作為此請求的主體送出。若指定此參數，除非明確提供，否則 `content-type` 標頭會被設為 `multipart/form-data`。檔案值可以 [`fs.ReadStream`](https://nodejs.org/api/fs.html#fs_class_fs_readstream) 傳入，或以包含檔案名稱、mime-type 及其內容的類檔案物件傳入。
+  - `params` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [URLSearchParams] | [string] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-option-params"/><a href="#api-request-context-get-option-params" class="list-anchor">#</a>
     
-    Query parameters to be sent with the URL.
-  - `timeout` [number] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-option-timeout"/><a href="#api-request-context-get-option-timeout" class="list-anchor">#</a>
+    要隨 URL 一併送出的查詢參數。
+  - `signal` [AbortSignal] *（選填）* <font size="2">新增於 v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-option-signal"/><a href="#api-request-context-get-option-signal" class="list-anchor">#</a>
     
-    Request timeout in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout.
+    可使用 [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal) 取消此操作。若 signal 被中止，操作將被中止並擲出錯誤。請注意，提供 signal 並不會停用預設逾時；預設逾時可使用 [browserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 或 [page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) 變更；傳入 `timeout: 0` 可完全停用逾時。
+  - `timeout` [number] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-option-timeout"/><a href="#api-request-context-get-option-timeout" class="list-anchor">#</a>
+    
+    請求逾時，以毫秒為單位。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。
 
 **傳回值**
 - [Promise]&lt;[APIResponse]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-return"/><a href="#api-request-context-get-return" class="list-anchor">#</a>
 
 ---
 
-### head {#api-request-context-head}
+### head {/* #api-request-context-head */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.head</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.16</font><x-search>apiRequestContext.head</x-search>
 
-Sends HTTP(S) [HEAD](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/HEAD) request and returns its response. The method will populate request cookies from the context and update context cookies from the response. The method will automatically follow redirects.
+送出 HTTP(S) [HEAD](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/HEAD) 請求並傳回其回應。此方法會從情境填入請求 cookie，並依回應更新情境 cookie。此方法會自動跟隨重新導向。
 
 **使用方式**
 
@@ -294,58 +451,65 @@ await apiRequestContext.head(url, options);
 **參數**
 - `url` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-option-url"/><a href="#api-request-context-head-option-url" class="list-anchor">#</a>
   
-  Target URL.
-- `options` [Object] *(optional)*
-  - `data` [string] | [Buffer] | [Serializable] *(optional)* <font size="2">Added in: v1.26</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-option-data"/><a href="#api-request-context-head-option-data" class="list-anchor">#</a>
+  目標 URL。
+- `options` [Object] *（選填）*
+  - `data` [string] | [Buffer] | [Serializable] *（選填）* <font size="2">新增於 v1.26</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-option-data"/><a href="#api-request-context-head-option-data" class="list-anchor">#</a>
     
-    Allows to set post data of the request. If the data parameter is an object, it will be serialized to json string and `content-type` header will be set to `application/json` if not explicitly set. Otherwise the `content-type` header will be set to `application/octet-stream` if not explicitly set.
-  - `failOnStatusCode` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-option-fail-on-status-code"/><a href="#api-request-context-head-option-fail-on-status-code" class="list-anchor">#</a>
+    可設定請求的 post 資料。若 data 參數是 [Buffer] 以外的物件，它會被序列化為 JSON，且若未明確設定，`content-type` 標頭會被設為 `application/json`。
     
-    Whether to throw on response codes other than 2xx and 3xx. By default response object is returned for all status codes.
-  - `form` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [FormData] *(optional)* <font size="2">Added in: v1.26</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-option-form"/><a href="#api-request-context-head-option-form" class="list-anchor">#</a>
+    若 data 參數是字串，且明確設定的 `content-type` 是 `application/json`（不區分大小寫，可帶 `charset=utf-8` 等選填參數），則當該字串可解析為 JSON 時會原樣送出。否則，它會被 JSON 編碼為字串，包含引號與跳脫。其他 content type 的字串則原樣送出。
     
-    Provides an object that will be serialized as html form using `application/x-www-form-urlencoded` encoding and sent as this request body. If this parameter is specified `content-type` header will be set to `application/x-www-form-urlencoded` unless explicitly provided.
-  - `headers` [Object]&lt;[string], [string]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-option-headers"/><a href="#api-request-context-head-option-headers" class="list-anchor">#</a>
+    傳入 [Buffer]（例如 `Buffer.from(body, 'utf8')`），即可送出精確的位元組而不進行 JSON 編碼，例如送出刻意格式錯誤的 JSON，或用來計算簽章的主體。對於字串與 buffer，若未明確設定，`content-type` 標頭預設為 `application/octet-stream`。
+  - `failOnStatusCode` [boolean] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-option-fail-on-status-code"/><a href="#api-request-context-head-option-fail-on-status-code" class="list-anchor">#</a>
     
-    Allows to set HTTP headers. These headers will apply to the fetched request as well as any redirects initiated by it.
-  - `ignoreHTTPSErrors` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-option-ignore-https-errors"/><a href="#api-request-context-head-option-ignore-https-errors" class="list-anchor">#</a>
+    是否在回應碼不是 2xx 與 3xx 時擲出錯誤。預設情況下，所有狀態碼都會傳回回應物件。
+  - `form` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [FormData] *（選填）* <font size="2">新增於 v1.26</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-option-form"/><a href="#api-request-context-head-option-form" class="list-anchor">#</a>
     
-    Whether to ignore HTTPS errors when sending network requests. Defaults to `false`.
-  - `maxRedirects` [number] *(optional)* <font size="2">Added in: v1.26</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-option-max-redirects"/><a href="#api-request-context-head-option-max-redirects" class="list-anchor">#</a>
+    提供一個物件，它會以 `application/x-www-form-urlencoded` 編碼序列化為 html 表單，並作為此請求的主體送出。若指定此參數，除非明確提供，否則 `content-type` 標頭會被設為 `application/x-www-form-urlencoded`。
+  - `headers` [Object]&lt;[string], [string]&gt; *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-option-headers"/><a href="#api-request-context-head-option-headers" class="list-anchor">#</a>
     
-    Maximum number of request redirects that will be followed automatically. An error will be thrown if the number is exceeded. Defaults to `20`. Pass `0` to not follow redirects.
-  - `maxRetries` [number] *(optional)* <font size="2">Added in: v1.46</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-option-max-retries"/><a href="#api-request-context-head-option-max-retries" class="list-anchor">#</a>
+    可設定 HTTP 標頭。這些標頭會套用到所擷取的請求，以及由它引發的任何重新導向。
+  - `ignoreHTTPSErrors` [boolean] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-option-ignore-https-errors"/><a href="#api-request-context-head-option-ignore-https-errors" class="list-anchor">#</a>
     
-    Maximum number of times network errors should be retried. Currently only `ECONNRESET` error is retried. Does not retry based on HTTP response codes. An error will be thrown if the limit is exceeded. Defaults to `0` - no retries.
-  - `multipart` [FormData] | [Object]&lt;[string], [string] | [number] | [boolean] | [ReadStream] | [Object]&gt; *(optional)* <font size="2">Added in: v1.26</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-option-multipart"/><a href="#api-request-context-head-option-multipart" class="list-anchor">#</a>
+    送出網路請求時是否忽略 HTTPS 錯誤。預設為 `false`。
+  - `maxRedirects` [number] *（選填）* <font size="2">新增於 v1.26</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-option-max-redirects"/><a href="#api-request-context-head-option-max-redirects" class="list-anchor">#</a>
+    
+    自動跟隨的請求重新導向次數上限。超過此數字將擲出錯誤。預設為 `20`。傳入 `0` 則不跟隨重新導向。
+  - `maxRetries` [number] *（選填）* <font size="2">新增於 v1.46</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-option-max-retries"/><a href="#api-request-context-head-option-max-retries" class="list-anchor">#</a>
+    
+    網路錯誤應重試的次數上限。目前僅重試 `ECONNRESET` 錯誤。不會依 HTTP 回應碼重試。超過上限將擲出錯誤。預設為 `0`——不重試。
+  - `multipart` [FormData] | [Object]&lt;[string], [string] | [number] | [boolean] | [ReadStream] | [Object]&gt; *（選填）* <font size="2">新增於 v1.26</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-option-multipart"/><a href="#api-request-context-head-option-multipart" class="list-anchor">#</a>
     - `name` [string]
       
-      File name
+      檔案名稱
     - `mimeType` [string]
       
-      File type
+      檔案類型
     - `buffer` [Buffer]
       
-      File content
+      檔案內容
     
-    Provides an object that will be serialized as html form using `multipart/form-data` encoding and sent as this request body. If this parameter is specified `content-type` header will be set to `multipart/form-data` unless explicitly provided. File values can be passed either as [`fs.ReadStream`](https://nodejs.org/api/fs.html#fs_class_fs_readstream) or as file-like object containing file name, mime-type and its content.
-  - `params` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [URLSearchParams] | [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-option-params"/><a href="#api-request-context-head-option-params" class="list-anchor">#</a>
+    提供一個物件，它會以 `multipart/form-data` 編碼序列化為 html 表單，並作為此請求的主體送出。若指定此參數，除非明確提供，否則 `content-type` 標頭會被設為 `multipart/form-data`。檔案值可以 [`fs.ReadStream`](https://nodejs.org/api/fs.html#fs_class_fs_readstream) 傳入，或以包含檔案名稱、mime-type 及其內容的類檔案物件傳入。
+  - `params` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [URLSearchParams] | [string] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-option-params"/><a href="#api-request-context-head-option-params" class="list-anchor">#</a>
     
-    Query parameters to be sent with the URL.
-  - `timeout` [number] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-option-timeout"/><a href="#api-request-context-head-option-timeout" class="list-anchor">#</a>
+    要隨 URL 一併送出的查詢參數。
+  - `signal` [AbortSignal] *（選填）* <font size="2">新增於 v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-option-signal"/><a href="#api-request-context-head-option-signal" class="list-anchor">#</a>
     
-    Request timeout in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout.
+    可使用 [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal) 取消此操作。若 signal 被中止，操作將被中止並擲出錯誤。請注意，提供 signal 並不會停用預設逾時；預設逾時可使用 [browserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 或 [page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) 變更；傳入 `timeout: 0` 可完全停用逾時。
+  - `timeout` [number] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-option-timeout"/><a href="#api-request-context-head-option-timeout" class="list-anchor">#</a>
+    
+    請求逾時，以毫秒為單位。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。
 
 **傳回值**
 - [Promise]&lt;[APIResponse]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-return"/><a href="#api-request-context-head-return" class="list-anchor">#</a>
 
 ---
 
-### patch {#api-request-context-patch}
+### patch {/* #api-request-context-patch */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.patch</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.16</font><x-search>apiRequestContext.patch</x-search>
 
-Sends HTTP(S) [PATCH](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/PATCH) request and returns its response. The method will populate request cookies from the context and update context cookies from the response. The method will automatically follow redirects.
+送出 HTTP(S) [PATCH](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/PATCH) 請求並傳回其回應。此方法會從情境填入請求 cookie，並依回應更新情境 cookie。此方法會自動跟隨重新導向。
 
 **使用方式**
 
@@ -357,62 +521,69 @@ await apiRequestContext.patch(url, options);
 **參數**
 - `url` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-option-url"/><a href="#api-request-context-patch-option-url" class="list-anchor">#</a>
   
-  Target URL.
-- `options` [Object] *(optional)*
-  - `data` [string] | [Buffer] | [Serializable] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-option-data"/><a href="#api-request-context-patch-option-data" class="list-anchor">#</a>
+  目標 URL。
+- `options` [Object] *（選填）*
+  - `data` [string] | [Buffer] | [Serializable] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-option-data"/><a href="#api-request-context-patch-option-data" class="list-anchor">#</a>
     
-    Allows to set post data of the request. If the data parameter is an object, it will be serialized to json string and `content-type` header will be set to `application/json` if not explicitly set. Otherwise the `content-type` header will be set to `application/octet-stream` if not explicitly set.
-  - `failOnStatusCode` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-option-fail-on-status-code"/><a href="#api-request-context-patch-option-fail-on-status-code" class="list-anchor">#</a>
+    可設定請求的 post 資料。若 data 參數是 [Buffer] 以外的物件，它會被序列化為 JSON，且若未明確設定，`content-type` 標頭會被設為 `application/json`。
     
-    Whether to throw on response codes other than 2xx and 3xx. By default response object is returned for all status codes.
-  - `form` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [FormData] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-option-form"/><a href="#api-request-context-patch-option-form" class="list-anchor">#</a>
+    若 data 參數是字串，且明確設定的 `content-type` 是 `application/json`（不區分大小寫，可帶 `charset=utf-8` 等選填參數），則當該字串可解析為 JSON 時會原樣送出。否則，它會被 JSON 編碼為字串，包含引號與跳脫。其他 content type 的字串則原樣送出。
     
-    Provides an object that will be serialized as html form using `application/x-www-form-urlencoded` encoding and sent as this request body. If this parameter is specified `content-type` header will be set to `application/x-www-form-urlencoded` unless explicitly provided.
-  - `headers` [Object]&lt;[string], [string]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-option-headers"/><a href="#api-request-context-patch-option-headers" class="list-anchor">#</a>
+    傳入 [Buffer]（例如 `Buffer.from(body, 'utf8')`），即可送出精確的位元組而不進行 JSON 編碼，例如送出刻意格式錯誤的 JSON，或用來計算簽章的主體。對於字串與 buffer，若未明確設定，`content-type` 標頭預設為 `application/octet-stream`。
+  - `failOnStatusCode` [boolean] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-option-fail-on-status-code"/><a href="#api-request-context-patch-option-fail-on-status-code" class="list-anchor">#</a>
     
-    Allows to set HTTP headers. These headers will apply to the fetched request as well as any redirects initiated by it.
-  - `ignoreHTTPSErrors` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-option-ignore-https-errors"/><a href="#api-request-context-patch-option-ignore-https-errors" class="list-anchor">#</a>
+    是否在回應碼不是 2xx 與 3xx 時擲出錯誤。預設情況下，所有狀態碼都會傳回回應物件。
+  - `form` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [FormData] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-option-form"/><a href="#api-request-context-patch-option-form" class="list-anchor">#</a>
     
-    Whether to ignore HTTPS errors when sending network requests. Defaults to `false`.
-  - `maxRedirects` [number] *(optional)* <font size="2">Added in: v1.26</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-option-max-redirects"/><a href="#api-request-context-patch-option-max-redirects" class="list-anchor">#</a>
+    提供一個物件，它會以 `application/x-www-form-urlencoded` 編碼序列化為 html 表單，並作為此請求的主體送出。若指定此參數，除非明確提供，否則 `content-type` 標頭會被設為 `application/x-www-form-urlencoded`。
+  - `headers` [Object]&lt;[string], [string]&gt; *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-option-headers"/><a href="#api-request-context-patch-option-headers" class="list-anchor">#</a>
     
-    Maximum number of request redirects that will be followed automatically. An error will be thrown if the number is exceeded. Defaults to `20`. Pass `0` to not follow redirects.
-  - `maxRetries` [number] *(optional)* <font size="2">Added in: v1.46</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-option-max-retries"/><a href="#api-request-context-patch-option-max-retries" class="list-anchor">#</a>
+    可設定 HTTP 標頭。這些標頭會套用到所擷取的請求，以及由它引發的任何重新導向。
+  - `ignoreHTTPSErrors` [boolean] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-option-ignore-https-errors"/><a href="#api-request-context-patch-option-ignore-https-errors" class="list-anchor">#</a>
     
-    Maximum number of times network errors should be retried. Currently only `ECONNRESET` error is retried. Does not retry based on HTTP response codes. An error will be thrown if the limit is exceeded. Defaults to `0` - no retries.
-  - `multipart` [FormData] | [Object]&lt;[string], [string] | [number] | [boolean] | [ReadStream] | [Object]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-option-multipart"/><a href="#api-request-context-patch-option-multipart" class="list-anchor">#</a>
+    送出網路請求時是否忽略 HTTPS 錯誤。預設為 `false`。
+  - `maxRedirects` [number] *（選填）* <font size="2">新增於 v1.26</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-option-max-redirects"/><a href="#api-request-context-patch-option-max-redirects" class="list-anchor">#</a>
+    
+    自動跟隨的請求重新導向次數上限。超過此數字將擲出錯誤。預設為 `20`。傳入 `0` 則不跟隨重新導向。
+  - `maxRetries` [number] *（選填）* <font size="2">新增於 v1.46</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-option-max-retries"/><a href="#api-request-context-patch-option-max-retries" class="list-anchor">#</a>
+    
+    網路錯誤應重試的次數上限。目前僅重試 `ECONNRESET` 錯誤。不會依 HTTP 回應碼重試。超過上限將擲出錯誤。預設為 `0`——不重試。
+  - `multipart` [FormData] | [Object]&lt;[string], [string] | [number] | [boolean] | [ReadStream] | [Object]&gt; *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-option-multipart"/><a href="#api-request-context-patch-option-multipart" class="list-anchor">#</a>
     - `name` [string]
       
-      File name
+      檔案名稱
     - `mimeType` [string]
       
-      File type
+      檔案類型
     - `buffer` [Buffer]
       
-      File content
+      檔案內容
     
-    Provides an object that will be serialized as html form using `multipart/form-data` encoding and sent as this request body. If this parameter is specified `content-type` header will be set to `multipart/form-data` unless explicitly provided. File values can be passed either as [`fs.ReadStream`](https://nodejs.org/api/fs.html#fs_class_fs_readstream) or as file-like object containing file name, mime-type and its content.
-  - `params` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [URLSearchParams] | [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-option-params"/><a href="#api-request-context-patch-option-params" class="list-anchor">#</a>
+    提供一個物件，它會以 `multipart/form-data` 編碼序列化為 html 表單，並作為此請求的主體送出。若指定此參數，除非明確提供，否則 `content-type` 標頭會被設為 `multipart/form-data`。檔案值可以 [`fs.ReadStream`](https://nodejs.org/api/fs.html#fs_class_fs_readstream) 傳入，或以包含檔案名稱、mime-type 及其內容的類檔案物件傳入。
+  - `params` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [URLSearchParams] | [string] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-option-params"/><a href="#api-request-context-patch-option-params" class="list-anchor">#</a>
     
-    Query parameters to be sent with the URL.
-  - `timeout` [number] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-option-timeout"/><a href="#api-request-context-patch-option-timeout" class="list-anchor">#</a>
+    要隨 URL 一併送出的查詢參數。
+  - `signal` [AbortSignal] *（選填）* <font size="2">新增於 v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-option-signal"/><a href="#api-request-context-patch-option-signal" class="list-anchor">#</a>
     
-    Request timeout in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout.
+    可使用 [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal) 取消此操作。若 signal 被中止，操作將被中止並擲出錯誤。請注意，提供 signal 並不會停用預設逾時；預設逾時可使用 [browserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 或 [page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) 變更；傳入 `timeout: 0` 可完全停用逾時。
+  - `timeout` [number] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-option-timeout"/><a href="#api-request-context-patch-option-timeout" class="list-anchor">#</a>
+    
+    請求逾時，以毫秒為單位。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。
 
 **傳回值**
 - [Promise]&lt;[APIResponse]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-return"/><a href="#api-request-context-patch-return" class="list-anchor">#</a>
 
 ---
 
-### post {#api-request-context-post}
+### post {/* #api-request-context-post */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.post</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.16</font><x-search>apiRequestContext.post</x-search>
 
-Sends HTTP(S) [POST](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/POST) request and returns its response. The method will populate request cookies from the context and update context cookies from the response. The method will automatically follow redirects.
+送出 HTTP(S) [POST](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/POST) 請求並傳回其回應。此方法會從情境填入請求 cookie，並依回應更新情境 cookie。此方法會自動跟隨重新導向。
 
 **使用方式**
 
-JSON objects can be passed directly to the request:
+JSON 物件可以直接傳給請求：
 
 ```js
 await request.post('https://example.com/api/createBook', {
@@ -423,7 +594,7 @@ await request.post('https://example.com/api/createBook', {
 });
 ```
 
-To send form data to the server use `form` option. Its value will be encoded into the request body with `application/x-www-form-urlencoded` encoding (see below how to use `multipart/form-data` form encoding to send files):
+若要將表單資料送到伺服器，請使用 `form` 選項。它的值會以 `application/x-www-form-urlencoded` 編碼編入請求主體（如何使用 `multipart/form-data` 表單編碼送出檔案，請見下方）：
 
 ```js
 await request.post('https://example.com/api/findBook', {
@@ -434,7 +605,7 @@ await request.post('https://example.com/api/findBook', {
 });
 ```
 
-The common way to send file(s) in the body of a request is to upload them as form fields with `multipart/form-data` encoding. Use [FormData] to construct request body and pass it to the request as `multipart` parameter:
+在請求主體中送出檔案的常見方式，是以 `multipart/form-data` 編碼將它們作為表單欄位上傳。使用 [FormData] 建構請求主體，並將它作為 `multipart` 參數傳給請求：
 
 ```js
 const form = new FormData();
@@ -451,58 +622,65 @@ await request.post('https://example.com/api/uploadForm', {
 **參數**
 - `url` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-option-url"/><a href="#api-request-context-post-option-url" class="list-anchor">#</a>
   
-  Target URL.
-- `options` [Object] *(optional)*
-  - `data` [string] | [Buffer] | [Serializable] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-option-data"/><a href="#api-request-context-post-option-data" class="list-anchor">#</a>
+  目標 URL。
+- `options` [Object] *（選填）*
+  - `data` [string] | [Buffer] | [Serializable] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-option-data"/><a href="#api-request-context-post-option-data" class="list-anchor">#</a>
     
-    Allows to set post data of the request. If the data parameter is an object, it will be serialized to json string and `content-type` header will be set to `application/json` if not explicitly set. Otherwise the `content-type` header will be set to `application/octet-stream` if not explicitly set.
-  - `failOnStatusCode` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-option-fail-on-status-code"/><a href="#api-request-context-post-option-fail-on-status-code" class="list-anchor">#</a>
+    可設定請求的 post 資料。若 data 參數是 [Buffer] 以外的物件，它會被序列化為 JSON，且若未明確設定，`content-type` 標頭會被設為 `application/json`。
     
-    Whether to throw on response codes other than 2xx and 3xx. By default response object is returned for all status codes.
-  - `form` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [FormData] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-option-form"/><a href="#api-request-context-post-option-form" class="list-anchor">#</a>
+    若 data 參數是字串，且明確設定的 `content-type` 是 `application/json`（不區分大小寫，可帶 `charset=utf-8` 等選填參數），則當該字串可解析為 JSON 時會原樣送出。否則，它會被 JSON 編碼為字串，包含引號與跳脫。其他 content type 的字串則原樣送出。
     
-    Provides an object that will be serialized as html form using `application/x-www-form-urlencoded` encoding and sent as this request body. If this parameter is specified `content-type` header will be set to `application/x-www-form-urlencoded` unless explicitly provided.
-  - `headers` [Object]&lt;[string], [string]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-option-headers"/><a href="#api-request-context-post-option-headers" class="list-anchor">#</a>
+    傳入 [Buffer]（例如 `Buffer.from(body, 'utf8')`），即可送出精確的位元組而不進行 JSON 編碼，例如送出刻意格式錯誤的 JSON，或用來計算簽章的主體。對於字串與 buffer，若未明確設定，`content-type` 標頭預設為 `application/octet-stream`。
+  - `failOnStatusCode` [boolean] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-option-fail-on-status-code"/><a href="#api-request-context-post-option-fail-on-status-code" class="list-anchor">#</a>
     
-    Allows to set HTTP headers. These headers will apply to the fetched request as well as any redirects initiated by it.
-  - `ignoreHTTPSErrors` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-option-ignore-https-errors"/><a href="#api-request-context-post-option-ignore-https-errors" class="list-anchor">#</a>
+    是否在回應碼不是 2xx 與 3xx 時擲出錯誤。預設情況下，所有狀態碼都會傳回回應物件。
+  - `form` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [FormData] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-option-form"/><a href="#api-request-context-post-option-form" class="list-anchor">#</a>
     
-    Whether to ignore HTTPS errors when sending network requests. Defaults to `false`.
-  - `maxRedirects` [number] *(optional)* <font size="2">Added in: v1.26</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-option-max-redirects"/><a href="#api-request-context-post-option-max-redirects" class="list-anchor">#</a>
+    提供一個物件，它會以 `application/x-www-form-urlencoded` 編碼序列化為 html 表單，並作為此請求的主體送出。若指定此參數，除非明確提供，否則 `content-type` 標頭會被設為 `application/x-www-form-urlencoded`。
+  - `headers` [Object]&lt;[string], [string]&gt; *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-option-headers"/><a href="#api-request-context-post-option-headers" class="list-anchor">#</a>
     
-    Maximum number of request redirects that will be followed automatically. An error will be thrown if the number is exceeded. Defaults to `20`. Pass `0` to not follow redirects.
-  - `maxRetries` [number] *(optional)* <font size="2">Added in: v1.46</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-option-max-retries"/><a href="#api-request-context-post-option-max-retries" class="list-anchor">#</a>
+    可設定 HTTP 標頭。這些標頭會套用到所擷取的請求，以及由它引發的任何重新導向。
+  - `ignoreHTTPSErrors` [boolean] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-option-ignore-https-errors"/><a href="#api-request-context-post-option-ignore-https-errors" class="list-anchor">#</a>
     
-    Maximum number of times network errors should be retried. Currently only `ECONNRESET` error is retried. Does not retry based on HTTP response codes. An error will be thrown if the limit is exceeded. Defaults to `0` - no retries.
-  - `multipart` [FormData] | [Object]&lt;[string], [string] | [number] | [boolean] | [ReadStream] | [Object]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-option-multipart"/><a href="#api-request-context-post-option-multipart" class="list-anchor">#</a>
+    送出網路請求時是否忽略 HTTPS 錯誤。預設為 `false`。
+  - `maxRedirects` [number] *（選填）* <font size="2">新增於 v1.26</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-option-max-redirects"/><a href="#api-request-context-post-option-max-redirects" class="list-anchor">#</a>
+    
+    自動跟隨的請求重新導向次數上限。超過此數字將擲出錯誤。預設為 `20`。傳入 `0` 則不跟隨重新導向。
+  - `maxRetries` [number] *（選填）* <font size="2">新增於 v1.46</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-option-max-retries"/><a href="#api-request-context-post-option-max-retries" class="list-anchor">#</a>
+    
+    網路錯誤應重試的次數上限。目前僅重試 `ECONNRESET` 錯誤。不會依 HTTP 回應碼重試。超過上限將擲出錯誤。預設為 `0`——不重試。
+  - `multipart` [FormData] | [Object]&lt;[string], [string] | [number] | [boolean] | [ReadStream] | [Object]&gt; *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-option-multipart"/><a href="#api-request-context-post-option-multipart" class="list-anchor">#</a>
     - `name` [string]
       
-      File name
+      檔案名稱
     - `mimeType` [string]
       
-      File type
+      檔案類型
     - `buffer` [Buffer]
       
-      File content
+      檔案內容
     
-    Provides an object that will be serialized as html form using `multipart/form-data` encoding and sent as this request body. If this parameter is specified `content-type` header will be set to `multipart/form-data` unless explicitly provided. File values can be passed either as [`fs.ReadStream`](https://nodejs.org/api/fs.html#fs_class_fs_readstream) or as file-like object containing file name, mime-type and its content.
-  - `params` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [URLSearchParams] | [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-option-params"/><a href="#api-request-context-post-option-params" class="list-anchor">#</a>
+    提供一個物件，它會以 `multipart/form-data` 編碼序列化為 html 表單，並作為此請求的主體送出。若指定此參數，除非明確提供，否則 `content-type` 標頭會被設為 `multipart/form-data`。檔案值可以 [`fs.ReadStream`](https://nodejs.org/api/fs.html#fs_class_fs_readstream) 傳入，或以包含檔案名稱、mime-type 及其內容的類檔案物件傳入。
+  - `params` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [URLSearchParams] | [string] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-option-params"/><a href="#api-request-context-post-option-params" class="list-anchor">#</a>
     
-    Query parameters to be sent with the URL.
-  - `timeout` [number] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-option-timeout"/><a href="#api-request-context-post-option-timeout" class="list-anchor">#</a>
+    要隨 URL 一併送出的查詢參數。
+  - `signal` [AbortSignal] *（選填）* <font size="2">新增於 v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-option-signal"/><a href="#api-request-context-post-option-signal" class="list-anchor">#</a>
     
-    Request timeout in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout.
+    可使用 [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal) 取消此操作。若 signal 被中止，操作將被中止並擲出錯誤。請注意，提供 signal 並不會停用預設逾時；預設逾時可使用 [browserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 或 [page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) 變更；傳入 `timeout: 0` 可完全停用逾時。
+  - `timeout` [number] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-option-timeout"/><a href="#api-request-context-post-option-timeout" class="list-anchor">#</a>
+    
+    請求逾時，以毫秒為單位。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。
 
 **傳回值**
 - [Promise]&lt;[APIResponse]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-return"/><a href="#api-request-context-post-return" class="list-anchor">#</a>
 
 ---
 
-### put {#api-request-context-put}
+### put {/* #api-request-context-put */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.put</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.16</font><x-search>apiRequestContext.put</x-search>
 
-Sends HTTP(S) [PUT](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/PUT) request and returns its response. The method will populate request cookies from the context and update context cookies from the response. The method will automatically follow redirects.
+送出 HTTP(S) [PUT](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/PUT) 請求並傳回其回應。此方法會從情境填入請求 cookie，並依回應更新情境 cookie。此方法會自動跟隨重新導向。
 
 **使用方式**
 
@@ -514,58 +692,65 @@ await apiRequestContext.put(url, options);
 **參數**
 - `url` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-option-url"/><a href="#api-request-context-put-option-url" class="list-anchor">#</a>
   
-  Target URL.
-- `options` [Object] *(optional)*
-  - `data` [string] | [Buffer] | [Serializable] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-option-data"/><a href="#api-request-context-put-option-data" class="list-anchor">#</a>
+  目標 URL。
+- `options` [Object] *（選填）*
+  - `data` [string] | [Buffer] | [Serializable] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-option-data"/><a href="#api-request-context-put-option-data" class="list-anchor">#</a>
     
-    Allows to set post data of the request. If the data parameter is an object, it will be serialized to json string and `content-type` header will be set to `application/json` if not explicitly set. Otherwise the `content-type` header will be set to `application/octet-stream` if not explicitly set.
-  - `failOnStatusCode` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-option-fail-on-status-code"/><a href="#api-request-context-put-option-fail-on-status-code" class="list-anchor">#</a>
+    可設定請求的 post 資料。若 data 參數是 [Buffer] 以外的物件，它會被序列化為 JSON，且若未明確設定，`content-type` 標頭會被設為 `application/json`。
     
-    Whether to throw on response codes other than 2xx and 3xx. By default response object is returned for all status codes.
-  - `form` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [FormData] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-option-form"/><a href="#api-request-context-put-option-form" class="list-anchor">#</a>
+    若 data 參數是字串，且明確設定的 `content-type` 是 `application/json`（不區分大小寫，可帶 `charset=utf-8` 等選填參數），則當該字串可解析為 JSON 時會原樣送出。否則，它會被 JSON 編碼為字串，包含引號與跳脫。其他 content type 的字串則原樣送出。
     
-    Provides an object that will be serialized as html form using `application/x-www-form-urlencoded` encoding and sent as this request body. If this parameter is specified `content-type` header will be set to `application/x-www-form-urlencoded` unless explicitly provided.
-  - `headers` [Object]&lt;[string], [string]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-option-headers"/><a href="#api-request-context-put-option-headers" class="list-anchor">#</a>
+    傳入 [Buffer]（例如 `Buffer.from(body, 'utf8')`），即可送出精確的位元組而不進行 JSON 編碼，例如送出刻意格式錯誤的 JSON，或用來計算簽章的主體。對於字串與 buffer，若未明確設定，`content-type` 標頭預設為 `application/octet-stream`。
+  - `failOnStatusCode` [boolean] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-option-fail-on-status-code"/><a href="#api-request-context-put-option-fail-on-status-code" class="list-anchor">#</a>
     
-    Allows to set HTTP headers. These headers will apply to the fetched request as well as any redirects initiated by it.
-  - `ignoreHTTPSErrors` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-option-ignore-https-errors"/><a href="#api-request-context-put-option-ignore-https-errors" class="list-anchor">#</a>
+    是否在回應碼不是 2xx 與 3xx 時擲出錯誤。預設情況下，所有狀態碼都會傳回回應物件。
+  - `form` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [FormData] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-option-form"/><a href="#api-request-context-put-option-form" class="list-anchor">#</a>
     
-    Whether to ignore HTTPS errors when sending network requests. Defaults to `false`.
-  - `maxRedirects` [number] *(optional)* <font size="2">Added in: v1.26</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-option-max-redirects"/><a href="#api-request-context-put-option-max-redirects" class="list-anchor">#</a>
+    提供一個物件，它會以 `application/x-www-form-urlencoded` 編碼序列化為 html 表單，並作為此請求的主體送出。若指定此參數，除非明確提供，否則 `content-type` 標頭會被設為 `application/x-www-form-urlencoded`。
+  - `headers` [Object]&lt;[string], [string]&gt; *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-option-headers"/><a href="#api-request-context-put-option-headers" class="list-anchor">#</a>
     
-    Maximum number of request redirects that will be followed automatically. An error will be thrown if the number is exceeded. Defaults to `20`. Pass `0` to not follow redirects.
-  - `maxRetries` [number] *(optional)* <font size="2">Added in: v1.46</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-option-max-retries"/><a href="#api-request-context-put-option-max-retries" class="list-anchor">#</a>
+    可設定 HTTP 標頭。這些標頭會套用到所擷取的請求，以及由它引發的任何重新導向。
+  - `ignoreHTTPSErrors` [boolean] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-option-ignore-https-errors"/><a href="#api-request-context-put-option-ignore-https-errors" class="list-anchor">#</a>
     
-    Maximum number of times network errors should be retried. Currently only `ECONNRESET` error is retried. Does not retry based on HTTP response codes. An error will be thrown if the limit is exceeded. Defaults to `0` - no retries.
-  - `multipart` [FormData] | [Object]&lt;[string], [string] | [number] | [boolean] | [ReadStream] | [Object]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-option-multipart"/><a href="#api-request-context-put-option-multipart" class="list-anchor">#</a>
+    送出網路請求時是否忽略 HTTPS 錯誤。預設為 `false`。
+  - `maxRedirects` [number] *（選填）* <font size="2">新增於 v1.26</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-option-max-redirects"/><a href="#api-request-context-put-option-max-redirects" class="list-anchor">#</a>
+    
+    自動跟隨的請求重新導向次數上限。超過此數字將擲出錯誤。預設為 `20`。傳入 `0` 則不跟隨重新導向。
+  - `maxRetries` [number] *（選填）* <font size="2">新增於 v1.46</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-option-max-retries"/><a href="#api-request-context-put-option-max-retries" class="list-anchor">#</a>
+    
+    網路錯誤應重試的次數上限。目前僅重試 `ECONNRESET` 錯誤。不會依 HTTP 回應碼重試。超過上限將擲出錯誤。預設為 `0`——不重試。
+  - `multipart` [FormData] | [Object]&lt;[string], [string] | [number] | [boolean] | [ReadStream] | [Object]&gt; *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-option-multipart"/><a href="#api-request-context-put-option-multipart" class="list-anchor">#</a>
     - `name` [string]
       
-      File name
+      檔案名稱
     - `mimeType` [string]
       
-      File type
+      檔案類型
     - `buffer` [Buffer]
       
-      File content
+      檔案內容
     
-    Provides an object that will be serialized as html form using `multipart/form-data` encoding and sent as this request body. If this parameter is specified `content-type` header will be set to `multipart/form-data` unless explicitly provided. File values can be passed either as [`fs.ReadStream`](https://nodejs.org/api/fs.html#fs_class_fs_readstream) or as file-like object containing file name, mime-type and its content.
-  - `params` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [URLSearchParams] | [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-option-params"/><a href="#api-request-context-put-option-params" class="list-anchor">#</a>
+    提供一個物件，它會以 `multipart/form-data` 編碼序列化為 html 表單，並作為此請求的主體送出。若指定此參數，除非明確提供，否則 `content-type` 標頭會被設為 `multipart/form-data`。檔案值可以 [`fs.ReadStream`](https://nodejs.org/api/fs.html#fs_class_fs_readstream) 傳入，或以包含檔案名稱、mime-type 及其內容的類檔案物件傳入。
+  - `params` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [URLSearchParams] | [string] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-option-params"/><a href="#api-request-context-put-option-params" class="list-anchor">#</a>
     
-    Query parameters to be sent with the URL.
-  - `timeout` [number] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-option-timeout"/><a href="#api-request-context-put-option-timeout" class="list-anchor">#</a>
+    要隨 URL 一併送出的查詢參數。
+  - `signal` [AbortSignal] *（選填）* <font size="2">新增於 v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-option-signal"/><a href="#api-request-context-put-option-signal" class="list-anchor">#</a>
     
-    Request timeout in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout.
+    可使用 [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal) 取消此操作。若 signal 被中止，操作將被中止並擲出錯誤。請注意，提供 signal 並不會停用預設逾時；預設逾時可使用 [browserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) 或 [page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout) 變更；傳入 `timeout: 0` 可完全停用逾時。
+  - `timeout` [number] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-option-timeout"/><a href="#api-request-context-put-option-timeout" class="list-anchor">#</a>
+    
+    請求逾時，以毫秒為單位。預設為 `30000`（30 秒）。傳入 `0` 可停用逾時。
 
 **傳回值**
 - [Promise]&lt;[APIResponse]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-return"/><a href="#api-request-context-put-return" class="list-anchor">#</a>
 
 ---
 
-### storageState {#api-request-context-storage-state}
+### storageState {/* #api-request-context-storage-state */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.storageState</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.16</font><x-search>apiRequestContext.storageState</x-search>
 
-Returns storage state for this request context, contains current cookies and local storage snapshot if it was passed to the constructor.
+傳回此請求情境的儲存狀態，包含目前的 cookie，以及（若曾傳給建構函式）本機儲存快照。
 
 **使用方式**
 
@@ -575,13 +760,16 @@ await apiRequestContext.storageState(options);
 ```
 
 **參數**
-- `options` [Object] *(optional)*
-  - `indexedDB` [boolean] *(optional)* <font size="2">Added in: v1.51</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-storage-state-option-indexed-db"/><a href="#api-request-context-storage-state-option-indexed-db" class="list-anchor">#</a>
+- `options` [Object] *（選填）*
+  - `indexedDB` [boolean] *（選填）* <font size="2">新增於 v1.51</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-storage-state-option-indexed-db"/><a href="#api-request-context-storage-state-option-indexed-db" class="list-anchor">#</a>
     
-    Set to `true` to include IndexedDB in the storage state snapshot.
-  - `path` [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-storage-state-option-path"/><a href="#api-request-context-storage-state-option-path" class="list-anchor">#</a>
+    設為 `true` 可將 IndexedDB 包含在儲存狀態快照中。
+  - `opfs` [boolean] *（選填）* <font size="2">新增於 v1.63</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-storage-state-option-opfs"/><a href="#api-request-context-storage-state-option-opfs" class="list-anchor">#</a>
     
-    The file path to save the storage state to. If [path](/api/class-apirequestcontext.mdx#api-request-context-storage-state-option-path) is a relative path, then it is resolved relative to current working directory. If no path is provided, storage state is still returned, but won't be saved to the disk.
+    設為 `true` 可將來源私有檔案系統（origin private file system）包含在儲存狀態快照中。
+  - `path` [string] *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-storage-state-option-path"/><a href="#api-request-context-storage-state-option-path" class="list-anchor">#</a>
+    
+    要將儲存狀態儲存到的檔案路徑。若 [path](/api/class-apirequestcontext.mdx#api-request-context-storage-state-option-path) 是相對路徑，則會相對於目前工作目錄解析。若未提供路徑，仍會傳回儲存狀態，但不會儲存到磁碟。
 
 **傳回值**
 - [Promise]&lt;[Object]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-storage-state-return"/><a href="#api-request-context-storage-state-return" class="list-anchor">#</a>
@@ -600,7 +788,7 @@ await apiRequestContext.storageState(options);
       
     - `expires` [number]
       
-      Unix time in seconds.
+      Unix 時間，以秒為單位。
     - `httpOnly` [boolean]
       
       
@@ -624,14 +812,26 @@ await apiRequestContext.storageState(options);
         
       
     
+---
+
+## 屬性 (Properties)
+
+### tracing {/* #api-request-context-tracing */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.60</font><x-search>apiRequestContext.tracing</x-search>
+
+透過此 API 請求情境所發出請求的追蹤記錄器。
+
+**使用方式**
+
+```js
+apiRequestContext.tracing
+```
+
+**型別 (Type)**
+- [Tracing]
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -644,10 +844,11 @@ await apiRequestContext.storageState(options);
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -666,6 +867,7 @@ await apiRequestContext.storageState(options);
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -673,9 +875,18 @@ await apiRequestContext.storageState(options);
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -693,6 +904,7 @@ await apiRequestContext.storageState(options);
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -705,6 +917,7 @@ await apiRequestContext.storageState(options);
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -726,6 +939,7 @@ await apiRequestContext.storageState(options);
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

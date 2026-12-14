@@ -5,14 +5,13 @@ title: "WebSocketRoute"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 
-Whenever a [`WebSocket`](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket) route is set up with [Page.RouteWebSocketAsync()](/api/class-page.mdx#page-route-web-socket) or [BrowserContext.RouteWebSocketAsync()](/api/class-browsercontext.mdx#browser-context-route-web-socket), the `WebSocketRoute` object allows to handle the WebSocket, like an actual server would do.
+每當使用 [Page.RouteWebSocketAsync()](/api/class-page.mdx#page-route-web-socket) 或 [BrowserContext.RouteWebSocketAsync()](/api/class-browsercontext.mdx#browser-context-route-web-socket) 設定 [`WebSocket`](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket) 路由時，`WebSocketRoute` 物件可讓您像實際伺服器一樣處理 WebSocket。
 
-**Mocking**
+**模擬（Mocking）**
 
-By default, the routed WebSocket will not connect to the server. This way, you can mock entire communication over the WebSocket. Here is an example that responds to a `"request"` with a `"response"`.
+預設情況下，經路由的 WebSocket 不會連線到伺服器。這樣您就可以模擬整個 WebSocket 通訊。以下範例會以 `"response"` 回應 `"request"`。
 
 ```csharp
 await page.RouteWebSocketAsync("wss://example.com/ws", ws => {
@@ -23,9 +22,9 @@ await page.RouteWebSocketAsync("wss://example.com/ws", ws => {
 });
 ```
 
-Since we do not call [WebSocketRoute.ConnectToServer](/api/class-websocketroute.mdx#web-socket-route-connect-to-server) inside the WebSocket route handler, Playwright assumes that WebSocket will be mocked, and opens the WebSocket inside the page automatically.
+由於我們未在 WebSocket 路由處理器內呼叫 [WebSocketRoute.ConnectToServer](/api/class-websocketroute.mdx#web-socket-route-connect-to-server)，Playwright 會假設此 WebSocket 將被模擬，並自動在頁面內開啟該 WebSocket。
 
-Here is another example that handles JSON messages:
+以下是另一個處理 JSON 訊息的範例：
 
 ```csharp
 await page.RouteWebSocketAsync("wss://example.com/ws", ws => {
@@ -42,11 +41,11 @@ await page.RouteWebSocketAsync("wss://example.com/ws", ws => {
 });
 ```
 
-**Intercepting**
+**攔截（Intercepting）**
 
-Alternatively, you may want to connect to the actual server, but intercept messages in-between and modify or block them. Calling [WebSocketRoute.ConnectToServer](/api/class-websocketroute.mdx#web-socket-route-connect-to-server) returns a server-side `WebSocketRoute` instance that you can send messages to, or handle incoming messages.
+或者，您可能想連線到實際伺服器，但在中途攔截訊息並加以修改或封鎖。呼叫 [WebSocketRoute.ConnectToServer](/api/class-websocketroute.mdx#web-socket-route-connect-to-server) 會傳回伺服器端的 `WebSocketRoute` 執行個體，您可以傳送訊息給它，或用它處理傳入的訊息。
 
-Below is an example that modifies some messages sent by the page to the server. Messages sent from the server to the page are left intact, relying on the default forwarding.
+以下範例會修改頁面傳送到伺服器的部分訊息。伺服器傳送到頁面的訊息則保持原樣，依靠預設的轉送機制。
 
 ```csharp
 await page.RouteWebSocketAsync("/ws", ws => {
@@ -60,13 +59,13 @@ await page.RouteWebSocketAsync("/ws", ws => {
 });
 ```
 
-After connecting to the server, all **messages are forwarded** between the page and the server by default.
+連線到伺服器後，預設情況下所有**訊息都會在頁面與伺服器之間轉送**。
 
-However, if you call [WebSocketRoute.OnMessage()](/api/class-websocketroute.mdx#web-socket-route-on-message) on the original route, messages from the page to the server **will not be forwarded** anymore, but should instead be handled by the [handler](/api/class-websocketroute.mdx#web-socket-route-on-message-option-handler).
+不過，如果您在原始路由上呼叫 [WebSocketRoute.OnMessage()](/api/class-websocketroute.mdx#web-socket-route-on-message)，頁面傳送到伺服器的訊息**將不再被轉送**，而應改由[處理器](/api/class-websocketroute.mdx#web-socket-route-on-message-option-handler)處理。
 
-Similarly, calling [WebSocketRoute.OnMessage()](/api/class-websocketroute.mdx#web-socket-route-on-message) on the server-side WebSocket will **stop forwarding messages** from the server to the page, and [handler](/api/class-websocketroute.mdx#web-socket-route-on-message-option-handler) should take care of them.
+同樣地，在伺服器端的 WebSocket 上呼叫 [WebSocketRoute.OnMessage()](/api/class-websocketroute.mdx#web-socket-route-on-message) 會**停止轉送**伺服器傳送到頁面的訊息，並應由[處理器](/api/class-websocketroute.mdx#web-socket-route-on-message-option-handler)負責處理。
 
-The following example blocks some messages in both directions. Since it calls [WebSocketRoute.OnMessage()](/api/class-websocketroute.mdx#web-socket-route-on-message) in both directions, there is no automatic forwarding at all.
+以下範例會封鎖兩個方向的部分訊息。由於它在兩個方向都呼叫了 [WebSocketRoute.OnMessage()](/api/class-websocketroute.mdx#web-socket-route-on-message)，因此完全不會自動轉送。
 
 ```csharp
 await page.RouteWebSocketAsync("/ws", ws => {
@@ -87,11 +86,11 @@ await page.RouteWebSocketAsync("/ws", ws => {
 
 ## 方法 (Methods)
 
-### CloseAsync {#web-socket-route-close}
+### CloseAsync {/* #web-socket-route-close */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.48</font><x-search>webSocketRoute.CloseAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.48</font><x-search>webSocketRoute.CloseAsync</x-search>
 
-Closes one side of the WebSocket connection.
+關閉 WebSocket 連線的一端。
 
 **使用方式**
 
@@ -100,30 +99,30 @@ await WebSocketRoute.CloseAsync(options);
 ```
 
 **參數**
-- `options` `WebSocketRouteCloseOptions?` *(optional)*
-  - `Code` [int]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-close-option-code"/><a href="#web-socket-route-close-option-code" class="list-anchor">#</a>
+- `options` `WebSocketRouteCloseOptions?` *（選填）*
+  - `Code` [int]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-close-option-code"/><a href="#web-socket-route-close-option-code" class="list-anchor">#</a>
     
-    Optional [close code](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/close#code).
-  - `Reason` [string]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-close-option-reason"/><a href="#web-socket-route-close-option-reason" class="list-anchor">#</a>
+    選填的[關閉代碼](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/close#code)。
+  - `Reason` [string]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-close-option-reason"/><a href="#web-socket-route-close-option-reason" class="list-anchor">#</a>
     
-    Optional [close reason](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/close#reason).
+    選填的[關閉原因](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/close#reason)。
 
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-close-return"/><a href="#web-socket-route-close-return" class="list-anchor">#</a>
 
 ---
 
-### ConnectToServer {#web-socket-route-connect-to-server}
+### ConnectToServer {/* #web-socket-route-connect-to-server */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.48</font><x-search>webSocketRoute.ConnectToServer</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.48</font><x-search>webSocketRoute.ConnectToServer</x-search>
 
-By default, routed WebSocket does not connect to the server, so you can mock entire WebSocket communication. This method connects to the actual WebSocket server, and returns the server-side [WebSocketRoute] instance, giving the ability to send and receive messages from the server.
+預設情況下，經路由的 WebSocket 不會連線到伺服器，因此您可以模擬整個 WebSocket 通訊。此方法會連線到實際的 WebSocket 伺服器，並傳回伺服器端的 [WebSocketRoute] 執行個體，讓您能傳送訊息到伺服器並接收來自伺服器的訊息。
 
-Once connected to the server:
-* Messages received from the server will be **automatically forwarded** to the WebSocket in the page, unless [WebSocketRoute.OnMessage()](/api/class-websocketroute.mdx#web-socket-route-on-message) is called on the server-side `WebSocketRoute`.
-* Messages sent by the [`WebSocket.send()`](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/send) call in the page will be **automatically forwarded** to the server, unless [WebSocketRoute.OnMessage()](/api/class-websocketroute.mdx#web-socket-route-on-message) is called on the original `WebSocketRoute`.
+連線到伺服器後：
+* 從伺服器接收到的訊息會**自動轉送**到頁面中的 WebSocket，除非在伺服器端的 `WebSocketRoute` 上呼叫了 [WebSocketRoute.OnMessage()](/api/class-websocketroute.mdx#web-socket-route-on-message)。
+* 頁面中 [`WebSocket.send()`](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/send) 呼叫所傳送的訊息會**自動轉送**到伺服器，除非在原始的 `WebSocketRoute` 上呼叫了 [WebSocketRoute.OnMessage()](/api/class-websocketroute.mdx#web-socket-route-on-message)。
 
-See examples at the top for more details.
+更多詳細資訊請參閱上方範例。
 
 **使用方式**
 
@@ -136,13 +135,13 @@ WebSocketRoute.ConnectToServer
 
 ---
 
-### OnClose {#web-socket-route-on-close}
+### OnClose {/* #web-socket-route-on-close */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.48</font><x-search>webSocketRoute.OnClose</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.48</font><x-search>webSocketRoute.OnClose</x-search>
 
-Allows to handle [`WebSocket.close`](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/close).
+可用來處理 [`WebSocket.close`](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/close)。
 
-By default, closing one side of the connection, either in the page or on the server, will close the other side. However, when [WebSocketRoute.OnClose()](/api/class-websocketroute.mdx#web-socket-route-on-close) handler is set up, the default forwarding of closure is disabled, and handler should take care of it.
+預設情況下，關閉連線的任一端（無論在頁面或伺服器上）都會關閉另一端。不過，當設定了 [WebSocketRoute.OnClose()](/api/class-websocketroute.mdx#web-socket-route-on-close) 處理器時，預設的關閉轉送會停用，並應由處理器負責處理。
 
 **使用方式**
 
@@ -153,21 +152,21 @@ WebSocketRoute.OnClose(handler);
 **參數**
 - `handler` Action&lt;int?, string?&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-on-close-option-handler"/><a href="#web-socket-route-on-close-option-handler" class="list-anchor">#</a>
   
-  Function that will handle WebSocket closure. Received an optional [close code](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/close#code) and an optional [close reason](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/close#reason).
+  處理 WebSocket 關閉的函式。會收到選填的[關閉代碼](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/close#code)與選填的[關閉原因](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/close#reason)。
 
 ---
 
-### OnMessage {#web-socket-route-on-message}
+### OnMessage {/* #web-socket-route-on-message */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.48</font><x-search>webSocketRoute.OnMessage</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.48</font><x-search>webSocketRoute.OnMessage</x-search>
 
-This method allows to handle messages that are sent by the WebSocket, either from the page or from the server.
+此方法可用來處理 WebSocket 傳送的訊息，無論訊息來自頁面或伺服器。
 
-When called on the original WebSocket route, this method handles messages sent from the page. You can handle this messages by responding to them with [WebSocketRoute.Send()](/api/class-websocketroute.mdx#web-socket-route-send), forwarding them to the server-side connection returned by [WebSocketRoute.ConnectToServer](/api/class-websocketroute.mdx#web-socket-route-connect-to-server) or do something else.
+在原始 WebSocket 路由上呼叫時，此方法會處理頁面傳送的訊息。您可以透過 [WebSocketRoute.Send()](/api/class-websocketroute.mdx#web-socket-route-send) 回應這些訊息、將它們轉送到 [WebSocketRoute.ConnectToServer](/api/class-websocketroute.mdx#web-socket-route-connect-to-server) 傳回的伺服器端連線，或進行其他處理。
 
-Once this method is called, messages are not automatically forwarded to the server or to the page - you should do that manually by calling [WebSocketRoute.Send()](/api/class-websocketroute.mdx#web-socket-route-send). See examples at the top for more details.
+呼叫此方法後，訊息不會自動轉送到伺服器或頁面——您應透過呼叫 [WebSocketRoute.Send()](/api/class-websocketroute.mdx#web-socket-route-send) 手動轉送。更多詳細資訊請參閱上方範例。
 
-Calling this method again will override the handler with a new one.
+再次呼叫此方法會以新的處理器覆寫原有處理器。
 
 **使用方式**
 
@@ -178,15 +177,39 @@ WebSocketRoute.OnMessage(handler);
 **參數**
 - `handler` [Action]&lt;[WebSocketFrame]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-on-message-option-handler"/><a href="#web-socket-route-on-message-option-handler" class="list-anchor">#</a>
   
-  Function that will handle messages.
+  處理訊息的函式。
 
 ---
 
-### Send {#web-socket-route-send}
+### Protocols {/* #web-socket-route-protocols */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.48</font><x-search>webSocketRoute.Send</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.60</font><x-search>webSocketRoute.Protocols</x-search>
 
-Sends a message to the WebSocket. When called on the original WebSocket, sends the message to the page. When called on the result of [WebSocketRoute.ConnectToServer](/api/class-websocketroute.mdx#web-socket-route-connect-to-server), sends the message to the server. See examples at the top for more details.
+頁面要求的 WebSocket 子協定清單，即透過 [`WebSocket` 建構函式](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/WebSocket)的第二個引數傳入的值。對應到 `Sec-WebSocket-Protocol` 請求標頭。
+
+如果未指定任何協定，則傳回空陣列。
+
+**使用方式**
+
+```csharp
+await page.RouteWebSocketAsync("wss://example.com/ws", ws => {
+  if (ws.Protocols.Contains("chat.v2"))
+    ws.OnMessage(frame => ws.Send($"v2:{frame.Text}"));
+  else
+    ws.CloseAsync(new() { Code = 1002, Reason = "Unsupported protocol" });
+});
+```
+
+**傳回值**
+- [IReadOnlyList]&lt;[string]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-protocols-return"/><a href="#web-socket-route-protocols-return" class="list-anchor">#</a>
+
+---
+
+### Send {/* #web-socket-route-send */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.48</font><x-search>webSocketRoute.Send</x-search>
+
+傳送訊息到 WebSocket。在原始 WebSocket 上呼叫時，會將訊息傳送到頁面；在 [WebSocketRoute.ConnectToServer](/api/class-websocketroute.mdx#web-socket-route-connect-to-server) 的結果上呼叫時，則將訊息傳送到伺服器。更多詳細資訊請參閱上方範例。
 
 **使用方式**
 
@@ -197,15 +220,15 @@ WebSocketRoute.Send(message);
 **參數**
 - `message` [string] | [byte]&#91;&#93;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-send-option-message"/><a href="#web-socket-route-send-option-message" class="list-anchor">#</a>
   
-  Message to send.
+  要傳送的訊息。
 
 ---
 
-### Url {#web-socket-route-url}
+### Url {/* #web-socket-route-url */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.48</font><x-search>webSocketRoute.Url</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.48</font><x-search>webSocketRoute.Url</x-search>
 
-URL of the WebSocket created in the page.
+頁面中建立的 WebSocket 的 URL。
 
 **使用方式**
 
@@ -217,7 +240,6 @@ WebSocketRoute.Url
 - [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-url-return"/><a href="#web-socket-route-url-return" class="list-anchor">#</a>
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -229,6 +251,8 @@ WebSocketRoute.Url
 [CDPSessionEvent]: /api/class-cdpsessionevent.mdx "CDPSessionEvent"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -236,6 +260,7 @@ WebSocketRoute.Url
 [FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
+[FunctionAssertions]: /api/class-functionassertions.mdx "FunctionAssertions"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
 [Keyboard]: /api/class-keyboard.mdx "Keyboard"
 [Locator]: /api/class-locator.mdx "Locator"
@@ -244,19 +269,24 @@ WebSocketRoute.Url
 [Page]: /api/class-page.mdx "Page"
 [PageAssertions]: /api/class-pageassertions.mdx "PageAssertions"
 [Playwright]: /api/class-playwright.mdx "Playwright"
+[PlaywrightAssertionException]: /api/class-playwrightassertionexception.mdx "PlaywrightAssertionException"
 [PlaywrightAssertions]: /api/class-playwrightassertions.mdx "PlaywrightAssertions"
+[PlaywrightException]: /api/class-playwrightexception.mdx "PlaywrightException"
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

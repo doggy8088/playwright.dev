@@ -5,14 +5,13 @@ title: "WebSocketRoute"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 
-Whenever a [`WebSocket`](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket) route is set up with [page.route_web_socket()](/api/class-page.mdx#page-route-web-socket) or [browser_context.route_web_socket()](/api/class-browsercontext.mdx#browser-context-route-web-socket), the `WebSocketRoute` object allows to handle the WebSocket, like an actual server would do.
+每當使用 [page.route_web_socket()](/api/class-page.mdx#page-route-web-socket) 或 [browser_context.route_web_socket()](/api/class-browsercontext.mdx#browser-context-route-web-socket) 設定 [`WebSocket`](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket) 路由時，`WebSocketRoute` 物件便可像實際伺服器一樣處理該 WebSocket。
 
-**Mocking**
+**模擬（Mocking）**
 
-By default, the routed WebSocket will not connect to the server. This way, you can mock entire communication over the WebSocket. Here is an example that responds to a `"request"` with a `"response"`.
+預設情況下，被路由的 WebSocket 不會連線到伺服器。如此一來，您可以模擬 WebSocket 上的全部通訊。以下範例會以 `"response"` 回應 `"request"`。
 
 <Tabs
   groupId="python-flavor"
@@ -50,9 +49,9 @@ await page.route_web_socket("wss://example.com/ws", lambda ws: ws.on_message(
 </TabItem>
 </Tabs>
 
-Since we do not call [web_socket_route.connect_to_server](/api/class-websocketroute.mdx#web-socket-route-connect-to-server) inside the WebSocket route handler, Playwright assumes that WebSocket will be mocked, and opens the WebSocket inside the page automatically.
+由於我們沒有在 WebSocket 路由處理器內呼叫 [web_socket_route.connect_to_server](/api/class-websocketroute.mdx#web-socket-route-connect-to-server)，Playwright 會假設該 WebSocket 將被模擬，並自動在頁面內開啟該 WebSocket。
 
-Here is another example that handles JSON messages:
+以下是另一個處理 JSON 訊息的範例：
 
 <Tabs
   groupId="python-flavor"
@@ -92,11 +91,11 @@ await page.route_web_socket("wss://example.com/ws", lambda ws: ws.on_message(
 </TabItem>
 </Tabs>
 
-**Intercepting**
+**攔截（Intercepting）**
 
-Alternatively, you may want to connect to the actual server, but intercept messages in-between and modify or block them. Calling [web_socket_route.connect_to_server](/api/class-websocketroute.mdx#web-socket-route-connect-to-server) returns a server-side `WebSocketRoute` instance that you can send messages to, or handle incoming messages.
+或者，您可能想連線到實際伺服器，但在中途攔截訊息並修改或封鎖它們。呼叫 [web_socket_route.connect_to_server](/api/class-websocketroute.mdx#web-socket-route-connect-to-server) 會傳回伺服器端的 `WebSocketRoute` 執行個體，您可以傳送訊息給它，或處理傳入的訊息。
 
-Below is an example that modifies some messages sent by the page to the server. Messages sent from the server to the page are left intact, relying on the default forwarding.
+以下範例會修改頁面傳送到伺服器的部分訊息。從伺服器傳送到頁面的訊息則保持不變，依賴預設的轉送。
 
 <Tabs
   groupId="python-flavor"
@@ -142,13 +141,13 @@ await page.route_web_socket("/ws", handler)
 </TabItem>
 </Tabs>
 
-After connecting to the server, all **messages are forwarded** between the page and the server by default.
+連線到伺服器後，預設情況下所有**訊息都會在頁面與伺服器之間轉送**。
 
-However, if you call [web_socket_route.on_message()](/api/class-websocketroute.mdx#web-socket-route-on-message) on the original route, messages from the page to the server **will not be forwarded** anymore, but should instead be handled by the [handler](/api/class-websocketroute.mdx#web-socket-route-on-message-option-handler).
+不過，若您在原始路由上呼叫 [web_socket_route.on_message()](/api/class-websocketroute.mdx#web-socket-route-on-message)，從頁面到伺服器的訊息**將不再被轉送**，而應改由 [handler](/api/class-websocketroute.mdx#web-socket-route-on-message-option-handler) 處理。
 
-Similarly, calling [web_socket_route.on_message()](/api/class-websocketroute.mdx#web-socket-route-on-message) on the server-side WebSocket will **stop forwarding messages** from the server to the page, and [handler](/api/class-websocketroute.mdx#web-socket-route-on-message-option-handler) should take care of them.
+同樣地，在伺服器端 WebSocket 上呼叫 [web_socket_route.on_message()](/api/class-websocketroute.mdx#web-socket-route-on-message) 會**停止轉送**從伺服器到頁面的訊息，應由 [handler](/api/class-websocketroute.mdx#web-socket-route-on-message-option-handler) 負責處理。
 
-The following example blocks some messages in both directions. Since it calls [web_socket_route.on_message()](/api/class-websocketroute.mdx#web-socket-route-on-message) in both directions, there is no automatic forwarding at all.
+以下範例會封鎖兩個方向的部分訊息。由於它在兩個方向都呼叫了 [web_socket_route.on_message()](/api/class-websocketroute.mdx#web-socket-route-on-message)，因此完全沒有自動轉送。
 
 <Tabs
   groupId="python-flavor"
@@ -205,11 +204,11 @@ await page.route_web_socket("/ws", handler)
 
 ## 方法 (Methods)
 
-### close {#web-socket-route-close}
+### close {/* #web-socket-route-close */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.48</font><x-search>webSocketRoute.close</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.48</font><x-search>webSocketRoute.close</x-search>
 
-Closes one side of the WebSocket connection.
+關閉 WebSocket 連線的其中一端。
 
 **使用方式**
 
@@ -219,25 +218,25 @@ web_socket_route.close(**kwargs)
 ```
 
 **參數**
-- `code` [int] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-close-option-code"/><a href="#web-socket-route-close-option-code" class="list-anchor">#</a>
+- `code` [int] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-close-option-code"/><a href="#web-socket-route-close-option-code" class="list-anchor">#</a>
   
-  Optional [close code](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/close#code).
-- `reason` [str] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-close-option-reason"/><a href="#web-socket-route-close-option-reason" class="list-anchor">#</a>
+  選填的[關閉代碼](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/close#code)。
+- `reason` [str] *(選填)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-close-option-reason"/><a href="#web-socket-route-close-option-reason" class="list-anchor">#</a>
   
-  Optional [close reason](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/close#reason).
+  選填的[關閉原因](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/close#reason)。
 
 **傳回值**
 - [NoneType]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-close-return"/><a href="#web-socket-route-close-return" class="list-anchor">#</a>
 
 ---
 
-### on_close {#web-socket-route-on-close}
+### on_close {/* #web-socket-route-on-close */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.48</font><x-search>webSocketRoute.on_close</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.48</font><x-search>webSocketRoute.on_close</x-search>
 
-Allows to handle [`WebSocket.close`](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/close).
+可處理 [`WebSocket.close`](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/close)。
 
-By default, closing one side of the connection, either in the page or on the server, will close the other side. However, when [web_socket_route.on_close()](/api/class-websocketroute.mdx#web-socket-route-on-close) handler is set up, the default forwarding of closure is disabled, and handler should take care of it.
+預設情況下，關閉連線的任一端（無論在頁面或伺服器上）都會關閉另一端。不過，當設定了 [web_socket_route.on_close()](/api/class-websocketroute.mdx#web-socket-route-on-close) 處理器時，預設的關閉轉送會被停用，應由處理器負責處理。
 
 **使用方式**
 
@@ -246,23 +245,23 @@ web_socket_route.on_close(handler)
 ```
 
 **參數**
-- `handler` [Callable]\[[int] | [undefined]\]:[Promise]\[[Any]\] | [Any]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-on-close-option-handler"/><a href="#web-socket-route-on-close-option-handler" class="list-anchor">#</a>
+- `handler` [Callable]\[[int] | [undefined], [str] | [undefined]\]:[Promise]\[[Any]\] | [Any]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-on-close-option-handler"/><a href="#web-socket-route-on-close-option-handler" class="list-anchor">#</a>
   
-  Function that will handle WebSocket closure. Received an optional [close code](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/close#code) and an optional [close reason](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/close#reason).
+  處理 WebSocket 關閉的函式。會收到選填的[關閉代碼](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/close#code)與選填的[關閉原因](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/close#reason)。
 
 ---
 
-### on_message {#web-socket-route-on-message}
+### on_message {/* #web-socket-route-on-message */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.48</font><x-search>webSocketRoute.on_message</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.48</font><x-search>webSocketRoute.on_message</x-search>
 
-This method allows to handle messages that are sent by the WebSocket, either from the page or from the server.
+此方法可處理 WebSocket 傳送的訊息，無論來自頁面或伺服器。
 
-When called on the original WebSocket route, this method handles messages sent from the page. You can handle this messages by responding to them with [web_socket_route.send()](/api/class-websocketroute.mdx#web-socket-route-send), forwarding them to the server-side connection returned by [web_socket_route.connect_to_server](/api/class-websocketroute.mdx#web-socket-route-connect-to-server) or do something else.
+在原始 WebSocket 路由上呼叫時，此方法處理從頁面傳送的訊息。您可以透過 [web_socket_route.send()](/api/class-websocketroute.mdx#web-socket-route-send) 回應這些訊息、將它們轉送到 [web_socket_route.connect_to_server](/api/class-websocketroute.mdx#web-socket-route-connect-to-server) 傳回的伺服器端連線，或做其他處理。
 
-Once this method is called, messages are not automatically forwarded to the server or to the page - you should do that manually by calling [web_socket_route.send()](/api/class-websocketroute.mdx#web-socket-route-send). See examples at the top for more details.
+一旦呼叫此方法，訊息便不會自動轉送到伺服器或頁面——您應透過呼叫 [web_socket_route.send()](/api/class-websocketroute.mdx#web-socket-route-send) 手動處理。詳見上方範例。
 
-Calling this method again will override the handler with a new one.
+再次呼叫此方法會以新的處理器覆寫原處理器。
 
 **使用方式**
 
@@ -271,17 +270,17 @@ web_socket_route.on_message(handler)
 ```
 
 **參數**
-- `handler` [Callable]\[[str]\]:[Promise]\[[Any]\] | [Any]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-on-message-option-handler"/><a href="#web-socket-route-on-message-option-handler" class="list-anchor">#</a>
+- `handler` [Callable]\[[str] | [bytes]\]:[Promise]\[[Any]\] | [Any]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-on-message-option-handler"/><a href="#web-socket-route-on-message-option-handler" class="list-anchor">#</a>
   
-  Function that will handle messages.
+  處理訊息的函式。
 
 ---
 
-### send {#web-socket-route-send}
+### send {/* #web-socket-route-send */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.48</font><x-search>webSocketRoute.send</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.48</font><x-search>webSocketRoute.send</x-search>
 
-Sends a message to the WebSocket. When called on the original WebSocket, sends the message to the page. When called on the result of [web_socket_route.connect_to_server](/api/class-websocketroute.mdx#web-socket-route-connect-to-server), sends the message to the server. See examples at the top for more details.
+傳送訊息到 WebSocket。在原始 WebSocket 上呼叫時，會將訊息傳送到頁面。在 [web_socket_route.connect_to_server](/api/class-websocketroute.mdx#web-socket-route-connect-to-server) 的結果上呼叫時，則將訊息傳送到伺服器。詳見上方範例。
 
 **使用方式**
 
@@ -292,23 +291,23 @@ web_socket_route.send(message)
 **參數**
 - `message` [str] | [bytes]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-send-option-message"/><a href="#web-socket-route-send-option-message" class="list-anchor">#</a>
   
-  Message to send.
+  要傳送的訊息。
 
 ---
 
 ## 屬性 (Properties)
 
-### connect_to_server {#web-socket-route-connect-to-server}
+### connect_to_server {/* #web-socket-route-connect-to-server */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.48</font><x-search>webSocketRoute.connect_to_server</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.48</font><x-search>webSocketRoute.connect_to_server</x-search>
 
-By default, routed WebSocket does not connect to the server, so you can mock entire WebSocket communication. This method connects to the actual WebSocket server, and returns the server-side [WebSocketRoute] instance, giving the ability to send and receive messages from the server.
+預設情況下，被路由的 WebSocket 不會連線到伺服器，因此您可以模擬全部 WebSocket 通訊。此方法會連線到實際的 WebSocket 伺服器，並傳回伺服器端的 [WebSocketRoute] 執行個體，讓您能傳送與接收來自伺服器的訊息。
 
-Once connected to the server:
-* Messages received from the server will be **automatically forwarded** to the WebSocket in the page, unless [web_socket_route.on_message()](/api/class-websocketroute.mdx#web-socket-route-on-message) is called on the server-side `WebSocketRoute`.
-* Messages sent by the [`WebSocket.send()`](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/send) call in the page will be **automatically forwarded** to the server, unless [web_socket_route.on_message()](/api/class-websocketroute.mdx#web-socket-route-on-message) is called on the original `WebSocketRoute`.
+連線到伺服器後：
+* 從伺服器收到的訊息會**自動轉送**到頁面中的 WebSocket，除非在伺服器端的 `WebSocketRoute` 上呼叫了 [web_socket_route.on_message()](/api/class-websocketroute.mdx#web-socket-route-on-message)。
+* 頁面中 [`WebSocket.send()`](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/send) 呼叫傳送的訊息會**自動轉送**到伺服器，除非在原始 `WebSocketRoute` 上呼叫了 [web_socket_route.on_message()](/api/class-websocketroute.mdx#web-socket-route-on-message)。
 
-See examples at the top for more details.
+詳見上方範例。
 
 **使用方式**
 
@@ -321,11 +320,62 @@ web_socket_route.connect_to_server
 
 ---
 
-### url {#web-socket-route-url}
+### protocols {/* #web-socket-route-protocols */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.48</font><x-search>webSocketRoute.url</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.60</font><x-search>webSocketRoute.protocols</x-search>
 
-URL of the WebSocket created in the page.
+頁面所請求的 WebSocket 子協定清單，即透過第二個參數傳給 [`WebSocket` 建構函式](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/WebSocket) 的內容。對應到 `Sec-WebSocket-Protocol` 請求標頭。
+
+若未指定任何協定，則傳回空陣列。
+
+**使用方式**
+
+<Tabs
+  groupId="python-flavor"
+  defaultValue="sync"
+  values={[
+    {label: 'Sync', value: 'sync'},
+    {label: 'Async', value: 'async'}
+  ]
+}>
+<TabItem value="sync">
+
+```py
+def handler(ws: WebSocketRoute):
+  if "chat.v2" in ws.protocols:
+    ws.on_message(lambda message: ws.send(f"v2:{message}"))
+  else:
+    ws.close(code=1002, reason="Unsupported protocol")
+
+page.route_web_socket("wss://example.com/ws", handler)
+```
+
+</TabItem>
+<TabItem value="async">
+
+```py
+async def handler(ws: WebSocketRoute):
+  if "chat.v2" in ws.protocols:
+    ws.on_message(lambda message: ws.send(f"v2:{message}"))
+  else:
+    await ws.close(code=1002, reason="Unsupported protocol")
+
+await page.route_web_socket("wss://example.com/ws", handler)
+```
+
+</TabItem>
+</Tabs>
+
+**傳回值**
+- [List]\[[str]\]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-protocols-return"/><a href="#web-socket-route-protocols-return" class="list-anchor">#</a>
+
+---
+
+### url {/* #web-socket-route-url */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.48</font><x-search>webSocketRoute.url</x-search>
+
+頁面中建立的 WebSocket 的 URL。
 
 **使用方式**
 
@@ -337,7 +387,6 @@ web_socket_route.url
 - [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-url-return"/><a href="#web-socket-route-url-return" class="list-anchor">#</a>
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -348,11 +397,15 @@ web_socket_route.url
 [CDPSession]: /api/class-cdpsession.mdx "CDPSession"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [Error]: /api/class-error.mdx "Error"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
+[FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
@@ -366,14 +419,17 @@ web_socket_route.url
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

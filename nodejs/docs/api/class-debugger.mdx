@@ -7,52 +7,52 @@ import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
 
 
-API for controlling the Playwright debugger. The debugger allows pausing script execution and inspecting the page. Obtain the debugger instance via [browserContext.debugger](/api/class-browsercontext.mdx#browser-context-debugger).
+用於控制 Playwright 除錯器的 API。除錯器可暫停腳本執行並檢查頁面。請透過 [browserContext.debugger](/api/class-browsercontext.mdx#browser-context-debugger) 取得除錯器執行個體。
 
 
 ---
 
-## Methods
+## 方法 (Methods)
 
 ### next {/* #debugger-next */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.59</font><x-search>debugger.next</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.59</font><x-search>debugger.next</x-search>
 
-Resumes script execution and pauses again before the next action. Throws if the debugger is not paused.
+恢復腳本執行，並在下一個動作之前再次暫停。若除錯器未處於暫停狀態，會擲出錯誤。
 
-**Usage**
+**使用方式**
 
 ```js
 await debugger.next();
 ```
 
-**Returns**
+**傳回值**
 - [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="debugger-next-return"/><a href="#debugger-next-return" class="list-anchor">#</a>
 
 ---
 
 ### pausedDetails {/* #debugger-paused-details */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.59</font><x-search>debugger.pausedDetails</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.59</font><x-search>debugger.pausedDetails</x-search>
 
-Returns details about the currently paused call. Returns `null` if the debugger is not paused.
+傳回目前暫停之呼叫的詳細資訊。若除錯器未處於暫停狀態，傳回 `null`。
 
-**Usage**
+**使用方式**
 
 ```js
 debugger.pausedDetails();
 ```
 
-**Returns**
+**傳回值**
 - [null] | [Object]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="debugger-paused-details-return"/><a href="#debugger-paused-details-return" class="list-anchor">#</a>
   - `location` [Object]
     - `file` [string]
       
       
-    - `line` [number] *(optional)*
+    - `line` [number] *（選填）*
       
       
-    - `column` [number] *(optional)*
+    - `column` [number] *（選填）*
       
       
     
@@ -63,81 +63,81 @@ debugger.pausedDetails();
 
 ### requestPause {/* #debugger-request-pause */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.59</font><x-search>debugger.requestPause</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.59</font><x-search>debugger.requestPause</x-search>
 
-Configures the debugger to pause before the next action is executed.
+設定除錯器在下一個動作執行之前暫停。
 
-Throws if the debugger is already paused. Use [debugger.next()](/api/class-debugger.mdx#debugger-next) or [debugger.runTo()](/api/class-debugger.mdx#debugger-run-to) to step while paused.
+若除錯器已經暫停，會擲出錯誤。暫停期間請使用 [debugger.next()](/api/class-debugger.mdx#debugger-next) 或 [debugger.runTo()](/api/class-debugger.mdx#debugger-run-to) 逐步執行。
 
-Note that [page.pause()](/api/class-page.mdx#page-pause) is equivalent to a "debugger" statement — it pauses execution at the call site immediately. On the contrary, [debugger.requestPause()](/api/class-debugger.mdx#debugger-request-pause) is equivalent to "pause on next statement" — it configures the debugger to pause before the next action is executed.
+請注意，[page.pause()](/api/class-page.mdx#page-pause) 相當於 `debugger` 陳述式——它會立即在呼叫位置暫停執行。相反地，[debugger.requestPause()](/api/class-debugger.mdx#debugger-request-pause) 相當於「在下一個陳述式暫停」——它會設定除錯器在下一個動作執行之前暫停。
 
-**Usage**
+**使用方式**
 
 ```js
 await debugger.requestPause();
 ```
 
-**Returns**
+**傳回值**
 - [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="debugger-request-pause-return"/><a href="#debugger-request-pause-return" class="list-anchor">#</a>
 
 ---
 
 ### resume {/* #debugger-resume */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.59</font><x-search>debugger.resume</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.59</font><x-search>debugger.resume</x-search>
 
-Resumes script execution. Throws if the debugger is not paused.
+恢復腳本執行。若除錯器未處於暫停狀態，會擲出錯誤。
 
-**Usage**
+**使用方式**
 
 ```js
 await debugger.resume();
 ```
 
-**Returns**
+**傳回值**
 - [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="debugger-resume-return"/><a href="#debugger-resume-return" class="list-anchor">#</a>
 
 ---
 
 ### runTo {/* #debugger-run-to */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.59</font><x-search>debugger.runTo</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.59</font><x-search>debugger.runTo</x-search>
 
-Resumes script execution and pauses when an action originates from the given source location. Throws if the debugger is not paused.
+恢復腳本執行，並在某個動作源自指定的原始碼位置時暫停。若除錯器未處於暫停狀態，會擲出錯誤。
 
-**Usage**
+**使用方式**
 
 ```js
 await debugger.runTo(location);
 ```
 
-**Arguments**
+**參數**
 - `location` [Object]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="debugger-run-to-option-location"/><a href="#debugger-run-to-option-location" class="list-anchor">#</a>
   - `file` [string]
     
     
-  - `line` [number] *(optional)*
+  - `line` [number] *（選填）*
     
     
-  - `column` [number] *(optional)*
+  - `column` [number] *（選填）*
     
     
-  The source location to pause at.
+  要暫停的原始碼位置。
 
-**Returns**
+**傳回值**
 - [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="debugger-run-to-return"/><a href="#debugger-run-to-return" class="list-anchor">#</a>
 
 ---
 
-## Events
+## 事件 (Events)
 
 ### on('pausedstatechanged') {/* #debugger-event-paused-state-changed */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.59</font><x-search>debugger.on('pausedstatechanged')</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.59</font><x-search>debugger.on('pausedstatechanged')</x-search>
 
-Emitted when the debugger pauses or resumes.
+當除錯器暫停或恢復時觸發。
 
-**Usage**
+**使用方式**
 
 ```js
 debugger.on('pausedstatechanged', data => {});

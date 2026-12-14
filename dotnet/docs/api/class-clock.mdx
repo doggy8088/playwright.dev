@@ -5,23 +5,22 @@ title: "Clock"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 
-Accurately simulating time-dependent behavior is essential for verifying the correctness of applications. Learn more about [clock emulation](../clock.mdx).
+精確模擬與時間相關的行為，對於驗證應用程式的正確性至關重要。深入了解[時鐘模擬](../clock.mdx)。
 
-Note that clock is installed for the entire [BrowserContext], so the time in all the pages and iframes is controlled by the same clock.
+請注意，時鐘是安裝在整個 [BrowserContext] 上，因此所有頁面與 iframe 中的時間都由同一個時鐘控制。
 
 
 ---
 
 ## 方法 (Methods)
 
-### FastForwardAsync {#clock-fast-forward}
+### FastForwardAsync {/* #clock-fast-forward */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.45</font><x-search>clock.FastForwardAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.45</font><x-search>clock.FastForwardAsync</x-search>
 
-Advance the clock by jumping forward in time. Only fires due timers at most once. This is equivalent to user closing the laptop lid for a while and reopening it later, after given time.
+將時鐘向前跳躍以推進時間。到期計時器最多只會觸發一次。這相當於使用者闔上筆記型電腦一段時間，經過指定時間後再重新開啟。
 
 **使用方式**
 
@@ -33,19 +32,20 @@ await page.Clock.FastForwardAsync("30:00");
 **參數**
 - `ticks` [long] | [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-fast-forward-option-ticks"/><a href="#clock-fast-forward-option-ticks" class="list-anchor">#</a>
   
-  Time may be the number of milliseconds to advance the clock by or a human-readable string. Valid string formats are "08" for eight seconds, "01:00" for one minute and "02:34:10" for two hours, 34 minutes and ten seconds.
+  時間可以是要將時鐘推進的有限毫秒數，或人類可讀的字串。有效的字串格式包括 "08" 表示 8 秒、"01:00" 表示 1 分鐘、"02:34:10" 表示 2 小時 34 分鐘 10 秒。
 
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-fast-forward-return"/><a href="#clock-fast-forward-return" class="list-anchor">#</a>
 
 ---
 
-### InstallAsync {#clock-install}
+### InstallAsync {/* #clock-install */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.45</font><x-search>clock.InstallAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.45</font><x-search>clock.InstallAsync</x-search>
 
-Install fake implementations for the following time-related functions:
+為下列與時間相關的函式安裝模擬實作：
 * `Date`
+* `Temporal.Now`
 * `setTimeout`
 * `clearTimeout`
 * `setInterval`
@@ -56,7 +56,7 @@ Install fake implementations for the following time-related functions:
 * `cancelIdleCallback`
 * `performance`
 
-Fake timers are used to manually control the flow of time in tests. They allow you to advance time, fire timers, and control the behavior of time-dependent functions. See [Clock.RunForAsync()](/api/class-clock.mdx#clock-run-for) and [Clock.FastForwardAsync()](/api/class-clock.mdx#clock-fast-forward) for more information.
+假計時器用於在測試中手動控制時間的流動。它們讓您可以推進時間、觸發計時器，並控制與時間相關函式的行為。更多資訊請參閱 [Clock.RunForAsync()](/api/class-clock.mdx#clock-run-for) 與 [Clock.FastForwardAsync()](/api/class-clock.mdx#clock-fast-forward)。
 
 **使用方式**
 
@@ -65,23 +65,23 @@ await Clock.InstallAsync(options);
 ```
 
 **參數**
-- `options` `ClockInstallOptions?` *(optional)*
-  - `Time|TimeDate` [string]? | [Date]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-install-option-time"/><a href="#clock-install-option-time" class="list-anchor">#</a>
+- `options` `ClockInstallOptions?` *（選填）*
+  - `Time|TimeDate` [string]? | [Date]? *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-install-option-time"/><a href="#clock-install-option-time" class="list-anchor">#</a>
     
-    Time to initialize with, current system time by default.
+    初始化使用的時間，預設為目前的系統時間。
 
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-install-return"/><a href="#clock-install-return" class="list-anchor">#</a>
 
 ---
 
-### PauseAtAsync {#clock-pause-at}
+### PauseAtAsync {/* #clock-pause-at */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.45</font><x-search>clock.PauseAtAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.45</font><x-search>clock.PauseAtAsync</x-search>
 
-Advance the clock by jumping forward in time and pause the time. Once this method is called, no timers are fired unless [Clock.RunForAsync()](/api/class-clock.mdx#clock-run-for), [Clock.FastForwardAsync()](/api/class-clock.mdx#clock-fast-forward), [Clock.PauseAtAsync()](/api/class-clock.mdx#clock-pause-at) or [Clock.ResumeAsync()](/api/class-clock.mdx#clock-resume) is called.
+將時鐘向前跳躍以推進時間，並暫停時間。一旦呼叫此方法，除非呼叫 [Clock.RunForAsync()](/api/class-clock.mdx#clock-run-for)、[Clock.FastForwardAsync()](/api/class-clock.mdx#clock-fast-forward)、[Clock.PauseAtAsync()](/api/class-clock.mdx#clock-pause-at) 或 [Clock.ResumeAsync()](/api/class-clock.mdx#clock-resume)，否則不會觸發任何計時器。
 
-Only fires due timers at most once. This is equivalent to user closing the laptop lid for a while and reopening it at the specified time and pausing.
+到期計時器最多只會觸發一次。這相當於使用者闔上筆記型電腦一段時間，在指定時間重新開啟並暫停。
 
 **使用方式**
 
@@ -90,23 +90,23 @@ await page.Clock.PauseAtAsync(DateTime.Parse("2020-02-02"));
 await page.Clock.PauseAtAsync("2020-02-02");
 ```
 
-For best results, install the clock before navigating the page and set it to a time slightly before the intended test time. This ensures that all timers run normally during page loading, preventing the page from getting stuck. Once the page has fully loaded, you can safely use [Clock.PauseAtAsync()](/api/class-clock.mdx#clock-pause-at) to pause the clock.
+為獲得最佳結果，請在頁面導航前安裝時鐘，並將其設定為略早於預期測試時間的時間。這可確保所有計時器在頁面載入期間正常運作，避免頁面卡住。頁面完全載入後，即可安全地使用 [Clock.PauseAtAsync()](/api/class-clock.mdx#clock-pause-at) 暫停時鐘。
 
 **參數**
 - `time` [Date] | [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-pause-at-option-time"/><a href="#clock-pause-at-option-time" class="list-anchor">#</a>
   
-  Time to pause at.
+  要暫停的時間。
 
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-pause-at-return"/><a href="#clock-pause-at-return" class="list-anchor">#</a>
 
 ---
 
-### ResumeAsync {#clock-resume}
+### ResumeAsync {/* #clock-resume */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.45</font><x-search>clock.ResumeAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.45</font><x-search>clock.ResumeAsync</x-search>
 
-Resumes timers. Once this method is called, time resumes flowing, timers are fired as usual.
+恢復計時器。一旦呼叫此方法，時間便會恢復流動，計時器也會照常觸發。
 
 **使用方式**
 
@@ -119,11 +119,11 @@ await Clock.ResumeAsync();
 
 ---
 
-### RunForAsync {#clock-run-for}
+### RunForAsync {/* #clock-run-for */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.45</font><x-search>clock.RunForAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.45</font><x-search>clock.RunForAsync</x-search>
 
-Advance the clock, firing all the time-related callbacks.
+推進時鐘，並觸發所有與時間相關的回呼。
 
 **使用方式**
 
@@ -135,20 +135,20 @@ await page.Clock.RunForAsync("30:00");
 **參數**
 - `ticks` [long] | [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-run-for-option-ticks"/><a href="#clock-run-for-option-ticks" class="list-anchor">#</a>
   
-  Time may be the number of milliseconds to advance the clock by or a human-readable string. Valid string formats are "08" for eight seconds, "01:00" for one minute and "02:34:10" for two hours, 34 minutes and ten seconds.
+  時間可以是要將時鐘推進的有限毫秒數，或人類可讀的字串。有效的字串格式包括 "08" 表示 8 秒、"01:00" 表示 1 分鐘、"02:34:10" 表示 2 小時 34 分鐘 10 秒。
 
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-run-for-return"/><a href="#clock-run-for-return" class="list-anchor">#</a>
 
 ---
 
-### SetFixedTimeAsync {#clock-set-fixed-time}
+### SetFixedTimeAsync {/* #clock-set-fixed-time */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.45</font><x-search>clock.SetFixedTimeAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.45</font><x-search>clock.SetFixedTimeAsync</x-search>
 
-Makes `Date.now` and `new Date()` return fixed fake time at all times, keeps all the timers running.
+使 `Date.now` 與 `new Date()` 隨時傳回固定的模擬時間，同時保持所有計時器持續運作。
 
-Use this method for simple scenarios where you only need to test with a predefined time. For more advanced scenarios, use [Clock.InstallAsync()](/api/class-clock.mdx#clock-install) instead. Read docs on [clock emulation](../clock.mdx) to learn more.
+在只需要以預先定義的時間進行測試的簡單情境中，請使用此方法。對於更進階的情境，請改用 [Clock.InstallAsync()](/api/class-clock.mdx#clock-install)。閱讀[時鐘模擬](../clock.mdx)文件以深入了解。
 
 **使用方式**
 
@@ -161,18 +161,18 @@ await page.Clock.SetFixedTimeAsync("2020-02-02");
 **參數**
 - `time` [string] | [Date]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-set-fixed-time-option-time"/><a href="#clock-set-fixed-time-option-time" class="list-anchor">#</a>
   
-  Time to be set.
+  要設定的時間。
 
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-set-fixed-time-return"/><a href="#clock-set-fixed-time-return" class="list-anchor">#</a>
 
 ---
 
-### SetSystemTimeAsync {#clock-set-system-time}
+### SetSystemTimeAsync {/* #clock-set-system-time */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.45</font><x-search>clock.SetSystemTimeAsync</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.45</font><x-search>clock.SetSystemTimeAsync</x-search>
 
-Sets system time, but does not trigger any timers. Use this to test how the web page reacts to a time shift, for example switching from summer to winter time, or changing time zones.
+設定系統時間，但不會觸發任何計時器。可用來測試網頁如何因應時間偏移，例如從夏令時間切換到冬令時間，或變更時區。
 
 **使用方式**
 
@@ -185,13 +185,12 @@ await page.Clock.SetSystemTimeAsync("2020-02-02");
 **參數**
 - `time` [string] | [Date]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-set-system-time-option-time"/><a href="#clock-set-system-time-option-time" class="list-anchor">#</a>
   
-  Time to be set.
+  要設定的時間。
 
 **傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-set-system-time-return"/><a href="#clock-set-system-time-return" class="list-anchor">#</a>
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -203,6 +202,8 @@ await page.Clock.SetSystemTimeAsync("2020-02-02");
 [CDPSessionEvent]: /api/class-cdpsessionevent.mdx "CDPSessionEvent"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -210,6 +211,7 @@ await page.Clock.SetSystemTimeAsync("2020-02-02");
 [FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
+[FunctionAssertions]: /api/class-functionassertions.mdx "FunctionAssertions"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
 [Keyboard]: /api/class-keyboard.mdx "Keyboard"
 [Locator]: /api/class-locator.mdx "Locator"
@@ -218,19 +220,24 @@ await page.Clock.SetSystemTimeAsync("2020-02-02");
 [Page]: /api/class-page.mdx "Page"
 [PageAssertions]: /api/class-pageassertions.mdx "PageAssertions"
 [Playwright]: /api/class-playwright.mdx "Playwright"
+[PlaywrightAssertionException]: /api/class-playwrightassertionexception.mdx "PlaywrightAssertionException"
 [PlaywrightAssertions]: /api/class-playwrightassertions.mdx "PlaywrightAssertions"
+[PlaywrightException]: /api/class-playwrightexception.mdx "PlaywrightException"
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

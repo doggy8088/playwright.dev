@@ -5,12 +5,11 @@ title: "Reporter"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 
-Test runner notifies the reporter about various events during test execution. All methods of the reporter are optional.
+測試執行器會在測試執行期間，將各種事件通知報告器。報告器的所有方法都是選填的。
 
-You can create a custom reporter by implementing a class with some of the reporter methods. Make sure to export this class as default.
+您可透過實作一個包含部分報告器方法的類別，來建立自訂報告器。請務必將此類別以 default 方式匯出。
 
 <Tabs
   groupId="js-flavor"
@@ -86,7 +85,7 @@ module.exports = MyReporter;
 </TabItem>
 </Tabs>
 
-Now use this reporter with [testConfig.reporter](/api/class-testconfig.mdx#test-config-reporter). Learn more about [using reporters](../test-reporters.mdx).
+現在，透過 [testConfig.reporter](/api/class-testconfig.mdx#test-config-reporter) 使用此報告器。進一步瞭解[使用報告器](../test-reporters.mdx)。
 
 ```js title="playwright.config.ts"
 import { defineConfig } from '@playwright/test';
@@ -96,33 +95,37 @@ export default defineConfig({
 });
 ```
 
-Here is a typical order of reporter calls:
-* [reporter.onBegin()](/api/class-reporter.mdx#reporter-on-begin) is called once with a root suite that contains all other suites and tests. Learn more about [suites hierarchy][Suite].
-* [reporter.onTestBegin()](/api/class-reporter.mdx#reporter-on-test-begin) is called for each test run. It is given a [TestCase] that is executed, and a [TestResult] that is almost empty. Test result will be populated while the test runs (for example, with steps and stdio) and will get final `status` once the test finishes.
-* [reporter.onStepBegin()](/api/class-reporter.mdx#reporter-on-step-begin) and [reporter.onStepEnd()](/api/class-reporter.mdx#reporter-on-step-end) are called for each executed step inside the test. When steps are executed, test run has not finished yet.
-* [reporter.onTestEnd()](/api/class-reporter.mdx#reporter-on-test-end) is called when test run has finished. By this time, [TestResult] is complete and you can use [testResult.status](/api/class-testresult.mdx#test-result-status), [testResult.error](/api/class-testresult.mdx#test-result-error) and more.
-* [reporter.onEnd()](/api/class-reporter.mdx#reporter-on-end) is called once after all tests that should run had finished.
-* [reporter.onExit()](/api/class-reporter.mdx#reporter-on-exit) is called immediately before the test runner exits.
+以下是報告器呼叫的典型順序：
+* [reporter.onBegin()](/api/class-reporter.mdx#reporter-on-begin) 會以包含所有其他套件與測試的根套件呼叫一次。進一步瞭解[套件階層][Suite]。
+* [reporter.onTestBegin()](/api/class-reporter.mdx#reporter-on-test-begin) 會為每次測試執行呼叫。它會收到正在執行的 [TestCase]，以及幾乎為空的 [TestResult]。測試結果會在測試執行期間逐步填入（例如步驟與 stdio），並在測試結束時取得最終的 `status`。
+* [reporter.onStepBegin()](/api/class-reporter.mdx#reporter-on-step-begin) 與 [reporter.onStepEnd()](/api/class-reporter.mdx#reporter-on-step-end) 會為測試內每個已執行的步驟呼叫。步驟執行時，測試執行尚未結束。
+* [reporter.onTestEnd()](/api/class-reporter.mdx#reporter-on-test-end) 會在測試執行結束時呼叫。此時 [TestResult] 已完整，您可以使用 [testResult.status](/api/class-testresult.mdx#test-result-status)、[testResult.error](/api/class-testresult.mdx#test-result-error) 等。
+* [reporter.onEnd()](/api/class-reporter.mdx#reporter-on-end) 會在所有應執行的測試都結束後呼叫一次。
+* [reporter.onExit()](/api/class-reporter.mdx#reporter-on-exit) 會在測試執行器結束前立即呼叫。
 
-Additionally, [reporter.onStdOut()](/api/class-reporter.mdx#reporter-on-std-out) and [reporter.onStdErr()](/api/class-reporter.mdx#reporter-on-std-err) are called when standard output is produced in the worker process, possibly during a test execution, and [reporter.onError()](/api/class-reporter.mdx#reporter-on-error) is called when something went wrong outside of the test execution.
+此外，當工作程序產生標準輸出時（可能在測試執行期間），會呼叫 [reporter.onStdOut()](/api/class-reporter.mdx#reporter-on-std-out) 與 [reporter.onStdErr()](/api/class-reporter.mdx#reporter-on-std-err)；當測試執行之外發生錯誤時，則會呼叫 [reporter.onError()](/api/class-reporter.mdx#reporter-on-error)。
 
-If your custom reporter does not print anything to the terminal, implement [reporter.printsToStdio()](/api/class-reporter.mdx#reporter-prints-to-stdio) and return `false`. This way, Playwright will use one of the standard terminal reporters in addition to your custom reporter to enhance user experience.
+如果您的自訂報告器不會向終端機輸出任何內容，請實作 [reporter.printsToStdio()](/api/class-reporter.mdx#reporter-prints-to-stdio) 並傳回 `false`。如此一來，Playwright 會在您的自訂報告器之外，再使用其中一個標準終端機報告器，以提升使用者體驗。
 
-**Merged report API notes**
+**報告器錯誤**
 
-When merging multiple [`blob`](../test-reporters#blob-reporter) reports via [`merge-reports`](../test-sharding#merge-reports-cli) CLI command, the same [Reporter] API is called to produce final reports and all existing reporters should work without any changes. There some subtle differences though which might affect some custom reporters.
-* Projects from different shards are always kept as separate [TestProject] objects. E.g. if project 'Desktop Chrome' was sharded across 5 machines then there will be 5 instances of projects with the same name in the config passed to [reporter.onBegin()](/api/class-reporter.mdx#reporter-on-begin).
+Playwright 會吞掉自訂報告器方法中擲出的任何錯誤。如果您需要偵測報告器錯誤或因此讓測試失敗，必須自行包裝並處理這些錯誤。
+
+**合併報告 API 注意事項**
+
+透過 [`merge-reports`](../test-sharding#merge-reports-cli) CLI 指令合併多份 [`blob`](../test-reporters#blob-reporter) 報告時，會呼叫相同的 [Reporter] API 來產生最終報告，所有既有報告器都應無需任何變更即可運作。不過，其中有一些細微差異，可能會影響某些自訂報告器。
+* 來自不同分片的專案一律會保留為獨立的 [TestProject] 物件。例如，若 'Desktop Chrome' 專案分片到 5 台機器上，則傳入 [reporter.onBegin()](/api/class-reporter.mdx#reporter-on-begin) 的組態中，將有 5 個同名專案的執行個體。
 
 
 ---
 
 ## 方法 (Methods)
 
-### onBegin {#reporter-on-begin}
+### onBegin {/* #reporter-on-begin */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>reporter.onBegin</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>reporter.onBegin</x-search>
 
-Called once before running tests. All tests have been already discovered and put into a hierarchy of [Suite]s.
+在執行測試之前呼叫一次。所有測試都已探索完成，並放入 [Suite] 的階層結構中。
 
 **使用方式**
 
@@ -133,18 +136,18 @@ reporter.onBegin(config, suite);
 **參數**
 - `config` [FullConfig]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-on-begin-option-config"/><a href="#reporter-on-begin-option-config" class="list-anchor">#</a>
   
-  Resolved configuration.
+  已解析的組態設定。
 - `suite` [Suite]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-on-begin-option-suite"/><a href="#reporter-on-begin-option-suite" class="list-anchor">#</a>
   
-  The root suite that contains all projects, files and test cases.
+  包含所有專案、檔案與測試案例的根套件。
 
 ---
 
-### onEnd {#reporter-on-end}
+### onEnd {/* #reporter-on-end */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>reporter.onEnd</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>reporter.onEnd</x-search>
 
-Called after all tests have been run, or testing has been interrupted. Note that this method may return a [Promise] and Playwright Test will await it. Reporter is allowed to override the status and hence affect the exit code of the test runner.
+在所有測試都執行完畢，或測試已中斷之後呼叫。請注意，此方法可以傳回 [Promise]，Playwright Test 會等待它。報告器可以覆寫狀態，進而影響測試執行器的結束代碼。
 
 **使用方式**
 
@@ -156,51 +159,55 @@ await reporter.onEnd(result);
 - `result` [Object]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-on-end-option-result"/><a href="#reporter-on-end-option-result" class="list-anchor">#</a>
   - `status` "passed" | "failed" | "timedout" | "interrupted"
     
-    Test run status.
+    測試執行狀態。
   - `startTime` [Date]
     
-    Test run start wall time.
+    測試執行的開始實際時間（wall time）。
   - `duration` [number]
     
-    Test run duration in milliseconds.
+    測試執行持續時間（毫秒）。
   
-  Result of the full test run, `status` can be one of:
-  * `'passed'` - Everything went as expected.
-  * `'failed'` - Any test has failed.
-  * `'timedout'` - The [testConfig.globalTimeout](/api/class-testconfig.mdx#test-config-global-timeout) has been reached.
-  * `'interrupted'` - Interrupted by the user.
+  完整測試執行的結果，`status` 可以是下列之一：
+  * `'passed'` - 一切如預期。
+  * `'failed'` - 有測試失敗。
+  * `'timedout'` - 已達到 [testConfig.globalTimeout](/api/class-testconfig.mdx#test-config-global-timeout)。
+  * `'interrupted'` - 由使用者中斷。
 
 **傳回值**
 - [Promise]&lt;[Object]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-on-end-return"/><a href="#reporter-on-end-return" class="list-anchor">#</a>
-  - `status` "passed" | "failed" | "timedout" | "interrupted" *(optional)*
+  - `status` "passed" | "failed" | "timedout" | "interrupted" *（選填）*
     
     
 ---
 
-### onError {#reporter-on-error}
+### onError {/* #reporter-on-error */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>reporter.onError</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>reporter.onError</x-search>
 
-Called on some global error, for example unhandled exception in the worker process.
+在發生某些全域錯誤時呼叫，例如工作程序中未處理的例外。
 
 **使用方式**
 
 ```js
 reporter.onError(error);
+reporter.onError(error, workerInfo);
 ```
 
 **參數**
 - `error` [TestError]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-on-error-option-error"/><a href="#reporter-on-error-option-error" class="list-anchor">#</a>
   
-  The error.
+  該錯誤。
+- `workerInfo` [WorkerInfo] *（選填）* <font size="2">新增於 v1.60</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-on-error-option-worker-info"/><a href="#reporter-on-error-option-worker-info" class="list-anchor">#</a>
+  
+  包含產生此錯誤的工作程序相關資訊。若錯誤與特定工作程序無關，則為 `undefined`。
 
 ---
 
-### onExit {#reporter-on-exit}
+### onExit {/* #reporter-on-exit */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.33</font><x-search>reporter.onExit</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.33</font><x-search>reporter.onExit</x-search>
 
-Called immediately before test runner exists. At this point all the reporters have received the [reporter.onEnd()](/api/class-reporter.mdx#reporter-on-end) signal, so all the reports should be build. You can run the code that uploads the reports in this hook.
+在測試執行器結束前立即呼叫。此時所有報告器都已收到 [reporter.onEnd()](/api/class-reporter.mdx#reporter-on-end) 訊號，因此所有報告都應已建立完成。您可以在此掛勾中執行上傳報告的程式碼。
 
 **使用方式**
 
@@ -213,11 +220,11 @@ await reporter.onExit();
 
 ---
 
-### onStdErr {#reporter-on-std-err}
+### onStdErr {/* #reporter-on-std-err */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>reporter.onStdErr</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>reporter.onStdErr</x-search>
 
-Called when something has been written to the standard error in the worker process.
+當有內容寫入工作程序的標準錯誤時呼叫。
 
 **使用方式**
 
@@ -228,21 +235,21 @@ reporter.onStdErr(chunk, test, result);
 **參數**
 - `chunk` [string] | [Buffer]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-on-std-err-option-chunk"/><a href="#reporter-on-std-err-option-chunk" class="list-anchor">#</a>
   
-  Output chunk.
+  輸出區塊。
 - `test` [void] | [TestCase]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-on-std-err-option-test"/><a href="#reporter-on-std-err-option-test" class="list-anchor">#</a>
   
-  Test that was running. Note that output may happen when no test is running, in which case this will be [void].
+  正在執行的測試。請注意，輸出可能在沒有測試執行時發生，此時此值為 [void]。
 - `result` [void] | [TestResult]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-on-std-err-option-result"/><a href="#reporter-on-std-err-option-result" class="list-anchor">#</a>
   
-  Result of the test run, this object gets populated while the test runs.
+  測試執行的結果，此物件會在測試執行期間逐步填入。
 
 ---
 
-### onStdOut {#reporter-on-std-out}
+### onStdOut {/* #reporter-on-std-out */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>reporter.onStdOut</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>reporter.onStdOut</x-search>
 
-Called when something has been written to the standard output in the worker process.
+當有內容寫入工作程序的標準輸出時呼叫。
 
 **使用方式**
 
@@ -253,21 +260,21 @@ reporter.onStdOut(chunk, test, result);
 **參數**
 - `chunk` [string] | [Buffer]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-on-std-out-option-chunk"/><a href="#reporter-on-std-out-option-chunk" class="list-anchor">#</a>
   
-  Output chunk.
+  輸出區塊。
 - `test` [void] | [TestCase]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-on-std-out-option-test"/><a href="#reporter-on-std-out-option-test" class="list-anchor">#</a>
   
-  Test that was running. Note that output may happen when no test is running, in which case this will be [void].
+  正在執行的測試。請注意，輸出可能在沒有測試執行時發生，此時此值為 [void]。
 - `result` [void] | [TestResult]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-on-std-out-option-result"/><a href="#reporter-on-std-out-option-result" class="list-anchor">#</a>
   
-  Result of the test run, this object gets populated while the test runs.
+  測試執行的結果，此物件會在測試執行期間逐步填入。
 
 ---
 
-### onStepBegin {#reporter-on-step-begin}
+### onStepBegin {/* #reporter-on-step-begin */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>reporter.onStepBegin</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>reporter.onStepBegin</x-search>
 
-Called when a test step started in the worker process.
+當測試步驟在工作程序中開始時呼叫。
 
 **使用方式**
 
@@ -278,21 +285,21 @@ reporter.onStepBegin(test, result, step);
 **參數**
 - `test` [TestCase]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-on-step-begin-option-test"/><a href="#reporter-on-step-begin-option-test" class="list-anchor">#</a>
   
-  Test that the step belongs to.
+  該步驟所屬的測試。
 - `result` [TestResult]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-on-step-begin-option-result"/><a href="#reporter-on-step-begin-option-result" class="list-anchor">#</a>
   
-  Result of the test run, this object gets populated while the test runs.
+  測試執行的結果，此物件會在測試執行期間逐步填入。
 - `step` [TestStep]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-on-step-begin-option-step"/><a href="#reporter-on-step-begin-option-step" class="list-anchor">#</a>
   
-  Test step instance that has started.
+  已開始的測試步驟執行個體。
 
 ---
 
-### onStepEnd {#reporter-on-step-end}
+### onStepEnd {/* #reporter-on-step-end */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>reporter.onStepEnd</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>reporter.onStepEnd</x-search>
 
-Called when a test step finished in the worker process.
+當測試步驟在工作程序中結束時呼叫。
 
 **使用方式**
 
@@ -303,21 +310,21 @@ reporter.onStepEnd(test, result, step);
 **參數**
 - `test` [TestCase]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-on-step-end-option-test"/><a href="#reporter-on-step-end-option-test" class="list-anchor">#</a>
   
-  Test that the step belongs to.
+  該步驟所屬的測試。
 - `result` [TestResult]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-on-step-end-option-result"/><a href="#reporter-on-step-end-option-result" class="list-anchor">#</a>
   
-  Result of the test run.
+  測試執行的結果。
 - `step` [TestStep]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-on-step-end-option-step"/><a href="#reporter-on-step-end-option-step" class="list-anchor">#</a>
   
-  Test step instance that has finished.
+  已結束的測試步驟執行個體。
 
 ---
 
-### onTestBegin {#reporter-on-test-begin}
+### onTestBegin {/* #reporter-on-test-begin */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>reporter.onTestBegin</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>reporter.onTestBegin</x-search>
 
-Called after a test has been started in the worker process.
+在測試已於工作程序中開始之後呼叫。
 
 **使用方式**
 
@@ -328,18 +335,18 @@ reporter.onTestBegin(test, result);
 **參數**
 - `test` [TestCase]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-on-test-begin-option-test"/><a href="#reporter-on-test-begin-option-test" class="list-anchor">#</a>
   
-  Test that has been started.
+  已開始的測試。
 - `result` [TestResult]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-on-test-begin-option-result"/><a href="#reporter-on-test-begin-option-result" class="list-anchor">#</a>
   
-  Result of the test run, this object gets populated while the test runs.
+  測試執行的結果，此物件會在測試執行期間逐步填入。
 
 ---
 
-### onTestEnd {#reporter-on-test-end}
+### onTestEnd {/* #reporter-on-test-end */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>reporter.onTestEnd</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>reporter.onTestEnd</x-search>
 
-Called after a test has been finished in the worker process.
+在測試已於工作程序中結束之後呼叫。
 
 **使用方式**
 
@@ -350,18 +357,51 @@ reporter.onTestEnd(test, result);
 **參數**
 - `test` [TestCase]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-on-test-end-option-test"/><a href="#reporter-on-test-end-option-test" class="list-anchor">#</a>
   
-  Test that has been finished.
+  已結束的測試。
 - `result` [TestResult]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-on-test-end-option-result"/><a href="#reporter-on-test-end-option-result" class="list-anchor">#</a>
   
-  Result of the test run.
+  測試執行的結果。
 
 ---
 
-### printsToStdio {#reporter-prints-to-stdio}
+### preprocess {/* #reporter-preprocess */}
 
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.10</font><x-search>reporter.printsToStdio</x-search>
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.62</font><x-search>reporter.preprocess</x-search>
 
-Whether this reporter uses stdio for reporting. When it does not, Playwright Test could add some output to enhance user experience. If your reporter does not print to the terminal, it is strongly recommended to return `false`.
+在組態解析完成之後、[reporter.onBegin()](/api/class-reporter.mdx#reporter-on-begin) 之前呼叫。讓報告器能將個別測試標記為略過、排除、fixme 或預期失敗。
+
+**使用方式**
+
+```js
+await reporter.preprocess(params);
+```
+
+**參數**
+- `params` [Object]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-preprocess-option-params"/><a href="#reporter-preprocess-option-params" class="list-anchor">#</a>
+  - `config` [FullConfig]
+    
+    已解析的組態設定。
+  - `suite` [Suite]
+    
+    包含將執行之專案、檔案與測試案例的根套件。
+  - `testRun` [TestRun]
+    
+    控制哪些測試將執行及其預期狀態。
+  
+  此套件反映 `--project`、`--grep`/`--grep-invert` 與 `.only` 篩選，因此只包含符合目前呼叫方式的測試。設定（setup）與相依性專案為唯讀，無法透過 [TestRun] 變更。
+  
+  此套件會忽略 `--shard` 引數：它一律包含完整、未分片的測試集合。Playwright 會在 [reporter.preprocess()](/api/class-reporter.mdx#reporter-preprocess) 傳回之後套用其內建分片，除非報告器呼叫 [testRun.skipSharding()](/api/class-testrun.mdx#test-run-skip-sharding)。
+
+**傳回值**
+- [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-preprocess-return"/><a href="#reporter-preprocess-return" class="list-anchor">#</a>
+
+---
+
+### printsToStdio {/* #reporter-prints-to-stdio */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.10</font><x-search>reporter.printsToStdio</x-search>
+
+此報告器是否使用 stdio 進行報告。當它不使用時，Playwright Test 可以加入一些輸出以提升使用者體驗。如果您的報告器不會輸出到終端機，強烈建議傳回 `false`。
 
 **使用方式**
 
@@ -373,12 +413,6 @@ reporter.printsToStdio();
 - [boolean]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="reporter-prints-to-stdio-return"/><a href="#reporter-prints-to-stdio-return" class="list-anchor">#</a>
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -391,10 +425,11 @@ reporter.printsToStdio();
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -413,6 +448,7 @@ reporter.printsToStdio();
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -420,9 +456,18 @@ reporter.printsToStdio();
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -440,6 +485,7 @@ reporter.printsToStdio();
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -452,6 +498,7 @@ reporter.printsToStdio();
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -473,6 +520,7 @@ reporter.printsToStdio();
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"
