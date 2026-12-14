@@ -5,15 +5,16 @@ title: "網頁伺服器"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
-Playwright 附帶一個 `webserver` 選項在組態檔中，這讓您能夠在執行測試之前啟動本地開發伺服器。這在開發過程中撰寫測試以及沒有測試用的預備或正式環境 url 時非常理想。
+Playwright 的組態檔附帶一個 `webServer` 選項，讓您能在執行測試之前啟動本機開發伺服器。這在開發過程中撰寫測試、且沒有可供測試的預備（staging）或正式環境 URL 時非常理想。
+
+若只想在特定專案執行時才啟動伺服器，請在該專案內組態設定 [testProject.webServer](/api/class-testproject.mdx#test-project-web-server)。頂層伺服器不論選取了哪些專案都會啟動；多個專案共用的伺服器請放在頂層。
 
 ## 設定網頁伺服器
 
-在您的 Playwright 組態中使用 `webserver` 屬性來在測試期間啟動開發網頁伺服器。
+在您的 Playwright 組態中使用 `webServer` 屬性，於測試期間啟動開發網頁伺服器。
 
 ```js title="playwright.config.ts"
 import { defineConfig } from '@playwright/test';
@@ -33,19 +34,21 @@ export default defineConfig({
 | 屬性 | 說明 |
 | :- | :- |
 | [testConfig.webServer](/api/class-testconfig.mdx#test-config-web-server) | 在測試期間啟動開發網頁伺服器（或多個）。 |
-| `command`| 啟動您應用程式本地開發伺服器的 Shell 指令。 |
+| `command`| 啟動您應用程式本機開發伺服器的 Shell 指令。 |
 | `cwd` | 所產生程序的目前工作目錄，預設為組態檔的目錄。 |
-| `env` | 為指令設定的環境變數，預設為 `process.env`。 |
-| `gracefulShutdown` | 如何關閉程序。如果未指定，程序群組會強制以 `SIGKILL` 終止。如果設定為 `{ signal: 'SIGTERM', timeout: 500 }`，程序群組會被發送 `SIGTERM` 信號，如果在 500ms 內沒有退出，則接著發送 `SIGKILL`。您也可以使用 `SIGINT` 作為信號。超時設定為 `0` 表示不會發送 `SIGKILL`。Windows 不支援 `SIGTERM` 和 `SIGINT` 信號，因此此選項在 Windows 上會被忽略。請注意關閉 Docker 容器需要 `SIGTERM`。 |
+| `env` | 指令使用的環境變數。預設會繼承 `process.env`，並加上 `PLAYWRIGHT_TEST=1`。 |
+| `gracefulShutdown` | 如何關閉程序。如果未指定，程序群組會強制以 `SIGKILL` 終止。如果設定為 `{ signal: 'SIGTERM', timeout: 500 }`，程序群組會被發送 `SIGTERM` 信號，如果在 500ms 內沒有退出，則接著發送 `SIGKILL`。您也可以使用 `SIGINT` 作為信號。逾時設定為 `0` 表示不會發送 `SIGKILL`。Windows 不支援 `SIGTERM` 和 `SIGINT` 信號，因此此選項在 Windows 上會被忽略。請注意關閉 Docker 容器需要 `SIGTERM`。 |
 | `ignoreHTTPSErrors` | 擷取 `url` 時是否忽略 HTTPS 錯誤。預設為 `false`。 |
 | `name` | 為網頁伺服器指定自訂名稱。此名稱會作為日誌訊息的前綴。預設為 `[WebServer]`。 |
-| `reuseExistingServer`| 如果為 `true`，當 url 上有可用的現有伺服器時會重複使用。如果該 url 上沒有伺服器在執行，則會執行指令來啟動新伺服器。如果為 `false`，在該 url 上已有現有程序監聽時會拋出錯誤。要查看 stdout，您可以設定 `DEBUG=pw:webserver` 環境變數。 |
+| `port` | **已棄用**。請改用 `url`。您的 http 伺服器預期出現的連接埠。Playwright 會等待它開始接受連線。`port` 與 `url` 應擇一指定。 |
+| `reuseExistingServer`| 如果為 `true`，當 `port` 或 `url` 上有可用的現有伺服器時會重複使用。如果該 `port` 或 `url` 上沒有伺服器在執行，則會執行指令來啟動新伺服器。如果為 `false`，在該 `port` 或 `url` 上已有現有程序監聽時會拋出錯誤。通常應設定為 `!process.env.CI`，以便在本機執行測試時允許使用本機開發伺服器。 |
 | `stderr` | 是否將指令的 stderr 導向到程序 stderr 或忽略它。預設為 `"pipe"`。 |
 | `stdout` | 如果為 `"pipe"`，會將指令的 stdout 導向到程序 stdout。如果為 `"ignore"`，會忽略指令的 stdout。預設為 `"ignore"`。 |
 | `timeout` | 等待程序啟動並可用的時間，以毫秒為單位。預設為 60000。 |
-| `url`| 您的 http 伺服器的 URL，預期在伺服器準備好接受連線時回傳 2xx、3xx、400、401、402 或 403 狀態碼。 |
+| `url`| 您的 http 伺服器的 URL，預期在伺服器準備好接受連線時回傳 2xx、3xx、400、401、402 或 403 狀態碼。`port` 與 `url` 應擇一指定。若同時指定 `url` 與 `wait`，只要滿足其中任一條件，即視為伺服器已啟動。 |
+| `wait` | 只有在產生指定輸出後，才視為指令已啟動。接受一個物件，內含選填的 `stdout` 與／或 `stderr` 正規表示式。正規表示式中的具名擷取群組會儲存到環境變數中，例如 `/Listening on port (?<my_server_port>\d+)/` 會將連接埠號碼儲存到 `process.env['MY_SERVER_PORT']`。若同時指定 `url` 與 `wait`，只要滿足其中任一條件，即視為伺服器已啟動。 |
 
-## 添加伺服器逾時設定
+## 加入伺服器逾時設定
 
 網頁伺服器有時可能需要更長的時間才能啟動。在這種情況下，您可以增加逾時時間來等待伺服器啟動。
 
@@ -65,7 +68,7 @@ export default defineConfig({
 });
 ```
 
-## 添加 baseURL
+## 加入 baseURL
 
 建議同時在組態的 `use: {}` 區段中指定 `baseURL`，這樣測試就可以使用相對 url，而您不必重複指定完整的 URL。
 
@@ -131,12 +134,6 @@ export default defineConfig({
 ```
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -149,10 +146,11 @@ export default defineConfig({
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -171,6 +169,7 @@ export default defineConfig({
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -178,9 +177,18 @@ export default defineConfig({
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -198,6 +206,7 @@ export default defineConfig({
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -210,6 +219,7 @@ export default defineConfig({
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -231,6 +241,7 @@ export default defineConfig({
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

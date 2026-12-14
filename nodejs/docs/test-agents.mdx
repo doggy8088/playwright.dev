@@ -1,6 +1,6 @@
 ---
 id: test-agents
-title: "Agents"
+title: "代理程式"
 ---
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
@@ -10,20 +10,20 @@ import LiteYouTube from '@site/src/components/LiteYouTube';
 
 # Playwright Test Agents
 
-## Introduction
+## 簡介
 
-Playwright comes with three Playwright Test Agents out of the box: **🎭 planner**, **🎭 generator** and **🎭 healer**.
+Playwright 內建三個 Playwright Test Agents：**🎭 planner**、**🎭 generator** 與 **🎭 healer**。
 
-These agents can be used independently, sequentially, or as the chained calls in the agentic loop. Using them sequentially will produce test coverage for your product.
-* **🎭 planner** explores the app and produces a Markdown test plan
-* **🎭 generator** transforms the Markdown plan into the Playwright Test files
-* **🎭 healer** executes the test suite and automatically repairs failing tests
+這些代理程式可以獨立使用、依序使用，或在代理迴圈（agentic loop）中串連呼叫。依序使用它們，將為您的產品產生測試覆蓋。
+* **🎭 planner** 探索應用程式並產生 Markdown 測試計畫
+* **🎭 generator** 將 Markdown 計畫轉換為 Playwright Test 檔案
+* **🎭 healer** 執行測試套件並自動修復失敗的測試
 
 <LiteYouTube id="_AifxZGxwuk" title="Playwright 1.56 - Introducing Playwright Test Agents" />
 
-### Getting Started
+### 開始使用
 
-Start with adding Playwright Test Agent definitions to your project using the `init-agents` command. These definitions should be regenerated whenever Playwright is updated to pick up new tools and instructions.
+先使用 `init-agents` 指令，將 Playwright Test Agent 定義加入您的專案。每次更新 Playwright 時，都應重新產生這些定義，以取得新的工具與指示。
 
 <Tabs
   groupId="bash-flavor"
@@ -67,27 +67,27 @@ npx playwright init-agents --loop=opencode
 
 :::note
 
-VS Code v1.105 (released October 9, 2025) is needed for the agentic experience to function properly in VS Code.
+VS Code 中的代理體驗需要 VS Code v1.105（2025 年 10 月 9 日發布）才能正常運作。
 :::
 
-Once the agents have been generated, you can use your AI tool of choice to command these agents to build Playwright Tests. 
+代理程式產生完成後，您就可以使用自己選擇的 AI 工具，指揮這些代理程式建置 Playwright 測試。
 
 ## 🎭 Planner
 
-Planner agent explores your app and produces a test plan for one or many scenarios and user flows.
+Planner 代理程式會探索您的應用程式，並為一個或多個情境與使用者流程產生測試計畫。
 
-**Input**
-* A clear request to the planner (e.g., “Generate a plan for guest checkout.”)
-* A `seed test` that sets up the environment necessary to interact with your app
-* *(optional)* A Product Requirement Document (PRD) for context
+**輸入**
+* 給 planner 的明確要求（例如：「Generate a plan for guest checkout.」）
+* 一個 `seed test`（種子測試），用來設定與您的應用程式互動所需的環境
+* *（選用）* 一份產品需求文件（PRD），提供上下文
 
-**Prompt**
+**提示**
 
-<img src={require("../images/test-agents/planner-prompt.png").src} alt="planner prompt" width="472"/>
+<img src={require("../images/test-agents/planner-prompt.png").src} alt="planner 提示" width="472"/>
 
-> - Notice how the `seed.spec.ts` is included in the context of the planner.
-> - Planner will run this test to execute all the initialization necessary for your test including the global setup, project dependencies and all the necessary fixtures and hooks.
-> - Planner will also use this seed test as an example of all the generated tests. Alternatively, you can mention the file name in the prompt.
+> - 請注意，`seed.spec.ts` 已包含在 planner 的上下文中。
+> - Planner 會執行這個測試，以完成測試所需的所有初始化，包括全域設定、專案相依性，以及所有必要的佈置與掛勾。
+> - Planner 也會將這個種子測試作為所有產生測試的範例。或者，您也可以在提示中提及檔案名稱。
 
 ```js title="Example: seed.spec.ts"
 import { test, expect } from './fixtures';
@@ -97,13 +97,13 @@ test('seed', async ({ page }) => {
 });
 ```
 
-**Output**
-* A Markdown test plan saved as `specs/basic-operations.md`.
-* The plan is human-readable but precise enough for test generation.
+**輸出**
+* 一份 Markdown 測試計畫，儲存為 `specs/basic-operations.md`。
+* 計畫內容人類可讀，同時也精確到足以產生測試。
 
 <details>
 
-<summary>Example: <b>specs/basic-operations.md</b></summary>
+<summary>範例：<b>specs/basic-operations.md</b></summary>
 
 ```markdown
 # TodoMVC Application - Basic Operations Test Plan
@@ -146,25 +146,25 @@ The TodoMVC application is a React-based todo list manager that demonstrates sta
 
 ## 🎭 Generator
 
-Generator agent uses the Markdown plan to produce executable Playwright Tests. It verifies selectors and assertions live as it performs the scenarios. Playwright supports generation hints and provides a catalog of assertions for efficient structural and behavioral validation.
+Generator 代理程式使用 Markdown 計畫產生可執行的 Playwright 測試。它在執行情境時，會即時驗證選擇器與斷言。Playwright 支援產生提示（generation hints），並提供斷言目錄，以便有效率地進行結構與行為驗證。
 
-**Input**
-* Markdown plan from `specs/`
+**輸入**
+* 來自 `specs/` 的 Markdown 計畫
 
-**Prompt**
+**提示**
 
-<img src={require("../images/test-agents/generator-prompt.png").src} alt="generator prompt" width="472"/>
+<img src={require("../images/test-agents/generator-prompt.png").src} alt="generator 提示" width="472"/>
 
-> - Notice how the `basic-operations.md` is included in the context of the generator.
-> - This is how generator knows where to get the test plan from. Alternatively, you can mention the file name in the prompt.
+> - 請注意，`basic-operations.md` 已包含在 generator 的上下文中。
+> - Generator 就是由此得知要從哪裡取得測試計畫。或者，您也可以在提示中提及檔案名稱。
 
-**Output**
-* A test suite under `tests/`
-* Generated tests may include initial errors that can be healed automatically by the healer agent
+**輸出**
+* 位於 `tests/` 底下的測試套件
+* 產生的測試可能包含初始錯誤，可由 healer 代理程式自動修復
 
 <details>
 
-<summary>Example: <b>tests/add-valid-todo.spec.ts</b></summary>
+<summary>範例：<b>tests/add-valid-todo.spec.ts</b></summary>
 
 ```ts
 // spec: specs/basic-operations.md
@@ -208,25 +208,25 @@ test.describe('Adding New Todos', () => {
 
 ## 🎭 Healer
 
-When the test fails, the healer agent:
-* Replays the failing steps
-* Inspects the current UI to locate equivalent elements or flows
-* Suggests a patch (e.g., locator update, wait adjustment, data fix)
-* Re-runs the test until it passes or until guardrails stop the loop
+當測試失敗時，healer 代理程式會：
+* 重播失敗的步驟
+* 檢查目前的 UI，找出等效的元素或流程
+* 建議補丁（例如更新定位器、調整等待、修正資料）
+* 重新執行測試，直到通過或防護措施停止迴圈為止
 
-**Input**
-* Failing test name
+**輸入**
+* 失敗的測試名稱
 
-**Prompt**
+**提示**
 
-<img src={require("../images/test-agents/healer-prompt.png").src} alt="healer prompt" width="469"/>
+<img src={require("../images/test-agents/healer-prompt.png").src} alt="healer 提示" width="469"/>
 
-**Output**
-* A passing test, or a skipped test if the healer believes that functionality is broken.
+**輸出**
+* 一個通過的測試；如果 healer 認為該功能已損壞，則為一個略過的測試。
 
-## Artifacts and Conventions
+## 工件與慣例
 
-The static agent definitions and generated files follow a simple, auditable structure:
+靜態代理定義與產生的檔案遵循簡單、可稽核的結構：
 
 ```bash
 repo/
@@ -239,27 +239,27 @@ repo/
   playwright.config.ts
 ```
 
-### Agent Definitions
+### 代理定義
 
-Under the hood, agent definitions are collections of instructions and MCP tools. They are provided by Playwright and should be regenerated whenever Playwright is updated.
+在底層，代理定義是指示與 MCP 工具的集合。它們由 Playwright 提供，每次更新 Playwright 時都應重新產生。
 
-Example for Claude Code subagents:
+Claude Code 子代理程式範例：
 
 ```bash
 npx playwright init-agents --loop=vscode
 ```
 
-### Specs in `specs/`
+### `specs/` 中的規格
 
-Specs are structured plans describing scenarios in human-readable terms. They include steps, expected outcomes, and data. Specs can start from scratch or extend a seed test.
+規格是以人類可讀的詞彙描述情境的結構化計畫，包含步驟、預期結果與資料。規格可以從零開始，也可以延伸種子測試。
 
-### Tests in `tests/`
+### `tests/` 中的測試
 
-Generated Playwright tests, aligned one-to-one with specs wherever feasible.
+產生的 Playwright 測試，在可行時與規格一對一對齊。
 
-### Seed tests `seed.spec.ts`
+### 種子測試 `seed.spec.ts`
 
-Seed tests provide a ready-to-use `page` context to bootstrap execution.
+種子測試提供可直接使用的 `page` 情境，用來啟動執行。
 
 
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"

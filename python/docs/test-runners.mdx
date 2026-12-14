@@ -5,7 +5,6 @@ title: "Pytest 外掛參考"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -69,6 +68,7 @@ def test_my_app_is_working(fixture_name):
 **自訂佈置選項**：對於 `browser` 和 `context` 佈置，請使用以下佈置來定義自訂啟動選項。
 - `browser_type_launch_args`：覆寫 [browser_type.launch()](/api/class-browsertype.mdx#browser-type-launch) 的啟動參數。應該回傳一個 Dict。
 - `browser_context_args`：覆寫 [browser.new_context()](/api/class-browser.mdx#browser-new-context) 的選項。應該回傳一個 Dict。
+- `connect_options`：透過 WebSocket 端點連接現有的瀏覽器。應該回傳一個包含 [browser_type.connect()](/api/class-browsertype.mdx#browser-type-connect) 選項的 Dict。
 
 您也可以使用 `browser_context_args` 標記來覆寫單一測試的情境選項（[browser.new_context()](/api/class-browser.mdx#browser-new-context)）：
 
@@ -217,6 +217,22 @@ def browser_context_args(browser_context_args, playwright):
 
 或透過 CLI `--device="iPhone 11 Pro"`
 
+### 連接遠端瀏覽器
+
+覆寫 `connect_options`，使用 [browser_type.connect()](/api/class-browsertype.mdx#browser-type-connect) 連接遠端瀏覽器。此字典會以關鍵字參數傳遞給該方法，且必須包含 `endpoint`，也就是 Playwright 通訊協定的 WebSocket URL。
+
+```py title="conftest.py"
+import pytest
+
+@pytest.fixture(scope="session")
+def connect_options():
+    return {
+        "endpoint": "ws://localhost:8080/ws"
+    }
+```
+
+此佈置不接受 Chrome DevTools Protocol（CDP）端點。若要使用 Chromium CDP 端點，請改為覆寫工作階段範圍的 `browser` 佈置，改用 [browser_type.connect_over_cdp()](/api/class-browsertype.mdx#browser-type-connect-over-cdp)。外掛的 `context` 與 `page` 佈置仍可搭配此瀏覽器使用。
+
 ### 搭配 `unittest.TestCase` 使用
 
 請參閱以下範例以搭配 `unittest.TestCase` 使用。這有一個限制，即只能指定單一瀏覽器，當指定多個瀏覽器時不會產生多個瀏覽器的矩陣。
@@ -239,7 +255,7 @@ class MyTest(unittest.TestCase):
         assert self.page.evaluate("1 + 1") == 2
 ```
 
-## 偵錯
+## 除錯
 
 ### 搭配 pdb 使用
 
@@ -273,7 +289,6 @@ async def test_foo(page: Page):
 ```
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -284,11 +299,15 @@ async def test_foo(page: Page):
 [CDPSession]: /api/class-cdpsession.mdx "CDPSession"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [Error]: /api/class-error.mdx "Error"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
+[FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
@@ -302,14 +321,17 @@ async def test_foo(page: Page):
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

@@ -5,7 +5,6 @@ title: "自動等待"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -17,31 +16,32 @@ Playwright 在對元素執行動作之前會進行一系列可操作性檢查，
 - 元素是[穩定]的，即沒有在動畫中或已完成動畫
 - 元素[接收事件]，即沒有被其他元素遮蔽
 - 元素是[啟用]的
+- 元素是[非惰性]的
 
 以下是每個動作執行的可操作性檢查完整清單：
 
-| 動作 | [可見] | [穩定] | [接收事件] | [啟用] | [可編輯] |
-| :- | :-: | :-: | :-: | :-: | :-: |
-| [`Locator.CheckAsync()`](/api/class-locator.mdx#locator-check) | 是 | 是 | 是 | 是 | - |
-| [`Locator.ClickAsync()`](/api/class-locator.mdx#locator-click) | 是 | 是 | 是 | 是 | - |
-| [`Locator.DblClickAsync()`](/api/class-locator.mdx#locator-dblclick) | 是 | 是 | 是 | 是 | - |
-| [`Locator.SetCheckedAsync()`](/api/class-locator.mdx#locator-set-checked) | 是 | 是 | 是 | 是 | - |
-| [`Locator.TapAsync()`](/api/class-locator.mdx#locator-tap) | 是 | 是 | 是 | 是 | - |
-| [`Locator.UncheckAsync()`](/api/class-locator.mdx#locator-uncheck) | 是 | 是 | 是 | 是 | - |
-| [`Locator.HoverAsync()`](/api/class-locator.mdx#locator-hover) | 是 | 是 | 是 | - | - |
-| [`Locator.DragToAsync()`](/api/class-locator.mdx#locator-drag-to) | 是 | 是 | 是 | - | - |
-| [`Locator.ScreenshotAsync()`](/api/class-locator.mdx#locator-screenshot) | 是 | 是 | - | - | - |
-| [`Locator.FillAsync()`](/api/class-locator.mdx#locator-fill) | 是 | - | - | 是 | 是 |
-| [`Locator.ClearAsync()`](/api/class-locator.mdx#locator-clear) | 是 | - | - | 是 | 是 |
-| [`Locator.SelectOptionAsync()`](/api/class-locator.mdx#locator-select-option) | 是 | - | - | 是 | - |
-| [`Locator.SelectTextAsync()`](/api/class-locator.mdx#locator-select-text) | 是 | - | - | - | - |
-| [`Locator.ScrollIntoViewIfNeededAsync()`](/api/class-locator.mdx#locator-scroll-into-view-if-needed) | - | 是 | - | - | - |
-| [`Locator.BlurAsync()`](/api/class-locator.mdx#locator-blur) | - | - | - | - | - |
-| [`Locator.DispatchEventAsync()`](/api/class-locator.mdx#locator-dispatch-event) | - | - | - | - | - |
-| [`Locator.FocusAsync()`](/api/class-locator.mdx#locator-focus) | - | - | - | - | - |
-| [`Locator.PressAsync()`](/api/class-locator.mdx#locator-press) | - | - | - | - | - |
-| [`Locator.PressSequentiallyAsync()`](/api/class-locator.mdx#locator-press-sequentially) | - | - | - | - | - |
-| [`Locator.SetInputFilesAsync()`](/api/class-locator.mdx#locator-set-input-files) | - | - | - | - | - |
+| 動作 | [可見] | [穩定] | [接收事件] | [啟用] | [可編輯] | [非惰性] |
+| :- | :-: | :-: | :-: | :-: | :-: | :-: |
+| [`Locator.CheckAsync()`](/api/class-locator.mdx#locator-check) | 是 | 是 | 是 | 是 | - | 是 |
+| [`Locator.ClickAsync()`](/api/class-locator.mdx#locator-click) | 是 | 是 | 是 | 是 | - | 是 |
+| [`Locator.DblClickAsync()`](/api/class-locator.mdx#locator-dblclick) | 是 | 是 | 是 | 是 | - | 是 |
+| [`Locator.SetCheckedAsync()`](/api/class-locator.mdx#locator-set-checked) | 是 | 是 | 是 | 是 | - | 是 |
+| [`Locator.TapAsync()`](/api/class-locator.mdx#locator-tap) | 是 | 是 | 是 | 是 | - | 是 |
+| [`Locator.UncheckAsync()`](/api/class-locator.mdx#locator-uncheck) | 是 | 是 | 是 | 是 | - | 是 |
+| [`Locator.HoverAsync()`](/api/class-locator.mdx#locator-hover) | 是 | 是 | 是 | - | - | - |
+| [`Locator.DragToAsync()`](/api/class-locator.mdx#locator-drag-to) | 是 | 是 | 是 | - | - | - |
+| [`Locator.ScreenshotAsync()`](/api/class-locator.mdx#locator-screenshot) | 是 | 是 | - | - | - | - |
+| [`Locator.FillAsync()`](/api/class-locator.mdx#locator-fill) | 是 | - | - | 是 | 是 | 是 |
+| [`Locator.ClearAsync()`](/api/class-locator.mdx#locator-clear) | 是 | - | - | 是 | 是 | 是 |
+| [`Locator.SelectOptionAsync()`](/api/class-locator.mdx#locator-select-option) | 是 | - | - | 是 | - | 是 |
+| [`Locator.SelectTextAsync()`](/api/class-locator.mdx#locator-select-text) | 是 | - | - | - | - | - |
+| [`Locator.ScrollIntoViewIfNeededAsync()`](/api/class-locator.mdx#locator-scroll-into-view-if-needed) | - | 是 | - | - | - | - |
+| [`Locator.BlurAsync()`](/api/class-locator.mdx#locator-blur) | - | - | - | - | - | - |
+| [`Locator.DispatchEventAsync()`](/api/class-locator.mdx#locator-dispatch-event) | - | - | - | - | - | - |
+| [`Locator.FocusAsync()`](/api/class-locator.mdx#locator-focus) | - | - | - | - | - | - |
+| [`Locator.PressAsync()`](/api/class-locator.mdx#locator-press) | - | - | - | - | - | - |
+| [`Locator.PressSequentiallyAsync()`](/api/class-locator.mdx#locator-press-sequentially) | - | - | - | - | - | - |
+| [`Locator.SetInputFilesAsync()`](/api/class-locator.mdx#locator-set-input-files) | - | - | - | - | - | - |
 
 ## 強制動作
 
@@ -51,7 +51,7 @@ Playwright 在對元素執行動作之前會進行一系列可操作性檢查，
 
 Playwright 包含自動重試斷言，透過等待直到條件符合來消除不穩定性，類似於動作前的自動等待。
 
-| 斷言 | 描述 |
+| 斷言 | 說明 |
 | :- | :- |
 | [`Expect(Locator).ToBeAttachedAsync()`](/api/class-locatorassertions.mdx#locator-assertions-to-be-attached) | 元素已附加 |
 | [`Expect(Locator).ToBeCheckedAsync()`](/api/class-locatorassertions.mdx#locator-assertions-to-be-checked) | 核取方塊已勾選 |
@@ -77,7 +77,7 @@ Playwright 包含自動重試斷言，透過等待直到條件符合來消除不
 | [`Expect(Page).ToHaveURLAsync()`](/api/class-pageassertions.mdx#page-assertions-to-have-url) | 頁面具有 URL |
 | [`Expect(Response).ToBeOKAsync()`](/api/class-apiresponseassertions.mdx#api-response-assertions-to-be-ok) | 回應狀態為 OK |
 
-了解更多在 [assertions 指南](./test-assertions.mdx)。
+詳見[斷言指南](./test-assertions.mdx)。
 
 ## 可見
 
@@ -109,9 +109,16 @@ Playwright 包含自動重試斷言，透過等待直到條件符合來消除不
 - 它是具有 `[readonly]` 屬性的 `<select>`、`<input>` 或 `<textarea>`；
 - 它具有 `[aria-readonly=true]` 屬性和[支援它的](https://w3c.github.io/aria/#aria-readonly) aria 角色。
 
+## 非惰性
+
+當元素**不是**惰性子樹的一部分時，即被視為非惰性。惰性元素無法取得焦點、無法被點擊，也無法以其他方式與之互動。
+
+在以下情況下元素為**惰性**：
+- 它是具有 [`inert`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/inert) 屬性的元素，或是這類元素的後代。
+
 ## 接收事件
 
-當元素是動作點指標事件的點擊目標時，則被視為接收指標事件。例如，在點 `(10;10)` 點擊時，Playwright 會檢查是否有其他元素（通常是覆蓋層）會代替捕獲在 `(10;10)` 的點擊。
+當元素是動作點指標事件的點擊目標時，則被視為接收指標事件。例如，在點 `(10;10)` 點擊時，Playwright 會檢查是否有其他元素（通常是覆蓋層）會代替攔截在 `(10;10)` 的點擊。
 
 例如，考慮一個情境，無論何時呼叫 [`Locator.ClickAsync()`](/api/class-locator.mdx#locator-click)，Playwright 都會點擊 `Sign Up` 按鈕：
 - 頁面正在檢查使用者名稱是否唯一，且 `Sign Up` 按鈕被停用；
@@ -122,9 +129,9 @@ Playwright 包含自動重試斷言，透過等待直到條件符合來消除不
 [啟用]: #enabled "Enabled"
 [可編輯]: #editable "Editable"
 [接收事件]: #receives-events "Receives Events"
+[非惰性]: #not-inert "Not Inert"
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -136,6 +143,8 @@ Playwright 包含自動重試斷言，透過等待直到條件符合來消除不
 [CDPSessionEvent]: /api/class-cdpsessionevent.mdx "CDPSessionEvent"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -143,6 +152,7 @@ Playwright 包含自動重試斷言，透過等待直到條件符合來消除不
 [FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
+[FunctionAssertions]: /api/class-functionassertions.mdx "FunctionAssertions"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
 [Keyboard]: /api/class-keyboard.mdx "Keyboard"
 [Locator]: /api/class-locator.mdx "Locator"
@@ -151,19 +161,24 @@ Playwright 包含自動重試斷言，透過等待直到條件符合來消除不
 [Page]: /api/class-page.mdx "Page"
 [PageAssertions]: /api/class-pageassertions.mdx "PageAssertions"
 [Playwright]: /api/class-playwright.mdx "Playwright"
+[PlaywrightAssertionException]: /api/class-playwrightassertionexception.mdx "PlaywrightAssertionException"
 [PlaywrightAssertions]: /api/class-playwrightassertions.mdx "PlaywrightAssertions"
+[PlaywrightException]: /api/class-playwrightexception.mdx "PlaywrightException"
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

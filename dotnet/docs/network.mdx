@@ -5,7 +5,6 @@ title: "網路"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -13,14 +12,14 @@ Playwright 提供 API 來**監控**和**修改**瀏覽器網路流量，包括 H
 
 ## 模擬 API
 
-查看我們的 [API mocking 指南](./mock.mdx) 以了解更多資訊。
+查看我們的 [API 模擬指南](./mock.mdx) 以了解更多資訊。
 - 模擬 API 請求並且不會觸發 API
 - 執行 API 請求並修改回應
 - 使用 HAR 檔案來模擬網路請求。
 
-## HTTP 認證
+## HTTP 身份驗證
 
-執行 HTTP 認證。
+執行 HTTP 身份驗證。
 
 ```csharp
 using var context = await Browser.NewContextAsync(new()
@@ -37,7 +36,7 @@ await page.GotoAsync("https://example.com");
 
 ## HTTP Proxy
 
-您可以配置頁面通過 HTTP(S) 代理或 SOCKSv5 加載。代理可以為整個瀏覽器全域設置，也可以為每個瀏覽器上下文單獨設置。
+您可以設定頁面透過 HTTP(S) 代理或 SOCKSv5 載入。代理可以為整個瀏覽器全域設定，也可以為每個瀏覽器情境個別設定。
 
 您可以選擇性地指定 HTTP(S) 代理的使用者名稱和密碼，也可以指定要略過 [Proxy](/api/class-browser.mdx#browser-new-context-option-proxy) 的主機。
 
@@ -56,7 +55,7 @@ await using var browser = await BrowserType.LaunchAsync(new()
 });
 ```
 
-也可以根據上下文指定它：
+也可以依情境指定它：
 
 ```csharp
 await using var browser = await BrowserType.LaunchAsync();
@@ -68,7 +67,7 @@ await using var context = await browser.NewContextAsync(new()
 
 ## 網路事件
 
-你可以監控所有的 [Request]s 和 [Response]s：
+您可以監控所有的 [Request]s 和 [Response]s：
 
 ```csharp
 using Microsoft.Playwright;
@@ -108,7 +107,7 @@ var response = await waitForResponseTask;
 
 ## 處理請求
 
-您可以通過在您的 Playwright 腳本中處理網路請求來模擬 API 端點。
+您可以透過在您的 Playwright 程式中處理網路請求來模擬 API 端點。
 
 #### 變體
 
@@ -127,7 +126,7 @@ await page.GotoAsync("https://example.com");
 // Delete header
 await page.RouteAsync("**/*", async route => {
     var headers = new Dictionary<string, string>(route.Request.Headers.ToDictionary(x => x.Key, x => x.Value));
-    headers.Remove("X-Secret");
+    headers.Remove("x-secret");
     await route.ContinueAsync(new() { Headers = headers });
 });
 
@@ -135,7 +134,7 @@ await page.RouteAsync("**/*", async route => {
 await Page.RouteAsync("**/*", async route => await route.ContinueAsync(new() { Method = "POST" }));
 ```
 
-你可以繼續請求並進行修改。上面的範例從傳出的請求中移除了 HTTP 標頭。
+您可以繼續請求並進行修改。上面的範例從傳出的請求中移除了 HTTP 標頭。
 
 ## 中止請求
 
@@ -155,7 +154,7 @@ else
 
 ## 修改回應
 
-使用 [APIRequestContext] 來修改回應，獲取原始回應，然後將回應傳遞給 [Route.FulfillAsync()](/api/class-route.mdx#route-fulfill)。您可以透過選項覆寫回應中的個別欄位：
+使用 [APIRequestContext] 來修改回應，取得原始回應，然後將回應傳遞給 [Route.FulfillAsync()](/api/class-route.mdx#route-fulfill)。您可以透過選項覆寫回應中的個別欄位：
 
 ```csharp
 await Page.RouteAsync("**/title.html", async route =>
@@ -181,32 +180,66 @@ await Page.RouteAsync("**/title.html", async route =>
 });
 ```
 
+## 請求攔截的運作方式
+
+路由位於頁面與瀏覽器的網路堆疊之間。處理器會在網路堆疊處理請求之前執行：[Route.ContinueAsync()](/api/class-route.mdx#route-continue) 會將請求繼續傳送，[Route.FulfillAsync()](/api/class-route.mdx#route-fulfill) 會在不觸及網路的情況下直接回應，[Route.AbortAsync()](/api/class-route.mdx#route-abort) 則會使請求失敗。
+
+```mermaid
+sequenceDiagram
+  participant Page
+  participant Playwright
+  participant Network as Network stack
+  participant Server
+
+  Page->>Playwright: request
+  Note over Playwright: route handler runs
+  Playwright->>Network: route.continue()
+  Note over Network: adds Cookie, Host, Sec-Fetch-*, ...
+  Network->>Server: request
+  Server-->>Network: response
+  Note over Network: stores cookies
+  Network-->>Playwright: response headers as sent by the server
+  Network-->>Page: response
+```
+
+### 由網路堆疊擁有的標頭
+
+有些標頭是由網路堆疊在請求送出前一刻才附加的：`Cookie`、`Host`、`Accept-Encoding`、`Content-Length`、`Sec-Fetch-*` 以及其他少數標頭。這是一道安全邊界：例如 `HttpOnly` cookie 永遠不會暴露給頁面。由於路由處理器在該步驟之前執行，這些標頭不保證會出現在 [Request.Headers](/api/class-request.mdx#request-headers) 或 [Request.AllHeadersAsync()](/api/class-request.mdx#request-all-headers) 中，也無法被覆寫。傳給 [Route.ContinueAsync()](/api/class-route.mdx#route-continue) 的 `cookie` 標頭會被忽略，改以瀏覽器的 cookie 儲存區為準。
+
+在回應這一側，網路堆疊已經完成其工作，因此 [Response.AllHeadersAsync()](/api/class-response.mdx#response-all-headers) 會傳回伺服器送出時的原始標頭，包括 `HttpOnly` cookie 的 `Set-Cookie`。若要查看實際經由網路傳送的確切請求標頭，請在不設定路由的情況下觀察請求：未安裝任何路由時，[Request.AllHeadersAsync()](/api/class-request.mdx#request-all-headers) 會包含全部標頭。
+
+### 重新導向
+
+Playwright 將一個請求與其重新導向視為單一單位。處理器只會被呼叫一次（針對原始請求），瀏覽器會自行跟隨重新導向。[Response.Request](/api/class-response.mdx#response-request) 傳回鏈中的最後一個請求，而 [Request.RedirectedFrom](/api/class-request.mdx#request-redirected-from) 則可沿鏈回溯到您攔截的那個請求。傳給 [Route.ContinueAsync()](/api/class-route.mdx#route-continue) 的標頭會套用到鏈中的每一跳，唯 `cookie` 例外，它一律來自 cookie 儲存區。
+
+以 `3xx` 狀態碼直接回應，不會讓您獲得第二次攔截的機會。Chromium 與 Firefox 會在不呼叫您的處理器的情況下跟隨重新導向，WebKit 則會拒絕該呼叫。若要提供不同的內容，請直接以該內容回應。若要將請求送往其他位置，請將 `url` 傳給 [Route.ContinueAsync()](/api/class-route.mdx#route-continue) 或 [Route.FallbackAsync()](/api/class-route.mdx#route-fallback)。
+
 ## Glob URL 模式
 
 Playwright 在網路攔截方法（如 [Page.RouteAsync()](/api/class-page.mdx#page-route) 或 [Page.RunAndWaitForResponseAsync()](/api/class-page.mdx#page-wait-for-response)）中使用簡化的 glob 模式進行 URL 比對。這些模式支援基本的萬用字元：
 1. 星號：
-   - 單個 `*` 匹配除 `/` 以外的任何字元
-   - 雙重 `**` 匹配包括 `/` 在內的任何字元
-1. 問號 `?` 只匹配問號 `?`。如果你想匹配任何字元，請改用 `*`。
-1. 大括號 `{}` 可用來匹配以逗號 `,` 分隔的選項清單
+   - 單一 `*` 比對除 `/` 以外的任何字元
+   - 雙 `**` 比對包括 `/` 在內的任何字元
+1. 問號 `?` 只比對問號 `?`。如果您想比對任何字元，請改用 `*`。
+1. 大括號 `{}` 可用來比對以逗號 `,` 分隔的選項清單
 1. 反斜線 `\` 可用來跳脫任何特殊字元（注意將反斜線本身跳脫為 `\\`）
 
 範例：
-- `https://example.com/*.js` 匹配 `https://example.com/file.js` 但不匹配 `https://example.com/path/file.js`
-- `https://example.com/?page=1` 匹配 `https://example.com/?page=1` 但不匹配 `https://example.com`
-- `**/*.js` 同時匹配 `https://example.com/file.js` 和 `https://example.com/path/file.js`
-- `**/*.{png,jpg,jpeg}` 匹配所有圖片請求
+- `https://example.com/*.js` 比對 `https://example.com/file.js` 但不比對 `https://example.com/path/file.js`
+- `https://example.com/?page=1` 比對 `https://example.com/?page=1` 但不比對 `https://example.com`
+- `**/*.js` 同時比對 `https://example.com/file.js` 和 `https://example.com/path/file.js`
+- `**/*.{png,jpg,jpeg}` 比對所有圖片請求
 
 重要注意事項：
-- glob 模式必須匹配整個 URL，而不僅是其中一部分。
-- 使用 glob 進行 URL 匹配時，請考慮完整的 URL 結構，包括協定和路徑分隔符。
-- 對於更複雜的匹配需求，請考慮使用 [RegExp] 而不是 glob 模式。
+- glob 模式必須比對整個 URL，而不僅是其中一部分。
+- 使用 glob 進行 URL 比對時，請考慮完整的 URL 結構，包括協定和路徑分隔字元。
+- 對於更複雜的比對需求，請考慮使用 [RegExp] 而不是 glob 模式。
 
 ## WebSockets
 
-Playwright 支援 [WebSockets](https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API) 檢查、模擬和修改的開箱即用功能。查看我們的 [API mocking 指南](./mock.mdx#mock-websockets) 以了解如何模擬 WebSockets。
+Playwright 提供開箱即用的 [WebSockets](https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API) 檢查、模擬和修改支援。查看我們的 [API 模擬指南](./mock.mdx#mock-websockets) 以了解如何模擬 WebSockets。
 
-每次建立 WebSocket 時，會觸發 [Page.WebSocket](/api/class-page.mdx#page-event-web-socket) 事件。此事件包含 [WebSocket] 實例以進一步檢查 web socket 幀：
+每次建立 WebSocket 時，會觸發 [Page.WebSocket](/api/class-page.mdx#page-event-web-socket) 事件。此事件包含 [WebSocket] 執行個體，以進一步檢查 WebSocket 影格：
 
 ```csharp
 page.WebSocket += (_, ws) =>
@@ -218,15 +251,15 @@ page.WebSocket += (_, ws) =>
 };
 ```
 
-## 缺少網路事件和服務工作者
+## 網路事件遺失與 Service Worker
 
-Playwright 的內建 [BrowserContext.RouteAsync()](/api/class-browsercontext.mdx#browser-context-route) 和 [Page.RouteAsync()](/api/class-page.mdx#page-route) 允許你的測試原生地路由請求並執行模擬和攔截。
-1. 如果您使用 Playwright 的原生 [BrowserContext.RouteAsync()](/api/class-browsercontext.mdx#browser-context-route) 和 [Page.RouteAsync()](/api/class-page.mdx#page-route)，並且發現缺少網路事件，請將 [ServiceWorkers](/api/class-browser.mdx#browser-new-context-option-service-workers) 設定為 `'block'` 來停用 Service Workers。
-1. 您可能正在使用諸如 Mock Service Worker (MSW) 之類的模擬工具。雖然此工具可以直接用於模擬回應，但它會新增自己的 Service Worker 來接管網路請求，因此使 [BrowserContext.RouteAsync()](/api/class-browsercontext.mdx#browser-context-route) 和 [Page.RouteAsync()](/api/class-page.mdx#page-route) 無法看到這些請求。如果您對網路測試和模擬都感興趣，請考慮使用內建的 [BrowserContext.RouteAsync()](/api/class-browsercontext.mdx#browser-context-route) 和 [Page.RouteAsync()](/api/class-page.mdx#page-route) 進行[回應模擬](#handle-requests)。
-1. 如果你不僅僅對使用 Service Workers 進行測試和網路模擬感興趣，還對路由和監聽由 Service Workers 自己發出的請求感興趣，請參閱[這個實驗性功能](https://github.com/microsoft/playwright/issues/15684)。
+Playwright 的內建 [BrowserContext.RouteAsync()](/api/class-browsercontext.mdx#browser-context-route) 和 [Page.RouteAsync()](/api/class-page.mdx#page-route) 允許您的測試原生地路由請求並執行模擬和攔截。
+
+如果您使用 Playwright 的原生 [BrowserContext.RouteAsync()](/api/class-browsercontext.mdx#browser-context-route) 和 [Page.RouteAsync()](/api/class-page.mdx#page-route)，並且發現缺少網路事件，請將 [ServiceWorkers](/api/class-browser.mdx#browser-new-context-option-service-workers) 設定為 `'block'` 來停用 Service Workers。
+
+您可能正在使用諸如 Mock Service Worker (MSW) 之類的模擬工具。雖然此工具可以直接用於模擬回應，但它會新增自己的 Service Worker 來接管網路請求，因此使 [BrowserContext.RouteAsync()](/api/class-browsercontext.mdx#browser-context-route) 和 [Page.RouteAsync()](/api/class-page.mdx#page-route) 無法看到這些請求。如果您對網路測試和模擬都感興趣，請考慮使用內建的 [BrowserContext.RouteAsync()](/api/class-browsercontext.mdx#browser-context-route) 和 [Page.RouteAsync()](/api/class-page.mdx#page-route) 進行[回應模擬](#handle-requests)。
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -238,6 +271,8 @@ Playwright 的內建 [BrowserContext.RouteAsync()](/api/class-browsercontext.mdx
 [CDPSessionEvent]: /api/class-cdpsessionevent.mdx "CDPSessionEvent"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -245,6 +280,7 @@ Playwright 的內建 [BrowserContext.RouteAsync()](/api/class-browsercontext.mdx
 [FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
+[FunctionAssertions]: /api/class-functionassertions.mdx "FunctionAssertions"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
 [Keyboard]: /api/class-keyboard.mdx "Keyboard"
 [Locator]: /api/class-locator.mdx "Locator"
@@ -253,19 +289,24 @@ Playwright 的內建 [BrowserContext.RouteAsync()](/api/class-browsercontext.mdx
 [Page]: /api/class-page.mdx "Page"
 [PageAssertions]: /api/class-pageassertions.mdx "PageAssertions"
 [Playwright]: /api/class-playwright.mdx "Playwright"
+[PlaywrightAssertionException]: /api/class-playwrightassertionexception.mdx "PlaywrightAssertionException"
 [PlaywrightAssertions]: /api/class-playwrightassertions.mdx "PlaywrightAssertions"
+[PlaywrightException]: /api/class-playwrightexception.mdx "PlaywrightException"
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

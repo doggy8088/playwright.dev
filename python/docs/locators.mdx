@@ -5,7 +5,6 @@ title: "定位器"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -1163,7 +1162,7 @@ await product.get_by_role("button", name="Add to cart").click()
 </TabItem>
 </Tabs>
 
-你也可以將兩個定位器串接，例如在特定對話框中尋找「Save」按鈕：
+您也可以使用 [locator.within()](/api/class-locator.mdx#locator-within) 結合兩個定位器，例如在特定對話框中尋找「Save」按鈕：
 
 <Tabs
   groupId="python-flavor"
@@ -1179,7 +1178,7 @@ await product.get_by_role("button", name="Add to cart").click()
 save_button = page.get_by_role("button", name="Save")
 # ...
 dialog = page.get_by_test_id("settings-dialog")
-dialog.locator(save_button).click()
+save_button.within(dialog).click()
 ```
 
 </TabItem>
@@ -1189,7 +1188,7 @@ dialog.locator(save_button).click()
 save_button = page.get_by_role("button", name="Save")
 # ...
 dialog = page.get_by_test_id("settings-dialog")
-await dialog.locator(save_button).click()
+await save_button.within(dialog).click()
 ```
 
 </TabItem>
@@ -1210,14 +1209,14 @@ await dialog.locator(save_button).click()
 <TabItem value="sync">
 
 ```py
-button = page.get_by_role("button").and_(page.getByTitle("Subscribe"))
+button = page.get_by_role("button").and_(page.get_by_title("Subscribe"))
 ```
 
 </TabItem>
 <TabItem value="async">
 
 ```py
-button = page.get_by_role("button").and_(page.getByTitle("Subscribe"))
+button = page.get_by_role("button").and_(page.get_by_title("Subscribe"))
 ```
 
 </TabItem>
@@ -1275,7 +1274,7 @@ await new_email.click()
 通常更好的做法是找出[更可靠](./locators.mdx#quick-guide)且能唯一識別該元素的方式，而不是檢查可見性。
 :::
 
-Consider a page with two buttons, the first invisible and the second [visible](./actionability.mdx#visible).
+考慮一個有兩個按鈕的頁面，第一個不可見，第二個[可見](./actionability.mdx#visible)。
 
 ```html
 <button style='display: none'>Invisible</button>
@@ -1319,18 +1318,20 @@ Consider a page with two buttons, the first invisible and the second [visible](.
   <TabItem value="sync">
   
   ```py
-  page.locator("button").filter(visible=True).click()
+  page.locator("button").visible.click()
   ```
   
   </TabItem>
   <TabItem value="async">
   
   ```py
-  await page.locator("button").filter(visible=True).click()
+  await page.locator("button").visible.click()
   ```
   
   </TabItem>
   </Tabs>
+
+若要改為比對不可見的元素，請使用 [locator.filter()](/api/class-locator.mdx#locator-filter)，並將 [visible](/api/class-locator.mdx#locator-filter-option-visible) 選項設為 `false`。
 
 ## 清單（Lists）
 
@@ -1610,7 +1611,7 @@ banana = page.get_by_role("listitem").nth(1)
 <TabItem value="async">
 
 ```py
-banana = await page.get_by_role("listitem").nth(1)
+banana = page.get_by_role("listitem").nth(1)
 ```
 
 </TabItem>
@@ -1863,7 +1864,6 @@ await page.get_by_role("button").count()
 較少使用的定位器請參考[其它定位器](./other-locators.mdx)指南。
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -1874,11 +1874,15 @@ await page.get_by_role("button").count()
 [CDPSession]: /api/class-cdpsession.mdx "CDPSession"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [Error]: /api/class-error.mdx "Error"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
+[FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
@@ -1892,14 +1896,17 @@ await page.get_by_role("button").count()
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

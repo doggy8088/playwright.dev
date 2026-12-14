@@ -5,7 +5,6 @@ title: "持續整合"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -42,6 +41,23 @@ export default defineConfig({
 });
 ```
 
+## 全域逾時
+
+在 CI 中務必設定[全域逾時](./test-timeouts.mdx#global-timeout)。預設情況下，測試執行沒有上限，因此卡住的測試套件，或逐漸成長到超過 CI 提供者工作上限的測試套件，會在執行途中被執行器強制終止，也不會產生測試報告。
+
+設定 [testConfig.globalTimeout](/api/class-testconfig.mdx#test-config-global-timeout) 後，Playwright 會自行停止執行。
+
+```js title="playwright.config.ts"
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  // 一小時後讓執行失敗，報告器仍能產生報告。
+  globalTimeout: 60 * 60 * 1000,
+});
+```
+
+以下範例因此不設定工作層級的逾時，例如 GitHub Actions 的 `timeout-minutes`。如果您要加上，請讓它明顯高於 `globalTimeout`，確保 Playwright 永遠先停止。
+
 ## CI 設定
 
 [命令列工具](./browsers#install-system-dependencies)可用於在 CI 中安裝所有作業系統相依性。
@@ -61,11 +77,10 @@ on:
     branches: [ main, master ]
 jobs:
   test:
-    timeout-minutes: 60
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-node@v4
+    - uses: actions/checkout@v6
+    - uses: actions/setup-node@v6
       with:
         node-version: lts/*
     - name: Install dependencies
@@ -74,7 +89,7 @@ jobs:
       run: npx playwright install --with-deps
     - name: Run Playwright tests
       run: npx playwright test
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v5
       if: ${{ !cancelled() }}
       with:
         name: playwright-report
@@ -102,11 +117,11 @@ jobs:
     name: 'Playwright Tests'
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/playwright:v1.55.0-noble
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
       options: --user 1001
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: lts/*
       - name: Install dependencies
@@ -125,12 +140,11 @@ on:
   deployment_status:
 jobs:
   test:
-    timeout-minutes: 60
     runs-on: ubuntu-latest
     if: github.event.deployment_status.state == 'success'
     steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-node@v4
+    - uses: actions/checkout@v6
+    - uses: actions/setup-node@v6
       with:
         node-version: lts/*
     - name: Install dependencies
@@ -147,7 +161,7 @@ jobs:
 
 大型測試套件可能需要很長時間才能執行。透過使用 `--only-changed` 標誌執行初步測試執行，您可以首先執行可能失敗的測試檔案。這將為您提供更快的回饋迴圈，並在處理 Pull Requests 時稍微降低 CI 消耗。為了偵測受您變更集影響的測試檔案，`--only-changed` 會分析您套件的相依性圖表。這是一個啟發式方法，可能會遺漏測試，因此在初步測試執行後總是執行完整的測試套件很重要。
 
-```yml title=".github/workflows/playwright.yml" {24-26}
+```yml title=".github/workflows/playwright.yml" {23-25}
 name: Playwright Tests
 on:
   push:
@@ -156,15 +170,14 @@ on:
     branches: [ main, master ]
 jobs:
   test:
-    timeout-minutes: 60
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v6
       with:
         # Force a non-shallow checkout, so that we can reference $GITHUB_BASE_REF.
         # See https://github.com/actions/checkout for more details.
         fetch-depth: 0
-    - uses: actions/setup-node@v4
+    - uses: actions/setup-node@v6
       with:
         node-version: lts/*
     - name: Install dependencies
@@ -172,11 +185,11 @@ jobs:
     - name: Install Playwright Browsers
       run: npx playwright install --with-deps
     - name: Run changed Playwright tests
-      run: npx playwright test --only-changed=$GITHUB_BASE_REF
+      run: npx playwright test --only-changed=origin/$GITHUB_BASE_REF
       if: github.event_name == 'pull_request'
     - name: Run Playwright tests
       run: npx playwright test
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v5
       if: ${{ !cancelled() }}
       with:
         name: playwright-report
@@ -204,9 +217,9 @@ pool:
   vmImage: ubuntu-latest
 
 steps:
-- task: NodeTool@0
+- task: UseNode@1
   inputs:
-    versionSpec: '18'
+    version: '22'
   displayName: 'Install Node.js'
 - script: npm ci
   displayName: 'npm ci'
@@ -230,9 +243,9 @@ pool:
   vmImage: ubuntu-latest
 
 steps:
-- task: NodeTool@0
+- task: UseNode@1
   inputs:
-    versionSpec: '18'
+    version: '22'
   displayName: 'Install Node.js'
 
 - script: npm ci
@@ -313,9 +326,9 @@ strategy:
       project: webkit
       shard: 3/3
 steps:
-- task: NodeTool@0
+- task: UseNode@1
   inputs:
-    versionSpec: '18'
+    version: '22'
   displayName: 'Install Node.js'
 
 - script: npm ci
@@ -336,12 +349,12 @@ trigger:
 
 pool:
   vmImage: ubuntu-latest
-container: mcr.microsoft.com/playwright:v1.55.0-noble
+container: mcr.microsoft.com/playwright:v1.65.2-noble
 
 steps:
-- task: NodeTool@0
+- task: UseNode@1
   inputs:
-    versionSpec: '18'
+    version: '22'
   displayName: 'Install Node.js'
 
 - script: npm ci
@@ -360,7 +373,7 @@ steps:
 executors:
   pw-noble-development:
     docker:
-      - image: mcr.microsoft.com/playwright:v1.55.0-noble
+      - image: mcr.microsoft.com/playwright:v1.65.2-noble
 ```
 
 注意：使用 docker 代理定義時，您將 playwright 執行的資源類別指定為 'medium' 級別[這裡](https://circleci.com/docs/configuration-reference?#docker-execution-environment)。Playwright 的預設行為是將 workers 數量設定為偵測到的核心數（在 medium 級別的情況下為 2）。將 workers 數量覆寫為大於此數量將導致不必要的逾時和失敗。
@@ -383,7 +396,7 @@ Jenkins 支援管線的 Docker 代理。使用 [Playwright Docker 映像](./dock
 
 ```groovy
 pipeline {
-   agent { docker { image 'mcr.microsoft.com/playwright:v1.55.0-noble' } }
+   agent { docker { image 'mcr.microsoft.com/playwright:v1.65.2-noble' } }
    stages {
       stage('e2e-tests') {
          steps {
@@ -400,7 +413,7 @@ pipeline {
 Bitbucket Pipelines 可以使用公用 [Docker 映像作為建置環境](https://confluence.atlassian.com/bitbucket/use-docker-images-as-build-environments-792298897.html)。要在 Bitbucket 上執行 Playwright 測試，請使用我們的公用 Docker 映像（[參見 Dockerfile](./docker.mdx)）。
 
 ```yml
-image: mcr.microsoft.com/playwright:v1.55.0-noble
+image: mcr.microsoft.com/playwright:v1.65.2-noble
 ```
 
 ### GitLab CI
@@ -413,7 +426,7 @@ stages:
 
 tests:
   stage: test
-  image: mcr.microsoft.com/playwright:v1.55.0-noble
+  image: mcr.microsoft.com/playwright:v1.65.2-noble
   script:
   ...
 ```
@@ -428,7 +441,7 @@ stages:
 
 tests:
   stage: test
-  image: mcr.microsoft.com/playwright:v1.55.0-noble
+  image: mcr.microsoft.com/playwright:v1.65.2-noble
   parallel: 7
   script:
     - npm ci
@@ -443,7 +456,7 @@ stages:
 
 tests:
   stage: test
-  image: mcr.microsoft.com/playwright:v1.55.0-noble
+  image: mcr.microsoft.com/playwright:v1.65.2-noble
   parallel:
     matrix:
       - PROJECT: ['chromium', 'webkit']
@@ -459,8 +472,8 @@ tests:
 
 ```yml
 steps:
-- name: mcr.microsoft.com/playwright:v1.55.0-noble
-  script: 
+- name: mcr.microsoft.com/playwright:v1.65.2-noble
+  script:
   ...
   env:
   - 'CI=true'
@@ -477,7 +490,7 @@ type: docker
 
 steps:
   - name: test
-    image: mcr.microsoft.com/playwright:v1.55.0-noble
+    image: mcr.microsoft.com/playwright:v1.65.2-noble
     commands:
       - npx playwright test
 ```
@@ -488,9 +501,9 @@ steps:
 
 如果您仍然想在 CI 執行之間快取瀏覽器二進位檔，請在您的 CI 設定中快取[這些目錄](./browsers.mdx#managing-browser-binaries)，針對 Playwright 版本的雜湊值。
 
-## 偵錯瀏覽器啟動
+## 除錯瀏覽器啟動
 
-Playwright 支援 `DEBUG` 環境變數在執行期間輸出偵錯日誌。將其設定為 `pw:browser` 在偵錯 `Error: Failed to launch browser` 錯誤時很有幫助。
+Playwright 支援 `DEBUG` 環境變數在執行期間輸出除錯日誌。將其設定為 `pw:browser` 在除錯 `Error: Failed to launch browser` 錯誤時很有幫助。
 
 ```bash
 DEBUG=pw:browser npx playwright test
@@ -507,12 +520,6 @@ xvfb-run npx playwright test
 ```
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -525,10 +532,11 @@ xvfb-run npx playwright test
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -547,6 +555,7 @@ xvfb-run npx playwright test
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -554,9 +563,18 @@ xvfb-run npx playwright test
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -574,6 +592,7 @@ xvfb-run npx playwright test
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -586,6 +605,7 @@ xvfb-run npx playwright test
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -607,6 +627,7 @@ xvfb-run npx playwright test
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

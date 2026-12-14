@@ -5,7 +5,6 @@ title: "Actions"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -38,7 +37,7 @@ await page.getByLabel('Local time').fill('2020-03-02T05:15');
 await page.getByLabel('I agree to the terms above').check();
 
 // Assert the checked state
-expect(page.getByLabel('Subscribe to newsletter')).toBeChecked();
+await expect(page.getByLabel('Subscribe to newsletter')).toBeChecked();
 
 // Select the radio button
 await page.getByLabel('XL').check();
@@ -91,7 +90,7 @@ await page.getByText('Item').click({ position: { x: 0, y: 0 } });
 - 等待具有指定選擇器的元素出現在 DOM 中
 - 等待元素變為可顯示狀態，即不為空、沒有 `display:none`、沒有 `visibility:hidden`
 - 等待元素停止移動，例如等待 CSS 轉場效果完成
-- 將元素滾動到視圖中
+- 將元素捲動到視圖中
 - 等待元素在操作點接收指標事件，例如等待元素不被其他元素遮蔽
 - 如果在上述任何檢查過程中元素被分離，則重試
 
@@ -238,23 +237,23 @@ await page.mouse.up();
 如果您的頁面依賴於分派 `dragover` 事件，您需要至少兩次滑鼠移動才能在所有瀏覽器中觸發它。要可靠地發出第二次滑鼠移動，請重複您的 [`mouse.move()`](/api/class-mouse.mdx#mouse-move) 或 [`locator.hover()`](/api/class-locator.mdx#locator-hover) 兩次。操作序列應為：懸停拖動元素、滑鼠按下、懸停放置元素、第二次懸停放置元素、滑鼠釋放。
 :::
 
-## 滾動
+## 捲動
 
-大多數情況下，Playwright 會在執行任何操作之前自動為您滾動。因此，您不需要明確地滾動。
+大多數情況下，Playwright 會在執行任何操作之前自動為您捲動。因此，您不需要明確地捲動。
 
 ```js
 // Scrolls automatically so that button is visible
 await page.getByRole('button').click();
 ```
 
-然而，在極少數情況下，您可能需要手動滾動。例如，您可能想要強制「無限清單」載入更多元素，或者為特定螢幕截圖定位頁面。在這種情況下，最可靠的方法是找到您想要在底部顯示的元素，並將其滾動到視圖中。
+然而，在極少數情況下，您可能需要手動捲動。例如，您可能想要強制「無限清單」載入更多元素，或者為特定螢幕截圖定位頁面。在這種情況下，最可靠的方法是找到您想要在底部顯示的元素，並將其捲動到視圖中。
 
 ```js
 // Scroll the footer into view, forcing an "infinite list" to load more content
 await page.getByText('Footer text').scrollIntoViewIfNeeded();
 ```
 
-如果您想要更精確地控制滾動，請使用 [`mouse.wheel()`](/api/class-mouse.mdx#mouse-wheel) 或 [`locator.evaluate()`](/api/class-locator.mdx#locator-evaluate)：
+如果您想要更精確地控制捲動，請使用 [`mouse.wheel()`](/api/class-mouse.mdx#mouse-wheel) 或 [`locator.evaluate()`](/api/class-locator.mdx#locator-evaluate)：
 
 ```js
 // Position the mouse and scroll with the mouse wheel
@@ -266,12 +265,6 @@ await page.getByTestId('scrolling-container').evaluate(e => e.scrollTop += 100);
 ```
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -284,10 +277,11 @@ await page.getByTestId('scrolling-container').evaluate(e => e.scrollTop += 100);
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -306,6 +300,7 @@ await page.getByTestId('scrolling-container').evaluate(e => e.scrollTop += 100);
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -313,9 +308,18 @@ await page.getByTestId('scrolling-container').evaluate(e => e.scrollTop += 100);
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -333,6 +337,7 @@ await page.getByTestId('scrolling-container').evaluate(e => e.scrollTop += 100);
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -345,6 +350,7 @@ await page.getByTestId('scrolling-container').evaluate(e => e.scrollTop += 100);
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -366,6 +372,7 @@ await page.getByTestId('scrolling-container').evaluate(e => e.scrollTop += 100);
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

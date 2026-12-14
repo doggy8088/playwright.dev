@@ -5,7 +5,6 @@ title: "測試佈置"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -250,7 +249,7 @@ export class TodoPage {
 }
 ```
 
-SettingsPage is similar:
+`SettingsPage` 類似：
 
 ```js title="settings-page.ts"
 import type { Page } from '@playwright/test';
@@ -342,14 +341,14 @@ export const test = base.extend({
 });
 ```
 
-請注意，在此範例中，`page` 佈置能夠依賴其他內建佈置，例如 [testOptions.baseURL](/api/class-testoptions.mdx#test-options-base-url)。我們現在可以在組態設定檔案中組態設定 `baseURL`，或使用 [test.use()](/api/class-test.mdx#test-use) 在測試檔案中本地組態設定。
+請注意，在此範例中，`page` 佈置能夠依賴其他內建佈置，例如 [testOptions.baseURL](/api/class-testoptions.mdx#test-options-base-url)。我們現在可以在組態設定檔案中組態設定 `baseURL`，或使用 [test.use()](/api/class-test.mdx#test-use) 在測試檔案中就地組態設定。
 
 ```js title="example.spec.ts"
 
 test.use({ baseURL: 'https://playwright.dev' });
 ```
 
-Fixtures can also be overridden, causing the base fixture to be completely replaced with something different. For example, we could override the [testOptions.storageState](/api/class-testoptions.mdx#test-options-storage-state) fixture to provide our own data.
+佈置也可以被覆寫，使基礎佈置完全被其他東西取代。例如，我們可以覆寫 [testOptions.storageState](/api/class-testoptions.mdx#test-options-storage-state) 佈置，提供我們自己的資料。
 
 ```js
 import { test as base } from '@playwright/test';
@@ -367,6 +366,8 @@ export const test = base.extend({
 Playwright Test 使用[工作程序](./test-parallel.mdx)來執行測試檔案。類似於如何為個別測試執行設定測試佈置，工作程序佈置是為每個工作程序設定的。這就是您可以設定服務、執行伺服器等的地方。Playwright Test 會為盡可能多的測試檔案重複使用工作程序，前提是它們的工作程序佈置匹配，因此環境相同。
 
 以下我們將建立一個 `account` 佈置，它將被同一工作程序中的所有測試共享，並覆寫 `page` 佈置以為每個測試登入此帳戶。為了產生唯一的帳戶，我們將使用任何測試或佈置都可以使用的 [workerInfo.workerIndex](/api/class-workerinfo.mdx#worker-info-worker-index)。注意工作程序佈置的類似元組語法 - 我們必須傳遞 `{scope: 'worker'}`，以便測試執行器為每個工作程序設定一次此佈置。
+
+除了每個工作程序只執行一次之外，工作程序範圍的佈置還會有一個獨立的逾時，等於預設的測試逾時。您可以透過傳遞 `timeout` 選項來變更它。詳情請參閱[佈置逾時](#fixture-timeout)。
 
 ```js title="my-test.ts"
 import { test as base } from '@playwright/test';
@@ -418,7 +419,7 @@ export { expect } from '@playwright/test';
 
 自動佈置為每個測試/工作程序設定，即使測試沒有直接列出它們。要建立自動佈置，請使用元組語法並傳遞 `{ auto: true }`。
 
-以下是一個範例佈置，當測試失敗時自動附加偵錯記錄，以便我們稍後可以在報告器中查看記錄。注意它如何使用每個測試/佈置中可用的 [TestInfo] 物件來檢索有關正在執行的測試的元資料。
+以下是一個範例佈置，當測試失敗時自動附加除錯記錄，以便我們稍後可以在報告器中查看記錄。注意它如何使用每個測試/佈置中可用的 [TestInfo] 物件來檢索有關正在執行的測試的元資料。
 
 ```js title="my-test.ts"
 import debug from 'debug';
@@ -448,7 +449,7 @@ export { expect } from '@playwright/test';
 
 ## 佈置逾時 (Fixture timeout)
 
-預設情況下，佈置繼承測試的逾時值。但是，對於緩慢的佈置，特別是[工作程序範圍](#worker-scoped-fixtures)的佈置，有一個單獨的逾時很方便。這樣您可以保持整體測試逾時較小，並給緩慢的佈置更多時間。
+佈置被視為測試的一部分，因此其設定與拆除的執行時間會算入測試逾時。所以，緩慢的佈置可能導致測試逾時。您可以為這類佈置設定一個獨立的較大逾時，同時保持整體測試逾時較小。
 
 ```js
 import { test as base, expect } from '@playwright/test';
@@ -465,6 +466,8 @@ test('example test', async ({ slowFixture }) => {
 });
 ```
 
+與一般的測試範圍佈置不同，每個[工作程序範圍](#worker-scoped-fixtures)的佈置都有自己的逾時，等於測試逾時。您可以以相同方式變更工作程序範圍佈置的逾時。
+
 ## 佈置 (Fixtures)選項
 
 Playwright Test 支援執行可以分別組態設定的多個測試專案。您可以使用「選項」佈置使您的組態設定選項具有宣告性和型別安全性。了解更多關於[參數化測試](./test-parameterize.mdx)。
@@ -473,7 +476,7 @@ Playwright Test 支援執行可以分別組態設定的多個測試專案。您�
 
 <details>
 
-<summary>Click to expand the code for the <code>TodoPage</code></summary>
+<summary>點擊展開 <code>TodoPage</code> 的程式碼</summary>
 
 <div>
 
@@ -547,7 +550,7 @@ export const test = base.extend<MyOptions & MyFixtures>({
 export { expect } from '@playwright/test';
 ```
 
-We can now use the `todoPage` fixture as usual, and set the `defaultItem` option in the configuration file.
+現在我們可以照常使用 `todoPage` 佈置，並在組態設定檔案中設定 `defaultItem` 選項。
 
 ```js title="playwright.config.ts"
 import { defineConfig } from '@playwright/test';
@@ -567,9 +570,9 @@ export default defineConfig<MyOptions>({
 });
 ```
 
-**Array as an option value**
+**以陣列作為選項值**
 
-If the value of your option is an array, for example `[{ name: 'Alice' }, { name: 'Bob' }]`, you'll need to wrap it into an extra array when providing the value. This is best illustrated with an example.
+如果您的選項值是一個陣列，例如 `[{ name: 'Alice' }, { name: 'Bob' }]`，提供該值時需要將它再包進一個額外的陣列中。以下範例最能說明這一點。
 
 ```js
 type Person = { name: string };
@@ -591,9 +594,9 @@ test.use({
 });
 ```
 
-**Reset an option**
+**重設選項**
 
-You can reset an option to the value defined in the config file by setting it to `undefined`. Consider the following config that sets a `baseURL`:
+您可以將選項設為 `undefined`，將它重設為組態設定檔案中定義的值。請看以下設定 `baseURL` 的組態：
 
 ```js title="playwright.config.ts"
 import { defineConfig } from '@playwright/test';
@@ -605,7 +608,7 @@ export default defineConfig({
 });
 ```
 
-You can now configure `baseURL` for a file, and also opt-out for a single test.
+現在您可以為一個檔案組態設定 `baseURL`，也可以為單一測試選擇不使用它。
 
 ```js title="intro.spec.ts"
 import { test } from '@playwright/test';
@@ -627,7 +630,7 @@ test.describe(() => {
 });
 ```
 
-If you would like to completely reset the value to `undefined`, use a long-form fixture notation.
+如果您想將值完全重設為 `undefined`，請使用長形式的佈置表示法。
 
 ```js title="intro.spec.ts"
 import { test } from '@playwright/test';
@@ -703,42 +706,42 @@ test.afterEach(async () => { /* ... */ });
 test.afterAll(async () => { /* ... */ });
 ```
 
-Normally, if all tests pass and no errors are thrown, the order of execution is as following.
-* worker setup and `beforeAll` section:
-  * `browser` setup because it is required by `autoWorkerFixture`.
-  * `autoWorkerFixture` setup because automatic worker fixtures are always set up before anything else.
-  * `beforeAll` runs.
-* `first test` section:
-  * `autoTestFixture` setup because automatic test fixtures are always set up before test and `beforeEach` hooks.
-  * `page` setup because it is required in `beforeEach` hook.
-  * `beforeEach` runs.
-  * `first test` runs.
-  * `afterEach` runs.
-  * `page` teardown because it is a test-scoped fixture and should be torn down after the test finishes.
-  * `autoTestFixture` teardown because it is a test-scoped fixture and should be torn down after the test finishes.
-* `second test` section:
-  * `autoTestFixture` setup because automatic test fixtures are always set up before test and `beforeEach` hooks.
-  * `page` setup because it is required in `beforeEach` hook.
-  * `beforeEach` runs.
-  * `workerFixture` setup because it is required by `testFixture` that is required by the `second test`.
-  * `testFixture` setup because it is required by the `second test`.
-  * `second test` runs.
-  * `afterEach` runs.
-  * `testFixture` teardown because it is a test-scoped fixture and should be torn down after the test finishes.
-  * `page` teardown because it is a test-scoped fixture and should be torn down after the test finishes.
-  * `autoTestFixture` teardown because it is a test-scoped fixture and should be torn down after the test finishes.
-* `afterAll` and worker teardown section:
-  * `afterAll` runs.
-  * `workerFixture` teardown because it is a workers-scoped fixture and should be torn down once at the end.
-  * `autoWorkerFixture` teardown because it is a workers-scoped fixture and should be torn down once at the end.
-  * `browser` teardown because it is a workers-scoped fixture and should be torn down once at the end.
+一般而言，如果所有測試都通過且沒有拋出錯誤，執行順序如下。
+* 工作程序設定與 `beforeAll` 區段：
+  * `browser` 設定，因為 `autoWorkerFixture` 需要它。
+  * `autoWorkerFixture` 設定，因為自動工作程序佈置總是在其他一切之前設定。
+  * `beforeAll` 執行。
+* `first test` 區段：
+  * `autoTestFixture` 設定，因為自動測試佈置總是在測試與 `beforeEach` 掛勾之前設定。
+  * `page` 設定，因為 `beforeEach` 掛勾需要它。
+  * `beforeEach` 執行。
+  * `first test` 執行。
+  * `afterEach` 執行。
+  * `page` 拆除，因為它是測試範圍的佈置，應在測試結束後拆除。
+  * `autoTestFixture` 拆除，因為它是測試範圍的佈置，應在測試結束後拆除。
+* `second test` 區段：
+  * `autoTestFixture` 設定，因為自動測試佈置總是在測試與 `beforeEach` 掛勾之前設定。
+  * `page` 設定，因為 `beforeEach` 掛勾需要它。
+  * `beforeEach` 執行。
+  * `workerFixture` 設定，因為 `second test` 需要的 `testFixture` 需要它。
+  * `testFixture` 設定，因為 `second test` 需要它。
+  * `second test` 執行。
+  * `afterEach` 執行。
+  * `testFixture` 拆除，因為它是測試範圍的佈置，應在測試結束後拆除。
+  * `page` 拆除，因為它是測試範圍的佈置，應在測試結束後拆除。
+  * `autoTestFixture` 拆除，因為它是測試範圍的佈置，應在測試結束後拆除。
+* `afterAll` 與工作程序拆除區段：
+  * `afterAll` 執行。
+  * `workerFixture` 拆除，因為它是工作程序範圍的佈置，應在最後拆除一次。
+  * `autoWorkerFixture` 拆除，因為它是工作程序範圍的佈置，應在最後拆除一次。
+  * `browser` 拆除，因為它是工作程序範圍的佈置，應在最後拆除一次。
 
-A few observations:
-* `page` and `autoTestFixture` are set up and torn down for each test, as test-scoped fixtures.
-* `unusedFixture` is never set up because it is not used by any tests/hooks.
-* `testFixture` depends on `workerFixture` and triggers its setup.
-* `workerFixture` is lazily set up before the second test, but torn down once during worker shutdown, as a worker-scoped fixture.
-* `autoWorkerFixture` is set up for `beforeAll` hook, but `autoTestFixture` is not.
+幾點觀察：
+* `page` 與 `autoTestFixture` 是測試範圍的佈置，會為每個測試設定與拆除。
+* `unusedFixture` 從未被設定，因為沒有任何測試／掛勾使用它。
+* `testFixture` 依賴 `workerFixture`，並觸發它的設定。
+* `workerFixture` 是工作程序範圍的佈置，會在第二個測試之前延遲設定，但在工作程序關閉時拆除一次。
+* `autoWorkerFixture` 會為 `beforeAll` 掛勾設定，但 `autoTestFixture` 不會。
 
 ## 結合來自多個模組的自訂佈置
 
@@ -762,7 +765,7 @@ test('passes', async ({ database, page, a11y }) => {
 
 ## 盒子佈置
 
-通常，自訂佈置在 UI 模式、追蹤檢視器和各種測試報告中報告為單獨的步驟。它們也出現在測試執行器的錯誤訊息中。對於經常使用的佈置，這可能意味著大量的雜訊。您可以通過「裝箱」來阻止佈置步驟顯示在 UI 中。
+通常，自訂佈置在 UI 模式、追蹤檢視器和各種測試報告中報告為單獨的步驟。它們也出現在測試執行器的錯誤訊息中。對於經常使用的佈置，這可能意味著大量的雜訊。您可以透過「裝箱」來阻止佈置步驟顯示在 UI 中。
 
 ```js
 import { test as base } from '@playwright/test';
@@ -774,7 +777,9 @@ export const test = base.extend({
 });
 ```
 
-This is useful for non-interesting helper fixtures. For example, an [automatic](./test-fixtures.mdx#automatic-fixtures) fixture that sets up some common data can be safely hidden from a test report.
+這對於不重要的輔助佈置很有用。例如，一個設定某些共用資料的[自動](./test-fixtures.mdx#automatic-fixtures)佈置，可以安全地從測試報告中隱藏。
+
+您也可以將佈置標記為 `box: 'self'`，只隱藏該佈置本身，但將佈置內的所有步驟都包含在測試報告中。
 
 ## 自訂佈置標題
 
@@ -808,14 +813,14 @@ export const test = base.extend<{ forEachTest: void }>({
 });
 ```
 
-And then import the fixtures in all your tests:
+然後在您的所有測試中匯入這些佈置：
 
 ```js title="mytest.spec.ts"
 import { test } from './fixtures';
 import { expect } from '@playwright/test';
 
 test('basic', async ({ page }) => {
-  expect(page).toHaveURL('http://localhost:8000');
+  await expect(page).toHaveURL('http://localhost:8000');
   await page.goto('https://playwright.dev');
 });
 ```
@@ -838,7 +843,7 @@ export const test = base.extend<{}, { forEachWorker: void }>({
 });
 ```
 
-And then import the fixtures in all your tests:
+然後在您的所有測試中匯入這些佈置：
 
 ```js title="mytest.spec.ts"
 import { test } from './fixtures';
@@ -849,15 +854,9 @@ test('basic', async ({ }) => {
 });
 ```
 
-Note that the fixtures will still run once per [worker process](./test-parallel.mdx#worker-processes), but you don't need to redeclare them in every file.
+請注意，這些佈置仍會在每個[工作程序](./test-parallel.mdx#worker-processes)中執行一次，但您不需要在每個檔案中重新宣告它們。
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -870,10 +869,11 @@ Note that the fixtures will still run once per [worker process](./test-parallel.
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -892,6 +892,7 @@ Note that the fixtures will still run once per [worker process](./test-parallel.
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -899,9 +900,18 @@ Note that the fixtures will still run once per [worker process](./test-parallel.
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -919,6 +929,7 @@ Note that the fixtures will still run once per [worker process](./test-parallel.
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -931,6 +942,7 @@ Note that the fixtures will still run once per [worker process](./test-parallel.
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -952,6 +964,7 @@ Note that the fixtures will still run once per [worker process](./test-parallel.
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

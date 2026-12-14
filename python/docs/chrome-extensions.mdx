@@ -5,7 +5,6 @@ title: "Chrome 擴充功能"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -100,6 +99,49 @@ asyncio.run(main())
 </TabItem>
 </Tabs>
 
+## Service Worker 閒置暫停（MV3）
+
+Chrome MV3 Service Worker 會在閒置約 30 秒後自動暫停，並在需要時重新啟動。發生這種情況時，Playwright 會讓**同一個 [Worker] 物件保持存活**——不會發出新的 `'serviceworker'` 事件。在重新啟動期間發出的新 `evaluate()` 呼叫會停滯，直到新情境就緒，然後自動繼續：
+
+<Tabs
+  groupId="python-flavor"
+  defaultValue="sync"
+  values={[
+    {label: 'Sync', value: 'sync'},
+    {label: 'Async', value: 'async'}
+  ]
+}>
+<TabItem value="sync">
+
+```py
+sw = context.wait_for_event('serviceworker')
+
+# ... Service Worker 在閒置 30 秒後暫停，並由瀏覽器重新啟動 ...
+
+# 現有的控制代碼在重新啟動期間保持透明。
+sw.evaluate("sendMessage({ type: 'ping' })")  # 直接可用
+```
+
+</TabItem>
+<TabItem value="async">
+
+```py
+sw = await context.wait_for_event('serviceworker')
+
+# ... Service Worker 在閒置 30 秒後暫停，並由瀏覽器重新啟動 ...
+
+# 現有的控制代碼在重新啟動期間保持透明。
+await sw.evaluate("sendMessage({ type: 'ping' })")  # 直接可用
+```
+
+</TabItem>
+</Tabs>
+
+:::note
+
+在暫停的確切時刻已經在執行中的 `evaluate()` 呼叫將拋出 `"Service worker restarted"`，與頁面導航中途的行為一致。
+:::
+
 ## 測試
 
 要讓擴充功能在執行測試時載入，您可以使用測試佈置來設定情境。您還可以動態取得擴充功能 ID，並使用它來載入和測試 popup 頁面。
@@ -159,7 +201,6 @@ def test_popup_page(page: Page, extension_id: str) -> None:
 ```
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -170,11 +211,15 @@ def test_popup_page(page: Page, extension_id: str) -> None:
 [CDPSession]: /api/class-cdpsession.mdx "CDPSession"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [Error]: /api/class-error.mdx "Error"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
+[FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
@@ -188,14 +233,17 @@ def test_popup_page(page: Page, extension_id: str) -> None:
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

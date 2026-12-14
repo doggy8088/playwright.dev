@@ -5,7 +5,6 @@ title: "斷言"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -21,7 +20,7 @@ Playwright 也包含網頁特定的[非同步比對器](./api/class-locatorasser
 await expect(page.getByTestId('status')).toHaveText('Submitted');
 ```
 
-Playwright 會重新測試具有 `status` 測試 ID 的元素，直到獲取的元素具有 `"Submitted"` 文字。它會重新獲取元素並一遍又一遍地檢查，直到滿足條件或達到逾時。您可以傳遞此逾時，或透過測試組態中的 [testConfig.expect](/api/class-testconfig.mdx#test-config-expect) 值一次性設定。
+Playwright 會重新測試具有 `status` 測試 ID 的元素，直到取得的元素具有 `"Submitted"` 文字。它會重新取得元素並一遍又一遍地檢查，直到滿足條件或達到逾時。您可以傳遞此逾時，或透過測試組態中的 [testConfig.expect](/api/class-testconfig.mdx#test-config-expect) 值一次性設定。
 
 預設情況下，斷言的逾時設定為 5 秒。了解更多[各種逾時](./test-timeouts.mdx)。
 
@@ -57,6 +56,7 @@ Playwright 會重新測試具有 `status` 測試 ID 的元素，直到獲取的�
 | [await expect(locator).toHaveValue()](./api/class-locatorassertions.mdx#locator-assertions-to-have-value) | 輸入具有值 |
 | [await expect(locator).toHaveValues()](./api/class-locatorassertions.mdx#locator-assertions-to-have-values) | 選擇具有選取的選項 |
 | [await expect(locator).toMatchAriaSnapshot()](./api/class-locatorassertions.mdx#locator-assertions-to-match-aria-snapshot) | 元素符合 Aria 快照 |
+| [await expect(page).toMatchAriaSnapshot()](./api/class-pageassertions.mdx#page-assertions-to-match-aria-snapshot) | 頁面符合 Aria 快照 |
 | [await expect(page).toHaveScreenshot()](./api/class-pageassertions.mdx#page-assertions-to-have-screenshot-1) | 頁面具有螢幕截圖 |
 | [await expect(page).toHaveTitle()](./api/class-pageassertions.mdx#page-assertions-to-have-title) | 頁面具有標題 |
 | [await expect(page).toHaveURL()](./api/class-pageassertions.mdx#page-assertions-to-have-url) | 頁面具有 URL |
@@ -91,15 +91,23 @@ Playwright 會重新測試具有 `status` 測試 ID 的元素，直到獲取的�
 | [expect(value).toHaveProperty()](/api/class-genericassertions.mdx#generic-assertions-to-have-property) | 物件具有屬性 |
 | [expect(value).toMatch()](/api/class-genericassertions.mdx#generic-assertions-to-match) | 字串符合正規表示式 |
 | [expect(value).toMatchObject()](/api/class-genericassertions.mdx#generic-assertions-to-match-object) | 物件包含指定屬性 |
-| [expect(value).toStrictEqual()](/api/class-genericassertions.mdx#generic-assertions-to-strict-equal) | 值相似，包括屬性類型 |
+| [expect(value).toStrictEqual()](/api/class-genericassertions.mdx#generic-assertions-to-strict-equal) | 值相似，包括屬性型別 |
 | [expect(value).toThrow()](/api/class-genericassertions.mdx#generic-assertions-to-throw) | 函式拋出錯誤 |
-| [expect(value).any()](/api/class-genericassertions.mdx#generic-assertions-any) | 符合類別/基本型別的任何執行個體 |
-| [expect(value).anything()](/api/class-genericassertions.mdx#generic-assertions-anything) | 符合任何東西 |
-| [expect(value).arrayContaining()](/api/class-genericassertions.mdx#generic-assertions-array-containing) | 陣列包含特定元素 |
-| [expect(value).closeTo()](/api/class-genericassertions.mdx#generic-assertions-close-to) | 數字大約相等 |
-| [expect(value).objectContaining()](/api/class-genericassertions.mdx#generic-assertions-object-containing) | 物件包含特定屬性 |
-| [expect(value).stringContaining()](/api/class-genericassertions.mdx#generic-assertions-string-containing) | 字串包含子字串 |
-| [expect(value).stringMatching()](/api/class-genericassertions.mdx#generic-assertions-string-matching) | 字串符合正規表示式 |
+
+## 非對稱比對器
+
+這些運算式可以巢狀置於其他斷言中，讓比對給定條件時更寬鬆。
+
+| 比對器 | 描述 |
+| :- | :- |
+| [expect.any()](./api/class-genericassertions.mdx#generic-assertions-any) | 符合某個類別／基本型別的任何執行個體 |
+| [expect.anything()](./api/class-genericassertions.mdx#generic-assertions-anything) | 符合任何東西 |
+| [expect.arrayContaining()](./api/class-genericassertions.mdx#generic-assertions-array-containing) | 陣列包含特定元素 |
+| [expect.arrayOf()](./api/class-genericassertions.mdx#generic-assertions-array-of) | 陣列包含特定型別的元素 |
+| [expect.closeTo()](./api/class-genericassertions.mdx#generic-assertions-close-to) | 數字大約相等 |
+| [expect.objectContaining()](./api/class-genericassertions.mdx#generic-assertions-object-containing) | 物件包含特定屬性 |
+| [expect.stringContaining()](./api/class-genericassertions.mdx#generic-assertions-string-containing) | 字串包含子字串 |
+| [expect.stringMatching()](./api/class-genericassertions.mdx#generic-assertions-string-matching) | 字串符合正規表示式 |
 
 ## 否定比對器
 
@@ -222,17 +230,24 @@ await expect.poll(async () => {
 }).toBe(200);
 ```
 
-您可以將 `expect.configure({ soft: true })` 與 expect.poll 結合，在輪詢邏輯中執行軟斷言。
+您可以將 `expect.soft` 與 `expect.poll` 結合，在輪詢邏輯中執行軟斷言。這讓測試即使在輪詢內的斷言失敗時也能繼續進行。
+
+```js
+await expect.soft.poll(async () => {
+  const response = await page.request.get('https://api.example.com');
+  return response.status();
+}).toBe(200);
+```
+
+`expect.configure({ soft: true })` 同樣可以與 `expect.poll` 串連，當您想重複使用已組態設定的執行個體時很有用。
 
 ```js
 const softExpect = expect.configure({ soft: true });
 await softExpect.poll(async () => {
   const response = await page.request.get('https://api.example.com');
   return response.status();
-}, {}).toBe(200);
+}).toBe(200);
 ```
-
-這讓測試即使在輪詢內的斷言失敗時也能繼續進行。
 
 ## expect.toPass
 
@@ -261,7 +276,7 @@ await expect(async () => {
 
 注意，預設情況下 `toPass` 的逾時為 0，且不會遵循自訂的 [expect 逾時](./test-timeouts.mdx#expect-timeout)。
 
-## Add custom matchers using expect.extend
+## 使用 expect.extend 新增自訂比對器
 
 您可以透過提供自訂比對器來擴充 Playwright 斷言。這些比對器將在 `expect` 物件上可用。
 
@@ -324,6 +339,46 @@ test('amount', async () => {
 });
 ```
 
+### 泛型自訂比對器
+
+TypeScript 無法將型別參數從比對器的實作傳遞到呼叫端。如果比對器對接收值是泛型的，當您在 `expect` 上呼叫該比對器時，其型別參數會變成 `unknown`。
+
+若要在比對器引數中取得接收值的型別，請在 `PlaywrightTest.Matchers` 介面中宣告比對器簽章。其第二個型別參數 `T` 是傳遞給 `expect` 的值的型別。請注意，泛型比對器也需要明確的 `this` 參數型別，才能存取 `this.utils` 與其他比對器狀態。
+
+```js title="fixtures.ts"
+import { expect as baseExpect } from '@playwright/test';
+import type { ExpectMatcherState } from '@playwright/test';
+
+export const expect = baseExpect.extend({
+  toSatisfy<T>(this: ExpectMatcherState, received: T, predicate: (value: T) => boolean) {
+    const pass = predicate(received);
+    return {
+      message: () => `expected ${this.utils.printReceived(received)} to satisfy the predicate`,
+      pass,
+    };
+  },
+});
+
+declare global {
+  namespace PlaywrightTest {
+    interface Matchers<R, T = unknown> {
+      toSatisfy(predicate: (value: T) => boolean): R;
+    }
+  }
+}
+```
+
+現在 `value` 引數具有接收值的型別。
+
+```js title="example.spec.ts"
+import { test, expect } from './fixtures';
+
+test('generic matcher', async () => {
+  expect('hello').toSatisfy(value => value.startsWith('h'));
+  expect(42).toSatisfy(value => value > 40);
+});
+```
+
 ### 與 expect 函式庫的相容性
 
 :::note
@@ -353,12 +408,6 @@ test('passes', async ({ database }) => {
 ```
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -371,10 +420,11 @@ test('passes', async ({ database }) => {
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -393,6 +443,7 @@ test('passes', async ({ database }) => {
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -400,9 +451,18 @@ test('passes', async ({ database }) => {
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -420,6 +480,7 @@ test('passes', async ({ database }) => {
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -432,6 +493,7 @@ test('passes', async ({ database }) => {
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -453,6 +515,7 @@ test('passes', async ({ database }) => {
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

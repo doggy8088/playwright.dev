@@ -5,7 +5,6 @@ title: "瀏覽器"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -69,7 +68,7 @@ pwsh bin/Debug/netX/playwright.ps1 install --with-deps chromium
 
 ## 設定瀏覽器
 
-Playwright 可以在 Chromium、WebKit 和 Firefox 瀏覽器上執行測試，也可以在品牌瀏覽器（如 Google Chrome 和 Microsoft Edge）上執行測試。它也可以在模擬的平板電腦和行動裝置上執行。請參閱[裝置參數註冊表](https://github.com/microsoft/playwright/blob/main/packages/playwright-core/src/server/deviceDescriptorsSource.json)取得所選桌面、平板電腦和行動裝置的完整清單。
+Playwright 可以在 Chromium、WebKit 和 Firefox 瀏覽器上執行測試，也可以在品牌瀏覽器（如 Google Chrome 和 Microsoft Edge）上執行測試。它也可以在模擬的平板電腦和行動裝置上執行。請參閱[裝置參數註冊表](https://github.com/microsoft/playwright/blob/main/packages/isomorphic/deviceDescriptorsSource.json)取得所選桌面、平板電腦和行動裝置的完整清單。
 
 ### 在不同瀏覽器上執行測試
 
@@ -79,7 +78,7 @@ Playwright 可以在 Chromium、WebKit 和 Firefox 瀏覽器上執行測試，�
 dotnet test -- Playwright.BrowserName=webkit
 ```
 
-要在多個瀏覽器或配置上執行測試，您需要多次呼叫 `dotnet test` 指令。您可以指定 `BROWSER` 環境變數或透過 runsettings 檔案設定 `Playwright.BrowserName`：
+要在多個瀏覽器或配置上執行測試，您需要多次呼叫 `dotnet test` 指令。您可以指定 `PLAYWRIGHT_BROWSER` 環境變數或透過 runsettings 檔案設定 `Playwright.BrowserName`：
 
 ```bash
 dotnet test --settings:chromium.runsettings
@@ -291,7 +290,7 @@ set NODE_EXTRA_CA_CERTS="C:\certs\root.crt"
 </TabItem>
 </Tabs>
 
-如果您的網路連線到 Playwright 瀏覽器檔案庫的速度很慢，您可以使用 `PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT` 環境變數以毫秒為單位增加連線逾時：
+如果瀏覽器檔案庫下載緩慢或停滯，您可以使用 `PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT` 環境變數，以毫秒為單位增加下載 socket 逾時。儘管名稱如此，這其實是閒置逾時而非連線逾時；它限制下載在未接收資料的情況下可持續的時間，預設為 30 秒：
 
 <Tabs
   groupId="bash-flavor"
@@ -463,7 +462,7 @@ pwsh bin/Debug/netX/playwright.ps1 install
 </TabItem>
 </Tabs>
 
-執行 Playwright 腳本時，要求它在共用位置搜尋瀏覽器。
+執行 Playwright 腳本時，要求 Playwright 在共用位置搜尋瀏覽器。
 
 <Tabs
   groupId="bash-flavor"
@@ -503,14 +502,18 @@ Playwright 會跟蹤需要那些瀏覽器的套件，並在您更新 Playwright 
 
 :::note
 
-開發者可以透過在 `.bashrc` 中輸出 `PLAYWRIGHT_BROWSERS_PATH=$HOME/pw-browsers` 來選擇此模式。
+開發者可以透過在 `.bashrc` 中匯出 `PLAYWRIGHT_BROWSERS_PATH=$HOME/pw-browsers` 來選擇加入此模式。
 :::
 
 ### 過時瀏覽器移除
 
 Playwright 會跟蹤使用其瀏覽器的用戶端。當沒有更多用戶端需要特定版本的瀏覽器時，該版本會從系統中刪除。這樣您可以安全地使用不同版本的 Playwright 實例，同時不會浪費不再使用的瀏覽器的磁碟空間。
 
-要選擇退出未使用的瀏覽器移除，您可以設定 `PLAYWRIGHT_SKIP_BROWSER_GC=1` 環境變數。
+要選擇退出未使用的瀏覽器移除，您可以設定 `PLAYWRIGHT_SKIP_BROWSER_GC=1` 環境變數，或在 install 指令加上 `--no-remove` 選項：
+
+```bash
+pwsh bin/Debug/netX/playwright.ps1 install --no-remove
+```
 
 ### 列出所有已安裝的瀏覽器：
 
@@ -535,7 +538,6 @@ pwsh bin/Debug/netX/playwright.ps1 uninstall --all
 ```
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -547,6 +549,8 @@ pwsh bin/Debug/netX/playwright.ps1 uninstall --all
 [CDPSessionEvent]: /api/class-cdpsessionevent.mdx "CDPSessionEvent"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -554,6 +558,7 @@ pwsh bin/Debug/netX/playwright.ps1 uninstall --all
 [FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
+[FunctionAssertions]: /api/class-functionassertions.mdx "FunctionAssertions"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
 [Keyboard]: /api/class-keyboard.mdx "Keyboard"
 [Locator]: /api/class-locator.mdx "Locator"
@@ -562,19 +567,24 @@ pwsh bin/Debug/netX/playwright.ps1 uninstall --all
 [Page]: /api/class-page.mdx "Page"
 [PageAssertions]: /api/class-pageassertions.mdx "PageAssertions"
 [Playwright]: /api/class-playwright.mdx "Playwright"
+[PlaywrightAssertionException]: /api/class-playwrightassertionexception.mdx "PlaywrightAssertionException"
 [PlaywrightAssertions]: /api/class-playwrightassertions.mdx "PlaywrightAssertions"
+[PlaywrightException]: /api/class-playwrightexception.mdx "PlaywrightException"
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

@@ -5,7 +5,6 @@ title: "對話框"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -40,10 +39,12 @@ await page.GetByRole(AriaRole.Button).ClickAsync(); // 將會停滯在此
 ```
 
 :::note
-如果沒有 [Page.Dialog](/api/class-page.mdx#page-event-dialog) 的監聽器，所有對話框都會自動關閉。
+如果沒有 [Page.Dialog](/api/class-page.mdx#page-event-dialog) 的監聽器，所有對話框都會自動關閉，但 `beforeunload` 對話框除外，它們會自動接受。
 :::
 
 ## beforeunload 對話框
+
+如果沒有 [Page.Dialog](/api/class-page.mdx#page-event-dialog) 的監聽器，`beforeunload` 對話框會自動接受，因此離開具有 `beforeunload` 處理程序的頁面（例如使用 [Page.GotoAsync()](/api/class-page.mdx#page-goto)）會繼續進行。
 
 當 [Page.CloseAsync()](/api/class-page.mdx#page-close) 以真值 [RunBeforeUnload](/api/class-page.mdx#page-close-option-run-before-unload) 調用時，頁面會運行其卸載處理程序。這是 [Page.CloseAsync()](/api/class-page.mdx#page-close) 不等待頁面實際關閉的唯一情況，因為頁面可能最終保持打開狀態。
 
@@ -74,7 +75,6 @@ await Page.WaitForFunctionAsync("window.waitForPrintDialog");
 這將在按鈕點擊後等待列印對話框打開。確保在點擊按鈕之前 / 頁面載入後評估腳本。
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -86,6 +86,8 @@ await Page.WaitForFunctionAsync("window.waitForPrintDialog");
 [CDPSessionEvent]: /api/class-cdpsessionevent.mdx "CDPSessionEvent"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -93,6 +95,7 @@ await Page.WaitForFunctionAsync("window.waitForPrintDialog");
 [FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
+[FunctionAssertions]: /api/class-functionassertions.mdx "FunctionAssertions"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
 [Keyboard]: /api/class-keyboard.mdx "Keyboard"
 [Locator]: /api/class-locator.mdx "Locator"
@@ -101,19 +104,24 @@ await Page.WaitForFunctionAsync("window.waitForPrintDialog");
 [Page]: /api/class-page.mdx "Page"
 [PageAssertions]: /api/class-pageassertions.mdx "PageAssertions"
 [Playwright]: /api/class-playwright.mdx "Playwright"
+[PlaywrightAssertionException]: /api/class-playwrightassertionexception.mdx "PlaywrightAssertionException"
 [PlaywrightAssertions]: /api/class-playwrightassertions.mdx "PlaywrightAssertions"
+[PlaywrightException]: /api/class-playwrightexception.mdx "PlaywrightException"
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

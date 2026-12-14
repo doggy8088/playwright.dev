@@ -5,7 +5,6 @@ title: "安裝"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -19,17 +18,27 @@ Playwright 專為滿足端對端測試需求而建立。Playwright 支援所有�
 - [如何安裝 Playwright Pytest](/intro.mdx#installing-playwright-pytest)
 - [如何執行範例測試](/intro.mdx#running-the-example-test)
 
+## Linux 系統相依套件
+
+自 Playwright 1.65 起，隨附的 Node.js 26 在 Linux 上需要 `libatomic.so.1`。精簡映像檔（包括 `python:*-slim`）可能未包含此程式庫。在 Debian 與 Ubuntu 上，請在執行 Playwright 指令或使用 Python API 之前，以 root 身分安裝 `libatomic1`：
+
+```bash
+apt-get update && apt-get install -y libatomic1
+```
+
+若隨附的 Node.js 無法啟動，`playwright install --with-deps` 便無法安裝此程式庫。
+
 ## 安裝 Playwright Pytest
 
 Playwright 建議使用官方 [Playwright Pytest 外掛](./test-runners.mdx)來撰寫端對端測試。它提供情境隔離，並在多種瀏覽器組態上立即可用。
 
 透過安裝 Playwright 並執行範例測試來開始使用，親自體驗其功能。
 
-<Tabs groupId="package-managers" defaultValue="pypi" values={[ {label: 'PyPI', value: 'pypi'}, {label: 'Anaconda', value: 'anaconda'} ] }>
-
-<TabItem value="pypi">
-
 安裝 [Pytest 外掛](https://pypi.org/project/pytest-playwright/)：
+
+<Tabs groupId="package-managers" defaultValue="pip" values={[ {label: 'Pip', value: 'pip'}, {label: 'Poetry', value: 'poetry'}, {label: 'uv', value: 'uv'} ] }>
+
+<TabItem value="pip">
 
 ```bash
 pip install pytest-playwright
@@ -37,14 +46,18 @@ pip install pytest-playwright
 
 </TabItem>
 
-<TabItem value="anaconda">
-
-安裝 [Pytest 外掛](https://anaconda.org/Microsoft/pytest-playwright)：
+<TabItem value="poetry">
 
 ```bash
-conda config --add channels conda-forge
-conda config --add channels microsoft
-conda install pytest-playwright
+poetry add pytest-playwright
+```
+
+</TabItem>
+
+<TabItem value="uv">
+
+```bash
+uv add pytest-playwright
 ```
 
 </TabItem>
@@ -93,15 +106,39 @@ pytest
 
 若要將 Playwright 更新到最新版本，請執行以下指令：
 
+<Tabs groupId="package-managers" defaultValue="pip" values={[ {label: 'pip', value: 'pip'}, {label: 'Poetry', value: 'poetry'}, {label: 'uv', value: 'uv'} ] }>
+
+<TabItem value="pip">
+
 ```bash
 pip install pytest-playwright playwright -U
 ```
 
+</TabItem>
+
+<TabItem value="poetry">
+
+```bash
+poetry update pytest-playwright playwright
+```
+
+</TabItem>
+
+<TabItem value="uv">
+
+```bash
+uv add --upgrade pytest-playwright playwright
+```
+
+</TabItem>
+
+</Tabs>
+
 ## 系統需求
 - Python 3.8 或更高版本。
 - Windows 11+、Windows Server 2019+ 或適用於 Linux 的 Windows 子系統（WSL）。
-- macOS 14 Ventura 或更新版本。
-- Debian 12、Debian 13、Ubuntu 22.04、Ubuntu 24.04，在 x86-64 和 arm64 架構上。
+- macOS 14（Sonoma）或更新版本。
+- Debian 12 / 13、Ubuntu 22.04 / 24.04 / 26.04（x86-64 或 arm64）。
 
 ## 下一步
 - [使用 Web 優先斷言、頁面佈置和定位器撰寫測試](./writing-tests.mdx)
@@ -110,7 +147,6 @@ pip install pytest-playwright playwright -U
 - [查看您測試的追蹤](./trace-viewer-intro.mdx)
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -121,11 +157,15 @@ pip install pytest-playwright playwright -U
 [CDPSession]: /api/class-cdpsession.mdx "CDPSession"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [Error]: /api/class-error.mdx "Error"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
+[FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
@@ -139,14 +179,17 @@ pip install pytest-playwright playwright -U
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

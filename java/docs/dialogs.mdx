@@ -5,11 +5,10 @@ title: "對話框"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
-Playwright 可以與網頁對話框互動，例如 [`alert`](https://developer.mozilla.org/en-US/docs/Web/API/Window/alert)、[`confirm`](https://developer.mozilla.org/en-US/docs/Web/API/Window/confirm)、[`prompt`](https://developer.mozilla.org/en-US/docs/Web/API/Window/prompt) 以及 [`beforeunload`](https://developer.mozilla.org/en-US/docs/Web/API/Window/beforeunload_event) 確認。對於列印對話框，請參閱 [Print](#print-dialogs)。
+Playwright 可以與網頁對話框互動，例如 [`alert`](https://developer.mozilla.org/en-US/docs/Web/API/Window/alert)、[`confirm`](https://developer.mozilla.org/en-US/docs/Web/API/Window/confirm)、[`prompt`](https://developer.mozilla.org/en-US/docs/Web/API/Window/prompt) 以及 [`beforeunload`](https://developer.mozilla.org/en-US/docs/Web/API/Window/beforeunload_event) 確認。對於列印對話框，請參閱[列印對話框](#print-dialogs)。
 
 ## alert()、confirm()、prompt() 對話框
 
@@ -37,12 +36,14 @@ page.getByRole(AriaRole.BUTTON).click(); // 將會停滯在此
 ```
 
 :::note
-如果沒有 [Page.onDialog(handler)](/api/class-page.mdx#page-event-dialog) 的監聽器，所有對話框都會自動關閉。
+如果沒有 [Page.onDialog(handler)](/api/class-page.mdx#page-event-dialog) 的監聽器，所有對話框都會自動關閉，`beforeunload` 對話框除外，該類對話框會自動接受。
 :::
 
 ## beforeunload 對話框
 
-當 [Page.close()](/api/class-page.mdx#page-close) 以真值 [setRunBeforeUnload](/api/class-page.mdx#page-close-option-run-before-unload) 調用時，頁面會運行其卸載處理程序。這是 [Page.close()](/api/class-page.mdx#page-close) 不等待頁面實際關閉的唯一情況，因為頁面可能最終保持打開狀態。
+如果沒有 [Page.onDialog(handler)](/api/class-page.mdx#page-event-dialog) 監聽器，`beforeunload` 對話框會自動接受，因此離開具有 `beforeunload` 處理器的頁面（例如使用 [Page.navigate()](/api/class-page.mdx#page-goto)）將會繼續進行。
+
+當 [Page.close()](/api/class-page.mdx#page-close) 以真值 [setRunBeforeUnload](/api/class-page.mdx#page-close-option-run-before-unload) 呼叫時，頁面會執行其卸載處理器。這是 [Page.close()](/api/class-page.mdx#page-close) 不等待頁面實際關閉的唯一情況，因為頁面最終可能仍保持開啟狀態。
 
 您可以註冊對話框處理程序來自己處理 `beforeunload` 對話框：
 
@@ -80,6 +81,8 @@ page.waitForFunction("window.waitForPrintDialog");
 [CDPSession]: /api/class-cdpsession.mdx "CDPSession"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -101,15 +104,18 @@ page.waitForFunction("window.waitForPrintDialog");
 [RequestOptions]: /api/class-requestoptions.mdx "RequestOptions"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -122,6 +128,7 @@ page.waitForFunction("window.waitForPrintDialog");
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[BiConsumer]: https://docs.oracle.com/javase/8/docs/api/java/util/function/BiConsumer.html "BiConsumer"
 [boolean]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "boolean"
 [byte&#91;&#93;]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "byte[]"
 [Consumer]: https://docs.oracle.com/javase/8/docs/api/java/util/function/Consumer.html "Consumer"
@@ -129,6 +136,7 @@ page.waitForFunction("window.waitForPrintDialog");
 [double]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "double"
 [InputStream]: https://docs.oracle.com/javase/8/docs/api/java/io/InputStream.html "InputStream"
 [int]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "int"
+[Integer]: https://docs.oracle.com/javase/8/docs/api/java/lang/Integer.html "Integer"
 [long]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "long"
 [JsonObject]: https://www.javadoc.io/doc/com.google.code.gson/gson/latest/com.google.gson/com/google/gson/JsonObject.html "JsonObject"
 [List]: https://docs.oracle.com/javase/8/docs/api/java/util/List.html "List"

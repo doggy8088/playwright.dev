@@ -1,497 +1,195 @@
 ---
 id: test-components
-title: "Components (experimental)"
+title: "元件測試"
 ---
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
-
-import LiteYouTube from '@site/src/components/LiteYouTube';
 
 ## 簡介
 
-Playwright Test 現在可以測試您的元件。
-
-<LiteYouTube id="y3YxX4sFJbM" title="Component testing" />
-
-## 範例
-
-以下是一個典型的元件測試範例：
+Playwright Test 可以獨立測試您網頁應用程式的元件。元件測試就是一般的 Playwright 端對端測試，針對由您自己的開發伺服器提供的一個小型 **story gallery**（故事畫廊）頁面執行。沒有專用的元件測試執行階段、沒有打包工具整合，也沒有額外的 npm 套件——一切都由 `@playwright/test` 內建的 [fixtures.mount()](/api/class-fixtures.mdx#fixtures-mount) 佈置驅動。
 
 ```js
-test('event should work', async ({ mount }) => {
-  let clicked = false;
+import { test, expect } from '@playwright/test';
 
-  // Mount a component. Returns locator pointing to the component.
-  const component = await mount(
-    <Button title="Submit" onClick={() => { clicked = true }}></Button>
-  );
-
-  // As with any Playwright test, assert locator text.
-  await expect(component).toContainText('Submit');
-
-  // Perform locator click. This will trigger the event.
-  await component.click();
-
-  // Assert that respective events have been fired.
-  expect(clicked).toBeTruthy();
+test('click should expand', async ({ mount }) => {
+  const component = await mount('components/Expandable/Stateful');
+  await component.getByRole('button').click();
+  await expect(component.getByTestId('expanded')).toHaveValue('true');
 });
 ```
 
-## 如何開始
+測試在 Node.js 中執行，元件則在真實瀏覽器中執行：會觸發真實的點擊、執行真實的版面配置，也能做視覺迴歸測試。同時，測試能享有 Playwright Test 提供的一切：平行執行、參數化、重試，以及事後追蹤。
 
-將 Playwright Test 加入現有專案很簡單。以下是為 React、Vue 或 Svelte 專案啟用 Playwright Test 的步驟。
+:::note
 
-### 步驟 1：為您各自的框架安裝 Playwright Test 元件
+實驗性的 `@playwright/experimental-ct-react`、`-ct-react17` 與 `-ct-vue` 套件已被移除，不再發布。如果您仍在使用它們，請停留在 Playwright 1.62，直到您完成下方的[遷移指南](#migration-from-the-experimental-packages)。
+:::
 
-<Tabs groupId="js-package-manager" defaultValue="npm" values={[ {label: 'npm', value: 'npm'}, {label: 'yarn', value: 'yarn'}, {label: 'pnpm', value: 'pnpm'}, ] }>
+## 為什麼採用與框架無關的做法
 
-<TabItem value="npm">
+`@playwright/experimental-ct-*` 套件讓測試可以直接在測試中撰寫 JSX——`mount(<Button onClick={spy} />)`。為了做到這一點，Playwright 必須掌控整個管道：掃描測試中的元件、用自己的一份 Vite 與自己的組態設定編譯 bundle、由自己的伺服器提供服務，並在 Node.js／瀏覽器邊界之間封送 props 與回呼。
 
-```bash
-npm init playwright@latest -- --ct
-```
+這樣的設計讓這些套件永遠停留在實驗階段：
+- **只有當您的設定與我們的一致時才能運作。**路徑別名、外掛與 CSS 處理都必須手動鏡像到 `ctViteConfig` 中。使用 webpack、Next.js 或自訂管道的專案根本無法使用自己的建置。每個框架都需要自己的套件與自己的執行階段黏合程式碼，每支援一個新框架就意味著再多一個套件。
+- **Node.js／瀏覽器邊界會漏。**在測試中撰寫的 JSX 會在 Node.js 中編譯，再於瀏覽器中重新組裝。活的物件無法跨越邊界，回呼透過封送只能半套運作，模組模擬則會悄悄不生效。
 
-</TabItem>
-
-<TabItem value="yarn">
-
-```bash
-yarn create playwright --ct
-```
-
-</TabItem>
-
-<TabItem value="pnpm">
-
-```bash
-pnpm create playwright --ct
-```
-
-</TabItem>
-
-</Tabs>
-
-此步驟會在您的工作區中建立數個檔案：
-
-```html title="playwright/index.html"
-<html lang="en">
-  <body>
-    <div id="root"></div>
-    <script type="module" src="./index.ts"></script>
-  </body>
-</html>
-```
-
-此檔案定義了一個 HTML 檔案，將用於在測試期間渲染元件。它必須包含 `id="root"` 的元素，這是元件掛載的位置。它還必須連結名為 `playwright/index.{js,ts,jsx,tsx}` 的腳本。
-
-您可以使用此腳本包含樣式表、套用主題，並將程式碼注入到掛載元件的頁面中。它可以是 `.js`、`.ts`、`.jsx` 或 `.tsx` 檔案。
-
-```js title="playwright/index.ts"
-// Apply theme here, add anything your component needs at runtime here.
-```
-
-### 步驟 2. 建立一個測試檔案 `src/App.spec.{ts,tsx}`
-
-<Tabs groupId="js-framework" defaultValue="react" values={[ {label: 'React', value: 'react'}, {label: 'Svelte', value: 'svelte'}, {label: 'Vue', value: 'vue'}, ] }>
-
-<TabItem value="react">
-
-```js title="app.spec.tsx"
-import { test, expect } from '@playwright/experimental-ct-react';
-import App from './App';
-
-test('should work', async ({ mount }) => {
-  const component = await mount(<App />);
-  await expect(component).toContainText('Learn React');
-});
-```
-
-</TabItem>
-
-<TabItem value="vue">
-
-```js title="app.spec.ts"
-import { test, expect } from '@playwright/experimental-ct-vue';
-import App from './App.vue';
-
-test('should work', async ({ mount }) => {
-  const component = await mount(App);
-  await expect(component).toContainText('Learn Vue');
-});
-```
-
-```js title="app.spec.tsx"
-import { test, expect } from '@playwright/experimental-ct-vue';
-import App from './App.vue';
-
-test('should work', async ({ mount }) => {
-  const component = await mount(<App />);
-  await expect(component).toContainText('Learn Vue');
-});
-```
-
-如果使用 TypeScript 和 Vue，請確保將 `vue.d.ts` 檔案加入您的專案：
-
-```js
-declare module '*.vue';
-```
-
-</TabItem>
-
-<TabItem value="svelte">
-
-```js title="app.spec.ts"
-import { test, expect } from '@playwright/experimental-ct-svelte';
-import App from './App.svelte';
-
-test('should work', async ({ mount }) => {
-  const component = await mount(App);
-  await expect(component).toContainText('Learn Svelte');
-});
-```
-
-</TabItem>
-
-</Tabs>
-
-### 步驟 3. 執行測試
-
-您可以使用 [VS Code 擴充套件](./getting-started-vscode.mdx) 或命令列來執行測試。
-
-```sh
-npm run test-ct
-```
-
-### 進一步閱讀：設定報告、瀏覽器、追蹤
-
-請參考 [Playwright config](./test-configuration.mdx) 設定您的專案。
-
-## 測試故事
-
-當使用 Playwright Test 來測試網頁元件時，測試在 Node.js 中執行，而元件在真實瀏覽器中執行。這結合了兩個世界的優點：元件在真實瀏覽器環境中執行，觸發真實點擊，執行真實佈局，可能進行視覺回歸測試。同時，測試可以使用 Node.js 的所有功能以及所有 Playwright Test 功能。因此，在元件測試期間，可以使用相同的平行、參數化測試以及相同的事後追蹤功能。
-
-然而，這會帶來一些限制：
-- 您無法將複雜的活動物件傳遞給元件。只能傳遞純 JavaScript 物件和內建類型，如字串、數字、日期等。
-
-```js
-test('this will work', async ({ mount }) => {
-  const component = await mount(<ProcessViewer process={{ name: 'playwright' }}/>);
-});
-
-test('this will not work', async ({ mount }) => {
-  // `process` is a Node object, we can't pass it to the browser and expect it to work.
-  const component = await mount(<ProcessViewer process={process}/>);
-});
-```
-
-- 您無法在回呼中同步地將資料傳遞給您的元件：
-
-```js
-test('this will not work', async ({ mount }) => {
-  // () => 'red' callback lives in Node. If `ColorPicker` component in the browser calls the parameter function
-  // `colorGetter` it won't get result synchronously. It'll be able to get it via await, but that is not how
-  // components are typically built.
-  const component = await mount(<ColorPicker colorGetter={() => 'red'}/>);
-});
-```
-
-繞過這些和其他限制的方法既快速又優雅：針對待測元件的每個使用案例，建立專門為測試設計的元件包裝器。這不僅能緩解限制，還能為測試提供強大的抽象，讓您能夠定義環境、主題以及元件渲染的其他方面。
-
-假設您想要測試以下元件：
-
-```js title="input-media.tsx"
-import React from 'react';
-
-type InputMediaProps = {
-  // Media is a complex browser object we can't send to Node while testing.
-  onChange(media: Media): void;
-};
-
-export function InputMedia(props: InputMediaProps) {
-  return <></> as any;
-}
-```
-
-為您的元件建立一個故事檔案：
-
-```js title="input-media.story.tsx"
-import React from 'react';
-import InputMedia from './import-media';
-
-type InputMediaForTestProps = {
-  onMediaChange(mediaName: string): void;
-};
-
-export function InputMediaForTest(props: InputMediaForTestProps) {
-  // Instead of sending a complex `media` object to the test, send the media name.
-  return <InputMedia onChange={media => props.onMediaChange(media.name)} />;
-}
-// Export more stories here.
-```
-
-然後透過測試故事來測試元件：
-
-```js title="input-media.spec.tsx"
-import { test, expect } from '@playwright/experimental-ct-react';
-import { InputMediaForTest } from './input-media.story.tsx';
-
-test('changes the image', async ({ mount }) => {
-  let mediaSelected: string | null = null;
-
-  const component = await mount(
-    <InputMediaForTest
-      onMediaChange={mediaName => {
-        mediaSelected = mediaName;
-      }}
-    />
-  );
-  await component
-    .getByTestId('imageInput')
-    .setInputFiles('src/assets/logo.png');
-
-  await expect(component.getByAltText(/selected image/i)).toBeVisible();
-  await expect.poll(() => mediaSelected).toBe('logo.png');
-});
-```
-
-因此，對於每個元件，您都會有一個故事檔案，匯出所有實際測試的故事。這些故事在瀏覽器中運行，並將複雜物件「轉換」為可在測試中存取的簡單物件。
+替代方案將掌控權反轉過來：
+- **管道由您掌控。**元件由您自己的開發伺服器建置與提供服務，使用您的外掛、您的別名與您的 CSS。Playwright 不編譯也不提供任何東西——它只是導航到一個頁面，就像其他任何測試一樣。
+- **它與框架無關。**唯一與框架相關的部分是 gallery 頁面——一個由您擁有的小型模組。React、Vue、Svelte、Solid 或其他任何框架：只要您的開發伺服器能渲染它，Playwright 就能測試它。
+- **它是穩定的。**測試從普通的 `@playwright/test` 匯入 `test` 與 `expect`，而 [fixtures.mount()](/api/class-fixtures.mdx#fixtures-mount) 是有文件記載的內建佈置。沒有需要依賴的實驗性套件，也沒有另一套組態設定方言。
 
 ## 運作原理
 
-元件測試的運作方式如下：
-- 執行測試後，Playwright 會建立測試所需的元件清單。
-- 然後編譯包含這些元件的套件，並使用本機靜態網頁伺服器提供服務。
-- 在測試中呼叫 `mount` 時，Playwright 會導覽至此套件的外觀頁面 `/playwright/index.html`，並告訴它渲染元件。
-- 事件會編組回 Node.js 環境以進行驗證。
+整個模型由三個概念組成：
+- **story** 是一個微小的包裝元件，將受測元件嵌入某個特定情境中：寫死的 props、模擬資料、providers、記錄下來的回呼。Story 放在元件旁邊的 `*.story.tsx`（或 `.ts`／`.jsx`／`.js`／`.vue`）檔案中；每個具名匯出就是一個 story。
+- **gallery** 是由您的開發伺服器提供服務的單一頁面，它公開 `window.mount(params)` 與 `window.unmount()` 函式，將一個 story——從您的 story 檔案中解析出來——渲染到 `#root` 元素中。它與框架相關，由您擁有。
+- [fixtures.mount()](/api/class-fixtures.mdx#fixtures-mount) 佈置會導航到 gallery（[testOptions.baseURL](/api/class-testoptions.mdx#test-options-base-url)），以 story id 與 props 呼叫 `window.mount()`，並回傳 gallery 根元素的 [Locator]。請以它為起點限定您的查詢範圍：`component.getByRole('button').click()`。
 
-Playwright 使用 [Vite](https://vitejs.dev/) 建立元件套件並提供服務。
+元件需要的一切都在 *story 內部* 設定，而 story 在瀏覽器中執行。測試斷言的一切都可 *透過頁面* 觀察：DOM、URL、網路。
 
-## API 參考
+## 開始使用
 
-### props
+### 步驟 1：讓您的程式開發代理使用技能
 
-在掛載時為元件提供 props。
+Gallery 是應用程式程式碼——它屬於您，不屬於 Playwright。取得 gallery 最快的方式是不要自己寫：Playwright 將整套方法論作為代理技能提供。安裝這些技能，並請您的程式開發代理（Claude Code、GitHub Copilot 或類似工具）完成設定：
 
-<Tabs groupId="js-framework" defaultValue="react" values={[ {label: 'React', value: 'react'}, {label: 'Svelte', value: 'svelte'}, {label: 'Vue', value: 'vue'}, ] }>
+```bash
+npx playwright init-skills
+```
 
-<TabItem value="react">
+```txt
+Set up component testing using the playwright-component-testing skill.
+```
 
-```js title="component.spec.tsx"
-import { test } from '@playwright/experimental-ct-react';
+代理會偵測您的框架與打包工具，為您的技術棧實作 gallery，在組態設定中加入一個 Playwright 專案，並撰寫第一個 story 與 spec。
 
-test('props', async ({ mount }) => {
-  const component = await mount(<Component msg="greetings" />);
+即使您永遠不打開該檔案，gallery 所履行的契約很小，值得了解：
+- 它是 `playwright/gallery/` 下的單一頁面，由**您自己的開發伺服器**提供服務——Vite 應用程式使用它們已經在執行的開發伺服器提供它；其他設定則在應用程式旁執行一個小型的獨立 Vite 伺服器。
+- 它會探索您的 `*.story.*` 檔案，並公開兩個函式：`window.mount({ story, props })` 將具有指定 id 的 story 渲染到 `#root` 元素中，`window.unmount()` 則將其拆除。未知的 story 或渲染錯誤會使 Promise 被拒絕，這會表現為測試的 `mount()` 呼叫拋出錯誤。
+- 它會在多次呼叫之間重用渲染根元素，因此 `component.update(props)` 會進行調和（reconcile）而非重新掛載，元件狀態得以保留。
+- 它以與應用程式進入點相同的方式匯入您的全域 CSS，而 `window.mount` 的主體是放置全域設定的自然位置——相當於舊的 `beforeMount`／`afterMount` 掛勾。
+
+如果您偏好手動撰寫 gallery，安裝的技能在 `references/gallery-spec.md` 中包含完整規格與 React、Vue 的實作範例——整個頁面只有幾十行。
+
+### 步驟 2：設定 Playwright
+
+在您的 `playwright.config.ts` 中加入一個專案，並將 `baseURL` 指向 gallery：
+
+```js title="playwright.config.ts"
+import { defineConfig, devices } from '@playwright/test';
+
+export default defineConfig({
+  projects: [
+    {
+      name: 'components',
+      testDir: './tests/components',
+      use: {
+        ...devices['Desktop Chrome'],
+        baseURL: 'http://localhost:5173/playwright/gallery/index.html',
+        serviceWorkers: 'block',
+        reuseContext: true,
+      },
+    },
+  ],
+  webServer: {
+    command: 'npm run dev',
+    url: 'http://localhost:5173/playwright/gallery/index.html',
+    reuseExistingServer: !process.env.CI,
+  },
 });
 ```
 
-</TabItem>
+`mount` 會導航到 `baseURL`，因此它必須指向 gallery。`serviceWorkers: 'block'` 可防止應用程式自己的 Service Worker 提供快取回應，遮蔽您的 `page.route()` 模擬。`reuseContext: true` 會在工作程序的測試之間重用瀏覽器情境——這能大幅加速元件測試套件，也是實驗性套件過去隱含套用的相同最佳化。
 
-<TabItem value="svelte">
+### 步驟 3：撰寫 story
 
-```js title="component.spec.ts"
-import { test } from '@playwright/experimental-ct-svelte';
+Story 放在它們所測試的元件旁邊。每個具名匯出就是一個情境：
 
-test('props', async ({ mount }) => {
-  const component = await mount(Component, { props: { msg: 'greetings' } });
+```js title="src/components/Button.story.tsx"
+import { Button } from './Button';
+
+export const Primary = () => <Button title='Submit' />;
+
+export const Disabled = () => <Button title='Submit' disabled />;
+```
+
+### 步驟 4：撰寫測試
+
+```js title="tests/components/button.spec.ts"
+import { test, expect } from '@playwright/test';
+
+test('renders primary button', async ({ mount }) => {
+  const component = await mount('components/Button/Primary');
+  await expect(component.getByRole('button')).toHaveText('Submit');
+});
+
+test('disabled button is disabled', async ({ mount }) => {
+  const component = await mount('components/Button/Disabled');
+  await expect(component.getByRole('button')).toBeDisabled();
 });
 ```
 
-</TabItem>
+### 步驟 5：執行
 
-<TabItem value="vue">
-
-```js title="component.spec.ts"
-import { test } from '@playwright/experimental-ct-vue';
-
-test('props', async ({ mount }) => {
-  const component = await mount(Component, { props: { msg: 'greetings' } });
-});
+```sh
+npx playwright test --project=components
 ```
 
-```js title="component.spec.tsx"
-// Or alternatively, using the `jsx` style
-import { test } from '@playwright/experimental-ct-vue';
+## Story 作為方法論
 
-test('props', async ({ mount }) => {
-  const component = await mount(<Component msg="greetings" />);
-});
-```
+Story 不只是測試的權宜之計——它們是可搜尋、可檢閱的元件狀態文件，而這些慣例讓它們保持如此：
+- **每個情境一個匯出。**偏好新增一個 story 匯出，而不是參數化現有的匯出。`Button.story.tsx` 匯出 `Primary`、`Disabled`、`WithLongTitle`，讀起來就像元件的規格說明。
+- **Story 放在元件旁邊。**`src/components/Button.story.tsx` 為 `src/components/Button.tsx` 提供文件。重新命名與重構會同時觸及兩者。
+- **Story id 由檔案路徑衍生**：`src/` 下的路徑去掉 `.story.*` 副檔名，再加上匯出名稱——`components/Button/Primary`。任何唯一的後綴也可以：`mount('Button/Primary')`。
+- **Story 擁有元件需要的一切**：providers、模擬資料、狀態、回呼。測試只擁有互動與斷言。
 
-</TabItem>
+由於每個 story 都是一個具名、可定址的頁面狀態，gallery 同時也是一個活的目錄：在瀏覽器中開啟 gallery URL，渲染任何 story 即可親眼檢視。
 
-</Tabs>
+## 測試模式
 
-### callbacks / events
+### 記錄狀態以供斷言
 
-在掛載時為元件提供回呼/事件。
-
-<Tabs groupId="js-framework" defaultValue="react" values={[ {label: 'React', value: 'react'}, {label: 'Svelte', value: 'svelte'}, {label: 'Vue', value: 'vue'}, ] }>
-
-<TabItem value="react">
-
-```js title="component.spec.tsx"
-import { test } from '@playwright/experimental-ct-react';
-
-test('callback', async ({ mount }) => {
-  const component = await mount(<Component onClick={() => {}} />);
-});
-```
-
-</TabItem>
-
-<TabItem value="svelte">
-
-```js title="component.spec.ts"
-import { test } from '@playwright/experimental-ct-svelte';
-
-test('event', async ({ mount }) => {
-  const component = await mount(Component, { on: { click() {} } });
-});
-```
-
-</TabItem>
-
-<TabItem value="vue">
-
-```js title="component.spec.ts"
-import { test } from '@playwright/experimental-ct-vue';
-
-test('event', async ({ mount }) => {
-  const component = await mount(Component, { on: { click() {} } });
-});
-```
-
-```js title="component.spec.tsx"
-// Or alternatively, using the `jsx` style
-import { test } from '@playwright/experimental-ct-vue';
-
-test('event', async ({ mount }) => {
-  const component = await mount(<Component v-on:click={() => {}} />);
-});
-```
-
-</TabItem>
-
-</Tabs>
-
-### children / slots
-
-在掛載時為元件提供子元素/插槽。
-
-<Tabs groupId="js-framework" defaultValue="react" values={[ {label: 'React', value: 'react'}, {label: 'Svelte', value: 'svelte'}, {label: 'Vue', value: 'vue'}, ] }>
-
-<TabItem value="react">
-
-```js title="component.spec.tsx"
-import { test } from '@playwright/experimental-ct-react';
-
-test('children', async ({ mount }) => {
-  const component = await mount(<Component>Child</Component>);
-});
-```
-
-</TabItem>
-
-<TabItem value="svelte">
-
-```js title="component.spec.ts"
-import { test } from '@playwright/experimental-ct-svelte';
-
-test('slot', async ({ mount }) => {
-  const component = await mount(Component, { slots: { default: 'Slot' } });
-});
-```
-
-</TabItem>
-
-<TabItem value="vue">
-
-```js title="component.spec.ts"
-import { test } from '@playwright/experimental-ct-vue';
-
-test('slot', async ({ mount }) => {
-  const component = await mount(Component, { slots: { default: 'Slot' } });
-});
-```
-
-```js title="component.spec.tsx"
-// Or alternatively, using the `jsx` style
-import { test } from '@playwright/experimental-ct-vue';
-
-test('children', async ({ mount }) => {
-  const component = await mount(<Component>Child</Component>);
-});
-```
-
-</TabItem>
-
-</Tabs>
-
-### hooks
-
-您可以使用 `beforeMount` 和 `afterMount` 掛勾來設定您的應用程式。這讓您可以設定應用程式路由器、模擬伺服器等，為您提供所需的彈性。您也可以從測試中的 `mount` 呼叫傳遞自訂設定，這可以從 `hooksConfig` 佈置存取。這包含任何需要在掛載元件之前或之後執行的設定。以下提供設定路由器的範例：
+元件接收回呼；測試想要斷言它們被觸發了。與其在 Node.js 與瀏覽器之間封送回呼，**不如讓 story 擁有狀態並提供回呼**——並將可觀察的結果記錄到元件旁邊的一個隱藏表單中：
 
 <Tabs groupId="js-framework" defaultValue="react" values={[ {label: 'React', value: 'react'}, {label: 'Vue', value: 'vue'}, ] }>
 
 <TabItem value="react">
 
-```js title="playwright/index.tsx"
-import { beforeMount, afterMount } from '@playwright/experimental-ct-react/hooks';
-import { BrowserRouter } from 'react-router-dom';
+```js title="src/components/Expandable.story.tsx"
+import { useState } from 'react';
+import { Expandable } from './Expandable';
 
-export type HooksConfig = {
-  enableRouting?: boolean;
-}
-
-beforeMount<HooksConfig>(async ({ App, hooksConfig }) => {
-  if (hooksConfig?.enableRouting)
-    return <BrowserRouter><App /></BrowserRouter>;
-});
-```
-
-```js title="src/pages/ProductsPage.spec.tsx"
-import { test, expect } from '@playwright/experimental-ct-react';
-import type { HooksConfig } from '../playwright';
-import { ProductsPage } from './pages/ProductsPage';
-
-test('configure routing through hooks config', async ({ page, mount }) => {
-  const component = await mount<HooksConfig>(<ProductsPage />, {
-    hooksConfig: { enableRouting: true },
-  });
-  await expect(component.getByRole('link')).toHaveAttribute('href', '/products/42');
-});
+export const Stateful = () => {
+  const [expanded, setExpanded] = useState(false);
+  return <>
+    <Expandable expanded={expanded} setExpanded={setExpanded} title='Title'>Details</Expandable>
+    <form hidden><input data-testid='expanded' readOnly value={String(expanded)} /></form>
+  </>;
+};
 ```
 
 </TabItem>
 
 <TabItem value="vue">
 
-```js title="playwright/index.ts"
-import { beforeMount, afterMount } from '@playwright/experimental-ct-vue/hooks';
-import { router } from '../src/router';
+```js title="src/components/Expandable.story.ts"
+import { defineComponent, h, ref } from 'vue';
+import Expandable from './Expandable.vue';
 
-export type HooksConfig = {
-  enableRouting?: boolean;
-}
-
-beforeMount<HooksConfig>(async ({ app, hooksConfig }) => {
-  if (hooksConfig?.enableRouting)
-    app.use(router);
-});
-```
-
-```js title="src/pages/ProductsPage.spec.ts"
-import { test, expect } from '@playwright/experimental-ct-vue';
-import type { HooksConfig } from '../playwright';
-import ProductsPage from './pages/ProductsPage.vue';
-
-test('configure routing through hooks config', async ({ page, mount }) => {
-  const component = await mount<HooksConfig>(ProductsPage, {
-    hooksConfig: { enableRouting: true },
-  });
-  await expect(component.getByRole('link')).toHaveAttribute('href', '/products/42');
+export const Stateful = defineComponent(() => {
+  const expanded = ref(false);
+  return () => h('div', [
+    h(Expandable, {
+      'expanded': expanded.value,
+      'onUpdate:expanded': (value: boolean) => expanded.value = value,
+      'title': 'Title',
+    }),
+    h('form', { hidden: true }, [
+      h('input', { 'data-testid': 'expanded', 'readonly': true, 'value': String(expanded.value) }),
+    ]),
+  ]);
 });
 ```
 
@@ -499,372 +197,155 @@ test('configure routing through hooks config', async ({ page, mount }) => {
 
 </Tabs>
 
-### unmount
-
-從 DOM 卸載已掛載的元件。這對於測試元件卸載時的行為很有用。使用案例包括測試「您確定要離開嗎？」模態框，或確保事件處理程序正確清理以防止記憶體洩漏。
-
-<Tabs groupId="js-framework" defaultValue="react" values={[ {label: 'React', value: 'react'}, {label: 'Svelte', value: 'svelte'}, {label: 'Vue', value: 'vue'}, ] }>
-
-<TabItem value="react">
-
-```js title="component.spec.tsx"
-import { test } from '@playwright/experimental-ct-react';
-
-test('unmount', async ({ mount }) => {
-  const component = await mount(<Component/>);
-  await component.unmount();
+```js title="tests/components/expandable.spec.ts"
+test('click should expand', async ({ mount }) => {
+  const component = await mount('components/Expandable/Stateful');
+  await component.getByRole('button').click();
+  await expect(component.getByTestId('expanded')).toHaveValue('true');
 });
 ```
 
-</TabItem>
+這個模式是整套方法論的核心：
+- 整個情境都在瀏覽器中執行——沒有回呼封送，沒有 Node.js／瀏覽器邊界可漏。
+- `toHaveValue()` 是 web-first 斷言：它會重試直到狀態到位，因此不需要手動等待或輪詢。
+- 將每個觀察到的值記錄在各自的 `data-testid` input 中——純量用 `String(...)`，payload 用 `JSON.stringify(...)`。反向驗證也以相同方式運作：執行操作，然後斷言值**沒有**改變。
+- 記錄下來的狀態在*您於 gallery 中開啟 story 時是可見的*。親手點擊元件，看著值改變——story 同時也是自動化測試所涵蓋的確切情境的手動測試頁面。讓表單保持 `hidden` 以獲得乾淨的螢幕截圖基準，或在開發期間拿掉 `hidden` 屬性，即可在元件旁即時看到狀態。
 
-<TabItem value="svelte">
+### 每個測試的 props
 
-```js title="component.spec.ts"
-import { test } from '@playwright/experimental-ct-svelte';
+當情境適合參數化時，將純粹可序列化的 props 作為第二個參數傳遞給 `mount`。Gallery 會將它們作為 props 交給 story：
 
-test('unmount', async ({ mount }) => {
-  const component = await mount(Component);
-  await component.unmount();
-});
+```js title="src/components/Button.story.tsx"
+import { Button } from './Button';
+
+export const WithTitle = ({ title = 'Default' }: { title?: string }) =>
+  <Button title={title} />;
 ```
 
-</TabItem>
+```js title="tests/components/button.spec.ts"
+import type { WithTitle } from '../../src/components/Button.story';
 
-<TabItem value="vue">
-
-```js title="component.spec.ts"
-import { test } from '@playwright/experimental-ct-vue';
-
-test('unmount', async ({ mount }) => {
-  const component = await mount(Component);
-  await component.unmount();
-});
+const component = await mount<typeof WithTitle>('Button/WithTitle', { title: 'Hello' });
 ```
 
-```js title="component.spec.tsx"
-// Or alternatively, using the `jsx` style
-import { test } from '@playwright/experimental-ct-vue';
+`mount` 以 story 為泛型參數：將 story 型別作為範本參數傳入，props（以及 `update()`）就會依 story 簽章進行型別檢查。Props 只放純粹可序列化的資料——回呼屬於 story 內部。
 
-test('unmount', async ({ mount }) => {
-  const component = await mount(<Component/>);
-  await component.unmount();
-});
+### 使用 `update()` 進行 prop 轉換
+
+若要測試元件如何反應 prop 變更**而不重新掛載**——狀態得以保留——請呼叫 `component.update(newProps)`。它會在現有的根元素上以新的 props 重新渲染同一個 story：
+
+```js
+const component = await mount('components/Counter/Default', { value: 1 });
+await expect(component.getByTestId('value')).toHaveText('1');
+await component.update({ value: 2 });
+await expect(component.getByTestId('value')).toHaveText('2');
 ```
 
-</TabItem>
+### 多種狀態與視覺比較
 
-</Tabs>
+每次 `mount()` 都會重新導航，因此測試完全隔離，在單一測試中掛載多個 story 成本很低：
 
-### update
-
-更新已掛載元件的 props、插槽/子元素 和/或 事件/回呼。這些元件輸入可以隨時變更，通常由父元件提供，但有時需要確保您的元件對新輸入的適當行為。
-
-<Tabs groupId="js-framework" defaultValue="react" values={[ {label: 'React', value: 'react'}, {label: 'Svelte', value: 'svelte'}, {label: 'Vue', value: 'vue'}, ] }>
-
-<TabItem value="react">
-
-```js title="component.spec.tsx"
-import { test } from '@playwright/experimental-ct-react';
-
-test('update', async ({ mount }) => {
-  const component = await mount(<Component/>);
-  await component.update(
-      <Component msg="greetings" onClick={() => {}}>Child</Component>
-  );
-});
+```js
+await expect(await mount('Button/Primary')).toHaveScreenshot('primary.png');
+await expect(await mount('Button/Disabled')).toHaveScreenshot('disabled.png');
 ```
 
-</TabItem>
-
-<TabItem value="svelte">
-
-```js title="component.spec.ts"
-import { test } from '@playwright/experimental-ct-svelte';
-
-test('update', async ({ mount }) => {
-  const component = await mount(Component);
-  await component.update({
-    props: { msg: 'greetings' },
-    on: { click() {} },
-    slots: { default: 'Child' }
-  });
-});
-```
-
-</TabItem>
-
-<TabItem value="vue">
-
-```js title="component.spec.ts"
-import { test } from '@playwright/experimental-ct-vue';
-
-test('update', async ({ mount }) => {
-  const component = await mount(Component);
-  await component.update({
-    props: { msg: 'greetings' },
-    on: { click() {} },
-    slots: { default: 'Child' }
-  });
-});
-```
-
-```js title="component.spec.tsx"
-// Or alternatively, using the `jsx` style
-import { test } from '@playwright/experimental-ct-vue';
-
-test('update', async ({ mount }) => {
-  const component = await mount(<Component/>);
-  await component.update(
-      <Component msg="greetings" v-on:click={() => {}}>Child</Component>
-  );
-});
-```
-
-</TabItem>
-
-</Tabs>
+請對回傳的根定位器拍攝螢幕截圖，而不是對頁面，以免斷言到您可能放進 gallery 的任何額外內容。
 
 ### 處理網路請求
 
-Playwright 提供**實驗性** `router` 佈置來攔截和處理網路請求。有兩種方式使用 `router` 佈置：
-* 呼叫 `router.route(url, handler)`，其行為類似於 [page.route()](/api/class-page.mdx#page-route)。詳細資訊請參閱[網路模擬指南](./mock.mdx)。
-* 呼叫 `router.use(handlers)` 並將 [MSW 函式庫](https://mswjs.io/) 請求處理程序傳遞給它。
-
-以下是在測試中重複使用現有 MSW 處理程序的範例。
+照常使用 [page.route()](/api/class-page.mdx#page-route)——在 `mount()` 之前註冊路由，因為掛載會進行導航：
 
 ```js
-import { handlers } from '@src/mocks/handlers';
-
-test.beforeEach(async ({ router }) => {
-  // install common handlers before each test
-  await router.use(...handlers);
-});
-
-test('example test', async ({ mount }) => {
-  // test as usual, your handlers are active
-  // ...
+test('renders the error state', async ({ page, mount }) => {
+  await page.route('**/api/items', route => route.fulfill({ status: 500 }));
+  const component = await mount('components/ItemList/Default');
+  await expect(component.getByRole('alert')).toContainText('Something went wrong');
 });
 ```
 
-您也可以為特定測試引入一次性處理程序。
+組態設定中的 `serviceWorkers: 'block'` 選項可防止應用程式自己的 Service Worker 提供快取回應，遮蔽這些路由。擁有 [MSW](https://mswjs.io/) 處理器程式庫的團隊，也可以改在 story 或 decorator 內啟動 worker。
 
-```js
-import { http, HttpResponse } from 'msw';
+### 除錯 story
 
-test('example test', async ({ mount, router }) => {
-  await router.use(http.get('/data', async ({ request }) => {
-    return HttpResponse.json({ value: 'mocked' });
-  }));
+在瀏覽器中開啟 gallery URL，並從 DevTools 主控台呼叫 `await window.mount({ story: 'components/Button/Primary' })`——這正是 `mount` 佈置所做的事。未知的 story 或渲染錯誤會使 `window.mount` 被拒絕，這會表現為測試的 `mount()` 拋出帶有真實堆疊的錯誤。若想不使用主控台瀏覽，請為您的 gallery 提供一個可選的索引頁面，列出所有探索到的 story。
 
-  // test as usual, your handler is active
-  // ...
+## 從實驗性套件遷移
+
+實驗性套件會編譯測試檔案中的 JSX，並將其封送到瀏覽器中。Gallery 模式將情境移到在瀏覽器中原生執行的 story 匯出。概念的對應如下：
+
+| `@playwright/experimental-ct-*` | Story gallery |
+|---|---|
+| `mount(<Button onClick={spy} />)` | 有狀態的 story：story 提供 `onClick` 並將效果記錄到隱藏的 input 中；測試以 `toHaveValue()` 斷言 |
+| 來自測試的純資料 props | 精神不變：`mount(id, props)` |
+| 來自測試的 JSX children／slots | 每種組合一個 story 匯出（Vue：slot 較多的情境使用 `.story.vue` 檔案） |
+| `component.update(<Button count={2} />)` | `component.update({ count: 2 })` |
+| `component.unmount()` | `component.unmount()` |
+| `beforeMount`／`afterMount` 掛勾 | gallery 的 `window.mount` 主體（全域），或 story decorators（每個 story） |
+| `hooksConfig` 的每個測試變化 | Props：`mount('App/Routing', { route: '/dashboard' })`，由 story 解讀 |
+| Node.js 中的 `router` 佈置／MSW 處理器 | 測試中的 [page.route()](/api/class-page.mdx#page-route)，或 story 內的 MSW `setupWorker` |
+| `playwright/index.html`（樣式、主題） | gallery 的 `index.html` 與進入點模組匯入 |
+| `ctViteConfig`、`ctPort`、`ctTemplateDir` | 已移除——gallery 透過您自己的開發伺服器執行；連接埠位於 `webServer` 與 `baseURL` 中 |
+| 來自 ct 套件的 `defineConfig` | 來自 `@playwright/test` 的普通 `defineConfig` |
+
+典型的 spec 遷移如下：
+
+```js title="Before: button.spec.tsx"
+import { test, expect } from '@playwright/experimental-ct-react';
+import Button from '../src/components/Button';
+
+test('counts clicks', async ({ mount }) => {
+  let clicks = 0;
+  const component = await mount(<Button title='Submit' onClick={() => ++clicks} />);
+  await component.getByRole('button').click();
+  expect(clicks).toBe(1);
 });
 ```
+
+```js title="After: src/components/Button.story.tsx"
+import { useState } from 'react';
+import { Button } from './Button';
+
+export const CountsClicks = () => {
+  const [clicks, setClicks] = useState(0);
+  return <>
+    <Button title='Submit' onClick={() => setClicks(count => count + 1)} />
+    <form hidden><input data-testid='click-count' readOnly value={String(clicks)} /></form>
+  </>;
+};
+```
+
+```js title="After: tests/components/button.spec.ts"
+import { test, expect } from '@playwright/test';
+
+test('counts clicks', async ({ mount }) => {
+  const component = await mount('components/Button/CountsClicks');
+  await component.getByRole('button').click();
+  await expect(component.getByTestId('click-count')).toHaveValue('1');
+});
+```
+
+請逐步遷移：在固定使用 Playwright 1.62 的同時，在舊的 CT 專案旁設定 gallery 與 `components` 專案，逐個 spec 移植，然後移除 `@playwright/experimental-ct-*` 相依性以及 `playwright/index.html`、`playwright/index.ts` 與 `playwright/.cache`，再進行升級。
+
+需要注意的事項：
+- **Story id 是字串。**重新命名或移動 story 會在執行階段使 spec 失效，而不是在編譯階段。使用 `mount<typeof Story>` 至少能在編譯階段將 props 與 story 繫結。
+- **每個測試的 JSX 已不復存在。**過去為每個測試建立不同 JSX 樹的測試，會變成每種組合一個 story 匯出——這正是重點：每種值得測試的組合，都值得命名與檢閱。
 
 ## 常見問題
 
-### `@playwright/test` 與 `@playwright/experimental-ct-{react,svelte,vue}` 有什麼不同？
-
-```js
-test('…', async ({ mount, page, context }) => {
-  // …
-});
-```
-
-`@playwright/experimental-ct-{react,svelte,vue}` 包裝 `@playwright/test`，提供額外的內建元件測試專用佈置 `mount`：
-
-<Tabs groupId="js-framework" defaultValue="react" values={[ {label: 'React', value: 'react'}, {label: 'Svelte', value: 'svelte'}, {label: 'Vue', value: 'vue'}, ] }>
-
-<TabItem value="react">
-
-```js
-import { test, expect } from '@playwright/experimental-ct-react';
-import HelloWorld from './HelloWorld';
-
-test.use({ viewport: { width: 500, height: 500 } });
-
-test('should work', async ({ mount }) => {
-  const component = await mount(<HelloWorld msg="greetings" />);
-  await expect(component).toContainText('Greetings');
-});
-```
-
-</TabItem>
-
-<TabItem value="vue">
-
-```js
-import { test, expect } from '@playwright/experimental-ct-vue';
-import HelloWorld from './HelloWorld.vue';
-
-test.use({ viewport: { width: 500, height: 500 } });
-
-test('should work', async ({ mount }) => {
-  const component = await mount(HelloWorld, {
-    props: {
-      msg: 'Greetings',
-    },
-  });
-  await expect(component).toContainText('Greetings');
-});
-```
-
-</TabItem>
-
-<TabItem value="svelte">
-
-```js
-import { test, expect } from '@playwright/experimental-ct-svelte';
-import HelloWorld from './HelloWorld.svelte';
-
-test.use({ viewport: { width: 500, height: 500 } });
-
-test('should work', async ({ mount }) => {
-  const component = await mount(HelloWorld, {
-    props: {
-      msg: 'Greetings',
-    },
-  });
-  await expect(component).toContainText('Greetings');
-});
-```
-
-</TabItem>
-
-</Tabs>
-
-此外，它還增加了一些您可以在 `playwright-ct.config.{ts,js}` 中使用的設定選項。
-
-最後，在底層，每個測試都會重複使用 `context` 和 `page` 佈置，作為元件測試的速度最佳化。它會在每個測試之間重置它們，因此在功能上應該等同於 `@playwright/test` 保證您在每個測試中獲得新的、隔離的 `context` 和 `page` 佈置。
-
-### 我的專案已經使用 Vite。我可以重複使用設定嗎？
-
-目前，Playwright 與套件工具無關，因此不會重複使用您現有的 Vite 設定。您的設定可能有很多我們無法重複使用的東西。所以現在，您需要將路徑對映和其他高階設定複製到 Playwright 設定的 `ctViteConfig` 屬性中。
-
-```js
-import { defineConfig } from '@playwright/experimental-ct-react';
-
-export default defineConfig({
-  use: {
-    ctViteConfig: {
-      // ...
-    },
-  },
-});
-```
-
-您可以透過 Vite 設定為測試設定指定外掛。請注意，一旦您開始指定外掛，您也有責任指定框架外掛，在此案例中為 `vue()`：
-
-```js
-import { defineConfig, devices } from '@playwright/experimental-ct-vue';
-
-import { resolve } from 'path';
-import vue from '@vitejs/plugin-vue';
-import AutoImport from 'unplugin-auto-import/vite';
-import Components from 'unplugin-vue-components/vite';
-
-export default defineConfig({
-  testDir: './tests/component',
-  use: {
-    trace: 'on-first-retry',
-    ctViteConfig: {
-      plugins: [
-        vue(),
-        AutoImport({
-          imports: [
-            'vue',
-            'vue-router',
-            '@vueuse/head',
-            'pinia',
-            {
-              '@/store': ['useStore'],
-            },
-          ],
-          dts: 'src/auto-imports.d.ts',
-          eslintrc: {
-            enabled: true,
-          },
-        }),
-        Components({
-          dirs: ['src/components'],
-          extensions: ['vue'],
-        }),
-      ],
-      resolve: {
-        alias: {
-          '@': resolve(__dirname, './src'),
-        },
-      },
-    },
-  },
-});
-```
-
-### 如何使用 CSS 匯入？
-
-如果您有匯入 CSS 的元件，Vite 會自動處理。您也可以使用 CSS 前處理器，如 Sass、Less 或 Stylus，Vite 會在不需要任何額外設定的情況下處理它們。但是，需要安裝對應的 CSS 前處理器。
-
-Vite 有一個嚴格要求，即所有 CSS 模組都必須命名為 `*.module.[css extension]`。如果您的專案通常有自訂建置設定，並且有 `import styles from 'styles.css'` 形式的匯入，您必須重新命名檔案以正確表示它們將被視為模組。您也可以寫一個 Vite 外掛來為您處理這件事。
-
-詳細資訊請查看 [Vite 文件](https://vite.dev/guide/features#css)。
-
-### 如何測試使用 Pinia 的元件？
-
-Pinia 需要在 `playwright/index.{js,ts,jsx,tsx}` 中初始化。如果您在 `beforeMount` 掛勾中這樣做，`initialState` 可以在每個測試的基礎上被覆寫：
-
-```js title="playwright/index.ts"
-import { beforeMount, afterMount } from '@playwright/experimental-ct-vue/hooks';
-import { createTestingPinia } from '@pinia/testing';
-import type { StoreState } from 'pinia';
-import type { useStore } from '../src/store';
-
-export type HooksConfig = {
-  store?: StoreState<ReturnType<typeof useStore>>;
-}
-
-beforeMount<HooksConfig>(async ({ hooksConfig }) => {
-  createTestingPinia({
-    initialState: hooksConfig?.store,
-    /**
-     * Use http intercepting to mock api calls instead:
-     * https://playwright.dev/docs/mock#mock-api-requests
-     */
-    stubActions: false,
-    createSpy(args) {
-      console.log('spy', args)
-      return () => console.log('spy-returns')
-    },
-  });
-});
-```
-
-```js title="src/pinia.spec.ts"
-import { test, expect } from '@playwright/experimental-ct-vue';
-import type { HooksConfig } from '../playwright';
-import Store from './Store.vue';
-
-test('override initialState ', async ({ mount }) => {
-  const component = await mount<HooksConfig>(Store, {
-    hooksConfig: {
-      store: { name: 'override initialState' }
-    }
-  });
-  await expect(component).toContainText('override initialState');
-});
-```
-
 ### 如何存取元件的方法或其實例？
 
-在測試程式碼中存取元件的內部方法或其實例既不建議也不支援。相反，專注於從使用者的角度觀察元件並與之互動，通常是透過點擊或驗證頁面上是否可見某些內容。當測試避免與內部實作細節（如元件實例或其方法）互動時，測試會變得不那麼脆弱且更有價值。請記住，如果測試在從使用者角度執行時失敗，很可能意味著自動化測試發現了程式碼中的真正錯誤。
+在測試程式碼中存取元件的內部方法或其實例，既不建議也不支援。相反地，請專注於從使用者的角度觀察與操作元件——點擊它、查看頁面，並透過 story 將內部效果記錄到 DOM 中。當測試避免實作細節時，會變得較不脆弱且更有價值。如果測試從使用者的角度執行時失敗，很可能意味著自動化測試發現了真正的錯誤。
+
+### 我可以繼續使用我的打包工具外掛、別名與 CSS 設定嗎？
+
+可以——這正是此設計的核心。Gallery 由您自己的開發伺服器提供服務，因此只要您的應用程式能渲染的，您的 story 就能渲染。沒有第二份打包工具組態設定需要保持同步。
+
+### React 與 Vue 以外的框架呢？
+
+請您的程式開發代理為您的框架實作 gallery 契約：將 story id 解析為元件、將其渲染到 `#root` 中、在多次呼叫之間重用根元素以便 `update()` 保留狀態。`mount` 佈置不知道也不在乎另一端是哪個框架。
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -877,10 +358,11 @@ test('override initialState ', async ({ mount }) => {
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -899,6 +381,7 @@ test('override initialState ', async ({ mount }) => {
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -906,9 +389,18 @@ test('override initialState ', async ({ mount }) => {
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -926,6 +418,7 @@ test('override initialState ', async ({ mount }) => {
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -938,6 +431,7 @@ test('override initialState ', async ({ mount }) => {
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -959,6 +453,7 @@ test('override initialState ', async ({ mount }) => {
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

@@ -5,7 +5,6 @@ title: "自動等待"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -17,31 +16,32 @@ Playwright 在對元素執行動作之前會進行一系列可操作性檢查，
 - 元素是[穩定]的，即沒有在動畫中或已完成動畫
 - 元素[接收事件]，即沒有被其他元素遮蔽
 - 元素是[啟用]的
+- 元素是[非惰性]的
 
 以下是每個動作執行的可操作性檢查完整清單：
 
-| 動作 | [可見] | [穩定] | [接收事件] | [啟用] | [可編輯] |
-| :- | :-: | :-: | :-: | :-: | :-: |
-| [`locator.check()`](/api/class-locator.mdx#locator-check) | 是 | 是 | 是 | 是 | - |
-| [`locator.click()`](/api/class-locator.mdx#locator-click) | 是 | 是 | 是 | 是 | - |
-| [`locator.dblclick()`](/api/class-locator.mdx#locator-dblclick) | 是 | 是 | 是 | 是 | - |
-| [`locator.setChecked()`](/api/class-locator.mdx#locator-set-checked) | 是 | 是 | 是 | 是 | - |
-| [`locator.tap()`](/api/class-locator.mdx#locator-tap) | 是 | 是 | 是 | 是 | - |
-| [`locator.uncheck()`](/api/class-locator.mdx#locator-uncheck) | 是 | 是 | 是 | 是 | - |
-| [`locator.hover()`](/api/class-locator.mdx#locator-hover) | 是 | 是 | 是 | - | - |
-| [`locator.dragTo()`](/api/class-locator.mdx#locator-drag-to) | 是 | 是 | 是 | - | - |
-| [`locator.screenshot()`](/api/class-locator.mdx#locator-screenshot) | 是 | 是 | - | - | - |
-| [`locator.fill()`](/api/class-locator.mdx#locator-fill) | 是 | - | - | 是 | 是 |
-| [`locator.clear()`](/api/class-locator.mdx#locator-clear) | 是 | - | - | 是 | 是 |
-| [`locator.selectOption()`](/api/class-locator.mdx#locator-select-option) | 是 | - | - | 是 | - |
-| [`locator.selectText()`](/api/class-locator.mdx#locator-select-text) | 是 | - | - | - | - |
-| [`locator.scrollIntoViewIfNeeded()`](/api/class-locator.mdx#locator-scroll-into-view-if-needed) | - | 是 | - | - | - |
-| [`locator.blur()`](/api/class-locator.mdx#locator-blur) | - | - | - | - | - |
-| [`locator.dispatchEvent()`](/api/class-locator.mdx#locator-dispatch-event) | - | - | - | - | - |
-| [`locator.focus()`](/api/class-locator.mdx#locator-focus) | - | - | - | - | - |
-| [`locator.press()`](/api/class-locator.mdx#locator-press) | - | - | - | - | - |
-| [`locator.pressSequentially()`](/api/class-locator.mdx#locator-press-sequentially) | - | - | - | - | - |
-| [`locator.setInputFiles()`](/api/class-locator.mdx#locator-set-input-files) | - | - | - | - | - |
+| 動作 | [可見] | [穩定] | [接收事件] | [啟用] | [可編輯] | [非惰性] |
+| :- | :-: | :-: | :-: | :-: | :-: | :-: |
+| [`locator.check()`](/api/class-locator.mdx#locator-check) | 是 | 是 | 是 | 是 | - | 是 |
+| [`locator.click()`](/api/class-locator.mdx#locator-click) | 是 | 是 | 是 | 是 | - | 是 |
+| [`locator.dblclick()`](/api/class-locator.mdx#locator-dblclick) | 是 | 是 | 是 | 是 | - | 是 |
+| [`locator.setChecked()`](/api/class-locator.mdx#locator-set-checked) | 是 | 是 | 是 | 是 | - | 是 |
+| [`locator.tap()`](/api/class-locator.mdx#locator-tap) | 是 | 是 | 是 | 是 | - | 是 |
+| [`locator.uncheck()`](/api/class-locator.mdx#locator-uncheck) | 是 | 是 | 是 | 是 | - | 是 |
+| [`locator.hover()`](/api/class-locator.mdx#locator-hover) | 是 | 是 | 是 | - | - | - |
+| [`locator.dragTo()`](/api/class-locator.mdx#locator-drag-to) | 是 | 是 | 是 | - | - | - |
+| [`locator.screenshot()`](/api/class-locator.mdx#locator-screenshot) | 是 | 是 | - | - | - | - |
+| [`locator.fill()`](/api/class-locator.mdx#locator-fill) | 是 | - | - | 是 | 是 | 是 |
+| [`locator.clear()`](/api/class-locator.mdx#locator-clear) | 是 | - | - | 是 | 是 | 是 |
+| [`locator.selectOption()`](/api/class-locator.mdx#locator-select-option) | 是 | - | - | 是 | - | 是 |
+| [`locator.selectText()`](/api/class-locator.mdx#locator-select-text) | 是 | - | - | - | - | - |
+| [`locator.scrollIntoViewIfNeeded()`](/api/class-locator.mdx#locator-scroll-into-view-if-needed) | - | 是 | - | - | - | - |
+| [`locator.blur()`](/api/class-locator.mdx#locator-blur) | - | - | - | - | - | - |
+| [`locator.dispatchEvent()`](/api/class-locator.mdx#locator-dispatch-event) | - | - | - | - | - | - |
+| [`locator.focus()`](/api/class-locator.mdx#locator-focus) | - | - | - | - | - | - |
+| [`locator.press()`](/api/class-locator.mdx#locator-press) | - | - | - | - | - | - |
+| [`locator.pressSequentially()`](/api/class-locator.mdx#locator-press-sequentially) | - | - | - | - | - | - |
+| [`locator.setInputFiles()`](/api/class-locator.mdx#locator-set-input-files) | - | - | - | - | - | - |
 
 ## 強制動作
 
@@ -109,6 +109,13 @@ Playwright 包含自動重試斷言，透過等待直到條件符合來消除不
 - 它是具有 `[readonly]` 屬性的 `<select>`、`<input>` 或 `<textarea>`；
 - 它具有 `[aria-readonly=true]` 屬性和[支援它的](https://w3c.github.io/aria/#aria-readonly) aria 角色。
 
+## 非惰性
+
+當元素**不是**惰性子樹的一部分時，即被視為非惰性。惰性元素無法取得焦點、無法被點擊，也無法以其他方式與之互動。
+
+在以下情況下元素為**惰性**：
+- 它是具有 [`inert`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/inert) 屬性的元素，或是這類元素的後代。
+
 ## 接收事件
 
 當元素是動作點指標事件的點擊目標時，則被視為接收指標事件。例如，在點 `(10;10)` 點擊時，Playwright 會檢查是否有其他元素（通常是覆蓋層）會代替捕獲在 `(10;10)` 的點擊。
@@ -122,14 +129,9 @@ Playwright 包含自動重試斷言，透過等待直到條件符合來消除不
 [啟用]: #enabled "Enabled"
 [可編輯]: #editable "Editable"
 [接收事件]: #receives-events "Receives Events"
+[非惰性]: #not-inert "Not Inert"
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -142,10 +144,11 @@ Playwright 包含自動重試斷言，透過等待直到條件符合來消除不
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -164,6 +167,7 @@ Playwright 包含自動重試斷言，透過等待直到條件符合來消除不
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -171,9 +175,18 @@ Playwright 包含自動重試斷言，透過等待直到條件符合來消除不
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -191,6 +204,7 @@ Playwright 包含自動重試斷言，透過等待直到條件符合來消除不
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -203,6 +217,7 @@ Playwright 包含自動重試斷言，透過等待直到條件符合來消除不
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -224,6 +239,7 @@ Playwright 包含自動重試斷言，透過等待直到條件符合來消除不
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

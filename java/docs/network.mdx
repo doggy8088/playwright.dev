@@ -5,7 +5,6 @@ title: "網路"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -127,7 +126,7 @@ page.navigate("https://example.com");
 // Delete header
 page.route("**/*", route -> {
   Map<String, String> headers = new HashMap<>(route.request().headers());
-  headers.remove("X-Secret");
+  headers.remove("x-secret");
     route.resume(new Route.ResumeOptions().setHeaders(headers));
 });
 
@@ -176,6 +175,40 @@ page.route("**/title.html", route -> {
 });
 ```
 
+## 請求攔截的運作方式
+
+路由位於頁面與瀏覽器網路堆疊之間。處理器會在網路堆疊處理請求之前執行：[Route.resume()](/api/class-route.mdx#route-continue) 將請求繼續傳遞，[Route.fulfill()](/api/class-route.mdx#route-fulfill) 不經網路直接回應請求，[Route.abort()](/api/class-route.mdx#route-abort) 則使請求失敗。
+
+```mermaid
+sequenceDiagram
+  participant Page
+  participant Playwright
+  participant Network as Network stack
+  participant Server
+
+  Page->>Playwright: request
+  Note over Playwright: route handler runs
+  Playwright->>Network: route.continue()
+  Note over Network: adds Cookie, Host, Sec-Fetch-*, ...
+  Network->>Server: request
+  Server-->>Network: response
+  Note over Network: stores cookies
+  Network-->>Playwright: response headers as sent by the server
+  Network-->>Page: response
+```
+
+### 由網路堆疊管理的標頭
+
+有些標頭是由網路堆疊在請求送出前一刻才附加的：`Cookie`、`Host`、`Accept-Encoding`、`Content-Length`、`Sec-Fetch-*` 以及其他少數標頭。這是一道安全邊界：舉例來說，`HttpOnly` cookie 永遠不會暴露給頁面。由於路由處理器在該步驟之前執行，這些標頭不一定會出現在 [Request.headers()](/api/class-request.mdx#request-headers) 或 [Request.allHeaders()](/api/class-request.mdx#request-all-headers) 中，也無法被覆寫。傳給 [Route.resume()](/api/class-route.mdx#route-continue) 的 `cookie` 標頭會被忽略，改以瀏覽器的 cookie 儲存區為準。
+
+在回應端，網路堆疊已經完成其工作，因此 [Response.allHeaders()](/api/class-response.mdx#response-all-headers) 會傳回伺服器送出的原始標頭，包括 `HttpOnly` cookie 的 `Set-Cookie`。若要查看實際透過網路傳送的請求標頭，請在不設定路由的情況下觀察請求：未安裝任何路由時，[Request.allHeaders()](/api/class-request.mdx#request-all-headers) 會包含所有標頭。
+
+### 重新導向
+
+Playwright 將一個請求及其重新導向視為單一單位。處理器只會針對原始請求呼叫一次，瀏覽器會自行跟隨重新導向。[Response.request()](/api/class-response.mdx#response-request) 傳回鏈中的最後一個請求，[Request.redirectedFrom()](/api/class-request.mdx#request-redirected-from) 則可沿鏈回溯到您攔截的那個請求。傳給 [Route.resume()](/api/class-route.mdx#route-continue) 的標頭會套用到鏈中的每一跳，但 `cookie` 除外，它永遠來自 cookie 儲存區。
+
+以 `3xx` 狀態直接回應，不會給您第二次攔截的機會。Chromium 與 Firefox 會在不呼叫您的處理器的情況下跟隨重新導向，WebKit 則會拒絕該呼叫。若要提供不同的內容，請直接以該內容回應。若要將請求送往其他位置，請將 `url` 傳給 [Route.resume()](/api/class-route.mdx#route-continue) 或 [Route.fallback()](/api/class-route.mdx#route-fallback)。
+
 ## Glob URL 模式
 
 Playwright 在網路攔截方法（如 [Page.route()](/api/class-page.mdx#page-route) 或 [Page.waitForResponse()](/api/class-page.mdx#page-wait-for-response)）中使用簡化的 glob 模式進行 URL 比對。這些模式支援基本的萬用字元：
@@ -215,9 +248,10 @@ page.onWebSocket(ws -> {
 ## 缺少網路事件和服務工作者
 
 Playwright 的內建 [BrowserContext.route()](/api/class-browsercontext.mdx#browser-context-route) 和 [Page.route()](/api/class-page.mdx#page-route) 允許你的測試原生地路由請求並執行模擬和攔截。
-1. 如果您使用 Playwright 的原生 [BrowserContext.route()](/api/class-browsercontext.mdx#browser-context-route) 和 [Page.route()](/api/class-page.mdx#page-route)，並且發現缺少網路事件，請將 [setServiceWorkers](/api/class-browser.mdx#browser-new-context-option-service-workers) 設定為 `'block'` 來停用 Service Workers。
-1. 您可能正在使用諸如 Mock Service Worker (MSW) 之類的模擬工具。雖然此工具可以直接用於模擬回應，但它會新增自己的 Service Worker 來接管網路請求，因此使 [BrowserContext.route()](/api/class-browsercontext.mdx#browser-context-route) 和 [Page.route()](/api/class-page.mdx#page-route) 無法看到這些請求。如果您對網路測試和模擬都感興趣，請考慮使用內建的 [BrowserContext.route()](/api/class-browsercontext.mdx#browser-context-route) 和 [Page.route()](/api/class-page.mdx#page-route) 進行[回應模擬](#handle-requests)。
-1. 如果你不僅僅對使用 Service Workers 進行測試和網路模擬感興趣，還對路由和監聽由 Service Workers 自己發出的請求感興趣，請參閱[這個實驗性功能](https://github.com/microsoft/playwright/issues/15684)。
+
+如果您使用 Playwright 的原生 [BrowserContext.route()](/api/class-browsercontext.mdx#browser-context-route) 和 [Page.route()](/api/class-page.mdx#page-route)，並且發現缺少網路事件，請將 [setServiceWorkers](/api/class-browser.mdx#browser-new-context-option-service-workers) 設定為 `'block'` 來停用 Service Workers。
+
+您可能正在使用諸如 Mock Service Worker (MSW) 之類的模擬工具。雖然此工具可以直接用於模擬回應，但它會新增自己的 Service Worker 來接管網路請求，因此使 [BrowserContext.route()](/api/class-browsercontext.mdx#browser-context-route) 和 [Page.route()](/api/class-page.mdx#page-route) 無法看到這些請求。如果您對網路測試和模擬都感興趣，請考慮使用內建的 [BrowserContext.route()](/api/class-browsercontext.mdx#browser-context-route) 和 [Page.route()](/api/class-page.mdx#page-route) 進行[回應模擬](#handle-requests)。
 
 
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
@@ -230,6 +264,8 @@ Playwright 的內建 [BrowserContext.route()](/api/class-browsercontext.mdx#brow
 [CDPSession]: /api/class-cdpsession.mdx "CDPSession"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -251,15 +287,18 @@ Playwright 的內建 [BrowserContext.route()](/api/class-browsercontext.mdx#brow
 [RequestOptions]: /api/class-requestoptions.mdx "RequestOptions"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -272,6 +311,7 @@ Playwright 的內建 [BrowserContext.route()](/api/class-browsercontext.mdx#brow
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[BiConsumer]: https://docs.oracle.com/javase/8/docs/api/java/util/function/BiConsumer.html "BiConsumer"
 [boolean]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "boolean"
 [byte&#91;&#93;]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "byte[]"
 [Consumer]: https://docs.oracle.com/javase/8/docs/api/java/util/function/Consumer.html "Consumer"
@@ -279,6 +319,7 @@ Playwright 的內建 [BrowserContext.route()](/api/class-browsercontext.mdx#brow
 [double]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "double"
 [InputStream]: https://docs.oracle.com/javase/8/docs/api/java/io/InputStream.html "InputStream"
 [int]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "int"
+[Integer]: https://docs.oracle.com/javase/8/docs/api/java/lang/Integer.html "Integer"
 [long]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "long"
 [JsonObject]: https://www.javadoc.io/doc/com.google.code.gson/gson/latest/com.google.gson/com/google/gson/JsonObject.html "JsonObject"
 [List]: https://docs.oracle.com/javase/8/docs/api/java/util/List.html "List"

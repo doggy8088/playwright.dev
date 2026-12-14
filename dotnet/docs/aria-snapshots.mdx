@@ -5,7 +5,6 @@ title: "快照測試"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 import LiteYouTube from '@site/src/components/LiteYouTube';
 
@@ -15,12 +14,14 @@ import LiteYouTube from '@site/src/components/LiteYouTube';
 
 ```csharp
 await page.GotoAsync("https://playwright.dev/");
-await Expect(page.Locator("banner")).ToMatchAriaSnapshotAsync(@"
+await Expect(page).ToMatchAriaSnapshotAsync(@"
   - banner:
     - heading ""Playwright enables reliable end-to-end testing for modern web apps."" [level=1]
-    - link ""Get started""
-    - link ""Star microsoft/playwright on GitHub""
-    - link /[\\d]+k\\+ stargazers on GitHub/
+    - link ""Get started"":
+      - /url: /docs/intro
+    - link ""Star microsoft/playwright on GitHub"":
+      - /url: https://github.com/microsoft/playwright
+    - link /[\d]+k\+ stargazers on GitHub/
 ");
 ```
 
@@ -36,8 +37,8 @@ await Expect(page.Locator("banner")).ToMatchAriaSnapshotAsync(@"
 
 **優點**
 - **清晰度**：測試的意圖明確且易於理解。
-- **特異性**：測試專注於功能的特定方面，使它們對無關變更更加穩健。
-- **偵錯**：失敗提供有針對性的回饋，直接指向有問題的方面。
+- **針對性**：測試專注於功能的特定方面，使它們對無關變更更加穩健。
+- **除錯**：失敗提供有針對性的回饋，直接指向有問題的方面。
 
 **缺點**
 - **複雜輸出的冗長性**：為複雜資料結構或大型輸出編寫斷言可能很麻煩且容易出錯。
@@ -45,10 +46,10 @@ await Expect(page.Locator("banner")).ToMatchAriaSnapshotAsync(@"
 
 ### 快照測試
 
-快照測試會在特定時刻捕獲元素、元件或資料的整個狀態的「快照」或表示法，然後儲存以供未來比較。重新執行測試時，會將當前狀態與快照進行比較，如果有差異，測試就會失敗。這種方法對於複雜或動態結構特別有用，因為手動斷言每個細節會過於耗時。快照測試比斷言測試更廣泛、更全面，讓您能夠追蹤更複雜的變更。
+快照測試會在特定時刻擷取元素、元件或資料的整個狀態的「快照」或表示法，然後儲存以供未來比較。重新執行測試時，會將當前狀態與快照進行比較，如果有差異，測試就會失敗。這種方法對於複雜或動態結構特別有用，因為手動斷言每個細節會過於耗時。快照測試比斷言測試更廣泛、更全面，讓您能夠追蹤更複雜的變更。
 
 **優點**
-- **簡化複雜輸出**：例如，使用傳統斷言測試 UI 元件的渲染輸出可能很繁瑣。快照可以捕獲整個輸出以便輕鬆比較。
+- **簡化複雜輸出**：例如，使用傳統斷言測試 UI 元件的渲染輸出可能很繁瑣。快照可以擷取整個輸出以便輕鬆比較。
 - **快速回饋循環**：開發人員可以輕鬆發現輸出中的意外變更。
 - **鼓勵一致性**：隨著程式碼的發展，有助於保持一致的輸出。
 
@@ -71,7 +72,7 @@ await Expect(page.Locator("banner")).ToMatchAriaSnapshotAsync(@"
 
 ## Aria 快照
 
-在 Playwright 中，aria 快照提供頁面無障礙樹的 YAML 表示法。這些快照可以儲存並在之後進行比較，以驗證頁面結構是否保持一致或符合定義的期望。
+在 Playwright 中，aria 快照提供頁面無障礙樹的 YAML 表示法。這些快照可以儲存並在之後進行比較，以驗證頁面結構是否保持一致或符合定義的期望。範本是一種約束條件，不一定是無障礙樹的完整序列化結果。
 
 YAML 格式描述了頁面上無障礙元素的階層結構，詳細說明了**角色**、**屬性**、**值**和**文字內容**。結構遵循樹狀語法，其中每個節點代表一個無障礙元素，縮排表示巢狀元素。
 
@@ -83,13 +84,13 @@ YAML 格式描述了頁面上無障礙元素的階層結構，詳細說明了**�
 
 - **role**：指定元素的 ARIA 或 HTML 角色（例如 `heading`、`list`、`listitem`、`button`）。
 - **"name"**：元素的無障礙名稱。引號字串表示確切值，`/patterns/` 用於正規表示式。
-- **[attribute=value]**：屬性和值，在方括號中，表示特定的 ARIA 屬性，例如 `checked`、`disabled`、`expanded`、`level`、`pressed` 或 `selected`。
+- **[attribute=value]**：屬性和值，在方括號中，表示特定的 ARIA 屬性，例如 `checked`、`disabled`、`expanded`、`invalid`、`level`、`pressed`、`required` 或 `selected`。屬性可以約束特定值，例如 `[pressed=mixed]`。
 
-這些值來自 ARIA 屬性或根據 HTML 語義計算。要檢查頁面的無障礙樹結構，請使用 [Chrome DevTools Accessibility Tab](https://developer.chrome.com/docs/devtools/accessibility/reference#tab)。
+這些值來自 ARIA 屬性或根據 HTML 語義計算。要檢查頁面的無障礙樹結構，請使用 [Chrome DevTools 無障礙分頁](https://developer.chrome.com/docs/devtools/accessibility/reference#tab)。
 
 ## 快照比對
 
-Playwright 中的 [Expect(Locator).ToMatchAriaSnapshotAsync()](/api/class-locatorassertions.mdx#locator-assertions-to-match-aria-snapshot) 斷言方法會將定位器範圍的無障礙結構與預定義的 aria 快照範本進行比較，有助於根據測試需求驗證頁面狀態。
+Playwright 中的 [Expect(Page).ToMatchAriaSnapshotAsync()](/api/class-pageassertions.mdx#page-assertions-to-match-aria-snapshot) 斷言方法會將頁面的無障礙結構與預定義的 aria 快照範本進行比較，有助於根據測試需求驗證頁面狀態。您也可以使用 [Expect(Locator).ToMatchAriaSnapshotAsync()](/api/class-locatorassertions.mdx#locator-assertions-to-match-aria-snapshot) 來比對頁面的特定部分。
 
 對於以下 DOM：
 
@@ -100,15 +101,16 @@ Playwright 中的 [Expect(Locator).ToMatchAriaSnapshotAsync()](/api/class-locato
 您可以使用以下快照範本進行比對：
 
 ```csharp
-await Expect(page.Locator("body")).ToMatchAriaSnapshotAsync(@"
+await Expect(page).ToMatchAriaSnapshotAsync(@"
   - heading ""title""
 ");
 ```
 
 比對時，快照範本會與頁面的當前無障礙樹進行比較：
 * 如果樹結構符合範本，測試通過；否則測試失敗，表示預期和實際無障礙狀態之間不符。
-* 比較區分大小寫並會摺疊空白字元，因此忽略縮排和換行符號。
+* 比較區分大小寫，並會正規化名稱與文字值中的空白字元。YAML 縮排決定巢狀關係。
 * 比較對順序敏感，這意味著快照範本中元素的順序必須與頁面無障礙樹中的順序相符。
+* 單一節點的範本可以在所選頁面或定位器內的任何深度比對成功。多個頂層節點必須在同一個父節點下依序比對。
 
 ### 部分比對
 
@@ -118,9 +120,7 @@ await Expect(page.Locator("body")).ToMatchAriaSnapshotAsync(@"
 <button>Submit</button>
 ```
 
-*aria snapshot*
-
-```yaml
+```yaml title="aria snapshot"
 - button
 ```
 
@@ -134,9 +134,7 @@ await Expect(page.Locator("body")).ToMatchAriaSnapshotAsync(@"
 <input type="checkbox" checked>
 ```
 
-*aria snapshot for partial match*
-
-```yaml
+```yaml title="aria snapshot (partial match)"
 - checkbox
 ```
 
@@ -154,10 +152,8 @@ await Expect(page.Locator("body")).ToMatchAriaSnapshotAsync(@"
 </ul>
 ```
 
-*aria snapshot for partial match*
-
-```yaml
-- list
+```yaml title="aria snapshot (partial match)"
+- list:
   - listitem: Feature B
 ```
 
@@ -175,17 +171,17 @@ await Expect(page.Locator("body")).ToMatchAriaSnapshotAsync(@"
 </ul>
 ```
 
-*aria snapshot for partial match*
-
-```yaml
-- list
+```yaml title="aria snapshot (partial match)"
+- list:
   - listitem: Feature B
 ```
 
-`/children` 屬性可用於控制子元素的比對方式：
-- `contain`（預設）：如果所有指定的子元素按順序存在則比對
-- `equal`：如果子元素完全按順序符合指定清單則比對
-- `deep-equal`：如果子元素完全按順序符合指定清單（包括巢狀子元素）則比對
+`/children` 屬性會控制它所出現之節點的子元素比對方式：
+- `contain`（預設）：如果所有指定的子元素依序存在，則比對成功。
+- `equal`：如果直接子元素與指定清單完全依序相符，則比對成功。
+- `deep-equal`：如果子元素與巢狀子元素都與指定清單完全依序相符，則比對成功。
+
+在沒有預期子元素項目時，`contain` 允許任何子元素，而 `equal` 與 `deep-equal` 則要求沒有子元素。在巢狀節點上加入 `/children: contain`，即可覆寫繼承而來的 `deep-equal` 比對方式，允許該處有額外的子元素。
 
 ```html
 <ul>
@@ -195,14 +191,20 @@ await Expect(page.Locator("body")).ToMatchAriaSnapshotAsync(@"
 </ul>
 ```
 
-*aria snapshot will fail due to Feature C not being in the template*
+以下快照會因為範本中沒有 Feature C 而失敗：
 
-```yaml
-- list
+```yaml title="aria snapshot"
+- list:
   - /children: equal
   - listitem: Feature A
   - listitem: Feature B
 ```
+
+#### 全域設定 `children` 模式
+
+不必在每個快照中都加入 `/children` 屬性，您可以在設定檔中為所有 `toMatchAriaSnapshot` 呼叫設定預設的子元素比對模式：
+
+個別快照仍可透過在範本中加入明確的 `/children` 屬性，覆寫全域設定。
 
 ### 使用正規表示式比對
 
@@ -212,9 +214,7 @@ await Expect(page.Locator("body")).ToMatchAriaSnapshotAsync(@"
 <h1>Issues 12</h1>
 ```
 
-*aria snapshot with regular expression*
-
-```yaml
+```yaml title="aria snapshot"
 - heading /Issues \d+/
 ```
 
@@ -225,17 +225,17 @@ await Expect(page.Locator("body")).ToMatchAriaSnapshotAsync(@"
 ### 使用 Playwright 程式碼產生器產生快照
 
 如果您使用 Playwright 的 [程式碼產生器](./codegen.mdx)，透過其互動式介面產生 aria 快照會變得非常簡潔：
-- **「Assert snapshot」動作**：在程式碼產生器中，您可以使用「Assert snapshot」動作為選定的元素自動建立快照斷言。這是將 aria 快照作為錄製測試流程一部分捕獲的快速方法。
+- **「Assert snapshot」動作**：在程式碼產生器中，您可以使用「Assert snapshot」動作為選定的元素自動建立快照斷言。這是將 aria 快照作為錄製測試流程一部分擷取的快速方法。
 - **「Aria snapshot」分頁**：程式碼產生器介面中的「Aria snapshot」分頁會視覺化地表示選定定位器的 aria 快照，讓您探索、檢查和驗證元素角色、屬性和無障礙名稱，以協助快照建立和檢閱。
 
-### 使用 `Locator.ariaSnapshot` 方法
+### 使用 [Page.AriaSnapshotAsync()](/api/class-page.mdx#page-aria-snapshot) 與 [Locator.AriaSnapshotAsync()](/api/class-locator.mdx#locator-aria-snapshot)
 
-[Locator.AriaSnapshotAsync()](/api/class-locator.mdx#locator-aria-snapshot) 方法讓您能夠以程式化方式建立定位器範圍內無障礙元素的 YAML 表示法，這對於在測試執行期間動態產生快照特別有幫助。
+[Page.AriaSnapshotAsync()](/api/class-page.mdx#page-aria-snapshot) 與 [Locator.AriaSnapshotAsync()](/api/class-locator.mdx#locator-aria-snapshot) 方法讓您能夠以程式化方式建立定位器範圍內無障礙元素的 YAML 表示法，這對於在測試執行期間動態產生快照特別有幫助。
 
-**Example**:
+**範例**：
 
 ```csharp
-var snapshot = await page.Locator("body").AriaSnapshotAsync();
+var snapshot = await page.AriaSnapshotAsync();
 Console.WriteLine(snapshot);
 ```
 
@@ -252,9 +252,7 @@ Console.WriteLine(snapshot);
 <h2>Subtitle</h2>
 ```
 
-*aria snapshot*
-
-```yaml
+```yaml title="aria snapshot"
 - heading "Title" [level=1]
 - heading "Subtitle" [level=2]
 ```
@@ -267,9 +265,7 @@ Console.WriteLine(snapshot);
 <div>Sample accessible name</div>
 ```
 
-*aria snapshot*
-
-```yaml
+```yaml title="aria snapshot"
 - text: Sample accessible name
 ```
 
@@ -281,24 +277,32 @@ Console.WriteLine(snapshot);
 <p>Line 1<br>Line 2</p>
 ```
 
-*aria snapshot*
-
-```yaml
+```yaml title="aria snapshot"
 - paragraph: Line 1 Line 2
 ```
 
 ### 連結
 
-連結會顯示其文字或由偽元素組成的內容。
+連結會顯示其文字或由偽元素組成的內容。連結的目的地可以使用 `/url` 屬性來比對。
 
 ```html
 <a href="#more-info">Read more about Accessibility</a>
 ```
 
-*aria snapshot*
+```yaml title="aria snapshot"
+- link "Read more about Accessibility":
+    - /url: "#more-info"
+```
 
-```yaml
-- link "Read more about Accessibility"
+`/url` 的值也可以是正規表示式：
+
+```html
+<a href="https://www.youtube.com/channel/UC46Zj8pDH5tDosqm1gd7WTg">YouTube channel</a>
+```
+
+```yaml title="aria snapshot"
+- link:
+  - /url: /https://www.youtube.com/channel/.*/
 ```
 
 ### 文字方塊
@@ -309,9 +313,7 @@ Console.WriteLine(snapshot);
 <input type="text" value="Enter your name">
 ```
 
-*aria snapshot*
-
-```yaml
+```yaml title="aria snapshot"
 - textbox: Enter your name
 ```
 
@@ -326,9 +328,7 @@ Console.WriteLine(snapshot);
 </ul>
 ```
 
-*aria snapshot*
-
-```yaml
+```yaml title="aria snapshot"
 - list "Main Features":
   - listitem: Feature 1
   - listitem: Feature 2
@@ -336,7 +336,7 @@ Console.WriteLine(snapshot);
 
 ### 群組元素
 
-群組會捕獲巢狀元素，例如包含摘要內容的 `<details>` 元素。
+群組會涵蓋巢狀元素，例如包含摘要內容的 `<details>` 元素。
 
 ```html
 <details>
@@ -345,15 +345,13 @@ Console.WriteLine(snapshot);
 </details>
 ```
 
-*aria snapshot*
-
-```yaml
+```yaml title="aria snapshot"
 - group: Summary
 ```
 
 ### 屬性和狀態
 
-常用的 ARIA 屬性，如 `checked`、`disabled`、`expanded`、`level`、`pressed` 和 `selected`，代表控制項狀態。
+常用的 ARIA 屬性，如 `checked`、`disabled`、`expanded`、`invalid`、`level`、`pressed`、`required` 和 `selected`，代表控制項狀態。
 
 #### 帶有 `checked` 屬性的核取方塊
 
@@ -361,9 +359,7 @@ Console.WriteLine(snapshot);
 <input type="checkbox" checked>
 ```
 
-*aria snapshot*
-
-```yaml
+```yaml title="aria snapshot"
 - checkbox [checked]
 ```
 
@@ -373,14 +369,43 @@ Console.WriteLine(snapshot);
 <button aria-pressed="true">Toggle</button>
 ```
 
-*aria snapshot*
-
-```yaml
+```yaml title="aria snapshot"
 - button "Toggle" [pressed=true]
 ```
 
+#### 帶有 `aria-invalid` 屬性的輸入欄位
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
+`aria-invalid` 的值會直接呈現。值為 `true` 時顯示為 `[invalid]`，而 `grammar` 與 `spelling` 則分別顯示為 `[invalid=grammar]` 與 `[invalid=spelling]`。值為 `false` 時則會省略。
+
+```html
+<input type="text" aria-label="Email" aria-invalid="true" value="not-an-email">
+```
+
+```yaml title="aria snapshot"
+- textbox "Email" [invalid]: not-an-email
+```
+
+```html
+<input type="text" aria-label="Bio" aria-invalid="spelling">
+```
+
+```yaml title="aria snapshot"
+- textbox "Bio" [invalid=spelling]
+```
+
+#### 帶有 `required` 屬性的輸入欄位
+
+在支援 `aria-required` 的角色上，輸入欄位、文字區域與下拉選單的原生 `required` 屬性，或 `aria-required="true"`，都會顯示為 `[required]`。原生 `required` 屬性的優先順序高於 `aria-required="false"`。值為 false 時會從快照中省略，但仍可用 `[required=false]` 來斷言。
+
+```html
+<input type="email" aria-label="Email" required>
+```
+
+```yaml title="aria snapshot"
+- textbox "Email" [required]
+```
+
+
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -392,6 +417,8 @@ Console.WriteLine(snapshot);
 [CDPSessionEvent]: /api/class-cdpsessionevent.mdx "CDPSessionEvent"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -399,6 +426,7 @@ Console.WriteLine(snapshot);
 [FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
+[FunctionAssertions]: /api/class-functionassertions.mdx "FunctionAssertions"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
 [Keyboard]: /api/class-keyboard.mdx "Keyboard"
 [Locator]: /api/class-locator.mdx "Locator"
@@ -407,19 +435,24 @@ Console.WriteLine(snapshot);
 [Page]: /api/class-page.mdx "Page"
 [PageAssertions]: /api/class-pageassertions.mdx "PageAssertions"
 [Playwright]: /api/class-playwright.mdx "Playwright"
+[PlaywrightAssertionException]: /api/class-playwrightassertionexception.mdx "PlaywrightAssertionException"
 [PlaywrightAssertions]: /api/class-playwrightassertions.mdx "PlaywrightAssertions"
+[PlaywrightException]: /api/class-playwrightexception.mdx "PlaywrightException"
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

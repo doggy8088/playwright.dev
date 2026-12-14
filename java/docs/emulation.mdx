@@ -5,7 +5,6 @@ title: "模擬"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -56,7 +55,7 @@ BrowserContext context = browser.newContext(new Browser.NewContextOptions()
   .setTimezoneId("Europe/Berlin"));
 ```
 
-<img width="1394" alt="Bing in german lang and timezone" src="https://user-images.githubusercontent.com/13063165/220416571-ccc96ab1-44bb-4579-8430-64502fc24a15.png" />
+<img height="1824" width="2788" alt="Bing in german lang and timezone" src="https://user-images.githubusercontent.com/13063165/220416571-ccc96ab1-44bb-4579-8430-64502fc24a15.png" />
 
 ## 權限
 
@@ -90,7 +89,7 @@ BrowserContext context = browser.newContext(new Browser.NewContextOptions()
   .setPermissions(Arrays.asList("geolocation")));
 ```
 
-<img width="1394" alt="geolocation for italy on bing maps" src="https://user-images.githubusercontent.com/13063165/220417670-bb22d815-f5cd-47c4-8562-0b88165eac27.png" />
+<img height="1824" width="2788" alt="geolocation for italy on bing maps" src="https://user-images.githubusercontent.com/13063165/220417670-bb22d815-f5cd-47c4-8562-0b88165eac27.png" />
 
 稍後變更位置：
 
@@ -100,9 +99,9 @@ context.setGeolocation(new Geolocation(48.858455, 2.294474));
 
 **注意：** 您只能變更情境中所有頁面的地理位置。
 
-## 色彩方案與媒體
+## 色彩配置與媒體
 
-模擬使用者的 `"colorScheme"`。支援的值為 'light' 和 'dark'。您也可以使用 [Page.emulateMedia()](/api/class-page.mdx#page-emulate-media) 模擬媒體類型。
+模擬使用者的 `"colorScheme"`。支援的值為 'light'、'dark' 和 'no-preference'。您也可以使用 [Page.emulateMedia()](/api/class-page.mdx#page-emulate-media) 模擬媒體類型。
 
 ```java
 // Create context with dark mode
@@ -120,7 +119,23 @@ page.emulateMedia(new Page.EmulateMediaOptions().setColorScheme(ColorScheme.DARK
 page.emulateMedia(new Page.EmulateMediaOptions().setMedia(Media.PRINT));
 ```
 
-<img width="1394" alt="playwright web in dark mode" src="https://user-images.githubusercontent.com/13063165/220411638-55d2b051-4678-4da7-9f0b-ed22f5a3c47c.png" />
+<img height="1824" width="2788" alt="playwright web in dark mode" src="https://user-images.githubusercontent.com/13063165/220411638-55d2b051-4678-4da7-9f0b-ed22f5a3c47c.png" />
+
+`"reducedMotion"`、`"forcedColors"` 和 `"contrast"` 選項會以相同方式模擬 `prefers-reduced-motion`、`forced-colors` 和 `prefers-contrast` 媒體功能。減少動態效果的支援值為 `'reduce'` 和 `'no-preference'`，強制色彩的支援值為 `'active'` 和 `'none'`，對比度的支援值為 `'more'` 和 `'no-preference'`。[Page.emulateMedia()](/api/class-page.mdx#page-emulate-media) 會為單一頁面變更這些設定。
+
+```java
+// Create context with reduced motion, forced colors and more contrast
+BrowserContext context = browser.newContext(new Browser.NewContextOptions()
+  .setReducedMotion(ReducedMotion.REDUCE) // or NO_PREFERENCE
+  .setForcedColors(ForcedColors.ACTIVE) // or NONE
+  .setContrast(Contrast.MORE)); // or NO_PREFERENCE
+
+// Change the media features for the page
+page.emulateMedia(new Page.EmulateMediaOptions()
+  .setReducedMotion(ReducedMotion.REDUCE)
+  .setForcedColors(ForcedColors.ACTIVE)
+  .setContrast(Contrast.MORE));
+```
 
 ## User Agent
 
@@ -139,6 +154,14 @@ BrowserContext context = browser.newContext(new Browser.NewContextOptions()
 BrowserContext context = browser.newContext(new Browser.NewContextOptions()
   .setOffline(true));
 ```
+
+:::note
+離線模擬會影響 HTTP 請求，例如頁面導航、`fetch()` 和 `XMLHttpRequest`。
+
+WebSocket 的行為取決於瀏覽器，以及連線是否已建立。Chromium 和 Firefox 在離線時會使新的 WebSocket 連線失敗，但不會關閉已開啟的連線。Chromium 可以將傳入的訊息延後到情境恢復連線後再傳送，而不是遺失訊息；Firefox 在離線時仍可繼續傳送訊息。WebKit 在離線時可能允許新的 WebSocket 連線，也允許已建立連線上的流量。請勿依賴離線模擬來測試 WebSocket 訊息遺失或連線關閉。
+
+離線模擬不會影響 WebRTC 流量：已建立的 `RTCPeerConnection` 會繼續透過 UDP 傳送和接收媒體。若要測試 WebRTC 連線中斷，請在瀏覽器外部中斷連線，例如停止 TURN 伺服器，或使用作業系統層級的防火牆。
+:::
 
 ## JavaScript 啟用
 
@@ -160,6 +183,8 @@ BrowserContext context = browser.newContext(new Browser.NewContextOptions()
 [CDPSession]: /api/class-cdpsession.mdx "CDPSession"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -181,15 +206,18 @@ BrowserContext context = browser.newContext(new Browser.NewContextOptions()
 [RequestOptions]: /api/class-requestoptions.mdx "RequestOptions"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -202,6 +230,7 @@ BrowserContext context = browser.newContext(new Browser.NewContextOptions()
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[BiConsumer]: https://docs.oracle.com/javase/8/docs/api/java/util/function/BiConsumer.html "BiConsumer"
 [boolean]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "boolean"
 [byte&#91;&#93;]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "byte[]"
 [Consumer]: https://docs.oracle.com/javase/8/docs/api/java/util/function/Consumer.html "Consumer"
@@ -209,6 +238,7 @@ BrowserContext context = browser.newContext(new Browser.NewContextOptions()
 [double]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "double"
 [InputStream]: https://docs.oracle.com/javase/8/docs/api/java/io/InputStream.html "InputStream"
 [int]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "int"
+[Integer]: https://docs.oracle.com/javase/8/docs/api/java/lang/Integer.html "Integer"
 [long]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "long"
 [JsonObject]: https://www.javadoc.io/doc/com.google.code.gson/gson/latest/com.google.gson/com/google/gson/JsonObject.html "JsonObject"
 [List]: https://docs.oracle.com/javase/8/docs/api/java/util/List.html "List"

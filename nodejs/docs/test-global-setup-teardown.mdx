@@ -5,7 +5,6 @@ title: "全域設定和拆除"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -23,7 +22,7 @@ import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 選項 1：專案相依性
 
-[專案相依性](./api/class-testproject#test-project-dependencies)是需要在另一個專案的測試執行之前執行的專案列表。它們對於配置全域設定動作非常有用，以便一個專案依賴於此項目先執行。使用相依性允許全域設定產生追蹤和其他成品。
+[專案相依性](./api/class-testproject#test-project-dependencies)是需要在另一個專案的測試執行之前執行的專案清單。它們對於配置全域設定動作非常有用，以便一個專案依賴於此項目先執行。使用相依性允許全域設定產生追蹤和其他成品。
 
 ### 設定
 
@@ -147,7 +146,7 @@ teardown('delete database', async ({ }) => {
 
 您可以在[配置檔案](./test-configuration.mdx#advanced-configuration)中使用 `globalSetup` 選項來在執行所有測試之前設定某些內容。全域設定檔案必須匯出一個接受 config 物件的單一函式。此函式將在所有測試之前執行一次。
 
-同樣地，使用 `globalTeardown` 在所有測試後執行一次某些操作。或者，讓 `globalSetup` 返回一個函式，該函式將用作全域拆除。您可以使用環境變數將資料（例如埠號、身份驗證令牌等）從全域設定傳遞到您的測試。
+同樣地，使用 `globalTeardown` 在所有測試後執行一次某些操作。或者，讓 `globalSetup` 返回一個函式，該函式將用作全域拆除。您可以使用環境變數將資料（例如埠號、身份驗證權杖等）從全域設定傳遞到您的測試。
 
 :::note
 
@@ -226,7 +225,7 @@ export default globalSetup;
 測試可以存取在全域設定中設定的 `process.env` 屬性。
 
 ```js
-import { test } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 
 test('test', async ({ page }) => {
   // 在 globalSetup 中設定的環境變數只在 test() 內可用。
@@ -236,13 +235,13 @@ test('test', async ({ page }) => {
   expect(FOO).toEqual('some data');
 
   const complexData = JSON.parse(BAR);
-  expect(BAR).toEqual({ some: 'data' });
+  expect(complexData).toEqual({ some: 'data' });
 });
 ```
 
 ### 擷取全域設定期間失敗的追蹤
 
-在某些情況下，擷取全域設定期間遇到的失敗追蹤可能很有用。為了做到這一點，您必須在設定中[開始追蹤](./api/class-tracing.mdx#tracing-start)，並且必須確保如果發生錯誤，在拋出該錯誤之前[停止追蹤](./api/class-tracing.mdx#tracing-stop)。這可以透過將設定包裝在 `try...catch` 區塊中來實現。以下是擴展全域設定範例以擷取追蹤的範例。
+在某些情況下，擷取全域設定期間遇到的失敗追蹤可能很有用。為了做到這一點，您必須在設定中[開始追蹤](./api/class-tracing.mdx#tracing-start)，並且必須確保如果發生錯誤，在拋出該錯誤之前[停止追蹤](./api/class-tracing.mdx#tracing-stop)。這可以透過將設定包裝在 `try...catch` 區塊中來實現。以下是擴充全域設定範例以擷取追蹤的範例。
 
 ```js title="global-setup.ts"
 import { chromium, type FullConfig } from '@playwright/test';
@@ -276,12 +275,6 @@ export default globalSetup;
 ```
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -294,10 +287,11 @@ export default globalSetup;
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -316,6 +310,7 @@ export default globalSetup;
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -323,9 +318,18 @@ export default globalSetup;
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -343,6 +347,7 @@ export default globalSetup;
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -355,6 +360,7 @@ export default globalSetup;
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -376,6 +382,7 @@ export default globalSetup;
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

@@ -5,7 +5,6 @@ title: "網路"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -95,7 +94,7 @@ await page.goto('https://example.com');
 
 ## HTTP Proxy
 
-您可以配置頁面通過 HTTP(S) 代理或 SOCKSv5 加載。代理可以為整個瀏覽器全域設置，也可以為每個瀏覽器上下文單獨設置。
+您可以設定頁面透過 HTTP(S) 代理或 SOCKSv5 載入。代理可以為整個瀏覽器全域設定，也可以為每個瀏覽器情境單獨設定。
 
 您可以選擇性地指定 HTTP(S) 代理的使用者名稱和密碼，您也可以指定要繞過 [proxy](/api/class-browser.mdx#browser-new-context-option-proxy) 的主機。
 
@@ -231,7 +230,7 @@ await page.goto('https://example.com');
 
 #### 變體
 
-設定整個瀏覽器上下文的路由，使用 [browserContext.route()](/api/class-browsercontext.mdx#browser-context-route) 或頁面使用 [page.route()](/api/class-page.mdx#page-route)。它將適用於彈出視窗和打開的連結。
+設定整個瀏覽器上下文的路由，使用 [browserContext.route()](/api/class-browsercontext.mdx#browser-context-route) 或頁面使用 [page.route()](/api/class-page.mdx#page-route)。它將適用於彈出視窗和開啟的連結。
 
 ```js
 await browserContext.route('**/api/login', route => route.fulfill({
@@ -247,7 +246,7 @@ await page.goto('https://example.com');
 // Delete header
 await page.route('**/*', async route => {
   const headers = route.request().headers();
-  delete headers['X-Secret'];
+  delete headers['x-secret'];
   await route.continue({ headers });
 });
 
@@ -295,6 +294,40 @@ await page.route('**/title.html', async route => {
 });
 ```
 
+## 請求攔截的運作方式
+
+路由位於頁面與瀏覽器網路堆疊之間。處理器會在網路堆疊處理請求之前執行：[route.continue()](/api/class-route.mdx#route-continue) 將請求往下傳遞，[route.fulfill()](/api/class-route.mdx#route-fulfill) 直接回應、不觸及網路，[route.abort()](/api/class-route.mdx#route-abort) 則讓請求失敗。
+
+```mermaid
+sequenceDiagram
+  participant Page
+  participant Playwright
+  participant Network as Network stack
+  participant Server
+
+  Page->>Playwright: request
+  Note over Playwright: route handler runs
+  Playwright->>Network: route.continue()
+  Note over Network: adds Cookie, Host, Sec-Fetch-*, ...
+  Network->>Server: request
+  Server-->>Network: response
+  Note over Network: stores cookies
+  Network-->>Playwright: response headers as sent by the server
+  Network-->>Page: response
+```
+
+### 由網路堆疊掌管的標頭
+
+有些標頭是網路堆疊在請求送出前一刻才附加的：`Cookie`、`Host`、`Accept-Encoding`、`Content-Length`、`Sec-Fetch-*` 以及少數其他標頭。這是一道安全邊界：例如 `HttpOnly` cookie 永遠不會暴露給頁面。由於路由處理器在該步驟之前執行，這些標頭不保證會出現在 [request.headers()](/api/class-request.mdx#request-headers) 或 [request.allHeaders()](/api/class-request.mdx#request-all-headers) 中，也無法被覆寫。傳給 [route.continue()](/api/class-route.mdx#route-continue) 的 `cookie` 標頭會被忽略，改以瀏覽器的 cookie 儲存區為準。
+
+在回應端，網路堆疊已經完成其工作，因此 [response.allHeaders()](/api/class-response.mdx#response-all-headers) 回傳的正是伺服器送出的標頭，包括 `HttpOnly` cookie 的 `Set-Cookie`。若想查看實際經網路傳送的請求標頭，請在不路由的情況下觀察請求：未安裝任何路由時，[request.allHeaders()](/api/class-request.mdx#request-all-headers) 會包含全部標頭。
+
+### 重新導向
+
+Playwright 將請求與其重新導向視為單一單位。處理器只會針對原始請求被呼叫一次，瀏覽器會自行跟隨重新導向。[response.request()](/api/class-response.mdx#response-request) 回傳鏈中的最後一個請求，[request.redirectedFrom()](/api/class-request.mdx#request-redirected-from) 則可沿鏈回溯到您攔截的那個請求。傳給 [route.continue()](/api/class-route.mdx#route-continue) 的標頭適用於鏈中的每一跳，唯 `cookie` 例外，它永遠來自 cookie 儲存區。
+
+以 `3xx` 狀態碼直接回應，並不會給您第二次攔截的機會。Chromium 與 Firefox 會在不呼叫處理器的情況下跟隨重新導向，WebKit 則會拒絕該呼叫。若要提供不同內容，請直接以該內容回應。若要將請求送往其他位置，請將 `url` 傳給 [route.continue()](/api/class-route.mdx#route-continue) 或 [route.fallback()](/api/class-route.mdx#route-fallback)。
+
 ## Glob URL 模式
 
 Playwright 在網路攔截方法（如 [page.route()](/api/class-page.mdx#page-route) 或 [page.waitForResponse()](/api/class-page.mdx#page-wait-for-response)）中使用簡化的 glob 模式進行 URL 比對。這些模式支援基本的萬用字元：
@@ -331,20 +364,17 @@ page.on('websocket', ws => {
 });
 ```
 
-## 缺少網路事件和服務工作者
+## 缺少網路事件與 Service Worker
 
 Playwright 的內建 [browserContext.route()](/api/class-browsercontext.mdx#browser-context-route) 和 [page.route()](/api/class-page.mdx#page-route) 允許你的測試原生地路由請求並執行模擬和攔截。
-1. 如果你正在使用 Playwright 的原生 [browserContext.route()](/api/class-browsercontext.mdx#browser-context-route) 和 [page.route()](/api/class-page.mdx#page-route)，並且出現網路事件遺失的情況，請通過將 [serviceWorkers](/api/class-browser.mdx#browser-new-context-option-service-workers) 設定為 `'block'` 來停用 Service Workers。
-1. 可能是因為你正在使用像 Mock Service Worker (MSW) 這樣的模擬工具。雖然這個工具可以開箱即用地模擬回應，但它會添加自己的 Service Worker 來接管網路請求，從而使它們對 [browserContext.route()](/api/class-browsercontext.mdx#browser-context-route) 和 [page.route()](/api/class-page.mdx#page-route) 不可見。如果你對網路測試和模擬都感興趣，請考慮使用內建的 [browserContext.route()](/api/class-browsercontext.mdx#browser-context-route) 和 [page.route()](/api/class-page.mdx#page-route) 來進行[回應模擬](#handle-requests)。
-1. 如果你不僅僅對使用 Service Workers 進行測試和網路模擬感興趣，還對路由和監聽由 Service Workers 自己發出的請求感興趣，請參閱[這個實驗性功能](https://github.com/microsoft/playwright/issues/15684)。
+如果您正在使用 Playwright 原生的 [browserContext.route()](/api/class-browsercontext.mdx#browser-context-route) 與 [page.route()](/api/class-page.mdx#page-route)，且似乎缺少網路事件，請將 [serviceWorkers](/api/class-browser.mdx#browser-new-context-option-service-workers) 設定為 `'block'` 以停用 Service Worker。
+
+也可能是因為您使用了 Mock Service Worker（MSW）之類的模擬工具。這類工具雖可開箱即用地模擬回應，卻會加入自己的 Service Worker 接管網路請求，使這些請求對 [browserContext.route()](/api/class-browsercontext.mdx#browser-context-route) 與 [page.route()](/api/class-page.mdx#page-route) 不可見。若您同時需要網路測試與模擬，請考慮使用內建的 [browserContext.route()](/api/class-browsercontext.mdx#browser-context-route) 與 [page.route()](/api/class-page.mdx#page-route) 進行[回應模擬](#handle-requests)。
+
+###### 
+如果您不只想用 Service Worker 做測試與網路模擬，還想路由並監聽 Service Worker 本身發出的請求，請參閱[這份指南](./service-workers.mdx)。
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -357,10 +387,11 @@ Playwright 的內建 [browserContext.route()](/api/class-browsercontext.mdx#brow
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -379,6 +410,7 @@ Playwright 的內建 [browserContext.route()](/api/class-browsercontext.mdx#brow
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -386,9 +418,18 @@ Playwright 的內建 [browserContext.route()](/api/class-browsercontext.mdx#brow
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -406,6 +447,7 @@ Playwright 的內建 [browserContext.route()](/api/class-browsercontext.mdx#brow
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -418,6 +460,7 @@ Playwright 的內建 [browserContext.route()](/api/class-browsercontext.mdx#brow
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -439,6 +482,7 @@ Playwright 的內建 [browserContext.route()](/api/class-browsercontext.mdx#brow
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

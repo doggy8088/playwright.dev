@@ -5,9 +5,8 @@ title: "命令列"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
-Playwright 提供強大的命令列介面，用於執行測試、產生程式碼、偵錯等等。您可以透過 `npx playwright --help` 隨時取得 CLI 上最新的指令與參數清單。
+Playwright 提供強大的命令列介面，用於執行測試、產生程式碼、除錯等等。您可以透過 `npx playwright --help` 隨時取得 CLI 上最新的指令與參數清單。
 
 ## 基本指令
 
@@ -55,7 +54,7 @@ npx playwright test --help
 npx playwright test --workers=1
 ```
 
-**使用 [Playwright Inspector](./debug.mdx) 在偵錯模式中執行**
+**使用 [Playwright Inspector](./debug.mdx) 在除錯模式中執行**
 
 ```bash
 npx playwright test --debug
@@ -71,7 +70,7 @@ npx playwright test --ui
 
 | 選項 | 說明 |
 | :--- | :--- |
-| `--debug` | 使用 Playwright Inspector 執行測試。等同於 `PWDEBUG=1` 環境變數與 `--timeout=0 --max-failures=1 --headed --workers=1` 選項的快捷方式。 |
+| `--debug [mode]` | 使用 Playwright Inspector 執行測試。等同於 `PWDEBUG=1` 環境變數與 `--timeout=0 --max-failures=1 --headed --workers=1` 選項的快捷方式。可選的 mode 為 "inspector"（預設）或 "cli"——"cli" 允許透過 CLI 附加並除錯。 |
 | `--headed` | 在有頭瀏覽器中執行測試（預設：無頭）。 |
 | `-g <grep>` 或 `--grep <grep>` | 只執行符合此正規表示式的測試（預設：".*"）。 |
 | `--project <project-name...>` | 只執行指定專案清單中的測試，支援 '*' 萬用字元（預設：執行所有專案）。 |
@@ -83,19 +82,20 @@ npx playwright test --ui
 | 選項 | 說明 |
 | :--- | :--- |
 | 非選項參數 | 每個參數都被視為針對完整測試檔案路徑的正規表示式。只有來自符合模式的檔案的測試會被執行。特殊符號如 `$` 或 `*` 應該使用 `\` 跳脫。在許多 shell/終端機中，您可能需要將參數加上引號。 |
+| `--add-reporter <reporter>` | 在組態檔案中設定的報告器之外額外加入的報告器，以逗號分隔。可以是內建報告器名稱，或自訂報告器檔案的路徑。與 `--reporter` 不同，此選項會保留已設定的報告器，而不是取代它們。 |
 | `-c <file>` 或 `--config <file>` | 組態檔案，或包含可選 "playwright.config.&#123;m,c&#125;?&#123;js,ts&#125;" 的測試目錄。預設為目前目錄中的 `playwright.config.ts` 或 `playwright.config.js`。 |
-| `--debug` | 使用 Playwright Inspector 執行測試。等同於 `PWDEBUG=1` 環境變數與 `--timeout=0 --max-failures=1 --headed --workers=1` 選項的快捷方式。 |
+| `--debug [mode]` | 使用 Playwright Inspector 執行測試。等同於 `PWDEBUG=1` 環境變數與 `--timeout=0 --max-failures=1 --headed --workers=1` 選項的快捷方式。可選的 mode 為 "inspector"（預設）或 "cli"——"cli" 允許透過 CLI 附加並除錯。 |
 | `--fail-on-flaky-tests` | 如果有任何測試被標記為不穩定則失敗（預設：false）。 |
 | `--forbid-only` | 如果呼叫 `test.only` 則失敗（預設：false）。在 CI 上很有用。 |
 | `--fully-parallel` | 平行執行所有測試（預設：false）。 |
 | `--global-timeout <timeout>` | 此測試套件可執行的最大時間（毫秒）（預設：無限制）。 |
 | `-g <grep>` 或 `--grep <grep>` | 只執行符合此正規表示式的測試（預設：".*"）。 |
-| `--grep-invert <grep>` | 只執行不符合此正規表示式的測試。 |
+| `-G <grep>` 或 `--grep-invert <grep>` | 只執行不符合此正規表示式的測試。 |
 | `--headed` | 在有頭瀏覽器中執行測試（預設：無頭）。 |
 | `--ignore-snapshots` | 忽略螢幕截圖與快照預期。 |
 | `-j <workers>` 或 `--workers <workers>` | 並行工作程序數量或邏輯 CPU 核心的百分比，使用 1 表示在單一工作程序中執行（預設：50%）。 |
 | `--last-failed` | 只重新執行失敗的測試。 |
-| `--last-run-file` | 最後執行文件的路徑 (預設值: "test-results/.last-run.json")。此 json 文件用於 `--last-failed` 選項。您也可以在 `filterTests` 屬性中提供 [testCase.id](/api/class-testcase.mdx#test-case-id) 陣列，以應用自定義過濾器。 |
+| `--last-failed-file <file>` | 覆寫 `--last-failed` 預設的 last-run JSON 路徑（預設：`<outputDir>/.last-run.json`）。與 `PLAYWRIGHT_LAST_RUN_OUTPUT_FILE` 環境變數相同。 |
 | `--list` | 收集所有測試並回報，但不執行。 |
 | `--max-failures <N>` 或 `-x` | 在第一個 `N` 次失敗後停止。傳遞 `-x` 會在第一次失敗後停止。 |
 | `--no-deps` | 不執行專案相依性。 |
@@ -105,18 +105,58 @@ npx playwright test --ui
 | `--project <project-name...>` | 只執行指定專案清單中的測試，支援 '*' 萬用字元（預設：執行所有專案）。 |
 | `--quiet` | 隱藏標準輸入輸出。 |
 | `--repeat-each <N>` | 每個測試執行 `N` 次（預設：1）。 |
-| `--reporter <reporter>` | 要使用的報告器，以逗號分隔，可以是 "dot"、"line"、"list" 或其他（預設："list"）。您也可以傳遞自訂報告器檔案的路徑。 |
+| `--reporter <reporter>` | 要使用的報告器，以逗號分隔，可以是 "dot"、"line"、"list"、"failures" 或其他（預設：本機為 "list"，CI 上為 "dot"）。您也可以傳遞自訂報告器檔案的路徑。 |
 | `--retries <retries>` | 不穩定測試的最大重試次數，零表示不重試（預設：不重試）。 |
+| `--run-agents <mode>` | 執行代理程式以產生 `page.perform` 的程式碼。可能的值為 "missing"、"all" 與 "none"（預設："none"）。請見 [test-agents](./test-agents.mdx)。 |
 | `--shard <shard>` | 分片測試並只執行選定的分片，以 "current/all" 形式指定，從 1 開始，例如 "3/5"。 |
+| `--shuffle [seed]` | 以隨機順序排程測試：測試檔案會被打亂，[平行模式](./test-parallel.mdx)中的個別測試也是如此。必須一起執行的測試（例如序列套件中的測試）會保持其順序。seed 會在執行開始時列印出來，傳入該 seed 即可重現相同順序。 |
+| `--test-list <file>` | 包含要執行之測試清單的檔案路徑。詳情請見[測試清單](#test-list)。 |
+| `--test-list-invert <file>` | 包含要略過之測試清單的檔案路徑。詳情請見[測試清單](#test-list)。 |
 | `--timeout <timeout>` | 指定測試逾時閾值（毫秒），零表示無限制（預設：30 秒）。 |
-| `--trace <mode>` | 強制追蹤模式，可以是 `on`、`off`、`on-first-retry`、`on-all-retries`、`retain-on-failure`、`retain-on-first-failure`。 |
+| `--trace <mode>` | 強制追蹤模式，可以是 `on`、`off`、`on-first-retry`、`on-all-retries`、`retain-on-failure`、`retain-on-first-failure`、`retain-on-failure-and-retries`。 |
 | `--tsconfig <path>` | 適用於所有匯入檔案的單一 tsconfig 路徑（預設：為每個匯入檔案分別查找 tsconfig）。 |
 | `--ui` | 在互動式 UI 模式中執行測試。 |
 | `--ui-host <host>` | 提供 UI 服務的主機；指定此選項會在瀏覽器分頁中開啟 UI。 |
 | `--ui-port <port>` | 提供 UI 服務的連接埠，0 表示任何可用的連接埠；指定此選項會在瀏覽器分頁中開啟 UI。 |
-| `-u` 或 `--update-snapshots [mode]` | 使用實際結果更新快照。可能的值有 "all"、"changed"、"missing" 與 "none"。不使用旗標執行測試預設為 "missing"；使用旗標但不提供值執行測試預設為 "changed"。 |
-| `--update-source-method [mode]` | 使用實際結果更新快照。可能的值有 "patch"（預設）、"3way" 與 "overwrite"。"Patch" 建立統一的差異檔案，可稍後用於更新原始碼。"3way" 在原始碼中產生合併衝突標記。"Overwrite" 使用新的快照值覆寫原始碼。|
+| `-u` 或 `--update-snapshots [mode]` | 使用實際結果更新快照。可能的值有 "all"、"changed"、"missing"、"none" 與 "default"。不使用旗標執行測試預設為 "default"；使用旗標但不提供值執行測試預設為 "changed"。 |
+| `--update-source-method <method>` | 選擇更新原始碼的方式。可能的值有 "patch"（預設）、"3way" 與 "overwrite"。"Patch" 建立統一的差異檔案，可稍後用於更新原始碼。"3way" 在原始碼中產生合併衝突標記。"Overwrite" 使用新的快照值覆寫原始碼。|
 | `-x` | 在第一次失敗後停止。 |
+
+#### 測試清單
+
+`--test-list` 與 `--test-list-invert` 選項接受測試清單檔案的路徑。此檔案應以類似 `--list` 模式輸出結果的格式列出測試。
+
+```txt
+# This is a test list file.
+# It can include comments and empty lines.
+
+# Run ALL tests in a file:
+path/to/example.spec.ts
+
+# Run all tests in a file for a specific project:
+[chromium] › path/to/example.spec.ts
+
+# Run all tests in a specific group/suite:
+path/to/example.spec.ts › suite name
+
+# Run all tests in a nested group:
+path/to/example.spec.ts › outer suite › inner suite
+
+# Fully qualified test with a project:
+[chromium] › path/to/example.spec.ts:3:9 › suite › nested suite › example test
+
+# This test is included for all projects:
+path/to/example.spec.ts:3:9 › example test
+
+# Use "›" or ">" as a separator:
+[firefox] > example.spec.ts > suite > nested suite > example test
+
+# Line/column numbers are completely ignored, you can omit them.
+# Three entries below refer to the same test:
+example.spec.ts › example test
+example.spec.ts:15 › example test
+example.spec.ts:42:42 › example test
+```
 
 ### 顯示報告
 
@@ -180,19 +220,22 @@ npx playwright install --with-deps
 
 | 選項 | 說明 |
 | :--- | :--- |
-| `--force` | 強制重新安裝穩定的瀏覽器通道 |
+| `--force` | 強制重新安裝已安裝的瀏覽器 |
 | `--with-deps` | 安裝瀏覽器系統相依性 |
 | `--dry-run` | 不執行安裝，只列印資訊 |
+| `--list` | 列印所有 Playwright 安裝中的瀏覽器清單 |
 | `--only-shell` | 只安裝 chromium-headless-shell，而不是完整的 Chromium |
 | `--no-shell` | 不安裝 chromium-headless-shell |
+| `--no-progress` | 不顯示下載進度列 |
+| `--no-remove` | 不移除未使用的瀏覽器 |
 
 #### 安裝相依性選項
 
 | 選項 | 說明 |
 | :--- | :--- |
-| `--dry-run` | 不執行安裝，只列印資訊 |
+| `--dry-run` | 不變更系統。在 Linux 上，會透過 apt-get 模擬安裝，若缺少任何必要套件，則以非零代碼結束——適用於非互動式驗證腳本。在 Windows 上，會列印安裝指令。 |
 
-## 產生與偵錯工具
+## 產生與除錯工具
 
 ### 程式碼產生
 
@@ -228,17 +271,20 @@ npx playwright codegen --target=python
 
 ### 追蹤檢視器
 
-分析並檢視測試追蹤以進行偵錯。[閱讀更多關於追蹤檢視器的資訊](./trace-viewer.mdx)。
+分析並檢視測試追蹤以進行除錯。[閱讀更多關於追蹤檢視器的資訊](./trace-viewer.mdx)。
 
 #### 語法
 
 ```bash
-npx playwright show-trace [options] <trace>
+npx playwright show-trace [options] [trace]
 ```
 
 #### 範例
 
 ```bash
+# 開啟追蹤檢視器但不指定特定追蹤（可透過 UI 載入追蹤）
+npx playwright show-trace
+
 # 檢視追蹤檔案
 npx playwright show-trace trace.zip
 
@@ -253,6 +299,8 @@ npx playwright show-trace trace/
 | `-b, --browser <name>` | 要使用的瀏覽器：chromium、firefox 或 webkit（預設：chromium） |
 | `-h, --host <host>` | 提供追蹤服務的主機 |
 | `-p, --port <port>` | 提供追蹤服務的連接埠 |
+
+當您傳入 `--port` 時，您機器上的其他使用者可以透過該連接埠開啟追蹤。當您傳入 `--host` 時，任何能連到該位址與連接埠的人都可以開啟追蹤，例如以 `--host=0.0.0.0` 時您網路中的其他機器。
 
 ## 專用指令
 
@@ -278,7 +326,7 @@ npx playwright merge-reports ./reports
 | 選項 | 說明 |
 | :--- | :--- |
 | `-c, --config <file>` | 組態檔案。可用於為輸出報告指定額外的組態設定 |
-| `--reporter <reporter>` | 要使用的報告器，以逗號分隔，可以是 "list"、"line"、"dot"、"json"、"junit"、"null"、"github"、"html"、"blob"（預設："list"） |
+| `--reporter <reporter>` | 要使用的報告器，以逗號分隔，可以是 "list"、"line"、"dot"、"failures"、"json"、"junit"、"null"、"github"、"html"、"blob"、"perfetto"（預設：本機為 "list"，CI 上為 "dot"） |
 
 ### 清除快取
 
@@ -290,13 +338,13 @@ npx playwright merge-reports ./reports
 npx playwright clear-cache
 ```
 
+Playwright 會將轉譯後的測試檔案保存在系統暫存目錄中。若要將它們保存在其他目錄（例如與其他使用者共用的 Linux 機器），請設定 `PLAYWRIGHT_TRANSFORM_CACHE_DIR` 環境變數：
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
+```bash
+PLAYWRIGHT_TRANSFORM_CACHE_DIR=~/.cache/playwright-transform npx playwright test
+```
+
+
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -309,10 +357,11 @@ npx playwright clear-cache
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -331,6 +380,7 @@ npx playwright clear-cache
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -338,9 +388,18 @@ npx playwright clear-cache
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -358,6 +417,7 @@ npx playwright clear-cache
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -370,6 +430,7 @@ npx playwright clear-cache
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -391,6 +452,7 @@ npx playwright clear-cache
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

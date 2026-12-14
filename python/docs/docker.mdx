@@ -5,7 +5,6 @@ title: "Docker"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -20,10 +19,10 @@ import ProgressiveImage from '@theme/ProgressiveImage';
 此 Docker 映像檔僅供測試與開發用途使用。不建議使用此 Docker 映像檔造訪不受信任的網站。
 :::
 
-### 拉取映像檔
+### 提取映像檔
 
 ```bash
-docker pull mcr.microsoft.com/playwright/python:v1.55.0-noble
+docker pull mcr.microsoft.com/playwright/python:v1.65.3-noble
 ```
 
 ### 執行映像檔
@@ -35,7 +34,7 @@ docker pull mcr.microsoft.com/playwright/python:v1.55.0-noble
 在受信任的網站上，您可以避免建立獨立使用者並使用 root，因為您信任將在瀏覽器上執行的程式碼。
 
 ```bash
-docker run -it --rm --ipc=host mcr.microsoft.com/playwright/python:v1.55.0-noble /bin/bash
+docker run -it --rm --ipc=host mcr.microsoft.com/playwright/python:v1.65.3-noble /bin/bash
 ```
 
 #### 爬取和抓取
@@ -43,7 +42,7 @@ docker run -it --rm --ipc=host mcr.microsoft.com/playwright/python:v1.55.0-noble
 在不受信任的網站上，建議使用獨立使用者搭配 seccomp 設定檔來啟動瀏覽器。在容器內部或如果您使用 Docker 映像檔作為基礎映像檔，您必須使用 `adduser` 來建立使用者。
 
 ```bash
-docker run -it --rm --ipc=host --user pwuser --security-opt seccomp=seccomp_profile.json mcr.microsoft.com/playwright/python:v1.55.0-noble /bin/bash
+docker run -it --rm --ipc=host --user pwuser --security-opt seccomp=seccomp_profile.json mcr.microsoft.com/playwright/python:v1.65.3-noble /bin/bash
 ```
 
 [`seccomp_profile.json`](https://github.com/microsoft/playwright/blob/main/utils/docker/seccomp_profile.json) 是執行 Chromium 沙盒所需的檔案。這是具有額外使用者命名空間複製權限的[預設 Docker seccomp 設定檔](https://github.com/docker/engine/blob/d0d99b04cf6e00ed3fc27e81fc3d94e7eda70af3/profiles/seccomp/default.json)：
@@ -83,8 +82,14 @@ docker run -it --rm --ipc=host --user pwuser --security-opt seccomp=seccomp_prof
 在 Docker 中啟動 Playwright Server：
 
 ```bash
-docker run -p 3000:3000 --rm --init -it --workdir /home/pwuser --user pwuser mcr.microsoft.com/playwright:v1.55.0-noble /bin/sh -c "npx -y playwright@1.54.0 run-server --port 3000 --host 0.0.0.0"
+docker run -p 3000:3000 --rm --init -it --workdir /home/pwuser --user pwuser mcr.microsoft.com/playwright:v1.65.3-noble /bin/sh -c "npx -y playwright@1.65.3 run-server --port 3000 --host 0.0.0.0"
 ```
+
+:::warning
+Playwright Server 沒有身份驗證。任何能連到該連接埠的用戶端都能完全控制瀏覽器，並以執行伺服器的使用者身分操作。此伺服器應在網路組態會限制連接埠存取的環境中執行。請僅將連接埠發布給受信任的用戶端，例如當測試在同一台機器上執行時使用 `-p 127.0.0.1:3000:3000`，否則請使用防火牆、私人網路或具身份驗證功能的代理。
+
+如果其他本機使用者或行程不得連線（例如在共用的開發機器上），請在難以猜測的路徑上提供端點，使用 `--path /<secret>`，並連線到 `ws://127.0.0.1:3000/<secret>`。
+:::
 
 #### 連線到 Server
 
@@ -123,7 +128,7 @@ async with async_playwright() as p:
 如果您需要從 Docker 容器內部存取本機伺服器：
 
 ```bash
-docker run --add-host=hostmachine:host-gateway -p 3000:3000 --rm --init -it --workdir /home/pwuser --user pwuser mcr.microsoft.com/playwright:v1.55.0-noble /bin/sh -c "npx -y playwright@1.54.0 run-server --port 3000 --host 0.0.0.0"
+docker run --add-host=hostmachine:host-gateway -p 3000:3000 --rm --init -it --workdir /home/pwuser --user pwuser mcr.microsoft.com/playwright:v1.65.3-noble /bin/sh -c "npx -y playwright@1.65.3 run-server --port 3000 --host 0.0.0.0"
 ```
 
 這使 `hostmachine` 指向主機的 localhost。當存取本機伺服器時，您的測試應該使用 `hostmachine` 而不是 `localhost`。
@@ -133,14 +138,33 @@ docker run --add-host=hostmachine:host-gateway -p 3000:3000 --rm --init -it --wo
 當遠端執行測試時，請確保您測試中的 Playwright 版本與 Docker 容器中執行的版本相符。
 :::
 
+### 使用 noVNC 與 GitHub Codespaces 連線
+
+在 Docker 與 GitHub Codespaces 環境中，您可以使用 Docker 映像檔內建的 `noVNC` 檢視器來檢視並產生測試。為了讓 VNC 網頁檢視器能在容器外存取，您可以在 `.devcontainer/devcontainer.json` 檔案中啟用 `desktop-lite` 功能並指定 `webPort`：
+
+```json
+{
+  "image": "mcr.microsoft.com/playwright:v1.65.3-noble",
+  "forwardPorts": [6080],
+  "features": {
+    "desktop-lite": {
+      "webPort": "6080"
+    }
+  }
+}
+```
+
+啟用後，您可以在新的瀏覽器分頁中開啟指定的連接埠，存取 `noVNC` 網頁檢視器。這讓您能直接在容器上錄製測試、挑選選擇器，並使用 codegen。
+
 ## 映像檔標籤
 
-請參閱[所有可用的映像檔標籤]。
+請參閱[所有可用的映像檔標籤][all available image tags]。
 
 我們目前發布具有以下標籤的映像檔：
-- `:v1.55.0` - 基於 Ubuntu 24.04 LTS (Noble Numbat) 的 Playwright v1.55.0 發行版 docker 映像檔。
-- `:v1.55.0-noble` - 基於 Ubuntu 24.04 LTS (Noble Numbat) 的 Playwright v1.55.0 發行版 docker 映像檔。
-- `:v1.55.0-jammy` - 基於 Ubuntu 22.04 LTS (Jammy Jellyfish) 的 Playwright v1.55.0 發行版 docker 映像檔。
+- `:v1.65.3` - 基於 Ubuntu 24.04 LTS (Noble Numbat) 的 Playwright v1.65.3 發行版 docker 映像檔。
+- `:v1.65.3-noble` - 基於 Ubuntu 24.04 LTS (Noble Numbat) 的 Playwright v1.65.3 發行版 docker 映像檔。
+- `:v1.65.3-jammy` - 基於 Ubuntu 22.04 LTS (Jammy Jellyfish) 的 Playwright v1.65.3 發行版 docker 映像檔。
+- `:v1.65.3-resolute` - 基於 Ubuntu 26.04 LTS (Resolute Raccoon) 的 Playwright v1.65.3 發行版 docker 映像檔。
 
 :::note
 
@@ -150,6 +174,7 @@ docker run --add-host=hostmachine:host-gateway -p 3000:3000 --rm --init -it --wo
 ### 基礎映像檔
 
 我們目前基於以下 [Ubuntu](https://hub.docker.com/_/ubuntu) 版本發布映像檔：
+- **Ubuntu 26.04 LTS** (Resolute Raccoon)，映像檔標籤包含 `resolute`
 - **Ubuntu 24.04 LTS** (Noble Numbat)，映像檔標籤包含 `noble`
 - **Ubuntu 22.04 LTS** (Jammy Jellyfish)，映像檔標籤包含 `jammy`
 
@@ -164,12 +189,11 @@ Firefox 與 WebKit 的瀏覽器建置是為 [glibc](https://en.wikipedia.org/wik
 ```Dockerfile
 FROM python:3.12-bookworm
 
-RUN pip install playwright==@1.55.0 && \
+RUN pip install playwright==@1.65.3 && \
     playwright install --with-deps
 ```
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -180,11 +204,15 @@ RUN pip install playwright==@1.55.0 && \
 [CDPSession]: /api/class-cdpsession.mdx "CDPSession"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [Error]: /api/class-error.mdx "Error"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
+[FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
@@ -198,14 +226,17 @@ RUN pip install playwright==@1.55.0 && \
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

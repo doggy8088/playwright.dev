@@ -5,7 +5,6 @@ title: "TypeScript"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -25,7 +24,7 @@ jobs:
       run: npx playwright test
 ```
 
-對於本地開發，您可以用 [watch](https://www.typescriptlang.org/docs/handbook/configuring-watch.html) 模式執行 `tsc`：
+對於本機開發，您可以用 [watch](https://www.typescriptlang.org/docs/handbook/configuring-watch.html) 模式執行 `tsc`：
 
 ```sh
 npx tsc -p tsconfig.json --noEmit -w
@@ -33,7 +32,7 @@ npx tsc -p tsconfig.json --noEmit -w
 
 ## tsconfig.json
 
-Playwright 會為載入的每個來源檔案選擇 `tsconfig.json`。請注意，Playwright **僅支援**以下 tsconfig 選項：`allowJs`、`baseUrl`、`paths` 和 `references`。
+Playwright 會為載入的每個來源檔案讀取 `tsconfig.json`。請注意，Playwright **僅支援**以下 tsconfig 選項：`allowJs`、`baseUrl`、`paths`、`jsx`、`jsxFactory`、`jsxFragmentFactory`、`jsxImportSource`、`useDefineForClassFields`、`references` 與 `extends`。`target` 選項僅用於決定 `useDefineForClassFields`。
 
 我們建議在測試目錄中設定獨立的 `tsconfig.json`，這樣您就可以專門為測試變更一些偏好設定。以下是範例目錄結構。
 
@@ -52,16 +51,15 @@ playwright.config.ts
 
 ### tsconfig 路徑對應
 
-Playwright 支援 `tsconfig.json` 中宣告的[路徑對應](https://www.typescriptlang.org/docs/handbook/module-resolution.html#path-mapping)。請確保同時設定 `baseUrl`。
+Playwright 支援 `tsconfig.json` 中宣告的[路徑對應](https://www.typescriptlang.org/docs/handbook/module-resolution.html#path-mapping)。
 
 以下是與 Playwright 相容的 `tsconfig.json` 範例：
 
 ```json title="tsconfig.json"
 {
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
-      "@myhelper/*": ["packages/myhelper/*"] // This mapping is relative to "baseUrl".
+      "@myhelper/*": ["packages/myhelper/*"] // This mapping is relative to the tsconfig.
     }
   }
 }
@@ -77,6 +75,33 @@ test('example', async ({ page }) => {
   await page.getByLabel('User Name').fill(username);
   await page.getByLabel('Password').fill(password);
 });
+```
+
+### tsconfig JSX 選項
+
+Playwright 會依照 `tsconfig.json` 中的 `jsx`、`jsxFactory`、`jsxFragmentFactory` 與 `jsxImportSource` 選項，編譯 `.tsx` 與 `.jsx` 檔案中的 JSX。當未指定 `jsx`，或其值為 `preserve`、`react-native` 時，Playwright 會使用 `react/jsx-runtime` 的自動執行階段（automatic runtime）。
+
+```json title="tsconfig.json"
+{
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact"
+  }
+}
+```
+
+### tsconfig 類別欄位
+
+Playwright 會依照 `tsconfig.json` 中的 `useDefineForClassFields` 選項，編譯 TypeScript 類別欄位（class fields）。與 `tsc` 相同：未指定時，對於 `ES2022` 及更新的 target 會啟用此選項；未指定 `target` 時也會啟用。
+
+啟用 `useDefineForClassFields` 時，類別欄位遵循 JavaScript 語意，因此欄位初始化器會在建構子主體之前執行，無法存取建構子參數屬性。若要保留舊版 TypeScript 語意，請停用此選項。
+
+```json title="tsconfig.json"
+{
+  "compilerOptions": {
+    "useDefineForClassFields": false
+  }
+}
 ```
 
 ### tsconfig 解析
@@ -111,7 +136,7 @@ export default defineConfig({
 
 在這種情況下，您可以在將測試傳送到 Playwright 之前執行自己的 TypeScript 編譯。
 
-首先在測試目錄內新增 `tsconfig.json` 檔案：
+首先在測試目錄內加入 `tsconfig.json` 檔案：
 
 ```json
 {
@@ -125,7 +150,7 @@ export default defineConfig({
 }
 ```
 
-在 `package.json` 中，新增兩個腳本：
+在 `package.json` 中，加入兩個腳本：
 
 ```json
 {
@@ -136,17 +161,11 @@ export default defineConfig({
 }
 ```
 
-`pretest` 腳本在測試上執行 typescript。`test` 將執行已產生到 `tests-out` 目錄的測試。`-c` 引數組態設定測試執行器以在 `tests-out` 目錄內尋找測試。
+`pretest` 腳本會對測試執行 TypeScript。`test` 將執行已產生到 `tests-out` 目錄的測試。`-c` 引數組態設定測試執行器以在 `tests-out` 目錄內尋找測試。
 
 然後 `npm run test` 將建置測試並執行它們。
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -159,10 +178,11 @@ export default defineConfig({
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -181,6 +201,7 @@ export default defineConfig({
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -188,9 +209,18 @@ export default defineConfig({
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -208,6 +238,7 @@ export default defineConfig({
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -220,6 +251,7 @@ export default defineConfig({
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -241,6 +273,7 @@ export default defineConfig({
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

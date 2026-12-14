@@ -5,7 +5,6 @@ title: "瀏覽器"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -57,7 +56,7 @@ playwright install --with-deps chromium
 
 ## 設定瀏覽器
 
-Playwright 可以在 Chromium、WebKit 和 Firefox 瀏覽器上執行測試，也可以在品牌瀏覽器（如 Google Chrome 和 Microsoft Edge）上執行測試。它也可以在模擬的平板電腦和行動裝置上執行。請參閱[裝置參數註冊表](https://github.com/microsoft/playwright/blob/main/packages/playwright-core/src/server/deviceDescriptorsSource.json)取得所選桌面、平板電腦和行動裝置的完整清單。
+Playwright 可以在 Chromium、WebKit 和 Firefox 瀏覽器上執行測試，也可以在品牌瀏覽器（如 Google Chrome 和 Microsoft Edge）上執行測試。它也可以在模擬的平板電腦和行動裝置上執行。請參閱[裝置參數註冊表](https://github.com/microsoft/playwright/blob/main/packages/isomorphic/deviceDescriptorsSource.json)取得所選桌面、平板電腦和行動裝置的完整清單。
 
 ### 在不同瀏覽器上執行測試
 
@@ -138,7 +137,7 @@ Google Chrome 和 Microsoft Edge 已切換到[新的無頭模式](https://develo
 pytest test_login.py --browser-channel msedge
 ```
 
-######
+###### 
 或者在直接使用函式庫時，您可以在啟動瀏覽器時指定瀏覽器[通道](/api/class-browsertype.mdx#browser-type-launch-option-channel)：
 
 ```python
@@ -274,7 +273,7 @@ set NODE_EXTRA_CA_CERTS="C:\certs\root.crt"
 </TabItem>
 </Tabs>
 
-如果您的網路連線到 Playwright 瀏覽器檔案庫的速度很慢，您可以使用 `PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT` 環境變數以毫秒為單位增加連線逾時：
+如果瀏覽器封存檔下載緩慢或停滯，您可以使用 `PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT` 環境變數，以毫秒為單位增加下載 socket 逾時。儘管名稱如此，這其實是閒置逾時而非連線逾時；它限制下載在未接收資料的情況下可持續多久，預設為 30 秒：
 
 <Tabs
   groupId="bash-flavor"
@@ -497,7 +496,7 @@ playwright install
 </TabItem>
 </Tabs>
 
-執行 Playwright 腳本時，要求它在共用位置搜尋瀏覽器。
+執行 Playwright 腳本時，要求 Playwright 在共用位置搜尋瀏覽器。
 
 <Tabs
   groupId="bash-flavor"
@@ -534,18 +533,22 @@ python playwright_script.py
 </TabItem>
 </Tabs>
 
-Playwright 會跟蹤需要那些瀏覽器的套件，並在您更新 Playwright 到較新版本時進行垃圾回收。
+Playwright 會追蹤需要那些瀏覽器的套件，並在您更新 Playwright 到較新版本時進行垃圾回收。
 
 :::note
 
-開發者可以透過在 `.bashrc` 中輸出 `PLAYWRIGHT_BROWSERS_PATH=$HOME/pw-browsers` 來選擇此模式。
+開發者可以透過在 `.bashrc` 中匯出 `PLAYWRIGHT_BROWSERS_PATH=$HOME/pw-browsers` 來選擇加入此模式。
 :::
 
 ### 過時瀏覽器移除
 
-Playwright 會跟蹤使用其瀏覽器的用戶端。當沒有更多用戶端需要特定版本的瀏覽器時，該版本會從系統中刪除。這樣您可以安全地使用不同版本的 Playwright 實例，同時不會浪費不再使用的瀏覽器的磁碟空間。
+Playwright 會追蹤使用其瀏覽器的用戶端。當沒有更多用戶端需要特定版本的瀏覽器時，該版本會從系統中刪除。這樣您可以安全地使用不同版本的 Playwright 實例，同時不會浪費不再使用的瀏覽器的磁碟空間。
 
-要選擇退出未使用的瀏覽器移除，您可以設定 `PLAYWRIGHT_SKIP_BROWSER_GC=1` 環境變數。
+要選擇退出未使用的瀏覽器移除，您可以設定 `PLAYWRIGHT_SKIP_BROWSER_GC=1` 環境變數，或將 `--no-remove` 選項傳遞給 install 指令：
+
+```bash
+playwright install --no-remove
+```
 
 ### 列出所有已安裝的瀏覽器：
 
@@ -570,7 +573,6 @@ playwright uninstall --all
 ```
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -581,11 +583,15 @@ playwright uninstall --all
 [CDPSession]: /api/class-cdpsession.mdx "CDPSession"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [Error]: /api/class-error.mdx "Error"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
+[FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
@@ -599,14 +605,17 @@ playwright uninstall --all
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

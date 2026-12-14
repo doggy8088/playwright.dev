@@ -5,13 +5,12 @@ title: "API 測試"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
 Playwright 可用於存取您應用程式的 [REST](https://en.wikipedia.org/wiki/Representational_state_transfer) API。
 
-有時您可能想要直接從 Node.js 向伺服器發送請求，而不載入頁面並在其中執行 js 程式碼。在以下情況下可能會很有用：
+有時您可能想要直接從 Node.js 向伺服器傳送請求，而不載入頁面並在其中執行 js 程式碼。在以下情況下可能會很有用：
 - 測試您的伺服器 API。
 - 在測試中存取 Web 應用程式之前準備伺服器端狀態。
 - 在瀏覽器中執行某些操作後驗證伺服器端後置條件。
@@ -20,28 +19,28 @@ Playwright 可用於存取您應用程式的 [REST](https://en.wikipedia.org/wik
 
 ## 撰寫 API 測試
 
-[`APIRequestContext`] 可以透過網路發送各種 HTTP(S) 請求。
+[`APIRequestContext`] 可以透過網路傳送各種 HTTP(S) 請求。
 
-以下範例示範如何使用 Playwright 透過 [GitHub API](https://docs.github.com/en/rest) 測試問題的建立。測試套件將執行以下操作：
+以下範例示範如何使用 Playwright 透過 [GitHub API](https://docs.github.com/en/rest) 測試議題的建立。測試套件將執行以下操作：
 - 在執行測試前建立新的儲存庫。
-- 建立幾個問題並驗證伺服器狀態。
+- 建立幾個議題並驗證伺服器狀態。
 - 在執行測試後刪除儲存庫。
 
 ### 設定
 
-GitHub API 需要身份驗證，因此我們將為所有測試設定一次令牌。同時，我們也會設定 `baseURL` 來簡化測試。您可以將它們放在設定檔中，或在測試檔案中使用 `test.use()`。
+GitHub API 需要身份驗證，因此我們將為所有測試設定一次權杖。同時，我們也會設定 `baseURL` 來簡化測試。您可以將它們放在設定檔中，或在測試檔案中使用 `test.use()`。
 
 ```js title="playwright.config.ts"
 import { defineConfig } from '@playwright/test';
 export default defineConfig({
   use: {
-    // 我們發送的所有請求都會到這個 API 端點。
+    // 我們傳送的所有請求都會到這個 API 端點。
     baseURL: 'https://api.github.com',
     extraHTTPHeaders: {
       // 我們根據 GitHub 指南設定這個標頭。
       'Accept': 'application/vnd.github.v3+json',
-      // 為所有請求新增身份驗證令牌。
-      // 假設環境中有可用的個人存取令牌。
+      // 為所有請求新增身份驗證權杖。
+      // 假設環境中有可用的個人存取權杖。
       'Authorization': `token ${process.env.API_TOKEN}`,
     },
   }
@@ -67,9 +66,9 @@ export default defineConfig({
 
 ### 撰寫測試
 
-Playwright Test 附帶內建的 `request` 佈置，它尊重我們指定的設定選項，如 `baseURL` 或 `extraHTTPHeaders`，並準備發送一些請求。
+Playwright Test 附帶內建的 `request` 佈置，它遵循我們指定的設定選項，如 `baseURL` 或 `extraHTTPHeaders`，並準備傳送一些請求。
 
-現在我們可以新增一些測試，這些測試將在儲存庫中建立新問題。
+現在我們可以新增一些測試，這些測試將在儲存庫中建立新議題。
 
 ```js
 const REPO = 'test-repo-1';
@@ -110,7 +109,7 @@ test('should create a feature request', async ({ request }) => {
 });
 ```
 
-### 設定和清理
+### 設定與清理
 
 這些測試假設儲存庫存在。您可能希望在執行測試前建立新的儲存庫，並在測試後刪除它。使用 `beforeAll` 和 `afterAll` 掛勾來實現這一點。
 
@@ -132,7 +131,7 @@ test.afterAll(async ({ request }) => {
 });
 ```
 
-## 使用請求上下文
+## 使用請求情境
 
 在幕後，[`request` 佈置](./api/class-fixtures#fixtures-request) 實際上會呼叫 [apiRequest.newContext()](/api/class-apirequest.mdx#api-request-new-context)。如果您想要更多控制，您隨時可以手動執行此操作。以下是一個獨立的腳本，它執行與上面的 `beforeAll` 和 `afterAll` 相同的操作。
 
@@ -142,7 +141,7 @@ const REPO = 'test-repo-1';
 const USER = 'github-username';
 
 (async () => {
-  // 建立一個將發出 http 請求的上下文。
+  // 建立一個將發出 http 請求的情境。
   const context = await request.newContext({
     baseURL: 'https://api.github.com',
   });
@@ -151,7 +150,7 @@ const USER = 'github-username';
   await context.post('/user/repos', {
     headers: {
       'Accept': 'application/vnd.github.v3+json',
-      // 新增 GitHub 個人存取令牌。
+      // 新增 GitHub 個人存取權杖。
       'Authorization': `token ${process.env.API_TOKEN}`,
     },
     data: {
@@ -163,20 +162,20 @@ const USER = 'github-username';
   await context.delete(`/repos/${USER}/${REPO}`, {
     headers: {
       'Accept': 'application/vnd.github.v3+json',
-      // 新增 GitHub 個人存取令牌。
+      // 新增 GitHub 個人存取權杖。
       'Authorization': `token ${process.env.API_TOKEN}`,
     }
   });
 })();
 ```
 
-## 從 UI 測試發送 API 請求
+## 從 UI 測試傳送 API 請求
 
 在瀏覽器中執行測試時，您可能希望呼叫應用程式的 HTTP API。如果您需要在執行測試前準備伺服器狀態，或在瀏覽器中執行某些操作後檢查伺服器上的後置條件，這可能會很有幫助。所有這些都可以透過 [`APIRequestContext`] 方法來實現。
 
-### 建立前提條件
+### 建立前置條件
 
-以下測試透過 API 建立新問題，然後導航到專案中所有問題的清單，以檢查它是否出現在清單頂部。
+以下測試透過 API 建立新議題，然後導航到專案中所有議題的清單，以檢查它是否出現在清單頂部。
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -184,18 +183,18 @@ import { test, expect } from '@playwright/test';
 const REPO = 'test-repo-1';
 const USER = 'github-username';
 
-// 請求上下文被檔案中的所有測試重複使用。
+// 請求情境被檔案中的所有測試重複使用。
 let apiContext;
 
 test.beforeAll(async ({ playwright }) => {
   apiContext = await playwright.request.newContext({
-    // 我們發送的所有請求都會到這個 API 端點。
+    // 我們傳送的所有請求都會到這個 API 端點。
     baseURL: 'https://api.github.com',
     extraHTTPHeaders: {
       // 我們根據 GitHub 指南設定這個標頭。
       'Accept': 'application/vnd.github.v3+json',
-      // 為所有請求新增身份驗證令牌。
-      // 假設環境中有可用的個人存取令牌。
+      // 為所有請求新增身份驗證權杖。
+      // 假設環境中有可用的個人存取權杖。
       'Authorization': `token ${process.env.API_TOKEN}`,
     },
   });
@@ -222,7 +221,7 @@ test('last created issue should be first in the list', async ({ page }) => {
 
 ### 驗證後置條件
 
-以下測試透過瀏覽器中的使用者介面建立新問題，然後使用 API 檢查它是否已建立：
+以下測試透過瀏覽器中的使用者介面建立新議題，然後使用 API 檢查它是否已建立：
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -230,18 +229,18 @@ import { test, expect } from '@playwright/test';
 const REPO = 'test-repo-1';
 const USER = 'github-username';
 
-// 請求上下文被檔案中的所有測試重複使用。
+// 請求情境被檔案中的所有測試重複使用。
 let apiContext;
 
 test.beforeAll(async ({ playwright }) => {
   apiContext = await playwright.request.newContext({
-    // 我們發送的所有請求都會到這個 API 端點。
+    // 我們傳送的所有請求都會到這個 API 端點。
     baseURL: 'https://api.github.com',
     extraHTTPHeaders: {
       // 我們根據 GitHub 指南設定這個標頭。
       'Accept': 'application/vnd.github.v3+json',
-      // 為所有請求新增身份驗證令牌。
-      // 假設環境中有可用的個人存取令牌。
+      // 為所有請求新增身份驗證權杖。
+      // 假設環境中有可用的個人存取權杖。
       'Authorization': `token ${process.env.API_TOKEN}`,
     },
   });
@@ -264,17 +263,17 @@ test('last created issue should be on the server', async ({ page }) => {
       `https://api.github.com/repos/${USER}/${REPO}/issues/${issueId}`
   );
   expect(newIssue.ok()).toBeTruthy();
-  expect(newIssue.json()).toEqual(expect.objectContaining({
+  expect(await newIssue.json()).toEqual(expect.objectContaining({
     title: 'Bug report 1'
   }));
 });
 ```
 
-## 重複使用認證狀態
+## 重複使用身份驗證狀態
 
-Web 應用程式使用基於 Cookie 或基於令牌的身份驗證，其中認證狀態儲存為 [cookies](https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies)。Playwright 提供 [apiRequestContext.storageState()](/api/class-apirequestcontext.mdx#api-request-context-storage-state) 方法，可用於從已認證的上下文中擷取儲存狀態，然後使用該狀態建立新的上下文。
+Web 應用程式使用以 Cookie 或權杖為基礎的身份驗證，其中身份驗證狀態儲存為 [Cookie](https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies)。Playwright 提供 [apiRequestContext.storageState()](/api/class-apirequestcontext.mdx#api-request-context-storage-state) 方法，可用於從已通過身份驗證的情境中擷取儲存狀態，然後使用該狀態建立新的情境。
 
-儲存狀態在 [`BrowserContext`] 和 [`APIRequestContext`] 之間是可互換的。您可以使用它透過 API 呼叫登入，然後建立一個已包含 cookies 的新上下文。以下程式碼片段從已認證的 [`APIRequestContext`] 中擷取狀態，並使用該狀態建立新的 [`BrowserContext`]。
+儲存狀態在 [`BrowserContext`] 和 [`APIRequestContext`] 之間是可互換的。您可以使用它透過 API 呼叫登入，然後建立一個已包含 Cookie 的新情境。以下程式碼片段從已通過身份驗證的 [`APIRequestContext`] 中擷取狀態，並使用該狀態建立新的 [`BrowserContext`]。
 
 ```js
 const requestContext = await request.newContext({
@@ -287,17 +286,17 @@ await requestContext.get(`https://api.example.com/login`);
 // 將儲存狀態儲存到檔案中。
 await requestContext.storageState({ path: 'state.json' });
 
-// 使用已儲存的儲存狀態建立新的上下文。
+// 使用已儲存的儲存狀態建立新的情境。
 const context = await browser.newContext({ storageState: 'state.json' });
 ```
 
-## Context request vs 全域 request
+## 情境請求與全域請求
 
 有兩種類型的 [`APIRequestContext`]：
 * 與 [`BrowserContext`] 關聯的
 * 獨立實例，透過 [apiRequest.newContext()](/api/class-apirequest.mdx#api-request-new-context) 建立
 
-主要差異是透過 [browserContext.request](/api/class-browsercontext.mdx#browser-context-request) 和 [page.request](/api/class-page.mdx#page-request) 存取的 [`APIRequestContext`] 將會從瀏覽器上下文填入請求的 `Cookie` 標頭，並且如果 [`APIResponse`] 有 `Set-Cookie` 標頭，將自動更新瀏覽器 cookies：
+主要差異是透過 [browserContext.request](/api/class-browsercontext.mdx#browser-context-request) 和 [page.request](/api/class-page.mdx#page-request) 存取的 [`APIRequestContext`] 將會從瀏覽器情境填入請求的 `Cookie` 標頭，並且如果 [`APIResponse`] 有 `Set-Cookie` 標頭，將自動更新瀏覽器 Cookie：
 
 ```js
 test('context request will share cookie storage with its browser context', async ({
@@ -305,7 +304,7 @@ test('context request will share cookie storage with its browser context', async
   context,
 }) => {
   await context.route('https://www.github.com/', async route => {
-    // 發送與瀏覽器上下文共享 cookie 儲存的 API 請求。
+    // 傳送與瀏覽器情境共享 Cookie 儲存空間的 API 請求。
     const response = await context.request.fetch(route.request());
     const responseHeaders = response.headers();
 
@@ -313,10 +312,10 @@ test('context request will share cookie storage with its browser context', async
     const responseCookies = new Map(responseHeaders['set-cookie']
         .split('\n')
         .map(c => c.split(';', 2)[0].split('=')));
-    // 回應將在 'Set-Cookie' 標頭中有 3 個 cookies。
+    // 回應將在 'Set-Cookie' 標頭中有 3 個 Cookie。
     expect(responseCookies.size).toBe(3);
     const contextCookies = await context.cookies();
-    // 瀏覽器上下文將已經包含來自 API 回應的所有 cookies。
+    // 瀏覽器情境將已經包含來自 API 回應的所有 Cookie。
     expect(new Map(contextCookies.map(({ name, value }) =>
       [name, value])
     )).toEqual(responseCookies);
@@ -330,7 +329,7 @@ test('context request will share cookie storage with its browser context', async
 });
 ```
 
-如果您不希望 [`APIRequestContext`] 使用和更新來自瀏覽器上下文的 cookies，您可以手動建立新的 [`APIRequestContext`] 實例，它將有自己的獨立 cookies：
+如果您不希望 [`APIRequestContext`] 使用和更新來自瀏覽器情境的 Cookie，您可以手動建立新的 [`APIRequestContext`] 實例，它將有自己的獨立 Cookie：
 
 ```js
 test('global context request has isolated cookie storage', async ({
@@ -339,7 +338,7 @@ test('global context request has isolated cookie storage', async ({
   browser,
   playwright
 }) => {
-  // 建立具有獨立 cookie 儲存的新 APIRequestContext 實例。
+  // 建立具有獨立 Cookie 儲存空間的新 APIRequestContext 實例。
   const request = await playwright.request.newContext();
   await context.route('https://www.github.com/', async route => {
     const response = await request.fetch(route.request());
@@ -348,18 +347,18 @@ test('global context request has isolated cookie storage', async ({
     const responseCookies = new Map(responseHeaders['set-cookie']
         .split('\n')
         .map(c => c.split(';', 2)[0].split('=')));
-    // 回應將在 'Set-Cookie' 標頭中有 3 個 cookies。
+    // 回應將在 'Set-Cookie' 標頭中有 3 個 Cookie。
     expect(responseCookies.size).toBe(3);
     const contextCookies = await context.cookies();
-    // 瀏覽器上下文將不會有來自獨立 API 請求的任何 cookies。
+    // 瀏覽器情境將不會有來自獨立 API 請求的任何 Cookie。
     expect(contextCookies.length).toBe(0);
 
-    // 手動匯出 cookie 儲存。
+    // 手動匯出 Cookie 儲存空間。
     const storageState = await request.storageState();
-    // 建立新的上下文並使用來自全域請求的 cookies 初始化它。
+    // 建立新的情境並使用來自全域請求的 Cookie 初始化它。
     const browserContext2 = await browser.newContext({ storageState });
     const contextCookies2 = await browserContext2.cookies();
-    // 新的瀏覽器上下文將已經包含來自 API 回應的所有 cookies。
+    // 新的瀏覽器情境將已經包含來自 API 回應的所有 Cookie。
     expect(
         new Map(contextCookies2.map(({ name, value }) => [name, value]))
     ).toEqual(responseCookies);
@@ -375,12 +374,6 @@ test('global context request has isolated cookie storage', async ({
 ```
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -393,10 +386,11 @@ test('global context request has isolated cookie storage', async ({
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -415,6 +409,7 @@ test('global context request has isolated cookie storage', async ({
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -422,9 +417,18 @@ test('global context request has isolated cookie storage', async ({
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -442,6 +446,7 @@ test('global context request has isolated cookie storage', async ({
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
+[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -454,6 +459,7 @@ test('global context request has isolated cookie storage', async ({
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
+[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -475,6 +481,7 @@ test('global context request has isolated cookie storage', async ({
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
+[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

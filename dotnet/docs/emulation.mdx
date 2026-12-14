@@ -5,7 +5,6 @@ title: "模擬"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
-import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 簡介
 
@@ -13,7 +12,7 @@ import ProgressiveImage from '@theme/ProgressiveImage';
 
 ## 裝置
 
-Playwright 內建一組[裝置參數註冊表](https://github.com/microsoft/playwright/blob/main/packages/playwright-core/src/server/deviceDescriptorsSource.json)，使用 [Playwright.Devices](/api/class-playwright.mdx#playwright-devices) 提供選定的桌面、平板和行動裝置。它可以用來模擬特定裝置的瀏覽器行為，例如使用者代理、螢幕大小、檢視區以及是否啟用觸控。所有測試都會使用指定的裝置參數執行。
+Playwright 內建一組[裝置參數註冊表](https://github.com/microsoft/playwright/blob/main/packages/isomorphic/deviceDescriptorsSource.json)，使用 [Playwright.Devices](/api/class-playwright.mdx#playwright-devices) 提供選定的桌面、平板和行動裝置。它可以用來模擬特定裝置的瀏覽器行為，例如使用者代理、螢幕大小、檢視區以及是否啟用觸控。所有測試都會使用指定的裝置參數執行。
 
 ```csharp
 using Microsoft.Playwright;
@@ -28,7 +27,17 @@ var iphone13 = playwright.Devices["iPhone 13"];
 await using var context = await browser.NewContextAsync(iphone13);
 ```
 
-<img width="458" alt="playwright.dev website emulated for iPhone 13" src="https://user-images.githubusercontent.com/13063165/220411073-76fe59f9-9a2d-463d-8e30-c19a7deca133.png" />
+<img height="1582" width="916" alt="playwright.dev website emulated for iPhone 13" src="https://user-images.githubusercontent.com/13063165/220411073-76fe59f9-9a2d-463d-8e30-c19a7deca133.png" />
+
+**注意**：預先設定好的裝置假設使用特定平台。例如「Desktop Chrome」會提供 Windows 專屬的使用者代理字串。
+
+若您想使用執行測試之平台專屬的使用者代理，建議取消設定使用者代理屬性。
+
+```csharp
+var desktopChrome = playwright.Devices["Desktop Chrome"];
+desktopChrome.UserAgent = null;
+var context = await browser.NewContextAsync(desktopChrome);
+```
 
 ## 檢視區
 
@@ -79,7 +88,7 @@ await using var context = await browser.NewContextAsync(new()
 });
 ```
 
-<img width="1394" alt="Bing in german lang and timezone" src="https://user-images.githubusercontent.com/13063165/220416571-ccc96ab1-44bb-4579-8430-64502fc24a15.png" />
+<img height="1824" width="2788" alt="Bing in german lang and timezone" src="https://user-images.githubusercontent.com/13063165/220416571-ccc96ab1-44bb-4579-8430-64502fc24a15.png" />
 
 ## 權限
 
@@ -109,7 +118,7 @@ await using var context = await browser.NewContextAsync(new()
 });
 ```
 
-<img width="1394" alt="geolocation for italy on bing maps" src="https://user-images.githubusercontent.com/13063165/220417670-bb22d815-f5cd-47c4-8562-0b88165eac27.png" />
+<img height="1824" width="2788" alt="geolocation for italy on bing maps" src="https://user-images.githubusercontent.com/13063165/220417670-bb22d815-f5cd-47c4-8562-0b88165eac27.png" />
 
 稍後變更位置：
 
@@ -117,11 +126,11 @@ await using var context = await browser.NewContextAsync(new()
 await context.SetGeolocationAsync(new Geolocation() { Longitude = 48.858455, Latitude = 2.294474 });
 ```
 
-**注意：** 您只能變更情境中所有頁面的地理位置。
+**注意**：您只能變更情境中所有頁面的地理位置。
 
-## 色彩方案與媒體
+## 色彩配置與媒體
 
-模擬使用者的 `"colorScheme"`。支援的值為 'light' 和 'dark'。您也可以使用 [Page.EmulateMediaAsync()](/api/class-page.mdx#page-emulate-media) 模擬媒體類型。
+模擬使用者的 `"colorScheme"`。支援的值為 'light'、'dark' 和 'no-preference'。您也可以使用 [Page.EmulateMediaAsync()](/api/class-page.mdx#page-emulate-media) 模擬媒體類型。
 
 ```csharp
 // Create context with dark mode
@@ -149,11 +158,31 @@ await page.EmulateMediaAsync(new()
 });
 ```
 
-<img width="1394" alt="playwright web in dark mode" src="https://user-images.githubusercontent.com/13063165/220411638-55d2b051-4678-4da7-9f0b-ed22f5a3c47c.png" />
+<img height="1824" width="2788" alt="playwright web in dark mode" src="https://user-images.githubusercontent.com/13063165/220411638-55d2b051-4678-4da7-9f0b-ed22f5a3c47c.png" />
+
+`"reducedMotion"`、`"forcedColors"` 與 `"contrast"` 選項會以相同方式模擬 `prefers-reduced-motion`、`forced-colors` 與 `prefers-contrast` 媒體功能。減少動態的支援值為 `'reduce'` 與 `'no-preference'`，強制色彩為 `'active'` 與 `'none'`，對比度為 `'more'` 與 `'no-preference'`。[Page.EmulateMediaAsync()](/api/class-page.mdx#page-emulate-media) 可為單一頁面變更這些設定。
+
+```csharp
+// Create context with reduced motion, forced colors and more contrast
+await using var context = await browser.NewContextAsync(new()
+{
+    ReducedMotion = ReducedMotion.Reduce, // or NoPreference
+    ForcedColors = ForcedColors.Active, // or None
+    Contrast = Contrast.More // or NoPreference
+});
+
+// Change the media features for the page
+await page.EmulateMediaAsync(new()
+{
+    ReducedMotion = ReducedMotion.Reduce,
+    ForcedColors = ForcedColors.Active,
+    Contrast = Contrast.More
+});
+```
 
 ## User Agent
 
-`User Agent` 包含在裝置中，因此您很少需要變更它，但如果您需要測試不同的使用者代理，可以使用 `userAgent` 屬性覆寫它。
+使用者代理包含在裝置中，因此您很少需要變更它，但如果您需要測試不同的使用者代理，可以使用 `userAgent` 屬性覆寫它。
 
 ```csharp
 var context = await browser.NewContextAsync(new() { UserAgent = "My User Agent" });
@@ -167,6 +196,14 @@ var context = await browser.NewContextAsync(new() { UserAgent = "My User Agent" 
 var context = await browser.NewContextAsync(new() { Offline = true });
 ```
 
+:::note
+離線模擬會影響 HTTP 請求，例如頁面導航、`fetch()` 與 `XMLHttpRequest`。
+
+WebSocket 行為取決於瀏覽器，以及連線是否已經建立。Chromium 與 Firefox 在離線時會讓新的 WebSocket 連線失敗，但不會關閉已開啟的連線。Chromium 可以延後傳入訊息，直到情境恢復連線，而不是遺失訊息；Firefox 在離線時仍可繼續傳遞訊息。WebKit 在離線時可以允許新的 WebSocket 連線，以及已建立連線上的流量。請勿依賴離線模擬來測試 WebSocket 訊息遺失或連線關閉。
+
+離線模擬不會影響 WebRTC 流量：已建立的 `RTCPeerConnection` 仍會透過 UDP 傳送與接收媒體。若要測試 WebRTC 連線中斷，請在瀏覽器外部中斷連線，例如停止 TURN 伺服器，或使用作業系統層級的防火牆。
+:::
+
 ## JavaScript 啟用
 
 模擬停用 JavaScript 的使用者情境。
@@ -176,7 +213,6 @@ var context = await browser.NewContextAsync(new() { JavaScriptEnabled = false })
 ```
 
 
-[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -188,6 +224,8 @@ var context = await browser.NewContextAsync(new() { JavaScriptEnabled = false })
 [CDPSessionEvent]: /api/class-cdpsessionevent.mdx "CDPSessionEvent"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -195,6 +233,7 @@ var context = await browser.NewContextAsync(new() { JavaScriptEnabled = false })
 [FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
+[FunctionAssertions]: /api/class-functionassertions.mdx "FunctionAssertions"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
 [Keyboard]: /api/class-keyboard.mdx "Keyboard"
 [Locator]: /api/class-locator.mdx "Locator"
@@ -203,19 +242,24 @@ var context = await browser.NewContextAsync(new() { JavaScriptEnabled = false })
 [Page]: /api/class-page.mdx "Page"
 [PageAssertions]: /api/class-pageassertions.mdx "PageAssertions"
 [Playwright]: /api/class-playwright.mdx "Playwright"
+[PlaywrightAssertionException]: /api/class-playwrightassertionexception.mdx "PlaywrightAssertionException"
 [PlaywrightAssertions]: /api/class-playwrightassertions.mdx "PlaywrightAssertions"
+[PlaywrightException]: /api/class-playwrightexception.mdx "PlaywrightException"
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

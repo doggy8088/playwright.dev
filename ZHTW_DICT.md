@@ -268,3 +268,32 @@
 - video recording → 影片錄製；tab（瀏覽器）→ 分頁；expiration → 到期時間；Unix timestamp → Unix 時間戳記
 - predicate → 述詞（predicate）；bug reproduction → 錯誤重現；fallback（名詞）→ 備援
 - Parameter/Type/Required/Description（表格表頭）→ 參數／型別／必填／說明；Required 的 yes/no → 是／否
+
+## 新增術語（一般文件增量，2026-12-14）
+- inert / not inert → 惰性／非惰性；actionability → 可操作性
+- passkey → 通行金鑰；virtual authenticator → 虛擬驗證器；virtual WebAuthn credential → 虛擬 WebAuthn 憑證
+- credentials → 憑證；HTTP Basic Authentication → HTTP 基本身份驗證
+- idle timeout → 閒置逾時；idle suspension → 閒置暫停；inactivity monitoring → 閒置監控
+- opt in / opt out → 選擇加入／選擇退出；browser archive → 瀏覽器封存檔
+- reduced motion → 減少動態效果；forced colors → 強制色彩；contrast → 對比度；color scheme → 色彩配置
+- Back/Forward Cache (BFCache) → 返回／前進快取；hydration → 水合
+- network stack → 網路堆疊；request interception → 請求攔截；redirect → 重新導向
+- prototype pollution → 原型污染；deprecated → 已棄用；layout selector → 版面配置選擇器
+- auto-retrying assertions → 自動重試斷言；soft assertion → 軟性斷言
+- asymmetric matcher → 非對稱比對器；generic matcher → 泛型比對器；matcher → 比對器
+- constraint → 約束條件；template → 範本；seed test → 種子測試；test plan → 測試計畫
+- test lock → 測試鎖；conditional retries → 條件式重試；retry strategy → 重試策略；test list → 測試清單
+- component testing → 元件測試；class fields → 類別欄位；named capture group → 具名擷取群組
+- local storage → 本機儲存；session storage → 工作階段儲存空間
+- frame rate → 影格率；lossless / lossy → 無損／有損；observability → 可觀測性；interoperability → 互通性
+- host-only cookie → 僅限主機的 cookie；named pipe → 具名管道；base class → 基底類別
+- authorization → 授權；personal access token → 個人存取權杖；instance → 執行個體
+- image tag → 映像檔標籤；base image → 基礎映像檔；launch options → 啟動選項
+- user data directory → 使用者資料目錄；in-memory server → 記憶體內伺服器
+- system dependency → 系統相依套件；thread-safe → 執行緒安全；soft assertion → 軟性斷言
+- lifecycle events → 生命週期事件；freeze / thaw → 凍結／解凍；accessible description → 無障礙說明
+- shortcut（API 簡寫）→ 簡寫；user-visible locator → 使用者可見的定位器
+- worker-scoped / test-scoped fixture → 工作程序範圍／測試範圍的佈置
+- client certificate → 用戶端憑證；trace / video modes → 追蹤模式／影片模式
+- artifact collection → 成品收集；job-level timeout → 工作層級的逾時
+- dedicated worker → 專用工作程序；content script → 內容腳本；payload stream → 酬載串流
