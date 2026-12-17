@@ -1,0 +1,530 @@
+---
+id: getting-started-cli
+title: "程式開發代理"
+---
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import HTMLCard from '@site/src/components/HTMLCard';
+
+## 簡介 {/* #introduction */}
+
+Playwright 內建 `playwright-cli`，這是一套為程式開發代理設計的瀏覽器自動化命令列介面。它透過精簡的 CLI 指令與可安裝的技能，提供節省 token 的瀏覽器控制，讓需要在有限上下文視窗內同時兼顧瀏覽器自動化、大型程式碼庫與推理的代理程式特別適用。
+
+本指南涵蓋基本要點。完整參考請參閱 [Playwright CLI 文件](https://playwright.dev/agent-cli/introduction)。
+
+### `playwright-cli` 與 Playwright MCP 的比較 {/* #playwright-cli-vs-playwright-mcp */}
+- **`playwright-cli`** 最適合偏好節省 token、以技能為基礎工作流程的**程式開發代理**（Claude Code、GitHub Copilot 等）。CLI 指令可避免將大型工具結構描述與冗長的無障礙樹載入模型上下文。
+- **MCP** 最適合能受益於持久狀態、並對頁面結構進行迭代推理的專門代理迴圈，例如探索式自動化或長時間自主工作流程。請參閱 [MCP 入門指南](./getting-started-mcp.mdx)。
+
+## 前置需求 {/* #prerequisites */}
+
+開始之前，請確認您已安裝下列項目：
+- [Node.js](https://nodejs.org/) 20 或更新版本
+- 程式開發代理：Claude Code、GitHub Copilot 或同類工具
+
+## 安裝 {/* #installation */}
+
+全域安裝 `playwright-cli`：
+
+```bash
+npm install -g @playwright/cli@latest
+playwright-cli --help
+```
+
+Playwright 1.59 與更新版本也內建此 CLI。在已安裝 Playwright 的專案中，請在所有指令中以 `npx playwright cli` 取代 `playwright-cli`：
+
+```bash
+npx playwright cli --help
+```
+
+### 安裝技能 {/* #installing-skills */}
+
+Claude Code 與 GitHub Copilot 等程式開發代理可以使用本機安裝的技能，取得關於可用指令的更豐富上下文：
+
+```bash
+playwright-cli install --skills            # install into .claude/skills
+playwright-cli install --skills=agents     # install into .agents/skills, for other agents
+playwright-cli install --skills --global   # install into your home directory, for all projects
+```
+
+此技能會說明下列指令，並附有特定任務的參考指南，例如執行與除錯 Playwright 測試、產生測試、模擬請求、追蹤與影片錄製。
+
+### 不使用技能的操作 {/* #skills-less-operation */}
+
+您也可以直接讓代理程式使用 CLI，讓它自行探索指令：
+
+```txt
+Test the "add todo" flow on https://demo.playwright.dev/todomvc using playwright-cli.
+Check playwright-cli --help for available commands.
+```
+
+## 第一步 {/* #first-steps */}
+
+### 互動示範 {/* #interactive-demo */}
+
+試著這樣請您的程式開發代理做：
+
+```txt
+Use playwright skills to test https://demo.playwright.dev/todomvc/.
+Take screenshots for all successful and failing scenarios.
+```
+
+### 手動操作一遍 {/* #manual-walkthrough */}
+
+您也可以手動執行指令，了解 CLI 的運作方式：
+
+```bash
+playwright-cli open https://demo.playwright.dev/todomvc/ --headed
+playwright-cli type "Buy groceries"
+playwright-cli press Enter
+playwright-cli type "Water flowers"
+playwright-cli press Enter
+playwright-cli check e21
+playwright-cli screenshot
+```
+
+每道指令執行後，CLI 會輸出目前頁面狀態的快照：
+
+```txt
+### Page
+- Page URL: https://demo.playwright.dev/todomvc/#/
+- Page Title: React • TodoMVC
+### Snapshot r1
+- [Snapshot](.playwright-cli/page-2026-02-14T19-22-42-679Z.yml)
+```
+
+## 核心指令 {/* #core-commands */}
+
+### 與頁面互動 {/* #interacting-with-pages */}
+
+```bash
+playwright-cli open [url]               # open browser, optionally navigate to url
+playwright-cli goto <url>               # navigate to a url
+playwright-cli click <ref> [button]     # click an element
+playwright-cli dblclick <ref> [button]  # double click an element
+playwright-cli type <text>              # type text into editable element
+playwright-cli fill <ref> <text>        # fill text into editable element
+playwright-cli fill <ref> <text> --submit # fill and press Enter
+playwright-cli select <ref> <value>     # select an option in a dropdown
+playwright-cli check <ref>              # check a checkbox or radio button
+playwright-cli uncheck <ref>            # uncheck a checkbox
+playwright-cli hover <ref>              # hover over element
+playwright-cli drag <startRef> <endRef> # drag and drop between elements
+playwright-cli drop <ref> --path=<file> # drop files onto an element from outside the page
+playwright-cli upload <files...>        # upload one or multiple files
+playwright-cli dialog-accept [prompt]   # accept a dialog
+playwright-cli dialog-dismiss           # dismiss a dialog
+playwright-cli resize <w> <h>           # resize the browser window
+playwright-cli close                    # close the browser
+```
+
+### 指定目標元素 {/* #targeting-elements */}
+
+使用快照中的元素 ref 來指定目標元素：
+
+```bash
+playwright-cli snapshot                 # get snapshot with element refs
+playwright-cli click e15                # click using a ref
+```
+
+您也可以使用 CSS 選擇器或 Playwright 定位器：
+
+```bash
+playwright-cli click "#main > button.submit"
+playwright-cli click "getByRole('button', { name: 'Submit' })"
+playwright-cli click "getByTestId('submit-button')"
+```
+
+### 螢幕截圖與快照 {/* #screenshots-and-snapshots */}
+
+```bash
+playwright-cli snapshot                 # capture page snapshot
+playwright-cli snapshot [ref]           # snapshot a specific element
+playwright-cli snapshot --depth=N       # limit snapshot depth
+playwright-cli snapshot --filename=f    # save snapshot to specific file
+playwright-cli find <text>              # search the snapshot, returns matching nodes
+playwright-cli find --regex <pattern>   # search the snapshot with a regexp
+playwright-cli screenshot               # screenshot of the current page
+playwright-cli screenshot [ref]         # screenshot of a specific element
+playwright-cli screenshot --filename=f  # save with specific filename
+playwright-cli screenshot --full-page   # capture the full scrollable page
+playwright-cli screenshot --hires       # capture using device pixels
+playwright-cli pdf                      # save page as PDF
+```
+
+整頁快照各有一個修訂名稱，例如 `r1`。當指令只稍微變更頁面時，回覆也會在 `Snapshot changes since r1` 下列出自前一修訂以來的變更，讓代理程式不必讀取新的快照檔案：
+
+```txt
+  - main [ref=e2]:
+    - list [ref=e9]:
+-     - listitem [ref=e10]: Draft
++     - listitem [ref=e10]: Published
+```
+
+在大型頁面上，`find` 比完整快照更省成本：它只傳回符合的節點，並附上每個符合處周圍的幾行上下文。
+
+### 導航 {/* #navigation */}
+
+```bash
+playwright-cli go-back                  # go back
+playwright-cli go-forward               # go forward
+playwright-cli reload                   # reload the page
+```
+
+### 鍵盤與滑鼠 {/* #keyboard-and-mouse */}
+
+```bash
+playwright-cli press <key>              # press a key (e.g. Enter, ArrowLeft)
+playwright-cli keydown <key>            # key down
+playwright-cli keyup <key>              # key up
+playwright-cli mousemove <x> <y>        # move mouse
+playwright-cli mousedown [button]       # mouse button down
+playwright-cli mouseup [button]         # mouse button up
+playwright-cli mousewheel <dx> <dy>     # scroll by pixels, negative dy scrolls up
+```
+
+### 分頁 {/* #tabs */}
+
+```bash
+playwright-cli tab-list                 # list all tabs
+playwright-cli tab-new [url]            # create a new tab
+playwright-cli tab-select <index>       # select a tab
+playwright-cli tab-close [index]        # close a tab
+```
+
+將 `--isolated-context=<name>` 傳遞給 `tab-new`，可在獨立的瀏覽器情境中開啟分頁。相同隔離情境中的分頁會共用 Cookie 與儲存空間，因此您可以並排以兩位使用者身分登入。
+
+### 網路 {/* #network */}
+
+```bash
+playwright-cli requests                 # list network requests since page load
+playwright-cli requests --filter=<regexp> # only requests with a matching URL
+playwright-cli request <num>            # show full details of a single request
+playwright-cli response-body <num>      # show only the response body
+playwright-cli route <pattern> [opts]   # mock, abort or modify network requests
+playwright-cli route-list               # list active routes
+playwright-cli unroute [pattern]        # remove routes
+playwright-cli network-state-set offline # simulate offline mode
+```
+
+路由可以傳回模擬回應、中止請求，或從另一個 URL 擷取回應：
+
+```bash
+playwright-cli route "**/api/users" --body='{"users":[]}' --content-type=application/json
+playwright-cli route "**/api/users" --body-file=users.json
+playwright-cli route "**/analytics/**" --abort
+playwright-cli route "https://cdn.example.com/app.js" --upstream=http://localhost:3000/app.js
+```
+
+### 儲存空間 {/* #storage */}
+
+```bash
+playwright-cli state-save [filename]    # save storage state (cookies, localStorage)
+playwright-cli state-load <filename>    # load storage state
+
+# Cookies
+playwright-cli cookie-list [--domain]   # list cookies
+playwright-cli cookie-get <name>        # get a cookie
+playwright-cli cookie-set <name> <val>  # set a cookie
+playwright-cli cookie-delete <name>     # delete a cookie
+playwright-cli cookie-clear             # clear all cookies
+
+# localStorage
+playwright-cli localstorage-list        # list entries
+playwright-cli localstorage-get <key>   # get value
+playwright-cli localstorage-set <k> <v> # set value
+playwright-cli localstorage-delete <k>  # delete entry
+playwright-cli localstorage-clear       # clear all
+```
+
+`sessionstorage-list`、`sessionstorage-get`、`sessionstorage-set`、`sessionstorage-delete` 與 `sessionstorage-clear` 指令對 sessionStorage 做相同的事情。
+
+### 模擬 {/* #emulation */}
+
+```bash
+playwright-cli set-color-scheme dark    # emulate the light or dark color scheme
+playwright-cli set-reduced-motion reduce # emulate the reduced motion preference
+playwright-cli set-forced-colors active # emulate forced colors mode
+playwright-cli set-contrast more        # emulate the preferred contrast
+playwright-cli set-media print          # emulate the CSS media type
+playwright-cli clear-color-scheme       # each set-* command has a matching clear-*
+```
+
+### DevTools {/* #devtools */}
+
+```bash
+playwright-cli console [min-level]      # list console messages
+playwright-cli eval <func> [ref]        # evaluate JavaScript on page or element
+playwright-cli run-code <code>          # run Playwright code snippet
+playwright-cli run-code --filename=f    # run Playwright code from a file
+playwright-cli generate-locator <ref>   # generate a Playwright locator for an element
+playwright-cli highlight <ref>          # show a highlight overlay for an element
+playwright-cli tracing-start            # start trace recording
+playwright-cli tracing-stop             # stop trace recording
+playwright-cli recording-start          # record user actions in the browser
+playwright-cli recording-stop           # stop recording, print actions as Playwright code
+playwright-cli video-start [filename]   # start video recording
+playwright-cli video-chapter <title>    # add chapter marker to video
+playwright-cli video-show-actions       # annotate each action with a callout in the video
+playwright-cli video-stop               # stop video recording
+```
+
+影片檔案名稱的副檔名決定格式：`.webm` 在所有瀏覽器中錄製 VP9 影片，`.mp4` 在 Chromium 中錄製 AV1 影片。未指定檔案名稱時，Chromium 錄製 MP4，其他瀏覽器錄製 WebM。透過瀏覽器擴充功能附加的工作階段僅錄製 WebM。
+
+### 除錯測試 {/* #debugging-tests */}
+
+以 `--debug=cli` 執行 Playwright 測試，可在開始時暫停並印出工作階段名稱。附加到該工作階段以探索頁面，然後逐步執行測試：
+
+```bash
+npx playwright test --debug=cli         # prints debugging instructions with a session name
+playwright-cli attach tw-abcdef         # attach to the paused test
+playwright-cli pause-at <file>:<line>   # run the test up to a location
+playwright-cli step-over                # step over the next call
+playwright-cli resume                   # resume the test
+```
+
+### WebMCP {/* #webmcp */}
+
+頁面可以透過實驗性的 [WebMCP](https://webmachinelearning.github.io/webmcp/) API，為代理程式註冊自己的工具。頁面註冊的工具會列在頁面快照頂部，並可直接呼叫：
+
+```bash
+playwright-cli webmcp-list                       # list tools registered by the page
+playwright-cli webmcp-call <name> [--params]     # call one, passing a JSON object
+playwright-cli webmcp-call <name> --frame=<frame> # call a tool registered in a specific frame
+```
+
+工具名稱、說明、結構描述與結果由頁面提供，因此請將它們視為不受信任的輸入。
+
+### 供指令碼使用的輸出 {/* #output-for-scripts */}
+
+全域 `--raw` 選項會移除輸出中的頁面狀態與產生的程式碼，只保留結果值、錯誤與快照。用它將輸出以管道傳遞給其他工具。全域 `--json` 選項會將每個回覆包裝為 JSON：
+
+```bash
+playwright-cli --raw eval "document.title"
+playwright-cli --raw snapshot > before.yml
+playwright-cli list --json
+```
+
+## 工作階段 {/* #sessions */}
+
+CLI 預設將瀏覽器設定檔保留在記憶體中——Cookie 與儲存狀態會在工作階段內的呼叫之間保留，但瀏覽器關閉時會遺失。使用 `--persistent` 可將設定檔儲存到磁碟。
+
+### 具名工作階段 {/* #named-sessions */}
+
+為不同專案執行多個瀏覽器執行個體。將 `-s=name` 或 `--session name` 傳遞給指令，以與特定瀏覽器通訊：
+
+```bash
+playwright-cli open https://playwright.dev
+playwright-cli -s=example open https://example.com --persistent
+playwright-cli -s=example click e6
+playwright-cli list                     # list all sessions
+```
+
+您可以將程式開發代理組態設定為使用特定工作階段：
+
+```bash
+PLAYWRIGHT_CLI_SESSION=todo-app claude .
+```
+
+### 工作階段管理 {/* #session-management */}
+
+```bash
+playwright-cli list                     # list all sessions
+playwright-cli list --all               # also list other workspaces, and browsers available to attach
+playwright-cli close-all                # close all browsers
+playwright-cli kill-all                 # forcefully kill all browser processes
+playwright-cli -s=name close            # close a named browser
+playwright-cli -s=name delete-data      # delete user data for a named session
+```
+
+無頭工作階段會在沒有指令一小時後自行關閉，因此代理程式忘記關閉的工作階段不會讓瀏覽器持續執行。有頭與已附加的瀏覽器永遠不會自動關閉。用 `open --idle-timeout=<ms>` 或組態檔案中的 `timeouts.idle` 變更逾時，並傳入 `0` 以停用它。
+
+## 監控 {/* #monitoring */}
+
+使用 `playwright-cli show` 開啟視覺儀表板，以觀察並控制所有執行中的瀏覽器工作階段：
+
+```bash
+playwright-cli show
+playwright-cli show --port=9223         # serve the dashboard over HTTP instead of opening a window
+playwright-cli show --annotate          # ask the user for UI review or design feedback
+```
+
+儀表板提供：
+- **工作階段格線** — 所有作用中工作階段依工作區分組，每個都有即時畫面預覽、工作階段名稱、目前 URL 與頁面標題。點擊任何工作階段可放大。您也可以關閉執行中的工作階段，或刪除非作用中工作階段的資料。
+- **工作階段詳細資料** — 選取工作階段的即時檢視，含分頁列、導航控制與完整遠端控制。點擊檢視區可接管滑鼠與鍵盤；按 Escape 釋放。
+
+使用 `--annotate` 時，使用者會在即時頁面上畫框並輸入意見。代理程式會收到標註後的螢幕截圖、標記區域的快照與備註。
+
+## 組態設定 {/* #configuration */}
+
+### 有頭模式 {/* #headed-mode */}
+
+CLI 預設以無頭模式執行。若要看到瀏覽器：
+
+```bash
+playwright-cli open https://playwright.dev --headed
+```
+
+### 瀏覽器選取 {/* #browser-selection */}
+
+```bash
+playwright-cli open --browser=chrome    # use specific browser
+playwright-cli open --browser=firefox
+playwright-cli open --browser=webkit
+playwright-cli open --browser=msedge
+```
+
+### 裝置模擬 {/* #device-emulation */}
+
+```bash
+playwright-cli open --mobile            # emulate a generic mobile device
+playwright-cli open --device="iPhone 15" # emulate a specific device
+```
+
+`--mobile` 在 Chromium 中模擬 Pixel 10，在 WebKit 中模擬 iPhone 17，且不支援 Firefox。行動版頁面通常較輕量，因此快照較小、花費的 token 較少。
+
+### 組態檔案 {/* #configuration-file */}
+
+若要進行進階設定，請使用 JSON 或 INI 組態檔案：
+
+```bash
+playwright-cli --config path/to/config.json open example.com
+```
+
+CLI 也會自動載入 `.playwright/cli.config.json`（若存在），並將 `~/.playwright/cli.config.json` 作為全域預設值。工作區組態會覆寫全域組態，環境變數會覆寫組態檔案，命令列選項則覆寫其他所有設定。
+
+組態檔案支援瀏覽器選項、情境選項、網路規則、逾時等。完整結構描述與環境變數清單請參閱[組態設定參考](https://playwright.dev/agent-cli/configuration)。
+
+### 連接到您的瀏覽器 {/* #connecting-to-your-browser */}
+
+`playwright-cli attach` 不會啟動新的瀏覽器，而是連接到已在執行的瀏覽器。使用 `detach` 可中斷連接並讓該瀏覽器保持開啟。
+
+若要使用您自己的分頁與已登入工作階段，請在 Chrome 或 Edge 中安裝 [Playwright Extension](https://chromewebstore.google.com/detail/playwright-extension/mmlmfjhmonkocbjadbfplnigmagldckm)，並透過它附加：
+
+```bash
+playwright-cli attach --extension=chrome   # or --extension=msedge
+```
+
+此工作階段僅控制您選取的分頁與它開啟的分頁。這些分頁會形成一個以工作階段命名的分頁群組：
+
+```bash
+playwright-cli attach --extension=chrome --session=finance --session-color=blue
+playwright-cli -s=finance goto https://example.com
+playwright-cli -s=finance detach        # leave the tabs open
+playwright-cli -s=finance detach --close-tabs # or close the tabs of the session
+```
+
+此擴充功能會連接到預設瀏覽器設定檔。執行 `playwright-cli list --all` 可查看其他設定檔，以及已啟用遠端除錯的瀏覽器。每個已就緒的項目都附有附加到它的指令：
+
+```bash
+playwright-cli attach --cdp="extension://chrome/Profile 1" # another profile, through the extension
+playwright-cli attach --cdp=remote-debugging://chrome   # Chrome with remote debugging enabled
+playwright-cli attach --cdp=http://localhost:9222       # any CDP endpoint
+```
+
+分頁擁有權、連接核准與設定檔請參閱[擴充功能指南](https://github.com/microsoft/playwright/blob/main/packages/extension/README.md)。
+
+## 快速參考 {/* #quick-reference */}
+
+| 動作 | 指令 |
+| ------------------------- | --------------------------------------------------- |
+| **安裝 CLI** | `npm install -g @playwright/cli@latest` |
+| **安裝技能** | `playwright-cli install --skills` |
+| **開啟頁面** | `playwright-cli open https://example.com` |
+| **點擊元素** | `playwright-cli click e15` |
+| **輸入文字** | `playwright-cli type "hello world"` |
+| **擷取螢幕截圖** | `playwright-cli screenshot` |
+| **取得頁面快照** | `playwright-cli snapshot` |
+| **搜尋快照** | `playwright-cli find "Add to cart"` |
+| **以有頭模式執行** | `playwright-cli open https://example.com --headed` |
+| **使用 Firefox** | `playwright-cli open --browser=firefox` |
+| **模擬行動裝置** | `playwright-cli open --mobile` |
+| **使用您自己的瀏覽器** | `playwright-cli attach --extension=chrome` |
+| **除錯測試** | `npx playwright test --debug=cli` |
+| **監控工作階段** | `playwright-cli show` |
+| **列出頁面 WebMCP 工具** | `playwright-cli webmcp-list` |
+
+## 下一步 {/* #whats-next */}
+- [探索完整的 Playwright CLI 文件](https://playwright.dev/agent-cli/introduction)
+- [為代理迴圈設定 Playwright MCP](./getting-started-mcp.mdx)
+- [使用 web-first 斷言、頁面佈置與定位器撰寫測試](./writing-tests.mdx)
+- [了解追蹤檢視器](./trace-viewer.mdx)
+
+
+[APIRequest]: /api/class-apirequest.mdx "APIRequest"
+[APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
+[APIResponse]: /api/class-apiresponse.mdx "APIResponse"
+[APIResponseAssertions]: /api/class-apiresponseassertions.mdx "APIResponseAssertions"
+[Browser]: /api/class-browser.mdx "Browser"
+[BrowserContext]: /api/class-browsercontext.mdx "BrowserContext"
+[BrowserType]: /api/class-browsertype.mdx "BrowserType"
+[CDPSession]: /api/class-cdpsession.mdx "CDPSession"
+[Clock]: /api/class-clock.mdx "Clock"
+[ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
+[Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
+[Download]: /api/class-download.mdx "Download"
+[ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
+[Error]: /api/class-error.mdx "Error"
+[FileChooser]: /api/class-filechooser.mdx "FileChooser"
+[FormData]: /api/class-formdata.mdx "FormData"
+[Frame]: /api/class-frame.mdx "Frame"
+[FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
+[JSHandle]: /api/class-jshandle.mdx "JSHandle"
+[Keyboard]: /api/class-keyboard.mdx "Keyboard"
+[Locator]: /api/class-locator.mdx "Locator"
+[LocatorAssertions]: /api/class-locatorassertions.mdx "LocatorAssertions"
+[Mouse]: /api/class-mouse.mdx "Mouse"
+[Page]: /api/class-page.mdx "Page"
+[PageAssertions]: /api/class-pageassertions.mdx "PageAssertions"
+[Playwright]: /api/class-playwright.mdx "Playwright"
+[Request]: /api/class-request.mdx "Request"
+[Response]: /api/class-response.mdx "Response"
+[Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
+[Selectors]: /api/class-selectors.mdx "Selectors"
+[TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
+[Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
+[Tracing]: /api/class-tracing.mdx "Tracing"
+[Video]: /api/class-video.mdx "Video"
+[WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
+[WebSocket]: /api/class-websocket.mdx "WebSocket"
+[WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
+[Worker]: /api/class-worker.mdx "Worker"
+[Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
+[EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
+[Promise]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise "Promise"
+[iterator]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols "Iterator"
+[origin]: https://developer.mozilla.org/en-US/docs/Glossary/Origin "Origin"
+[selector]: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_Selectors "selector"
+[Serializable]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify#Description "Serializable"
+[UIEvent.detail]: https://developer.mozilla.org/en-US/docs/Web/API/UIEvent/detail "UIEvent.detail"
+[UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
+[xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
+
+[Any]: https://docs.python.org/3/library/typing.html#typing.Any "Any"
+[bool]: https://docs.python.org/3/library/stdtypes.html "bool"
+[bytes]: https://docs.python.org/3/library/stdtypes.html#bytes "bytes"
+[Callable]: https://docs.python.org/3/library/typing.html#typing.Callable "Callable"
+[EventContextManager]: https://docs.python.org/3/reference/datamodel.html#context-managers "Event context manager"
+[EventEmitter]: https://pyee.readthedocs.io/en/latest/#pyee.BaseEventEmitter "EventEmitter"
+[Exception]: https://docs.python.org/3/library/exceptions.html#Exception "Exception"
+[Dict]: https://docs.python.org/3/library/typing.html#typing.Dict "Dict"
+[float]: https://docs.python.org/3/library/stdtypes.html#numeric-types-int-float-complex "float"
+[int]: https://docs.python.org/3/library/stdtypes.html#numeric-types-int-float-complex "int"
+[List]: https://docs.python.org/3/library/typing.html#typing.List "List"
+[NoneType]: https://docs.python.org/3/library/constants.html#None "None"
+[Pattern]: https://docs.python.org/3/library/re.html "Pattern"
+[URL]: https://en.wikipedia.org/wiki/URL "URL"
+[pathlib.Path]: https://realpython.com/python-pathlib/ "pathlib.Path"
+[str]: https://docs.python.org/3/library/stdtypes.html#text-sequence-type-str "str"
+[Union]: https://docs.python.org/3/library/typing.html#typing.Union "Union"
+[datetime]: https://docs.python.org/3/library/datetime.html#datetime.datetime "datetime"
+
+[all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/python/about "all available image tags"
+[Microsoft Artifact Registry]: https://mcr.microsoft.com/en-us/product/playwright/python/about "Microsoft Artifact Registry"
+[Dockerfile.noble]: https://github.com/microsoft/playwright-python/blob/main/utils/docker/Dockerfile.noble "Dockerfile.noble"

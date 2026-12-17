@@ -219,7 +219,7 @@ export default {
           ],
         },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} Microsoft | 正體中文翻譯由 <a href="https://www.facebook.com/will.fans/">Will 保哥</a> 提供 | 翻譯基於上游 <a href="https://github.com/microsoft/playwright.dev/commit/9e0331e785d8a21ee7b2130f2c5c3b546ce721e2">9e0331e</a>`,
+      copyright: `Copyright © ${new Date().getFullYear()} Microsoft | 正體中文翻譯由 <a href="https://www.facebook.com/will.fans/">Will 保哥</a> 提供 | 翻譯基於上游 <a href="https://github.com/microsoft/playwright.dev/commit/fc794b9ee6f1c54999d97a79597869d5adc50979">fc794b9</a>`,
     },
     algolia: {
       indexName: 'playwright-dotnet',

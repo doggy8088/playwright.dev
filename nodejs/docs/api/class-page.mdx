@@ -3004,6 +3004,39 @@ page.on('download', data => {});
 
 ---
 
+### on('error') {/* #page-event-error */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.66</font><x-search>page.on('error')</x-search>
+
+當此頁面某個事件的監聽器因錯誤而失敗，或以 [page.route()](/api/class-page.mdx#page-route) 加入的處理器因錯誤而失敗時觸發。非同步監聽器與處理器的錯誤也包含在內。
+
+當路由處理器在完成請求之前失敗時，該請求會被中止。
+
+當此事件沒有監聽器時，錯誤不會被處理，可能導致程序停止。情境的監聽器與路由處理器的錯誤會在該情境上觸發，請參閱 [browserContext.on('error')](/api/class-browsercontext.mdx#browser-context-event-error)。
+
+```js
+page.on('error', error => {
+  console.log(`Handler failed: ${error.message}`);
+});
+
+await page.route('**/api/**', async route => {
+  // An error here goes to the 'error' listener, and the request is aborted.
+  const response = await route.fetch();
+  await route.fulfill({ response });
+});
+```
+
+**使用方式**
+
+```js
+page.on('error', data => {});
+```
+
+**事件資料**
+- [Error]
+
+---
+
 ### on('filechooser') {/* #page-event-file-chooser */}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9</font><x-search>page.on('filechooser')</x-search>

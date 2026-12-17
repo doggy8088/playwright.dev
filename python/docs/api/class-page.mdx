@@ -4144,6 +4144,65 @@ page.on("download", handler)
 
 ---
 
+### on("error") {/* #page-event-error */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.66</font><x-search>page.on("error")</x-search>
+
+當此頁面某個事件的監聽器因錯誤而失敗，或以 [page.route()](/api/class-page.mdx#page-route) 加入的處理器因錯誤而失敗時觸發。非同步監聽器與處理器的錯誤也包含在內。
+
+當路由處理器在完成請求之前失敗時，該請求會被中止。
+
+當此事件沒有監聽器時，錯誤不會被處理，可能導致程序停止。情境的監聽器與路由處理器的錯誤會在該情境上觸發，請參閱 [browser_context.on("error")](/api/class-browsercontext.mdx#browser-context-event-error)。
+
+<Tabs
+  groupId="python-flavor"
+  defaultValue="sync"
+  values={[
+    {label: 'Sync', value: 'sync'},
+    {label: 'Async', value: 'async'}
+  ]
+}>
+<TabItem value="sync">
+
+```py
+page.on("error", lambda error: print(f"handler failed: {error}"))
+
+def handle(route):
+    # An error here goes to the "error" listener, and the request is aborted.
+    response = route.fetch()
+    route.fulfill(response=response)
+
+page.route("**/api/**", handle)
+```
+
+</TabItem>
+<TabItem value="async">
+
+```py
+page.on("error", lambda error: print(f"handler failed: {error}"))
+
+async def handle(route):
+    # An error here goes to the "error" listener, and the request is aborted.
+    response = await route.fetch()
+    await route.fulfill(response=response)
+
+await page.route("**/api/**", handle)
+```
+
+</TabItem>
+</Tabs>
+
+**使用方式**
+
+```python
+page.on("error", handler)
+```
+
+**事件資料**
+- [Error]
+
+---
+
 ### on("filechooser") {/* #page-event-file-chooser */}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.9</font><x-search>page.on("filechooser")</x-search>

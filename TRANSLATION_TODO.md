@@ -6,16 +6,16 @@
 
 ---
 
-總計：905 檔
+總計：913 檔
 
-更新時間：2026-12-14T09:45:31.728Z
+更新時間：2026-12-17T00:41:43.000Z
 
 ## 社群（community）（2）
 
 - [x] community/0-welcome.mdx
 - [x] community/ambassadors.mdx
 
-## Node.js（nodejs/docs）（146）
+## Node.js（nodejs/docs）（148）
 
 - [x] nodejs/docs/accessibility-testing.mdx
 - [x] nodejs/docs/actionability.mdx
@@ -115,6 +115,8 @@
 - [x] nodejs/docs/events.mdx
 - [x] nodejs/docs/extensibility.mdx
 - [x] nodejs/docs/frames.mdx
+- [x] nodejs/docs/getting-started-cli.mdx
+- [x] nodejs/docs/getting-started-mcp.mdx
 - [x] nodejs/docs/getting-started-vscode.mdx
 - [x] nodejs/docs/handles.mdx
 - [x] nodejs/docs/input.mdx
@@ -315,7 +317,7 @@
 - [x] nodejs/versioned_docs/version-stable/webview2.mdx
 - [x] nodejs/versioned_docs/version-stable/writing-tests.mdx
 
-## Python（python/docs）（90）
+## Python（python/docs）（92）
 
 - [x] python/docs/actionability.mdx
 - [x] python/docs/api-testing.mdx
@@ -382,6 +384,8 @@
 - [x] python/docs/events.mdx
 - [x] python/docs/extensibility.mdx
 - [x] python/docs/frames.mdx
+- [x] python/docs/getting-started-cli.mdx
+- [x] python/docs/getting-started-mcp.mdx
 - [x] python/docs/handles.mdx
 - [x] python/docs/input.mdx
 - [x] python/docs/intro.mdx
@@ -503,7 +507,7 @@
 - [x] python/versioned_docs/version-stable/webview2.mdx
 - [x] python/versioned_docs/version-stable/writing-tests.mdx
 
-## Java（java/docs）（92）
+## Java（java/docs）（94）
 
 - [x] java/docs/accessibility-testing.mdx
 - [x] java/docs/actionability.mdx
@@ -572,6 +576,8 @@
 - [x] java/docs/events.mdx
 - [x] java/docs/extensibility.mdx
 - [x] java/docs/frames.mdx
+- [x] java/docs/getting-started-cli.mdx
+- [x] java/docs/getting-started-mcp.mdx
 - [x] java/docs/handles.mdx
 - [x] java/docs/input.mdx
 - [x] java/docs/intro.mdx
@@ -695,7 +701,7 @@
 - [x] java/versioned_docs/version-stable/webview2.mdx
 - [x] java/versioned_docs/version-stable/writing-tests.mdx
 
-## .NET（dotnet/docs）（92）
+## .NET（dotnet/docs）（94）
 
 - [x] dotnet/docs/actionability.mdx
 - [x] dotnet/docs/api-testing.mdx
@@ -765,6 +771,8 @@
 - [x] dotnet/docs/events.mdx
 - [x] dotnet/docs/extensibility.mdx
 - [x] dotnet/docs/frames.mdx
+- [x] dotnet/docs/getting-started-cli.mdx
+- [x] dotnet/docs/getting-started-mcp.mdx
 - [x] dotnet/docs/handles.mdx
 - [x] dotnet/docs/input.mdx
 - [x] dotnet/docs/intro.mdx

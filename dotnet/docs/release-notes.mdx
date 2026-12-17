@@ -9,6 +9,86 @@ import HTMLCard from '@site/src/components/HTMLCard';
 
 import LiteYouTube from '@site/src/components/LiteYouTube';
 
+## 版本 1.66
+
+### 🔁 重試一整段斷言
+
+新的 [Expect()](/api/class-playwrightassertions.mdx#playwright-assertions-expect-function) 與 [Expect(Callback).ToPassAsync()](/api/class-functionassertions.mdx#function-assertions-to-pass) 會重試回呼，直到它完成且未擲回例外：
+
+```csharp
+await Expect(async () =>
+{
+    var response = await page.APIRequest.GetAsync("https://example.com/status");
+    await Expect(response).ToBeOKAsync();
+}).ToPassAsync(new() { Timeout = 60_000 });
+```
+
+非同步回呼與同步 `Action` 回呼都支援。預設逾時為 30 秒；可用 `SetDefaultExpectToPassTimeout` 變更，或為單次呼叫設定 [Timeout](/api/class-functionassertions.mdx#function-assertions-to-pass-option-timeout)。使用 [Intervals](/api/class-functionassertions.mdx#function-assertions-to-pass-option-intervals) 控制嘗試之間的延遲。`SetDefaultExpectTimeout` 不會變更此逾時。
+
+### 🔌 連接到瀏覽器設定檔
+
+[BrowserType.ConnectOverCDPAsync()](/api/class-browsertype.mdx#browser-type-connect-over-cdp) 現在接受 `extension://` URL，可透過 [Playwright Extension](https://chromewebstore.google.com/detail/playwright-extension/mmlmfjhmonkocbjadbfplnigmagldckm) 連接。瀏覽器會開啟擴充功能的連接頁面，讓您選取要分享的分頁：
+
+```csharp
+var browser = await playwright.Chromium.ConnectOverCDPAsync("extension://chrome",
+    new() { Timeout = 120_000 });
+var context = browser.Contexts[0];
+foreach (var page in context.Pages)
+    Console.WriteLine(page.Url);
+```
+
+使用 `extension://chrome/Profile 1` 可選擇其他設定檔。新的 `remote-debugging://` URL 可連接到已啟用遠端除錯的瀏覽器，例如 `remote-debugging://msedge`。兩種形式都接受 URL 編碼的 `userDataDir` 查詢參數，以指定非預設的使用者資料目錄。
+
+### 🎬 Chromium 中的 MP4 錄製
+
+當路徑以 `.mp4` 結尾時，[Screencast.StartAsync()](/api/class-screencast.mdx#screencast-start) 現在會將 AV1 影片錄製到 MP4 檔案中。Chromium 使用內建編碼器，不需要外部 FFmpeg 程序：
+
+```csharp
+await page.Screencast.StartAsync(new() { Path = "video.mp4" });
+await page.GotoAsync("https://example.com");
+await page.Screencast.StopAsync();
+```
+
+MP4 錄製僅支援 Chromium。請使用 `.webm` 在任何瀏覽器中錄製 VP9。[Quality](/api/class-screencast.mdx#screencast-start-option-quality) 選項不適用於 MP4 錄製。
+
+### 新的 API
+
+#### 瀏覽器連接
+- 新的 [LaunchOptions](/api/class-browsertype.mdx#browser-type-connect-option-launch-options) 會將瀏覽器啟動選項傳遞給為每個連接啟動瀏覽器的伺服器。伺服器會忽略它不允許的選項。
+
+#### 頁面與定位器
+- 新的 [Background](/api/class-browsercontext.mdx#browser-context-new-page-option-background) 會開啟頁面，但不選取它或將它帶到前景。
+- [Page.GetByLabel()](/api/class-page.mdx#page-get-by-label)、[Frame.GetByLabel()](/api/class-frame.mdx#frame-get-by-label) 與 [Locator.GetByLabel()](/api/class-locator.mdx#locator-get-by-label) 現在支援與表單相關聯的自訂元素上的關聯標籤。
+
+#### 測試執行器整合
+- NUnit、MSTest、xUnit 與 xUnit v3 基底類別現在會讀取 `PLAYWRIGHT_BROWSER`，以選取 `chromium`、`firefox` 或 `webkit`。它優先於 `BROWSER` 與 `BrowserName` 執行設定。當 `BROWSER` 命名的是支援的瀏覽器時仍可運作；其他值現在會被忽略。
+- [測試執行器基底類別](./test-runners.mdx)現在在重用瀏覽器時，會遵循每個測試類別的啟動與連接選項。覆寫 `LaunchOptionsAsync` 可為類別提供自己的啟動選項。新的 `MaxBrowsersPerWorker` 執行設定可控制每個工作程序保留多少個具有不同選項的瀏覽器；預設為 `1`。
+
+### 重大變更 ⚠️
+- [Locator.WaitForFunctionAsync()](/api/class-locator.mdx#locator-wait-for-function) 現在會等待 JavaScript 述詞傳回的 promise，再檢查其值。解析為 `false` 的非同步述詞會繼續等待，而不是立即成功；被拒絕的 promise 現在會使呼叫失敗。
+- [Aria 快照](./aria-snapshots.mdx)現在會為具有原生 `required` 或 `aria-required="true"` 的控制項包含 `[required]`。這可能需要更新快照預期。`<option>` 與 `<optgroup>` 元素的無障礙名稱，現在會在有 `label` 屬性時使用該屬性。
+- AI 模式的 aria 快照現在會盡可能將連結 URL 相對於文件的 base URI 縮短，並在 iframe 節點上包含 `/baseURI`。請將印出的連結相對於對應文件的 `document.baseURI` 解析，而不是將每個連結都視為絕對 URL。
+- 以 `Url` 加入的 Cookie 現在使用 RFC 6265 預設路徑，不含最後的斜線。例如，`https://example.com/api/login` 產生的 Cookie 路徑為 `/api`，而不是 `/api/`。如果您需要特定範圍，請明確設定 `Path` 與 `Domain`。
+- 事件處理器、路由處理器、繫結與等待述詞現在會在每個連接專屬的執行緒上啟動。請勿以 Playwright 呼叫的 `.Result`、`.Wait()` 或 `GetAwaiter().GetResult()` 封鎖此執行緒；請改用 `await`。此執行緒不會繼承呼叫端的 `ExecutionContext`，因此請在註冊處理器之前，先擷取 `AsyncLocal` 狀態或 NUnit 的 `TestContext` 等值。
+- 未使用的 `IPlaywrightAssertions` 介面已移除。請改用既有的靜態 `Assertions.Expect` 方法。
+
+### 公告
+- `Microsoft.Playwright.MSTest.v4` 現在相依於穩定的 MSTest 4.0.0，而不是其已棄用的預覽版。
+- [Google Chrome](./browsers.mdx#google-chrome--microsoft-edge) 現在可在 Linux arm64 上安裝：
+  
+  ```bash
+  pwsh bin/Debug/netX/playwright.ps1 install chrome
+  ```
+  
+### 瀏覽器版本
+- Chromium 160.0.8195.19
+- Mozilla Firefox 162.0
+- WebKit 27.2
+
+此版本也已針對以下穩定通道進行測試：
+- Google Chrome 159
+- Microsoft Edge 159
+
 ## 版本 1.65
 
 ### 🧾 C# 定位器程式碼

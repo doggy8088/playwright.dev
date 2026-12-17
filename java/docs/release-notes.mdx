@@ -9,6 +9,72 @@ import HTMLCard from '@site/src/components/HTMLCard';
 
 import LiteYouTube from '@site/src/components/LiteYouTube';
 
+## 版本 1.66
+
+### 🔌 連接到瀏覽器設定檔
+
+[BrowserType.connectOverCDP()](/api/class-browsertype.mdx#browser-type-connect-over-cdp) 現在接受 `extension://` URL，可透過 [Playwright Extension](https://chromewebstore.google.com/detail/playwright-extension/mmlmfjhmonkocbjadbfplnigmagldckm) 連接。瀏覽器會開啟擴充功能的連接頁面，讓您選取要分享的分頁：
+
+```java
+Browser browser = playwright.chromium().connectOverCDP("extension://chrome",
+    new BrowserType.ConnectOverCDPOptions().setTimeout(120_000));
+BrowserContext context = browser.contexts().get(0);
+for (Page page : context.pages())
+  System.out.println(page.url());
+```
+
+使用 `extension://chrome/Profile 1` 可選擇其他設定檔。新的 `remote-debugging://` URL 可連接到已啟用遠端除錯的瀏覽器，例如 `remote-debugging://msedge`。兩種形式都接受 URL 編碼的 `userDataDir` 查詢參數，以指定非預設的使用者資料目錄。
+
+### 🎬 Chromium 中的 MP4 錄製
+
+當路徑以 `.mp4` 結尾時，[Screencast.start()](/api/class-screencast.mdx#screencast-start) 現在會將 AV1 影片錄製到 MP4 檔案中。Chromium 使用內建編碼器，不需要外部 FFmpeg 程序：
+
+```java
+page.screencast().start(new Screencast.StartOptions().setPath(Paths.get("video.mp4")));
+page.navigate("https://example.com");
+page.screencast().stop();
+```
+
+MP4 錄製僅支援 Chromium。請使用 `.webm` 在任何瀏覽器中錄製 VP9。[setQuality](/api/class-screencast.mdx#screencast-start-option-quality) 選項不適用於 MP4 錄製。
+
+### 新的 API
+
+#### 瀏覽器連接
+- 新的 [setLaunchOptions](/api/class-browsertype.mdx#browser-type-connect-option-launch-options) 會將瀏覽器啟動選項傳遞給為每個連接啟動瀏覽器的伺服器。伺服器會忽略它不允許的選項。
+- 現在可透過 [setEnv](/api/class-playwright.mdx#playwright-create-option-env) 設定 `PLAYWRIGHT_DRIVER_DIR`，以使用自訂的驅動程式目錄。`playwright.cli.dir` 系統屬性仍優先。
+
+#### 頁面與定位器
+- 新的 [Page.ariaSnapshotJSON()](/api/class-page.mdx#page-aria-snapshot-json) 與 [Locator.ariaSnapshotJSON()](/api/class-locator.mdx#locator-aria-snapshot-json) 會以 JSON 字串傳回 aria 快照。
+- 新的 [setBackground](/api/class-browsercontext.mdx#browser-context-new-page-option-background) 會開啟頁面，但不選取它或將它帶到前景。
+- [Page.getByLabel()](/api/class-page.mdx#page-get-by-label)、[Frame.getByLabel()](/api/class-frame.mdx#frame-get-by-label) 與 [Locator.getByLabel()](/api/class-locator.mdx#locator-get-by-label) 現在支援與表單相關聯的自訂元素上的關聯標籤。
+
+#### 網路與 CDP
+- 新的 [BrowserContext.setHTTPCredentials()](/api/class-browsercontext.mdx#browser-context-set-http-credentials) 可為既有情境設定 HTTP 驗證的憑證。傳入清單可為不同來源使用不同憑證。
+- 新的 [setResourcesDir](/api/class-tracing.mdx#tracing-start-har-option-resources-dir) 可在 `content` 為 `HarContentPolicy.ATTACH` 時，設定回應主體的目錄。它與 `.zip` HAR 檔案不相容。
+- 新的 [CDPSession.onEvent(handler)](/api/class-cdpsession.mdx#cdp-session-event-event) 會為從工作階段收到的每個 CDP 事件觸發，因此您可以訂閱所有事件，無需知道它們的名稱。
+
+### 重大變更 ⚠️
+- [Locator.waitForFunction()](/api/class-locator.mdx#locator-wait-for-function) 現在會等待 JavaScript 述詞傳回的 promise，再檢查其值。解析為 `false` 的非同步述詞會繼續等待，而不是立即成功；被拒絕的 promise 現在會使呼叫失敗。
+- [Aria 快照](./aria-snapshots.mdx)現在會為具有原生 `required` 或 `aria-required="true"` 的控制項包含 `[required]`。這可能需要更新快照預期。`<option>` 與 `<optgroup>` 元素的無障礙名稱，現在會在有 `label` 屬性時使用該屬性。
+- AI 模式的 aria 快照現在會盡可能將連結 URL 相對於文件的 base URI 縮短，並在 iframe 節點上包含 `/baseURI`。請將印出的連結相對於對應文件的 `document.baseURI` 解析，而不是將每個連結都視為絕對 URL。
+- 以 `url` 加入的 Cookie 現在使用 RFC 6265 預設路徑，不含最後的斜線。例如，`https://example.com/api/login` 產生的 Cookie 路徑為 `/api`，而不是 `/api/`。如果您需要特定範圍，請明確設定 `path` 與 `domain`。
+
+### 公告
+- [Google Chrome](./browsers.mdx#google-chrome--microsoft-edge) 現在可在 Linux arm64 上安裝：
+  
+  ```bash
+  mvn exec:java -e -D exec.mainClass=com.microsoft.playwright.CLI -D exec.args="install chrome"
+  ```
+  
+### 瀏覽器版本
+- Chromium 160.0.8195.19
+- Mozilla Firefox 162.0
+- WebKit 27.2
+
+此版本也已針對以下穩定通道進行測試：
+- Google Chrome 159
+- Microsoft Edge 159
+
 ## 版本 1.65
 
 ### 🧾 Java 中的定位器程式碼
@@ -29,6 +95,9 @@ System.out.println(normalized.toString());
 - Cookie 比對現在遵循 RFC 6265。指定 URL 時，[BrowserContext.cookies()](/api/class-browsercontext.mdx#browser-context-cookies) 和 [APIRequestContext.cookies()](/api/class-apirequestcontext.mdx#api-request-context-cookies) 不再為子網域回傳僅限主機（host-only）的 cookie，也不再為 `/apiv2` 回傳 `Path=/api` 的 cookie，且 `Path=/foo/` 的 cookie 不會比對到 `/foo`。[APIRequestContext] 會將無名稱的 cookie 以 `Cookie: x` 傳送，而非 `Cookie: =x`，並將 `Set-Cookie: token` 儲存為無名稱的 cookie。
 - 代理伺服器的憑證不再傳送給網站。[setProxy](/api/class-browsertype.mdx#browser-type-launch-option-proxy) 選項中的憑證現在只用於回應代理伺服器的驗證挑戰。若要在網站上進行身份驗證，請使用 [setHttpCredentials](/api/class-browser.mdx#browser-new-context-option-http-credentials)。
 - 瀏覽器未呈現的文字，例如未指派到 slot 的文字，或直接位於已關閉 `<details>` 內的文字，不再屬於無障礙名稱與 aria 快照的一部分。這可能會改變帶有名稱的 [Page.getByRole()](/api/class-page.mdx#page-get-by-role)、[Locator.ariaSnapshot()](/api/class-locator.mdx#locator-aria-snapshot) 以及 [assertThat(locator).matchesAriaSnapshot()](/api/class-locatorassertions.mdx#locator-assertions-to-match-aria-snapshot) 的結果。
+
+### 公告
+- Playwright for Java 現在內建 Node.js 26，而非 Node.js 24。在 Linux 上，Node.js 26 需要 `libatomic.so.1`。最小化的容器映像檔可能需要在執行 Playwright 之前先[安裝 `libatomic1`](./intro.mdx#linux-system-dependency)，包括 CLI 的 `install --with-deps` 指令。
 
 ### 瀏覽器版本
 - Chromium 158.0.8127.18

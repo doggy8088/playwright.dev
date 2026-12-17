@@ -9,6 +9,141 @@ import HTMLCard from '@site/src/components/HTMLCard';
 
 import LiteYouTube from '@site/src/components/LiteYouTube';
 
+## 版本 1.66
+
+### 🔁 更靈活地控制重試
+
+[testConfig.retries](/api/class-testconfig.mdx#test-config-retries)、[testProject.retries](/api/class-testproject.mdx#test-project-retries) 以及 [test.describe.configure()](/api/class-test.mdx#test-describe-configure) 的 `retries` 選項，現在接受一組規則，可依錯誤訊息設定重試次數。適用的是符合條件中最大的 `count`，並以最近一次失敗的嘗試決定哪些規則符合：
+
+```js title="playwright.config.ts"
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  retries: [
+    { count: 1 },
+    { count: 3, condition: /Target crashed|worker process exited unexpectedly/ },
+  ],
+});
+```
+
+[testConfig.retryStrategy](/api/class-testconfig.mdx#test-config-retry-strategy) 的新值 `'deferred'` 會將重試排在尚未執行的測試之後。與 `'isolated'` 不同，延後重試可以平行執行，上限為設定的工作程序數：
+
+```js title="playwright.config.ts"
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  retries: 2,
+  retryStrategy: 'deferred',
+});
+```
+
+深入了解[條件式重試](./test-retries.mdx#conditional-retries)與[重試策略](./test-retries.mdx#retry-strategy)。
+
+### 🌐 專案專屬的網頁伺服器
+
+新的 [testProject.webServer](/api/class-testproject.mdx#test-project-web-server) 只會在選取其專案、或選取相依於它的專案時才啟動伺服器。頂層設定的伺服器仍會為整個執行啟動：
+
+```js title="playwright.config.ts"
+import { defineConfig } from '@playwright/test';
+
+export default defineConfig({
+  projects: [
+    {
+      name: 'local',
+      webServer: {
+        command: 'npm run start',
+        url: 'http://localhost:3000',
+        reuseExistingServer: !process.env.CI,
+      },
+      use: { baseURL: 'http://localhost:3000' },
+    },
+    {
+      name: 'production',
+      use: { baseURL: 'https://production.example' },
+    },
+  ],
+});
+```
+
+執行 `npx playwright test --project=production` 不會啟動本機伺服器。專案伺服器會在 `globalSetup` 之後啟動、在 `globalTeardown` 之前停止；這些掛勾中無法使用它們。
+
+### 👀 只定位可見的元素
+
+新的 [testOptions.locateOnlyVisible](/api/class-testoptions.mdx#test-options-locate-only-visible) 會讓定位器只尋找[可見](./actionability.mdx#visible)的元素。它也會讓 [locator.first()](/api/class-locator.mdx#locator-first)、[locator.last()](/api/class-locator.mdx#locator-last) 與 [locator.nth()](/api/class-locator.mdx#locator-nth) 在可見元素中選取。明確的可見性篩選優先。
+
+```js
+test.use({ locateOnlyVisible: true });
+
+test('visible items', async ({ page }) => {
+  await page.setContent('<div hidden>One</div><div>Two</div><div>Three</div>');
+  await expect(page.locator('div')).toHaveCount(2);
+  await expect(page.locator('div').first()).toHaveText('Two');
+});
+```
+
+此選項也可作為 [locateOnlyVisible](/api/class-browser.mdx#browser-new-context-option-locate-only-visible) 與 [locateOnlyVisible](/api/class-browsertype.mdx#browser-type-launch-persistent-context-option-locate-only-visible) 使用。預設為 `false`。
+
+### 🔌 連接到瀏覽器設定檔
+
+[browserType.connectOverCDP()](/api/class-browsertype.mdx#browser-type-connect-over-cdp) 現在接受 `extension://` URL，可透過 [Playwright Extension](https://chromewebstore.google.com/detail/playwright-extension/mmlmfjhmonkocbjadbfplnigmagldckm) 連接。瀏覽器會開啟擴充功能的連接頁面，讓您選取要分享的分頁：
+
+```js
+const browser = await chromium.connectOverCDP('extension://chrome', {
+  timeout: 120_000,
+});
+const context = browser.contexts()[0];
+console.log(context.pages().map(page => page.url()));
+```
+
+使用 `extension://chrome/Profile 1` 可選擇其他設定檔。新的 `remote-debugging://` URL 可連接到已啟用遠端除錯的瀏覽器，例如 `remote-debugging://msedge`。兩種形式都接受 URL 編碼的 `userDataDir` 查詢參數，以指定非預設的使用者資料目錄。
+
+### 🎬 Chromium 中的 MP4 錄製
+
+當路徑以 `.mp4` 結尾時，[screencast.start()](/api/class-screencast.mdx#screencast-start) 現在會將 AV1 影片錄製到 MP4 檔案中。Chromium 使用內建編碼器，不需要外部 FFmpeg 程序：
+
+```js
+await page.screencast.start({ path: 'video.mp4' });
+await page.goto('https://example.com');
+await page.screencast.stop();
+```
+
+MP4 錄製僅支援 Chromium。請使用 `.webm` 在任何瀏覽器中錄製 VP9。[quality](/api/class-screencast.mdx#screencast-start-option-quality) 選項不適用於 MP4 錄製。
+
+### 新的 API
+
+#### 瀏覽器連接
+- 新的 [launchOptions](/api/class-browsertype.mdx#browser-type-connect-option-launch-options) 會將瀏覽器啟動選項傳遞給為每個連接啟動瀏覽器的伺服器。伺服器會忽略它不允許的選項。
+- 新的 [allowedHosts](/api/class-browsertype.mdx#browser-type-launch-server-option-allowed-hosts) 可設定瀏覽器伺服器接受的 `Host` 標頭值，例如透過反向代理連接時。
+
+#### 頁面與定位器
+- 新的 [background](/api/class-browsercontext.mdx#browser-context-new-page-option-background) 會開啟頁面，但不選取它或將它帶到前景。
+- [page.getByLabel()](/api/class-page.mdx#page-get-by-label)、[frame.getByLabel()](/api/class-frame.mdx#frame-get-by-label) 與 [locator.getByLabel()](/api/class-locator.mdx#locator-get-by-label) 現在支援與表單相關聯的自訂元素上的關聯標籤。
+
+#### 報告與測試資訊
+- HTML 報告與追蹤檢視器現在有 **Blink** 模式，會在預期與實際影像之間交替顯示，協助檢查螢幕截圖差異。
+- [JUnit 報告器](./test-reporters.mdx#junit-reporter)現在支援 `addFileAttribute` 與 `fileRoot` 選項，可在報告中包含測試檔案路徑。
+- 新的 [fullProject.workers](/api/class-fullproject.mdx#full-project-workers) 會以數字公開專案的工作程序上限，並解析百分比。
+- 新的 [fullProject.webServer](/api/class-fullproject.mdx#full-project-web-server) 會以陣列公開專案的網頁伺服器設定。
+- 新的 [testInfo.locks](/api/class-testinfo.mdx#test-info-locks) 會列出為測試宣告的鎖，包括繼承的鎖。它不表示鎖目前是否被持有。
+
+### 重大變更 ⚠️
+- [locator.waitForFunction()](/api/class-locator.mdx#locator-wait-for-function) 現在會等待述詞傳回的 promise，再檢查其值。解析為 `false` 的非同步述詞會繼續等待，而不是立即成功；被拒絕的 promise 現在會使呼叫失敗。
+- [Aria 快照](./aria-snapshots.mdx)現在會為具有原生 `required` 或 `aria-required="true"` 的控制項包含 `[required]`。這可能需要更新快照預期。`<option>` 與 `<optgroup>` 元素的無障礙名稱，現在會在有 `label` 屬性時使用該屬性。
+- AI 模式的 aria 快照現在會盡可能將連結 URL 相對於文件的 base URI 縮短，並在 iframe 節點上包含 `/baseURI`。請將印出的連結相對於對應文件的 `document.baseURI` 解析，而不是將每個連結都視為絕對 URL。
+- 以 `url` 加入的 Cookie 現在使用 RFC 6265 預設路徑，不含最後的斜線。例如，`https://example.com/api/login` 產生的 Cookie 路徑為 `/api`，而不是 `/api/`。如果您需要特定範圍，請明確設定 `path` 與 `domain`。
+
+### 公告
+- [Google Chrome](./browsers.mdx#google-chrome--microsoft-edge) 現在可在 Linux arm64 上以 `npx playwright install chrome` 安裝。
+
+### 瀏覽器版本
+- Chromium 160.0.8195.19
+- Mozilla Firefox 162.0
+- WebKit 27.2
+
+此版本也已針對以下穩定通道進行測試：
+- Google Chrome 159
+- Microsoft Edge 159
+
 ## 版本 1.65
 
 ### 🥟 使用 Bun 執行測試

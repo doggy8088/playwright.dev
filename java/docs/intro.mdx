@@ -12,6 +12,16 @@ Playwright 專為滿足端對端測試需求而建立。Playwright 支援所有�
 
 Playwright 以一組 [Maven](https://maven.apache.org/what-is-maven.html) 模組分發。使用它最簡單的方法是向專案的 `pom.xml` 加入一個相依項目，如下所述。如果您不熟悉 Maven，請參閱其[文件](https://maven.apache.org/guides/getting-started/maven-in-five-minutes.html)。
 
+## Linux 系統相依套件 {/* #linux-system-dependency */}
+
+從 Playwright 1.65 起，內建的 Node.js 26 在 Linux 上需要 `libatomic.so.1`。最小化的容器映像檔可能未包含此程式庫。在 Debian 與 Ubuntu 上，請在執行 Playwright 指令或使用 Java API 之前，先以 root 身分安裝 `libatomic1`：
+
+```bash
+apt-get update && apt-get install -y libatomic1
+```
+
+如果內建的 Node.js 無法啟動，CLI 的 `install --with-deps` 指令也無法安裝此程式庫。
+
 ## 使用方式
 
 透過安裝 Playwright 並執行範例檔案來開始使用，親自體驗其功能。
@@ -58,7 +68,7 @@ public class App {
     <dependency>
       <groupId>com.microsoft.playwright</groupId>
       <artifactId>playwright</artifactId>
-      <version>1.65.2</version>
+      <version>1.66.0</version>
     </dependency>
   </dependencies>
   <build>

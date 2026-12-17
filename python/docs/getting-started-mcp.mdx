@@ -1,0 +1,448 @@
+---
+id: getting-started-mcp
+title: "Playwright MCP"
+---
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import HTMLCard from '@site/src/components/HTMLCard';
+
+## 簡介 {/* #introduction */}
+
+Playwright MCP 伺服器透過 [Model Context Protocol](https://modelcontextprotocol.io) 提供瀏覽器自動化功能，讓 LLM 能使用結構化的無障礙快照與網頁互動。它可與 VS Code、Cursor、Windsurf、Claude Desktop 及任何其他 MCP 用戶端搭配使用——不需要視覺模型。
+
+本指南涵蓋基本要點。完整參考請參閱 [Playwright MCP 文件](https://playwright.dev/mcp/introduction)。
+
+### Playwright MCP 與 `playwright-cli` 的比較 {/* #playwright-mcp-vs-playwright-cli */}
+- **MCP** 最適合能受益於持久狀態、並對頁面結構進行迭代推理的專門代理迴圈，例如探索式自動化或長時間自主工作流程。
+- **`playwright-cli`** 最適合偏好節省 token、以技能為基礎工作流程的**程式開發代理**（Claude Code、GitHub Copilot 等）。請參閱[程式開發代理指南](./getting-started-cli.mdx)。
+
+## 前置需求 {/* #prerequisites */}
+
+開始之前，請確認您已安裝下列項目：
+- [Node.js](https://nodejs.org/) 20 或更新版本
+- MCP 用戶端：VS Code、Cursor、Windsurf、Claude Code、Claude Desktop 或同類工具
+
+## 開始使用 {/* #getting-started */}
+
+### 安裝 {/* #installation */}
+
+使用標準組態將 Playwright MCP 伺服器加入您的用戶端：
+
+```json
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "@playwright/mcp@latest"
+      ]
+    }
+  }
+}
+```
+
+#### VS Code {/* #vs-code */}
+
+點擊下方任一按鈕直接安裝：
+
+[<img src="https://img.shields.io/badge/VS_Code-VS_Code?style=flat-square&label=Install%20Server&color=0098FF" alt="Install in VS Code" />](https://insiders.vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522playwright%2522%252C%2522command%2522%253A%2522npx%2522%252C%2522args%2522%253A%255B%2522%2540playwright%252Fmcp%2540latest%2522%255D%257D) [<img alt="Install in VS Code Insiders" src="https://img.shields.io/badge/VS_Code_Insiders-VS_Code_Insiders?style=flat-square&label=Install%20Server&color=24bfa5" />](https://insiders.vscode.dev/redirect?url=vscode-insiders%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522playwright%2522%252C%2522command%2522%253A%2522npx%2522%252C%2522args%2522%253A%255B%2522%2540playwright%252Fmcp%2540latest%2522%255D%257D)
+
+或透過 VS Code CLI 安裝：
+
+```bash
+code --add-mcp '{"name":"playwright","command":"npx","args":["@playwright/mcp@latest"]}'
+```
+
+#### Cursor {/* #cursor */}
+
+[<img src="https://cursor.com/deeplink/mcp-install-dark.svg" alt="Install in Cursor" />](https://cursor.com/en/install-mcp?name=Playwright&config=eyJjb21tYW5kIjoibnB4IEBwbGF5d3JpZ2h0L21jcEBsYXRlc3QifQ%3D%3D)
+
+或前往 `Cursor Settings` → `MCP` → `Add new MCP Server`，並使用 command 類型搭配 `npx @playwright/mcp@latest`。
+
+#### Claude Code {/* #claude-code */}
+
+```bash
+claude mcp add playwright npx @playwright/mcp@latest
+```
+
+#### Claude Desktop {/* #claude-desktop */}
+
+遵循 MCP 安裝[指南](https://modelcontextprotocol.io/quickstart/user)，並使用上方的標準組態。
+
+#### Codex {/* #codex */}
+
+```bash
+codex mcp add playwright npx "@playwright/mcp@latest"
+```
+
+#### 其他用戶端 {/* #other-clients */}
+
+標準組態適用於大多數 MCP 用戶端，包括 Windsurf、Cline、Copilot CLI、Gemini CLI、Goose、Kiro、opencode 等。請參閱[各用戶端的說明](https://github.com/microsoft/playwright-mcp#getting-started)，或查閱您用戶端的 MCP 文件，了解組態的放置位置。
+
+### 第一次互動 {/* #first-interaction */}
+
+伺服器連接後，請您的 AI 助理與網頁互動：
+
+```txt
+Navigate to https://demo.playwright.dev/todomvc and add a few todo items.
+```
+
+助理會使用 Playwright MCP 工具開啟瀏覽器、導航到頁面，並與元素互動——全都透過結構化的無障礙快照，而非螢幕截圖。
+
+## 核心功能 {/* #core-features */}
+
+### 無障礙快照 {/* #accessibility-snapshots */}
+
+Playwright MCP 操作的是頁面的無障礙樹，而不是像素。當工具執行時，它會傳回結構化快照，顯示頁面元素、其角色與文字內容。LLM 使用這些快照中的元素 ref 與頁面互動：
+
+```txt
+- heading "todos" [level=1]
+- textbox "What needs to be done?" [ref=e5]
+- listitem:
+  - checkbox "Toggle Todo" [ref=e10]
+  - text: "Buy groceries"
+```
+
+LLM 讀取此快照，並使用 `ref=e5` 在文字方塊中輸入，或使用 `ref=e10` 勾選核取方塊。
+
+每個快照都有一個修訂名稱，例如 `r1`。當動作只稍微變更頁面時，回應也會列出自前一修訂以來的變更，讓 LLM 不必比較兩個快照：
+
+```txt
+  - listitem:
+-   - checkbox "Toggle Todo" [ref=e10]
++   - checkbox "Toggle Todo" [checked] [ref=e10]
+```
+
+在大型頁面上，`browser_find` 工具會搜尋快照中的文字或正規表示式，只傳回符合的節點及其 ref。
+
+### 與頁面互動 {/* #interacting-with-pages */}
+
+Playwright MCP 為所有常見瀏覽器互動提供工具：
+-   **導航**：開啟 URL 並在歷程中返回。
+-   **點擊與輸入**：點擊元素、輸入文字、填寫表單、選取下拉選單。
+-   **螢幕截圖**：擷取目前頁面或特定元素，以進行視覺驗證。
+-   **鍵盤與滑鼠**：按鍵、懸停、拖放。
+-   **檔案**：透過檔案選擇器上傳檔案，或將檔案與資料放到元素上。
+-   **對話框**：接受或關閉瀏覽器對話框。
+-   **分頁**：建立、關閉與切換瀏覽器分頁。
+-   **等待**：等待文字出現或消失。
+-   **模擬**：調整視窗大小、在淺色與深色配置及其他媒體功能之間切換。
+
+### 執行 Playwright 程式碼 {/* #running-playwright-code */}
+
+對於超出個別工具呼叫的複雜互動，請使用 `browser_run_code_unsafe` 工具直接執行 Playwright 指令碼。此工具會在 Playwright 伺服器程序中執行任意 JavaScript，相當於 RCE——僅對受信任的 MCP 用戶端啟用它：
+
+```txt
+Run this Playwright code to verify the todo count:
+async (page) => {
+  const count = await page.getByTestId('todo-count').textContent();
+  return count;
+}
+```
+
+### 網路與主控台 {/* #network-and-console */}
+
+檢查頁面在助理處理它時做了什麼：
+-   **檢視網路請求**：列出頁面及其 Service Worker 自載入以來的請求，然後查看單一請求的標頭與主體。
+-   **主控台訊息**：存取瀏覽器主控台輸出以進行除錯。
+
+### 功能 {/* #capabilities */}
+
+上述工具隨時可用。其他工具群組為選用啟用。使用 `--caps` 選項啟用它們：
+
+```json
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "@playwright/mcp@latest",
+        "--caps=network,storage"
+      ]
+    }
+  }
+}
+```
+
+| 功能 | 工具 |
+| ---------- | ----------------------------------------------------------------------------------------------- |
+| `network`  | 模擬、中止或修改符合 URL 模式的請求，並模擬離線模式 |
+| `storage`  | 儲存與還原儲存狀態；讀取與變更 Cookie、localStorage 與 sessionStorage |
+| `devtools` | 錄製追蹤與影片、將使用者動作錄製為程式碼、醒目提示元素、請使用者標註頁面 |
+| `testing`  | 產生定位器，並驗證元素、文字與值是否存在 |
+| `vision`   | 依座標點擊、移動與拖曳滑鼠，適用於快照中沒有的元素 |
+| `pdf`      | 將頁面儲存為 PDF |
+
+每組工具的清單請參閱[功能參考](https://playwright.dev/mcp/capabilities)。
+
+### WebMCP 工具 {/* #webmcp-tools */}
+
+頁面可以透過實驗性的 [WebMCP](https://webmachinelearning.github.io/webmcp/) API，為代理程式註冊自己的工具。目前分頁的工具會以名為 `webmcp_<tool>` 的 MCP 工具提供。傳入 `--no-webmcp` 可停用此功能。
+
+工具名稱、說明、結構描述與結果由頁面提供，因此請將它們視為不受信任的輸入。
+
+## 組態設定 {/* #configuration */}
+
+### 有頭模式 {/* #headed-mode */}
+
+預設情況下，Playwright MCP 以有頭模式執行瀏覽器，讓您能看到正在發生的事情。若要以無頭模式執行：
+
+```json
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "@playwright/mcp@latest",
+        "--headless"
+      ]
+    }
+  }
+}
+```
+
+### 瀏覽器選取 {/* #browser-selection */}
+
+選擇要使用的瀏覽器：
+
+```json
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "@playwright/mcp@latest",
+        "--browser=firefox"
+      ]
+    }
+  }
+}
+```
+
+支援的值：`chrome`、`firefox`、`webkit`、`msedge`。
+
+若要模擬裝置，請傳入 `--device="iPhone 15"`，或使用 `--mobile` 模擬一般行動裝置（Chromium 中為 Pixel 10，WebKit 中為 iPhone 17）。行動版頁面通常較輕量，因此快照較小、花費的 token 較少。
+
+### 使用者設定檔 {/* #user-profile */}
+
+Playwright MCP 支援三種設定檔模式：
+-   **持久（預設）**：登入狀態與 Cookie 會在工作階段之間保留。設定檔儲存在您平台快取目錄中的 `ms-playwright/mcp-{channel}-{workspace-hash}`，因此不同專案會自動取得獨立的設定檔。用 `--user-data-dir` 覆寫。
+-   **隔離**：每個工作階段都重新開始。傳入 `--isolated` 以啟用。您可以用 `--storage-state` 載入初始狀態。
+-   **瀏覽器擴充功能**：連接到您既有的瀏覽器分頁。傳入 `--extension` 以啟用，請參閱[下方](#connecting-to-your-browser)。
+
+:::note
+
+持久設定檔一次只能由一個瀏覽器使用。若要在同一工作區中平行執行多個 MCP 用戶端，請以 `--isolated` 或各自的 `--user-data-dir` 啟動額外的用戶端。
+:::
+
+### 連接到您的瀏覽器 {/* #connecting-to-your-browser */}
+
+在 Chrome 或 Edge 中安裝 [Playwright Extension](https://chromewebstore.google.com/detail/playwright-extension/mmlmfjhmonkocbjadbfplnigmagldckm)，並傳入 `--extension`，即可使用您自己的分頁與已登入工作階段，而不是新的瀏覽器：
+
+```json
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "@playwright/mcp@latest",
+        "--extension"
+      ]
+    }
+  }
+}
+```
+
+第一次工具呼叫時，瀏覽器會開啟一個頁面，讓您核准連接並選取用戶端可控制的分頁。用戶端只能存取這些分頁與它開啟的分頁。它們會形成一個分頁群組，您可以用 `--session-name` 與 `--session-color` 為它命名與上色。
+
+此擴充功能會連接到預設瀏覽器設定檔。傳入 `--profile-dir-name="Profile 2"` 可連接到另一個設定檔。分頁擁有權、以權杖核准連接與背景運作請參閱[擴充功能指南](https://github.com/microsoft/playwright/blob/main/packages/extension/README.md)。
+
+不使用擴充功能時，`--cdp-endpoint` 會附加到已在執行的瀏覽器。它接受 CDP 端點 URL，或接受 `remote-debugging://chrome` 以連接已啟用遠端除錯的 Chrome。
+
+### 閒置逾時 {/* #idle-timeout */}
+
+持續動畫或算繪的頁面，只要瀏覽器開啟就會耗費 CPU，而代理工作階段可能持續數小時。因此，伺服器啟動的無頭瀏覽器會在沒有工具呼叫一小時後關閉。有頭瀏覽器，以及透過 `--cdp-endpoint` 或 `--extension` 附加的瀏覽器，永遠不會自動關閉。傳入 `--idle-timeout` 可為任何模式設定逾時（毫秒），或傳入 `0` 以停用它：
+
+```json
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "@playwright/mcp@latest",
+        "--idle-timeout=300000"
+      ]
+    }
+  }
+}
+```
+
+當沒有工具呼叫完成的時間達到該長度時，瀏覽器會關閉（無論有頭與否），方式與您手動關閉它相同。下一次工具呼叫會啟動新的瀏覽器，因此代理程式會再次導航。計時器永遠不會在工具呼叫執行期間觸發。
+-   使用 `--isolated` 時，保留在記憶體中的 Cookie 與儲存空間會在閒置關閉時遺失。請使用持久設定檔或 `--storage-state` 來保留它們。每個用戶端都有自己的計時器：閒置用戶端的情境會關閉，而其他用戶端繼續運作；一旦沒有用戶端有情境，瀏覽器就會關閉。
+-   使用 `--cdp-endpoint` 或 `--extension` 時，瀏覽器不由伺服器擁有，因此沒有預設逾時，明確的逾時只會與它中斷連接，讓其頁面保持開啟。使用 `--extension` 時，下一次工具呼叫會再次經過連接流程。
+-   使用 `--shared-browser-context` 時，計時器涵蓋所有用戶端：閒置的用戶端會保留其分頁與狀態，而其他用戶端繼續運作；只有在每個用戶端都閒置達到逾時後，共用瀏覽器才會關閉。
+
+### 初始頁面狀態 {/* #initial-page-state */}
+
+若要在助理使用每個頁面之前先準備它，請傳入 `--init-script` 搭配在每個頁面自身指令碼之前求值的 JavaScript 檔案，或傳入 `--init-page` 搭配接收 Playwright 頁面物件的 TypeScript 檔案：
+
+```js title="init-page.ts"
+export default async ({ page }) => {
+  await page.context().grantPermissions(['geolocation']);
+  await page.context().setGeolocation({ latitude: 37.7749, longitude: -122.4194 });
+};
+```
+
+### 組態檔案 {/* #configuration-file */}
+
+若要進行進階組態設定，請使用 JSON 組態檔案：
+
+```bash
+npx @playwright/mcp@latest --config path/to/config.json
+```
+
+組態檔案支援瀏覽器選項、情境選項、網路規則、逾時等。完整結構描述請參閱 [Playwright MCP 儲存庫](https://github.com/microsoft/playwright-mcp/blob/main/config.d.ts)，所有命令列選項及其環境變數請參閱[組態設定參考](https://playwright.dev/mcp/configuration/options)。
+
+### 獨立伺服器 {/* #standalone-server */}
+
+在沒有顯示器的系統上執行有頭瀏覽器，或從 IDE 工作程序執行時，請以 HTTP 傳輸方式個別啟動 MCP 伺服器：
+
+```bash
+npx @playwright/mcp@latest --port 8931
+```
+
+HTTP 工作階段使用五秒的心跳逾時。如果您的 MCP 用戶端或代理不回應伺服器發起的 ping，請將 `PLAYWRIGHT_MCP_PING_TIMEOUT_MS` 設定為更長的逾時（毫秒）。將它設定為 `0` 可停用心跳。
+
+然後將您的 MCP 用戶端指向 HTTP 端點：
+
+```json
+{
+  "mcpServers": {
+    "playwright": {
+      "url": "http://localhost:8931/mcp"
+    }
+  }
+}
+```
+
+伺服器在 localhost 上接聽。傳入 `--host 0.0.0.0` 可在所有介面上接聽，並在 `--allowed-hosts` 中列出用戶端用來連到伺服器的主機名稱。
+
+### Docker {/* #docker */}
+
+`mcr.microsoft.com/playwright/mcp` 映像檔以無頭 Chromium 執行伺服器：
+
+```json
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "--init", "--pull=always", "mcr.microsoft.com/playwright/mcp"]
+    }
+  }
+}
+```
+
+## 安全性 {/* #security */}
+
+Playwright MCP 不是安全邊界。`--allowed-origins`、`--blocked-origins` 與 `--secrets` 等選項，以及預設限於工作區的檔案存取，是用來防範 LLM 的錯誤，而不是蓄意的攻擊。請依賴您 MCP 用戶端的權限，並參閱 [MCP 安全最佳實務](https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices) 了解保護部署的指引。
+
+## 快速參考 {/* #quick-reference */}
+
+| 動作 | 做法 |
+| ------------------------- | ------------------------------------------------------------- |
+| **安裝伺服器** | 將標準組態加入您的 MCP 用戶端 |
+| **導航到頁面** | 詢問：「Go to https://example.com」 |
+| **點擊元素** | 詢問：「Click the Submit button」 |
+| **填寫表單** | 詢問：「Fill in the email field with test@example.com」 |
+| **擷取螢幕截圖** | 詢問：「Take a screenshot of the page」 |
+| **執行 Playwright 程式碼** | 詢問：「Run this Playwright code: ...」 |
+| **模擬 API** | 傳入 `--caps=network`，然後詢問：「Mock the /api/users endpoint to return ...」 |
+| **使用有頭模式** | 預設。傳入 `--headless` 以停用 |
+| **選擇瀏覽器** | 在 args 中傳入 `--browser=firefox` |
+| **模擬行動裝置** | 在 args 中傳入 `--mobile` |
+| **使用您自己的瀏覽器** | 在 args 中傳入 `--extension` |
+
+## 下一步 {/* #whats-next */}
+-   [探索完整的 Playwright MCP 文件](https://playwright.dev/mcp/introduction)
+-   [與程式開發代理一起使用 `playwright-cli`](./getting-started-cli.mdx)
+-   [使用 web-first 斷言、頁面佈置與定位器撰寫測試](./writing-tests.mdx)
+-   [了解追蹤檢視器](./trace-viewer.mdx)
+
+
+[APIRequest]: /api/class-apirequest.mdx "APIRequest"
+[APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
+[APIResponse]: /api/class-apiresponse.mdx "APIResponse"
+[APIResponseAssertions]: /api/class-apiresponseassertions.mdx "APIResponseAssertions"
+[Browser]: /api/class-browser.mdx "Browser"
+[BrowserContext]: /api/class-browsercontext.mdx "BrowserContext"
+[BrowserType]: /api/class-browsertype.mdx "BrowserType"
+[CDPSession]: /api/class-cdpsession.mdx "CDPSession"
+[Clock]: /api/class-clock.mdx "Clock"
+[ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
+[Credentials]: /api/class-credentials.mdx "Credentials"
+[Debugger]: /api/class-debugger.mdx "Debugger"
+[Dialog]: /api/class-dialog.mdx "Dialog"
+[Disposable]: /api/class-disposable.mdx "Disposable"
+[Download]: /api/class-download.mdx "Download"
+[ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
+[Error]: /api/class-error.mdx "Error"
+[FileChooser]: /api/class-filechooser.mdx "FileChooser"
+[FormData]: /api/class-formdata.mdx "FormData"
+[Frame]: /api/class-frame.mdx "Frame"
+[FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
+[JSHandle]: /api/class-jshandle.mdx "JSHandle"
+[Keyboard]: /api/class-keyboard.mdx "Keyboard"
+[Locator]: /api/class-locator.mdx "Locator"
+[LocatorAssertions]: /api/class-locatorassertions.mdx "LocatorAssertions"
+[Mouse]: /api/class-mouse.mdx "Mouse"
+[Page]: /api/class-page.mdx "Page"
+[PageAssertions]: /api/class-pageassertions.mdx "PageAssertions"
+[Playwright]: /api/class-playwright.mdx "Playwright"
+[Request]: /api/class-request.mdx "Request"
+[Response]: /api/class-response.mdx "Response"
+[Route]: /api/class-route.mdx "Route"
+[Screencast]: /api/class-screencast.mdx "Screencast"
+[Selectors]: /api/class-selectors.mdx "Selectors"
+[TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
+[Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
+[Tracing]: /api/class-tracing.mdx "Tracing"
+[Video]: /api/class-video.mdx "Video"
+[WebError]: /api/class-weberror.mdx "WebError"
+[WebMCP]: /api/class-webmcp.mdx "WebMCP"
+[WebSocket]: /api/class-websocket.mdx "WebSocket"
+[WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
+[WebStorage]: /api/class-webstorage.mdx "WebStorage"
+[Worker]: /api/class-worker.mdx "Worker"
+[Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
+[EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
+[Promise]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise "Promise"
+[iterator]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols "Iterator"
+[origin]: https://developer.mozilla.org/en-US/docs/Glossary/Origin "Origin"
+[selector]: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_Selectors "selector"
+[Serializable]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify#Description "Serializable"
+[UIEvent.detail]: https://developer.mozilla.org/en-US/docs/Web/API/UIEvent/detail "UIEvent.detail"
+[UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
+[xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
+
+[Any]: https://docs.python.org/3/library/typing.html#typing.Any "Any"
+[bool]: https://docs.python.org/3/library/stdtypes.html "bool"
+[bytes]: https://docs.python.org/3/library/stdtypes.html#bytes "bytes"
+[Callable]: https://docs.python.org/3/library/typing.html#typing.Callable "Callable"
+[EventContextManager]: https://docs.python.org/3/reference/datamodel.html#context-managers "Event context manager"
+[EventEmitter]: https://pyee.readthedocs.io/en/latest/#pyee.BaseEventEmitter "EventEmitter"
+[Exception]: https://docs.python.org/3/library/exceptions.html#Exception "Exception"
+[Dict]: https://docs.python.org/3/library/typing.html#typing.Dict "Dict"
+[float]: https://docs.python.org/3/library/stdtypes.html#numeric-types-int-float-complex "float"
+[int]: https://docs.python.org/3/library/stdtypes.html#numeric-types-int-float-complex "int"
+[List]: https://docs.python.org/3/library/typing.html#typing.List "List"
+[NoneType]: https://docs.python.org/3/library/constants.html#None "None"
+[Pattern]: https://docs.python.org/3/library/re.html "Pattern"
+[URL]: https://en.wikipedia.org/wiki/URL "URL"
+[pathlib.Path]: https://realpython.com/python-pathlib/ "pathlib.Path"
+[str]: https://docs.python.org/3/library/stdtypes.html#text-sequence-type-str "str"
+[Union]: https://docs.python.org/3/library/typing.html#typing.Union "Union"
+[datetime]: https://docs.python.org/3/library/datetime.html#datetime.datetime "datetime"
+
+[all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/python/about "all available image tags"
+[Microsoft Artifact Registry]: https://mcr.microsoft.com/en-us/product/playwright/python/about "Microsoft Artifact Registry"
+[Dockerfile.noble]: https://github.com/microsoft/playwright-python/blob/main/utils/docker/Dockerfile.noble "Dockerfile.noble"

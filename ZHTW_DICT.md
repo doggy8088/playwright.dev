@@ -329,3 +329,9 @@
 - consequential action → 有重大影響的動作；untrusted input/content → 不受信任的輸入／內容
 - input schema → 輸入結構描述；readable stream → 可讀串流；sanitize → 清理
 - racy / race → 競態；fallback（route）→ 備援；graceful shutdown → 正常關閉
+
+## 新增術語（1.66 同步，2026-12-17）
+- conditional retries → 條件式重試；deferred retries → 延後重試；project-specific web server → 專案專屬的網頁伺服器
+- locate only visible elements → 只定位可見的元素；browser profile → 瀏覽器設定檔；Blink mode → Blink 模式（保留原文）
+- WebKit preferences → WebKit 偏好設定；initial preferences → 初始偏好設定；route handler → 路由處理器
+- form-associated custom element → 與表單相關聯的自訂元素；associated label → 關聯標籤
