@@ -97,6 +97,73 @@ Playwright 預設只為 .NET 發布目標執行階段打包驅動程式。如果
 </PropertyGroup>
 ```
 
+## 下載較少的驅動程式套件 {/* #download-fewer-driver-packages */}
+
+每個驅動程式套件都包含 Playwright 運作所需的特定平台驅動程式：
+- `Microsoft.Playwright.Driver.win-x64`
+- `Microsoft.Playwright.Driver.linux-x64`
+- `Microsoft.Playwright.Driver.linux-arm64`
+- `Microsoft.Playwright.Driver.osx-x64`
+- `Microsoft.Playwright.Driver.osx-arm64`
+
+`Microsoft.Playwright` 相依於所有這些套件，因此 NuGet 預設會下載所有平台的驅動程式。若要下載較少的套件，請將不需要的套件列為 [`PrunePackageReference`](https://learn.microsoft.com/nuget/consume-packages/package-references-in-project-files#prunepackagereference) 項目。這需要 .NET SDK 9.0.200 或更新版本。較舊版本的 SDK 會忽略這些項目，並下載所有套件。
+
+請將這些項目放在解決方案旁的 [`Directory.Build.props`](https://learn.microsoft.com/visualstudio/msbuild/customize-by-directory) 檔案中。它們必須套用到每個使用 Playwright 的專案，包括透過專案參考使用 Playwright 的專案。
+
+### 僅目前平台 {/* #only-the-current-platform */}
+
+```xml title="Directory.Build.props"
+<Project>
+  <PropertyGroup>
+    <RestoreEnablePackagePruning>true</RestoreEnablePackagePruning>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Skip all driver packages... -->
+    <PrunePackageReference Include="Microsoft.Playwright.Driver.win-x64;Microsoft.Playwright.Driver.linux-x64;Microsoft.Playwright.Driver.linux-arm64;Microsoft.Playwright.Driver.osx-x64;Microsoft.Playwright.Driver.osx-arm64" Version="99999.0.0" />
+    <!-- ...except the one for the current platform. -->
+    <PrunePackageReference Remove="Microsoft.Playwright.Driver.$(NETCoreSdkPortableRuntimeIdentifier)" />
+  </ItemGroup>
+</Project>
+```
+
+如果您也為其他平台建置，例如在 Windows 上建置 Linux 容器，請一併保留該平台的套件：
+
+```xml
+<PrunePackageReference Remove="Microsoft.Playwright.Driver.linux-x64" />
+```
+
+上一節的 `PlaywrightPlatform` 屬性只會複製已安裝套件中的驅動程式。
+
+:::note
+
+如果您使用 NuGet 鎖定檔案，請在每台機器上跳過相同的套件。否則，以鎖定模式還原可能會失敗。
+:::
+
+### Windows on Arm {/* #windows-on-arm */}
+
+`win-arm64` 沒有獨立的套件：Playwright 在該平台上使用 `win-x64` 套件。上述做法會在 Windows on Arm 上跳過該套件，因此請明確保留它。請在其他 `PrunePackageReference` 項目之後加上這一行：
+
+```xml
+<PrunePackageReference Remove="Microsoft.Playwright.Driver.win-x64" Condition="'$(NETCoreSdkPortableRuntimeIdentifier)' == 'win-arm64'" />
+```
+
+### 您自己的 Node.js {/* #your-own-nodejs */}
+
+使用已安裝的 Node.js 時，Playwright 不需要驅動程式套件，因此請跳過每一個套件：
+
+```xml title="Directory.Build.props"
+<Project>
+  <PropertyGroup>
+    <RestoreEnablePackagePruning>true</RestoreEnablePackagePruning>
+  </PropertyGroup>
+  <ItemGroup>
+    <PrunePackageReference Include="Microsoft.Playwright.Driver.win-x64;Microsoft.Playwright.Driver.linux-x64;Microsoft.Playwright.Driver.linux-arm64;Microsoft.Playwright.Driver.osx-x64;Microsoft.Playwright.Driver.osx-arm64" Version="99999.0.0" />
+  </ItemGroup>
+</Project>
+```
+
+接著，將 `PLAYWRIGHT_NODEJS_PATH` 環境變數設定為 Node.js 執行檔的完整路徑，在安裝瀏覽器與執行程式碼時都要設定。[深入瞭解](./browsers.mdx#using-a-pre-installed-nodejs)如何使用預先安裝的 Node.js。
+
 
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
