@@ -1,18 +1,19 @@
 ---
 id: test-configuration
-title: "Configuration"
+title: "測試組態設定"
 ---
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
+import ProgressiveImage from '@theme/ProgressiveImage';
 
-## Introduction
+## 簡介
 
-Playwright has many options to configure how your tests are run. You can specify these options in the configuration file. Note that test runner options are **top-level**, do not put them into the `use` section.
+Playwright 提供許多選項來組態設定測試的執行方式。您可以在組態設定檔案中指定這些選項。請注意，測試執行器選項應位於**頂層**，不要將它們放入 `use` 區段中。
 
-## Basic Configuration
+## 基本組態設定
 
-Here are some of the most common configuration options.
+以下是一些最常見的組態設定選項。
 
 ```js
 import { defineConfig, devices } from '@playwright/test';
@@ -32,9 +33,6 @@ export default defineConfig({
 
   // Opt out of parallel tests on CI.
   workers: process.env.CI ? 1 : undefined,
-
-  // Limit the whole test run, so that it fails with a report instead of hanging.
-  globalTimeout: 60 * 60 * 1000,
 
   // Reporter to use
   reporter: 'html',
@@ -62,22 +60,21 @@ export default defineConfig({
 });
 ```
 
-| Option | Description |
+| 選項 | 說明 |
 | :- | :- |
-| [testConfig.forbidOnly](/api/class-testconfig.mdx#test-config-forbid-only) | Whether to exit with an error if any tests are marked as `test.only`. Useful on CI.|
-| [testConfig.fullyParallel](/api/class-testconfig.mdx#test-config-fully-parallel) | have all tests in all files to run in parallel. See [Parallelism](./test-parallel) and [Sharding](./test-sharding) for more details. |
-| [testConfig.globalTimeout](/api/class-testconfig.mdx#test-config-global-timeout) | Maximum time the whole test run can take. When reached, Playwright stops the run and reporters still produce a report. See [Timeouts](./test-timeouts.mdx) to learn more. |
-| [testConfig.projects](/api/class-testconfig.mdx#test-config-projects) | Run tests in multiple configurations or on multiple browsers |
-| [testConfig.reporter](/api/class-testconfig.mdx#test-config-reporter) | Reporter to use. See [Test Reporters](/test-reporters.mdx) to learn more about which reporters are available. |
-| [testConfig.retries](/api/class-testconfig.mdx#test-config-retries) | The maximum number of retry attempts per test. See [Test Retries](/test-retries.mdx) to learn more about retries.|
-| [testConfig.testDir](/api/class-testconfig.mdx#test-config-test-dir) | Directory with the test files. |
-| [testConfig.use](/api/class-testconfig.mdx#test-config-use)  | Options with `use{}` |
-| [testConfig.webServer](/api/class-testconfig.mdx#test-config-web-server) | To launch a server during the tests, use the `webServer` option |
-| [testConfig.workers](/api/class-testconfig.mdx#test-config-workers) | The maximum number of concurrent worker processes to use for parallelizing tests. Can also be set as percentage of logical CPU cores, e.g. `'50%'.`. See [Parallelism](./test-parallel) and [Sharding](./test-sharding) for more details. |
+| [testConfig.forbidOnly](/api/class-testconfig.mdx#test-config-forbid-only) | 若任何測試標記為 `test.only` 時是否以錯誤退出。在 CI 環境中很實用。|
+| [testConfig.fullyParallel](/api/class-testconfig.mdx#test-config-fully-parallel) | 讓所有檔案中的所有測試都以平行方式執行。詳情請見[平行處理](./test-parallel)與[分片](./test-sharding)。 |
+| [testConfig.projects](/api/class-testconfig.mdx#test-config-projects) | 在多種組態設定或多個瀏覽器上執行測試 |
+| [testConfig.reporter](/api/class-testconfig.mdx#test-config-reporter) | 要使用的報告器。請見[測試報告器](/test-reporters.mdx)了解更多可用的報告器。 |
+| [testConfig.retries](/api/class-testconfig.mdx#test-config-retries) | 每個測試的最大重試次數。詳情請見[測試重試](/test-retries.mdx)。|
+| [testConfig.testDir](/api/class-testconfig.mdx#test-config-test-dir) | 包含測試檔案的目錄。 |
+| [testConfig.use](/api/class-testconfig.mdx#test-config-use)  | 使用 `use{}` 的選項 |
+| [testConfig.webServer](/api/class-testconfig.mdx#test-config-web-server) | 要在測試期間啟動伺服器，請使用 `webServer` 選項 |
+| [testConfig.workers](/api/class-testconfig.mdx#test-config-workers) | 用於平行處理測試的並行工作程序最大數量。也可以設定為邏輯 CPU 核心的百分比，例如 `'50%'`。詳情請見[平行處理](./test-parallel)與[分片](./test-sharding)。 |
 
-## Filtering Tests
+## 篩選測試
 
-Filter tests by glob patterns or regular expressions.
+使用 glob 模式或正規表示式篩選測試。
 
 ```js title="playwright.config.ts"
 import { defineConfig } from '@playwright/test';
@@ -91,12 +88,12 @@ export default defineConfig({
 });
 ```
 
-| Option | Description |
+| 選項 | 說明 |
 | :- | :- |
-| [testConfig.testIgnore](/api/class-testconfig.mdx#test-config-test-ignore) | Glob patterns or regular expressions that should be ignored when looking for the test files. For example, `'*test-assets'` |
-| [testConfig.testMatch](/api/class-testconfig.mdx#test-config-test-match) | Glob patterns or regular expressions that match test files. For example, `'*todo-tests/*.spec.ts'`. By default, Playwright runs <code>**/*.@(spec&#124;test).?(c&#124;m)[jt]s?(x)</code> files. |
+| [testConfig.testIgnore](/api/class-testconfig.mdx#test-config-test-ignore) | 尋找測試檔案時應忽略的 glob 模式或正規表示式。例如：`'*test-assets'` |
+| [testConfig.testMatch](/api/class-testconfig.mdx#test-config-test-match) | 比對測試檔案的 glob 模式或正規表示式。例如：`'*todo-tests/*.spec.ts'`。預設情況下，Playwright 執行 <code>.*(test&#124;spec)\.(js&#124;ts&#124;mjs)</code> 檔案。 |
 
-## Advanced Configuration
+## 進階組態設定
 
 ```js title="playwright.config.ts"
 import { defineConfig } from '@playwright/test';
@@ -117,16 +114,16 @@ export default defineConfig({
 });
 ```
 
-| Option | Description |
+| 選項 | 說明 |
 | :- | :- |
-| [testConfig.globalSetup](/api/class-testconfig.mdx#test-config-global-setup) | Path to the global setup file. This file will be required and run before all the tests. It must export a single function. |
-| [testConfig.globalTeardown](/api/class-testconfig.mdx#test-config-global-teardown) |Path to the global teardown file. This file will be required and run after all the tests. It must export a single function. |
-| [testConfig.outputDir](/api/class-testconfig.mdx#test-config-output-dir) | Folder for test artifacts such as screenshots, videos, traces, etc. |
-| [testConfig.timeout](/api/class-testconfig.mdx#test-config-timeout) | Playwright enforces a [timeout](./test-timeouts.mdx) for each test, 30 seconds by default. Time spent by the test function, test fixtures and beforeEach hooks is included in the test timeout. |
+| [testConfig.globalSetup](/api/class-testconfig.mdx#test-config-global-setup) | 全域設定檔案的路徑。此檔案將被載入並在所有測試之前執行。它必須匯出單一函式。 |
+| [testConfig.globalTeardown](/api/class-testconfig.mdx#test-config-global-teardown) | 全域拆除檔案的路徑。此檔案將被載入並在所有測試之後執行。它必須匯出單一函式。 |
+| [testConfig.outputDir](/api/class-testconfig.mdx#test-config-output-dir) | 測試成品的資料夾，例如螢幕截圖、影片、追蹤等。 |
+| [testConfig.timeout](/api/class-testconfig.mdx#test-config-timeout) | Playwright 為每個測試強制設定[逾時](./test-timeouts.mdx)，預設為 30 秒。測試函式、測試佈置和 beforeEach 掛勾所花費的時間都包含在測試逾時中。 |
 
-## Expect Options
+## Expect 選項
 
-Configuration for the expect assertion library.
+expect 斷言程式庫的組態設定。
 
 ```js title="playwright.config.ts"
 import { defineConfig } from '@playwright/test';
@@ -151,13 +148,19 @@ export default defineConfig({
 });
 ```
 
-| Option | Description |
+| 選項 | 說明 |
 | :- | :- |
-| [testConfig.expect](/api/class-testconfig.mdx#test-config-expect) | [Web first assertions](./test-assertions.mdx) like `expect(locator).toHaveText()` have a separate timeout of 5 seconds by default. This is the maximum time the `expect()` should wait for the condition to be met. Learn more about [test and expect timeouts](./test-timeouts.mdx) and how to set them for a single test. |
-| [expect(page).toHaveScreenshot()](/api/class-pageassertions.mdx#page-assertions-to-have-screenshot-1) | Configuration for the `expect(locator).toHaveScreenshot()` method. |
-| [expect(value).toMatchSnapshot()](/api/class-snapshotassertions.mdx#snapshot-assertions-to-match-snapshot-1)| Configuration for the `expect(locator).toMatchSnapshot()` method.|
+| [testConfig.expect](/api/class-testconfig.mdx#test-config-expect) | 類似 `expect(locator).toHaveText()` 的 [Web 優先斷言](./test-assertions.mdx)預設有單獨的 5 秒逾時。這是 `expect()` 等待條件滿足的最長時間。了解更多關於[測試與 expect 逾時](./test-timeouts.mdx)以及如何為單一測試設定它們。 |
+| [expect(page).toHaveScreenshot()](/api/class-pageassertions.mdx#page-assertions-to-have-screenshot-1) | `expect(locator).toHaveScreenshot()` 方法的組態設定。 |
+| [expect(value).toMatchSnapshot()](/api/class-snapshotassertions.mdx#snapshot-assertions-to-match-snapshot-1)| `expect(locator).toMatchSnapshot()` 方法的組態設定。|
 
 
+[Accessibility]: /api/class-accessibility.mdx "Accessibility"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -170,11 +173,10 @@ export default defineConfig({
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
-[Credentials]: /api/class-credentials.mdx "Credentials"
-[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
-[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -193,7 +195,6 @@ export default defineConfig({
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
-[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -201,18 +202,9 @@ export default defineConfig({
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
-[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
-[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -230,7 +222,6 @@ export default defineConfig({
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
-[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -243,7 +234,6 @@ export default defineConfig({
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
-[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -265,7 +255,6 @@ export default defineConfig({
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
-[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

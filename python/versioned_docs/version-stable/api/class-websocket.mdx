@@ -5,6 +5,7 @@ title: "WebSocket"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
+import ProgressiveImage from '@theme/ProgressiveImage';
 
 
 The [WebSocket] class represents WebSocket connections within a page. It provides the ability to inspect and manipulate the data being transmitted and received.
@@ -14,22 +15,22 @@ If you want to intercept or modify WebSocket frames, consider using [WebSocketRo
 
 ---
 
-## Methods
+## 方法 (Methods)
 
-### expect_event {/* #web-socket-wait-for-event */}
+### expect_event {#web-socket-wait-for-event}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>webSocket.expect_event</x-search>
 
 Waits for event to fire and passes its value into the predicate function. Returns when the predicate returns truthy value. Will throw an error if the webSocket is closed before the event is fired. Returns the event data value.
 
-**Usage**
+**使用方式**
 
 ```python
 web_socket.expect_event(event)
 web_socket.expect_event(event, **kwargs)
 ```
 
-**Arguments**
+**參數**
 - `event` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-wait-for-event-option-event"/><a href="#web-socket-wait-for-event-option-event" class="list-anchor">#</a>
   
   Event name, same one would pass into `webSocket.on(event)`.
@@ -40,12 +41,12 @@ web_socket.expect_event(event, **kwargs)
   
   Maximum time to wait for in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout).
 
-**Returns**
+**傳回值**
 - [EventContextManager]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-wait-for-event-return"/><a href="#web-socket-wait-for-event-return" class="list-anchor">#</a>
 
 ---
 
-### wait_for_event {/* #web-socket-wait-for-event-2 */}
+### wait_for_event {#web-socket-wait-for-event-2}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>webSocket.wait_for_event</x-search>
 
@@ -56,14 +57,14 @@ In most cases, you should use [web_socket.expect_event()](/api/class-websocket.m
 
 Waits for given `event` to fire. If predicate is provided, it passes event's value into the `predicate` function and waits for `predicate(event)` to return a truthy value. Will throw an error if the socket is closed before the `event` is fired.
 
-**Usage**
+**使用方式**
 
 ```python
 web_socket.wait_for_event(event)
 web_socket.wait_for_event(event, **kwargs)
 ```
 
-**Arguments**
+**參數**
 - `event` [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-wait-for-event-2-option-event"/><a href="#web-socket-wait-for-event-2-option-event" class="list-anchor">#</a>
   
   Event name, same one typically passed into `*.on(event)`.
@@ -74,116 +75,117 @@ web_socket.wait_for_event(event, **kwargs)
   
   Maximum time to wait for in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout. The default value can be changed by using the [browser_context.set_default_timeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout).
 
-**Returns**
+**傳回值**
 - [Any]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-wait-for-event-2-return"/><a href="#web-socket-wait-for-event-2-return" class="list-anchor">#</a>
 
 ---
 
-## Properties
+## 屬性 (Properties)
 
-### is_closed {/* #web-socket-is-closed */}
+### is_closed {#web-socket-is-closed}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>webSocket.is_closed</x-search>
 
 Indicates that the web socket has been closed.
 
-**Usage**
+**使用方式**
 
 ```python
 web_socket.is_closed()
 ```
 
-**Returns**
+**傳回值**
 - [bool]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-is-closed-return"/><a href="#web-socket-is-closed-return" class="list-anchor">#</a>
 
 ---
 
-### url {/* #web-socket-url */}
+### url {#web-socket-url}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>webSocket.url</x-search>
 
 Contains the URL of the WebSocket.
 
-**Usage**
+**使用方式**
 
 ```python
 web_socket.url
 ```
 
-**Returns**
+**傳回值**
 - [str]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-url-return"/><a href="#web-socket-url-return" class="list-anchor">#</a>
 
 ---
 
-## Events
+## 事件 (Events)
 
-### on("close") {/* #web-socket-event-close */}
+### on("close") {#web-socket-event-close}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>webSocket.on("close")</x-search>
 
 Fired when the websocket closes.
 
-**Usage**
+**使用方式**
 
 ```python
 web_socket.on("close", handler)
 ```
 
-**Event data**
+**事件資料**
 - [WebSocket]
 
 ---
 
-### on("framereceived") {/* #web-socket-event-frame-received */}
+### on("framereceived") {#web-socket-event-frame-received}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>webSocket.on("framereceived")</x-search>
 
 Fired when the websocket receives a frame.
 
-**Usage**
+**使用方式**
 
 ```python
 web_socket.on("framereceived", handler)
 ```
 
-**Event data**
+**事件資料**
 - [str] | [bytes]
 
 ---
 
-### on("framesent") {/* #web-socket-event-frame-sent */}
+### on("framesent") {#web-socket-event-frame-sent}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>webSocket.on("framesent")</x-search>
 
 Fired when the websocket sends a frame.
 
-**Usage**
+**使用方式**
 
 ```python
 web_socket.on("framesent", handler)
 ```
 
-**Event data**
+**事件資料**
 - [str] | [bytes]
 
 ---
 
-### on("socketerror") {/* #web-socket-event-socket-error */}
+### on("socketerror") {#web-socket-event-socket-error}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.9</font><x-search>webSocket.on("socketerror")</x-search>
 
 Fired when the websocket has an error.
 
-**Usage**
+**使用方式**
 
 ```python
 web_socket.on("socketerror", handler)
 ```
 
-**Event data**
+**事件資料**
 - [str]
 
 
+[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -194,15 +196,11 @@ web_socket.on("socketerror", handler)
 [CDPSession]: /api/class-cdpsession.mdx "CDPSession"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
-[Credentials]: /api/class-credentials.mdx "Credentials"
-[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
-[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [Error]: /api/class-error.mdx "Error"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
-[FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
@@ -216,17 +214,14 @@ web_socket.on("socketerror", handler)
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
-[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
-[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
-[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

@@ -5,6 +5,7 @@ title: "Clock"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
+import ProgressiveImage from '@theme/ProgressiveImage';
 
 
 Accurately simulating time-dependent behavior is essential for verifying the correctness of applications. Learn more about [clock emulation](../clock.mdx).
@@ -14,38 +15,37 @@ Note that clock is installed for the entire [BrowserContext], so the time in all
 
 ---
 
-## Methods
+## 方法 (Methods)
 
-### fastForward {/* #clock-fast-forward */}
+### fastForward {#clock-fast-forward}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.45</font><x-search>clock.fastForward</x-search>
 
 Advance the clock by jumping forward in time. Only fires due timers at most once. This is equivalent to user closing the laptop lid for a while and reopening it later, after given time.
 
-**Usage**
+**使用方式**
 
 ```js
 await page.clock.fastForward(1000);
 await page.clock.fastForward('30:00');
 ```
 
-**Arguments**
+**參數**
 - `ticks` [number] | [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-fast-forward-option-ticks"/><a href="#clock-fast-forward-option-ticks" class="list-anchor">#</a>
   
-  Time may be a finite number of milliseconds to advance the clock by or a human-readable string. Valid string formats are "08" for eight seconds, "01:00" for one minute and "02:34:10" for two hours, 34 minutes and ten seconds.
+  Time may be the number of milliseconds to advance the clock by or a human-readable string. Valid string formats are "08" for eight seconds, "01:00" for one minute and "02:34:10" for two hours, 34 minutes and ten seconds.
 
-**Returns**
+**傳回值**
 - [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-fast-forward-return"/><a href="#clock-fast-forward-return" class="list-anchor">#</a>
 
 ---
 
-### install {/* #clock-install */}
+### install {#clock-install}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.45</font><x-search>clock.install</x-search>
 
 Install fake implementations for the following time-related functions:
 * `Date`
-* `Temporal.Now`
 * `setTimeout`
 * `clearTimeout`
 * `setInterval`
@@ -58,25 +58,25 @@ Install fake implementations for the following time-related functions:
 
 Fake timers are used to manually control the flow of time in tests. They allow you to advance time, fire timers, and control the behavior of time-dependent functions. See [clock.runFor()](/api/class-clock.mdx#clock-run-for) and [clock.fastForward()](/api/class-clock.mdx#clock-fast-forward) for more information.
 
-**Usage**
+**使用方式**
 
 ```js
 await clock.install();
 await clock.install(options);
 ```
 
-**Arguments**
+**參數**
 - `options` [Object] *(optional)*
   - `time` [number] | [string] | [Date] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-install-option-time"/><a href="#clock-install-option-time" class="list-anchor">#</a>
     
     Time to initialize with, current system time by default.
 
-**Returns**
+**傳回值**
 - [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-install-return"/><a href="#clock-install-return" class="list-anchor">#</a>
 
 ---
 
-### pauseAt {/* #clock-pause-at */}
+### pauseAt {#clock-pause-at}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.45</font><x-search>clock.pauseAt</x-search>
 
@@ -84,7 +84,7 @@ Advance the clock by jumping forward in time and pause the time. Once this metho
 
 Only fires due timers at most once. This is equivalent to user closing the laptop lid for a while and reopening it at the specified time and pausing.
 
-**Usage**
+**使用方式**
 
 ```js
 await page.clock.pauseAt(new Date('2020-02-02'));
@@ -101,57 +101,57 @@ await page.goto('http://localhost:3333');
 await page.clock.pauseAt(new Date('2024-12-10T10:00:00'));
 ```
 
-**Arguments**
+**參數**
 - `time` [number] | [string] | [Date]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-pause-at-option-time"/><a href="#clock-pause-at-option-time" class="list-anchor">#</a>
   
   Time to pause at.
 
-**Returns**
+**傳回值**
 - [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-pause-at-return"/><a href="#clock-pause-at-return" class="list-anchor">#</a>
 
 ---
 
-### resume {/* #clock-resume */}
+### resume {#clock-resume}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.45</font><x-search>clock.resume</x-search>
 
 Resumes timers. Once this method is called, time resumes flowing, timers are fired as usual.
 
-**Usage**
+**使用方式**
 
 ```js
 await clock.resume();
 ```
 
-**Returns**
+**傳回值**
 - [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-resume-return"/><a href="#clock-resume-return" class="list-anchor">#</a>
 
 ---
 
-### runFor {/* #clock-run-for */}
+### runFor {#clock-run-for}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.45</font><x-search>clock.runFor</x-search>
 
 Advance the clock, firing all the time-related callbacks.
 
-**Usage**
+**使用方式**
 
 ```js
 await page.clock.runFor(1000);
 await page.clock.runFor('30:00');
 ```
 
-**Arguments**
+**參數**
 - `ticks` [number] | [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-run-for-option-ticks"/><a href="#clock-run-for-option-ticks" class="list-anchor">#</a>
   
-  Time may be a finite number of milliseconds to advance the clock by or a human-readable string. Valid string formats are "08" for eight seconds, "01:00" for one minute and "02:34:10" for two hours, 34 minutes and ten seconds.
+  Time may be the number of milliseconds to advance the clock by or a human-readable string. Valid string formats are "08" for eight seconds, "01:00" for one minute and "02:34:10" for two hours, 34 minutes and ten seconds.
 
-**Returns**
+**傳回值**
 - [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-run-for-return"/><a href="#clock-run-for-return" class="list-anchor">#</a>
 
 ---
 
-### setFixedTime {/* #clock-set-fixed-time */}
+### setFixedTime {#clock-set-fixed-time}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.45</font><x-search>clock.setFixedTime</x-search>
 
@@ -159,7 +159,7 @@ Makes `Date.now` and `new Date()` return fixed fake time at all times, keeps all
 
 Use this method for simple scenarios where you only need to test with a predefined time. For more advanced scenarios, use [clock.install()](/api/class-clock.mdx#clock-install) instead. Read docs on [clock emulation](../clock.mdx) to learn more.
 
-**Usage**
+**使用方式**
 
 ```js
 await page.clock.setFixedTime(Date.now());
@@ -167,23 +167,23 @@ await page.clock.setFixedTime(new Date('2020-02-02'));
 await page.clock.setFixedTime('2020-02-02');
 ```
 
-**Arguments**
+**參數**
 - `time` [number] | [string] | [Date]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-set-fixed-time-option-time"/><a href="#clock-set-fixed-time-option-time" class="list-anchor">#</a>
   
   Time to be set in milliseconds.
 
-**Returns**
+**傳回值**
 - [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-set-fixed-time-return"/><a href="#clock-set-fixed-time-return" class="list-anchor">#</a>
 
 ---
 
-### setSystemTime {/* #clock-set-system-time */}
+### setSystemTime {#clock-set-system-time}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.45</font><x-search>clock.setSystemTime</x-search>
 
 Sets system time, but does not trigger any timers. Use this to test how the web page reacts to a time shift, for example switching from summer to winter time, or changing time zones.
 
-**Usage**
+**使用方式**
 
 ```js
 await page.clock.setSystemTime(Date.now());
@@ -191,15 +191,21 @@ await page.clock.setSystemTime(new Date('2020-02-02'));
 await page.clock.setSystemTime('2020-02-02');
 ```
 
-**Arguments**
+**參數**
 - `time` [number] | [string] | [Date]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-set-system-time-option-time"/><a href="#clock-set-system-time-option-time" class="list-anchor">#</a>
   
   Time to be set in milliseconds.
 
-**Returns**
+**傳回值**
 - [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="clock-set-system-time-return"/><a href="#clock-set-system-time-return" class="list-anchor">#</a>
 
 
+[Accessibility]: /api/class-accessibility.mdx "Accessibility"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -212,11 +218,10 @@ await page.clock.setSystemTime('2020-02-02');
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
-[Credentials]: /api/class-credentials.mdx "Credentials"
-[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
-[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -235,7 +240,6 @@ await page.clock.setSystemTime('2020-02-02');
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
-[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -243,18 +247,9 @@ await page.clock.setSystemTime('2020-02-02');
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
-[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
-[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -272,7 +267,6 @@ await page.clock.setSystemTime('2020-02-02');
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
-[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -285,7 +279,6 @@ await page.clock.setSystemTime('2020-02-02');
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
-[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -307,7 +300,6 @@ await page.clock.setSystemTime('2020-02-02');
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
-[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

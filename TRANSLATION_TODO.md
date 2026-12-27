@@ -1,0 +1,1084 @@
+# Playwright 文件繁體中文翻譯 TODO
+
+首輪批次清單（2026-12-27 重新盤點，main `21504cd`）。共 913 個 `.mdx`：
+全譯/補完 372、新增全譯 131、增量重譯 409、已譯現行 1。
+
+勾選代表已完成翻譯並通過品質閘門；未完成不勾。
+
+## agent-cli
+
+- [ ] `agent-cli/capabilities.mdx`（新增全譯）
+- [ ] `agent-cli/commands/attach.mdx`（新增全譯）
+- [ ] `agent-cli/commands/codegen.mdx`（新增全譯）
+- [ ] `agent-cli/commands/console-eval.mdx`（新增全譯）
+- [ ] `agent-cli/commands/dialogs.mdx`（新增全譯）
+- [ ] `agent-cli/commands/interaction.mdx`（新增全譯）
+- [ ] `agent-cli/commands/keyboard-mouse.mdx`（新增全譯）
+- [ ] `agent-cli/commands/navigation.mdx`（新增全譯）
+- [ ] `agent-cli/commands/network-routing.mdx`（新增全譯）
+- [ ] `agent-cli/commands/screenshots-pdf.mdx`（新增全譯）
+- [ ] `agent-cli/commands/storage.mdx`（新增全譯）
+- [ ] `agent-cli/commands/tabs.mdx`（新增全譯）
+- [ ] `agent-cli/commands/test-debugging.mdx`（新增全譯）
+- [ ] `agent-cli/commands/tracing.mdx`（新增全譯）
+- [ ] `agent-cli/commands/video-recording.mdx`（新增全譯）
+- [ ] `agent-cli/configuration.mdx`（新增全譯）
+- [ ] `agent-cli/installation.mdx`（新增全譯）
+- [ ] `agent-cli/introduction.mdx`（新增全譯）
+- [ ] `agent-cli/quick-start.mdx`（新增全譯）
+- [ ] `agent-cli/sessions.mdx`（新增全譯）
+- [ ] `agent-cli/skills.mdx`（新增全譯）
+- [ ] `agent-cli/snapshots.mdx`（新增全譯）
+- [ ] `agent-cli/vision-mode.mdx`（新增全譯）
+
+## community
+
+- [ ] `community/0-welcome.mdx`（增量重譯）
+- [x] `community/ambassadors.mdx`（已譯現行）
+
+## dotnet/docs
+
+- [ ] `dotnet/docs/actionability.mdx`（增量重譯）
+- [ ] `dotnet/docs/api-testing.mdx`（增量重譯）
+- [ ] `dotnet/docs/api/class-apirequest.mdx`（增量重譯）
+- [ ] `dotnet/docs/api/class-apirequestcontext.mdx`（增量重譯）
+- [ ] `dotnet/docs/api/class-apiresponse.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-apiresponseassertions.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-browser.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-browsercontext.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-browsertype.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-cdpsession.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-cdpsessionevent.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-clock.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-consolemessage.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-credentials.mdx`（新增全譯）
+- [ ] `dotnet/docs/api/class-debugger.mdx`（新增全譯）
+- [ ] `dotnet/docs/api/class-dialog.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-download.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-elementhandle.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-filechooser.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-formdata.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-frame.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-framelocator.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-functionassertions.mdx`（新增全譯）
+- [ ] `dotnet/docs/api/class-jshandle.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-keyboard.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-locator.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-locatorassertions.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-mouse.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-page.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-pageassertions.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-playwright.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-playwrightassertionexception.mdx`（新增全譯）
+- [ ] `dotnet/docs/api/class-playwrightassertions.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-playwrightexception.mdx`（新增全譯）
+- [ ] `dotnet/docs/api/class-request.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-response.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-route.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-screencast.mdx`（新增全譯）
+- [ ] `dotnet/docs/api/class-selectors.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-timeouterror.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-touchscreen.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-tracing.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-video.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-weberror.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-webmcp.mdx`（新增全譯）
+- [ ] `dotnet/docs/api/class-websocket.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-websocketframe.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-websocketroute.mdx`（全譯/補完）
+- [ ] `dotnet/docs/api/class-webstorage.mdx`（新增全譯）
+- [ ] `dotnet/docs/api/class-worker.mdx`（全譯/補完）
+- [ ] `dotnet/docs/aria-snapshots.mdx`（增量重譯）
+- [ ] `dotnet/docs/auth.mdx`（增量重譯）
+- [ ] `dotnet/docs/browser-contexts.mdx`（增量重譯）
+- [ ] `dotnet/docs/browsers.mdx`（增量重譯）
+- [ ] `dotnet/docs/ci-intro.mdx`（增量重譯）
+- [ ] `dotnet/docs/ci.mdx`（增量重譯）
+- [ ] `dotnet/docs/clock.mdx`（增量重譯）
+- [ ] `dotnet/docs/codegen-intro.mdx`（增量重譯）
+- [ ] `dotnet/docs/codegen.mdx`（增量重譯）
+- [ ] `dotnet/docs/debug.mdx`（增量重譯）
+- [ ] `dotnet/docs/dialogs.mdx`（增量重譯）
+- [ ] `dotnet/docs/docker.mdx`（增量重譯）
+- [ ] `dotnet/docs/downloads.mdx`（增量重譯）
+- [ ] `dotnet/docs/emulation.mdx`（增量重譯）
+- [ ] `dotnet/docs/evaluating.mdx`（增量重譯）
+- [ ] `dotnet/docs/events.mdx`（增量重譯）
+- [ ] `dotnet/docs/extensibility.mdx`（增量重譯）
+- [ ] `dotnet/docs/frames.mdx`（增量重譯）
+- [ ] `dotnet/docs/getting-started-cli.mdx`（新增全譯）
+- [ ] `dotnet/docs/getting-started-mcp.mdx`（新增全譯）
+- [ ] `dotnet/docs/handles.mdx`（增量重譯）
+- [ ] `dotnet/docs/input.mdx`（增量重譯）
+- [ ] `dotnet/docs/intro.mdx`（增量重譯）
+- [ ] `dotnet/docs/languages.mdx`（增量重譯）
+- [ ] `dotnet/docs/library.mdx`（增量重譯）
+- [ ] `dotnet/docs/locators.mdx`（全譯/補完）
+- [ ] `dotnet/docs/mock.mdx`（增量重譯）
+- [ ] `dotnet/docs/navigations.mdx`（增量重譯）
+- [ ] `dotnet/docs/network.mdx`（增量重譯）
+- [ ] `dotnet/docs/other-locators.mdx`（增量重譯）
+- [ ] `dotnet/docs/pages.mdx`（增量重譯）
+- [ ] `dotnet/docs/pom.mdx`（增量重譯）
+- [ ] `dotnet/docs/release-notes.mdx`（增量重譯）
+- [ ] `dotnet/docs/running-tests.mdx`（全譯/補完）
+- [ ] `dotnet/docs/screenshots.mdx`（增量重譯）
+- [ ] `dotnet/docs/selenium-grid.mdx`（增量重譯）
+- [ ] `dotnet/docs/test-assertions.mdx`（全譯/補完）
+- [ ] `dotnet/docs/test-runners.mdx`（增量重譯）
+- [ ] `dotnet/docs/touch-events.mdx`（增量重譯）
+- [ ] `dotnet/docs/trace-viewer-intro.mdx`（全譯/補完）
+- [ ] `dotnet/docs/trace-viewer.mdx`（增量重譯）
+- [ ] `dotnet/docs/videos.mdx`（增量重譯）
+- [ ] `dotnet/docs/webview2.mdx`（增量重譯）
+- [ ] `dotnet/docs/writing-tests.mdx`（增量重譯）
+
+## dotnet/versioned_docs
+
+- [ ] `dotnet/versioned_docs/version-stable/actionability.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/api-testing.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-apirequest.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-apirequestcontext.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-apiresponse.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-apiresponseassertions.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-browser.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-browsercontext.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-browsertype.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-cdpsession.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-cdpsessionevent.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-clock.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-consolemessage.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-credentials.mdx`（新增全譯）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-debugger.mdx`（新增全譯）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-dialog.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-download.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-elementhandle.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-filechooser.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-formdata.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-frame.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-framelocator.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-functionassertions.mdx`（新增全譯）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-jshandle.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-keyboard.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-locator.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-locatorassertions.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-mouse.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-page.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-pageassertions.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-playwright.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-playwrightassertionexception.mdx`（新增全譯）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-playwrightassertions.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-playwrightexception.mdx`（新增全譯）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-request.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-response.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-route.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-screencast.mdx`（新增全譯）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-selectors.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-timeouterror.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-touchscreen.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-tracing.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-video.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-weberror.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-webmcp.mdx`（新增全譯）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-websocket.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-websocketframe.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-websocketroute.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-webstorage.mdx`（新增全譯）
+- [ ] `dotnet/versioned_docs/version-stable/api/class-worker.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/aria-snapshots.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/auth.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/browser-contexts.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/browsers.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/ci-intro.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/ci.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/clock.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/codegen-intro.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/codegen.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/debug.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/dialogs.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/docker.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/downloads.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/emulation.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/evaluating.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/events.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/extensibility.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/frames.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/getting-started-cli.mdx`（新增全譯）
+- [ ] `dotnet/versioned_docs/version-stable/getting-started-mcp.mdx`（新增全譯）
+- [ ] `dotnet/versioned_docs/version-stable/handles.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/input.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/intro.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/languages.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/library.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/locators.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/mock.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/navigations.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/network.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/other-locators.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/pages.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/pom.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/release-notes.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/running-tests.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/screenshots.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/selenium-grid.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/test-assertions.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/test-runners.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/touch-events.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/trace-viewer-intro.mdx`（全譯/補完）
+- [ ] `dotnet/versioned_docs/version-stable/trace-viewer.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/videos.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/webview2.mdx`（增量重譯）
+- [ ] `dotnet/versioned_docs/version-stable/writing-tests.mdx`（增量重譯）
+
+## java/docs
+
+- [ ] `java/docs/accessibility-testing.mdx`（增量重譯）
+- [ ] `java/docs/actionability.mdx`（增量重譯）
+- [ ] `java/docs/api-testing.mdx`（增量重譯）
+- [ ] `java/docs/api/class-apirequest.mdx`（增量重譯）
+- [ ] `java/docs/api/class-apirequestcontext.mdx`（增量重譯）
+- [ ] `java/docs/api/class-apiresponse.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-apiresponseassertions.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-browser.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-browsercontext.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-browsertype.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-cdpsession.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-clock.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-consolemessage.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-credentials.mdx`（新增全譯）
+- [ ] `java/docs/api/class-debugger.mdx`（新增全譯）
+- [ ] `java/docs/api/class-dialog.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-download.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-elementhandle.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-filechooser.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-formdata.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-frame.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-framelocator.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-jshandle.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-keyboard.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-locator.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-locatorassertions.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-mouse.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-page.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-pageassertions.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-playwright.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-playwrightassertions.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-playwrightexception.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-request.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-requestoptions.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-response.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-route.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-screencast.mdx`（新增全譯）
+- [ ] `java/docs/api/class-selectors.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-timeouterror.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-touchscreen.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-tracing.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-video.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-weberror.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-webmcp.mdx`（新增全譯）
+- [ ] `java/docs/api/class-websocket.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-websocketframe.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-websocketroute.mdx`（全譯/補完）
+- [ ] `java/docs/api/class-webstorage.mdx`（新增全譯）
+- [ ] `java/docs/api/class-worker.mdx`（全譯/補完）
+- [ ] `java/docs/aria-snapshots.mdx`（增量重譯）
+- [ ] `java/docs/auth.mdx`（增量重譯）
+- [ ] `java/docs/browser-contexts.mdx`（增量重譯）
+- [ ] `java/docs/browsers.mdx`（增量重譯）
+- [ ] `java/docs/ci-intro.mdx`（增量重譯）
+- [ ] `java/docs/ci.mdx`（增量重譯）
+- [ ] `java/docs/clock.mdx`（增量重譯）
+- [ ] `java/docs/codegen-intro.mdx`（增量重譯）
+- [ ] `java/docs/codegen.mdx`（增量重譯）
+- [ ] `java/docs/debug.mdx`（增量重譯）
+- [ ] `java/docs/dialogs.mdx`（增量重譯）
+- [ ] `java/docs/docker.mdx`（增量重譯）
+- [ ] `java/docs/downloads.mdx`（增量重譯）
+- [ ] `java/docs/emulation.mdx`（增量重譯）
+- [ ] `java/docs/evaluating.mdx`（增量重譯）
+- [ ] `java/docs/events.mdx`（增量重譯）
+- [ ] `java/docs/extensibility.mdx`（增量重譯）
+- [ ] `java/docs/frames.mdx`（增量重譯）
+- [ ] `java/docs/getting-started-cli.mdx`（新增全譯）
+- [ ] `java/docs/getting-started-mcp.mdx`（新增全譯）
+- [ ] `java/docs/handles.mdx`（增量重譯）
+- [ ] `java/docs/input.mdx`（增量重譯）
+- [ ] `java/docs/intro.mdx`（增量重譯）
+- [ ] `java/docs/junit.mdx`（增量重譯）
+- [ ] `java/docs/languages.mdx`（增量重譯）
+- [ ] `java/docs/locators.mdx`（全譯/補完）
+- [ ] `java/docs/mock.mdx`（增量重譯）
+- [ ] `java/docs/navigations.mdx`（增量重譯）
+- [ ] `java/docs/network.mdx`（增量重譯）
+- [ ] `java/docs/other-locators.mdx`（增量重譯）
+- [ ] `java/docs/pages.mdx`（增量重譯）
+- [ ] `java/docs/pom.mdx`（增量重譯）
+- [ ] `java/docs/release-notes.mdx`（增量重譯）
+- [ ] `java/docs/running-tests.mdx`（全譯/補完）
+- [ ] `java/docs/screenshots.mdx`（增量重譯）
+- [ ] `java/docs/selenium-grid.mdx`（增量重譯）
+- [ ] `java/docs/test-assertions.mdx`（全譯/補完）
+- [ ] `java/docs/test-runners.mdx`（增量重譯）
+- [ ] `java/docs/threading.mdx`（增量重譯）
+- [ ] `java/docs/touch-events.mdx`（增量重譯）
+- [ ] `java/docs/trace-viewer-intro.mdx`（全譯/補完）
+- [ ] `java/docs/trace-viewer.mdx`（增量重譯）
+- [ ] `java/docs/videos.mdx`（增量重譯）
+- [ ] `java/docs/webview2.mdx`（增量重譯）
+- [ ] `java/docs/writing-tests.mdx`（增量重譯）
+
+## java/versioned_docs
+
+- [ ] `java/versioned_docs/version-stable/accessibility-testing.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/actionability.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/api-testing.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/api/class-apirequest.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/api/class-apirequestcontext.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/api/class-apiresponse.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-apiresponseassertions.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-browser.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-browsercontext.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-browsertype.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-cdpsession.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-clock.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-consolemessage.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-credentials.mdx`（新增全譯）
+- [ ] `java/versioned_docs/version-stable/api/class-debugger.mdx`（新增全譯）
+- [ ] `java/versioned_docs/version-stable/api/class-dialog.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-download.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-elementhandle.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-filechooser.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-formdata.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-frame.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-framelocator.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-jshandle.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-keyboard.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-locator.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-locatorassertions.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-mouse.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-page.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-pageassertions.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-playwright.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-playwrightassertions.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-playwrightexception.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-request.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-requestoptions.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-response.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-route.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-screencast.mdx`（新增全譯）
+- [ ] `java/versioned_docs/version-stable/api/class-selectors.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-timeouterror.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-touchscreen.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-tracing.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-video.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-weberror.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-webmcp.mdx`（新增全譯）
+- [ ] `java/versioned_docs/version-stable/api/class-websocket.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-websocketframe.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-websocketroute.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/api/class-webstorage.mdx`（新增全譯）
+- [ ] `java/versioned_docs/version-stable/api/class-worker.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/aria-snapshots.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/auth.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/browser-contexts.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/browsers.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/ci-intro.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/ci.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/clock.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/codegen-intro.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/codegen.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/debug.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/dialogs.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/docker.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/downloads.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/emulation.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/evaluating.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/events.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/extensibility.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/frames.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/getting-started-cli.mdx`（新增全譯）
+- [ ] `java/versioned_docs/version-stable/getting-started-mcp.mdx`（新增全譯）
+- [ ] `java/versioned_docs/version-stable/handles.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/input.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/intro.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/junit.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/languages.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/locators.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/mock.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/navigations.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/network.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/other-locators.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/pages.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/pom.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/release-notes.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/running-tests.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/screenshots.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/selenium-grid.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/test-assertions.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/test-runners.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/threading.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/touch-events.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/trace-viewer-intro.mdx`（全譯/補完）
+- [ ] `java/versioned_docs/version-stable/trace-viewer.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/videos.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/webview2.mdx`（增量重譯）
+- [ ] `java/versioned_docs/version-stable/writing-tests.mdx`（增量重譯）
+
+## mcp
+
+- [ ] `mcp/capabilities.mdx`（新增全譯）
+- [ ] `mcp/clients/claude-code.mdx`（新增全譯）
+- [ ] `mcp/clients/claude-desktop.mdx`（新增全譯）
+- [ ] `mcp/clients/cursor.mdx`（新增全譯）
+- [ ] `mcp/clients/other-clients.mdx`（新增全譯）
+- [ ] `mcp/clients/vscode.mdx`（新增全譯）
+- [ ] `mcp/clients/windsurf.mdx`（新增全譯）
+- [ ] `mcp/configuration/browser-extension.mdx`（新增全譯）
+- [ ] `mcp/configuration/options.mdx`（新增全譯）
+- [ ] `mcp/configuration/user-profile.mdx`（新增全譯）
+- [ ] `mcp/installation.mdx`（新增全譯）
+- [ ] `mcp/introduction.mdx`（新增全譯）
+- [ ] `mcp/snapshots.mdx`（新增全譯）
+- [ ] `mcp/tools/assertions.mdx`（新增全譯）
+- [ ] `mcp/tools/code-execution.mdx`（新增全譯）
+- [ ] `mcp/tools/console.mdx`（新增全譯）
+- [ ] `mcp/tools/devtools.mdx`（新增全譯）
+- [ ] `mcp/tools/dialogs.mdx`（新增全譯）
+- [ ] `mcp/tools/file-upload.mdx`（新增全譯）
+- [ ] `mcp/tools/forms.mdx`（新增全譯）
+- [ ] `mcp/tools/interaction.mdx`（新增全譯）
+- [ ] `mcp/tools/keyboard-mouse.mdx`（新增全譯）
+- [ ] `mcp/tools/navigation.mdx`（新增全譯）
+- [ ] `mcp/tools/network-mocking.mdx`（新增全譯）
+- [ ] `mcp/tools/pdf.mdx`（新增全譯）
+- [ ] `mcp/tools/screenshots.mdx`（新增全譯）
+- [ ] `mcp/tools/storage.mdx`（新增全譯）
+- [ ] `mcp/tools/tabs.mdx`（新增全譯）
+- [ ] `mcp/tools/tracing.mdx`（新增全譯）
+- [ ] `mcp/tools/video.mdx`（新增全譯）
+- [ ] `mcp/tools/waiting.mdx`（新增全譯）
+- [ ] `mcp/vision-mode.mdx`（新增全譯）
+
+## nodejs/docs
+
+- [ ] `nodejs/docs/accessibility-testing.mdx`（增量重譯）
+- [ ] `nodejs/docs/actionability.mdx`（增量重譯）
+- [ ] `nodejs/docs/api-testing.mdx`（增量重譯）
+- [ ] `nodejs/docs/api/class-android.mdx`（增量重譯）
+- [ ] `nodejs/docs/api/class-androiddevice.mdx`（增量重譯）
+- [ ] `nodejs/docs/api/class-androidinput.mdx`（增量重譯）
+- [ ] `nodejs/docs/api/class-androidsocket.mdx`（增量重譯）
+- [ ] `nodejs/docs/api/class-androidwebview.mdx`（增量重譯）
+- [ ] `nodejs/docs/api/class-apirequest.mdx`（增量重譯）
+- [ ] `nodejs/docs/api/class-apirequestcontext.mdx`（增量重譯）
+- [ ] `nodejs/docs/api/class-apiresponse.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-apiresponseassertions.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-browser.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-browsercontext.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-browserserver.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-browsertype.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-cdpsession.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-clock.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-consolemessage.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-coverage.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-credentials.mdx`（新增全譯）
+- [ ] `nodejs/docs/api/class-debugger.mdx`（新增全譯）
+- [ ] `nodejs/docs/api/class-dialog.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-disposable.mdx`（新增全譯）
+- [ ] `nodejs/docs/api/class-download.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-electron.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-electronapplication.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-elementhandle.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-filechooser.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-fixtures.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-frame.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-framelocator.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-fullconfig.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-fullproject.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-genericassertions.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-jshandle.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-keyboard.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-location.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-locator.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-locatorassertions.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-logger.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-mouse.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-page.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-pageassertions.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-playwright.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-playwrightassertions.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-reporter.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-request.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-response.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-route.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-screencast.mdx`（新增全譯）
+- [ ] `nodejs/docs/api/class-selectors.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-snapshotassertions.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-suite.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-test.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-testcase.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-testconfig.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-testerror.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-testinfo.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-testinfoerror.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-testoptions.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-testproject.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-testresult.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-testrun.mdx`（新增全譯）
+- [ ] `nodejs/docs/api/class-teststep.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-teststepinfo.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-timeouterror.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-touchscreen.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-tracing.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-video.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-weberror.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-webmcp.mdx`（新增全譯）
+- [ ] `nodejs/docs/api/class-websocket.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-websocketroute.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-webstorage.mdx`（新增全譯）
+- [ ] `nodejs/docs/api/class-worker.mdx`（全譯/補完）
+- [ ] `nodejs/docs/api/class-workerinfo.mdx`（全譯/補完）
+- [ ] `nodejs/docs/aria-snapshots.mdx`（增量重譯）
+- [ ] `nodejs/docs/auth.mdx`（增量重譯）
+- [ ] `nodejs/docs/best-practices.mdx`（增量重譯）
+- [ ] `nodejs/docs/browser-contexts.mdx`（增量重譯）
+- [ ] `nodejs/docs/browsers.mdx`（增量重譯）
+- [ ] `nodejs/docs/canary-releases.mdx`（增量重譯）
+- [ ] `nodejs/docs/chrome-extensions.mdx`（增量重譯）
+- [ ] `nodejs/docs/ci-intro.mdx`（增量重譯）
+- [ ] `nodejs/docs/ci.mdx`（增量重譯）
+- [ ] `nodejs/docs/clock.mdx`（增量重譯）
+- [ ] `nodejs/docs/codegen-intro.mdx`（增量重譯）
+- [ ] `nodejs/docs/codegen.mdx`（增量重譯）
+- [ ] `nodejs/docs/debug.mdx`（增量重譯）
+- [ ] `nodejs/docs/dialogs.mdx`（增量重譯）
+- [ ] `nodejs/docs/docker.mdx`（增量重譯）
+- [ ] `nodejs/docs/downloads.mdx`（增量重譯）
+- [ ] `nodejs/docs/emulation.mdx`（增量重譯）
+- [ ] `nodejs/docs/evaluating.mdx`（增量重譯）
+- [ ] `nodejs/docs/events.mdx`（增量重譯）
+- [ ] `nodejs/docs/extensibility.mdx`（增量重譯）
+- [ ] `nodejs/docs/frames.mdx`（增量重譯）
+- [ ] `nodejs/docs/getting-started-cli.mdx`（新增全譯）
+- [ ] `nodejs/docs/getting-started-mcp.mdx`（新增全譯）
+- [ ] `nodejs/docs/getting-started-vscode.mdx`（增量重譯）
+- [ ] `nodejs/docs/handles.mdx`（增量重譯）
+- [ ] `nodejs/docs/input.mdx`（增量重譯）
+- [ ] `nodejs/docs/intro.mdx`（增量重譯）
+- [ ] `nodejs/docs/languages.mdx`（增量重譯）
+- [ ] `nodejs/docs/library.mdx`（增量重譯）
+- [ ] `nodejs/docs/locators.mdx`（增量重譯）
+- [ ] `nodejs/docs/mock-browser.mdx`（增量重譯）
+- [ ] `nodejs/docs/mock.mdx`（增量重譯）
+- [ ] `nodejs/docs/navigations.mdx`（增量重譯）
+- [ ] `nodejs/docs/network.mdx`（增量重譯）
+- [ ] `nodejs/docs/other-locators.mdx`（增量重譯）
+- [ ] `nodejs/docs/pages.mdx`（增量重譯）
+- [ ] `nodejs/docs/pom.mdx`（增量重譯）
+- [ ] `nodejs/docs/protractor.mdx`（增量重譯）
+- [ ] `nodejs/docs/puppeteer.mdx`（增量重譯）
+- [ ] `nodejs/docs/release-notes.mdx`（增量重譯）
+- [ ] `nodejs/docs/running-tests.mdx`（增量重譯）
+- [ ] `nodejs/docs/screenshots.mdx`（增量重譯）
+- [ ] `nodejs/docs/selenium-grid.mdx`（增量重譯）
+- [ ] `nodejs/docs/service-workers.mdx`（新增全譯）
+- [ ] `nodejs/docs/test-agents.mdx`（新增全譯）
+- [ ] `nodejs/docs/test-annotations.mdx`（增量重譯）
+- [ ] `nodejs/docs/test-assertions.mdx`（增量重譯）
+- [ ] `nodejs/docs/test-cli.mdx`（增量重譯）
+- [ ] `nodejs/docs/test-components.mdx`（增量重譯）
+- [ ] `nodejs/docs/test-configuration.mdx`（增量重譯）
+- [ ] `nodejs/docs/test-fixtures.mdx`（增量重譯）
+- [ ] `nodejs/docs/test-global-setup-teardown.mdx`（增量重譯）
+- [ ] `nodejs/docs/test-parallel.mdx`（增量重譯）
+- [ ] `nodejs/docs/test-parameterize.mdx`（增量重譯）
+- [ ] `nodejs/docs/test-projects.mdx`（增量重譯）
+- [ ] `nodejs/docs/test-reporters.mdx`（增量重譯）
+- [ ] `nodejs/docs/test-retries.mdx`（增量重譯）
+- [ ] `nodejs/docs/test-sharding.mdx`（增量重譯）
+- [ ] `nodejs/docs/test-snapshots.mdx`（增量重譯）
+- [ ] `nodejs/docs/test-timeouts.mdx`（增量重譯）
+- [ ] `nodejs/docs/test-typescript.mdx`（增量重譯）
+- [ ] `nodejs/docs/test-ui-mode.mdx`（增量重譯）
+- [ ] `nodejs/docs/test-use-options.mdx`（增量重譯）
+- [ ] `nodejs/docs/test-webserver.mdx`（增量重譯）
+- [ ] `nodejs/docs/testing-library.mdx`（增量重譯）
+- [ ] `nodejs/docs/touch-events.mdx`（增量重譯）
+- [ ] `nodejs/docs/trace-viewer-intro.mdx`（增量重譯）
+- [ ] `nodejs/docs/trace-viewer.mdx`（增量重譯）
+- [ ] `nodejs/docs/videos.mdx`（增量重譯）
+- [ ] `nodejs/docs/webview2.mdx`（增量重譯）
+- [ ] `nodejs/docs/writing-tests.mdx`（增量重譯）
+
+## nodejs/versioned_docs
+
+- [ ] `nodejs/versioned_docs/version-stable/accessibility-testing.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/actionability.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/api-testing.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-android.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-androiddevice.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-androidinput.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-androidsocket.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-androidwebview.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-apirequest.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-apirequestcontext.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-apiresponse.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-apiresponseassertions.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-browser.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-browsercontext.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-browserserver.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-browsertype.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-cdpsession.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-clock.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-consolemessage.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-coverage.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-credentials.mdx`（新增全譯）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-debugger.mdx`（新增全譯）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-dialog.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-disposable.mdx`（新增全譯）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-download.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-electron.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-electronapplication.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-elementhandle.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-filechooser.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-fixtures.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-frame.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-framelocator.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-fullconfig.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-fullproject.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-genericassertions.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-jshandle.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-keyboard.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-location.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-locator.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-locatorassertions.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-logger.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-mouse.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-page.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-pageassertions.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-playwright.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-playwrightassertions.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-reporter.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-request.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-response.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-route.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-screencast.mdx`（新增全譯）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-selectors.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-snapshotassertions.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-suite.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-test.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-testcase.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-testconfig.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-testerror.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-testinfo.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-testinfoerror.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-testoptions.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-testproject.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-testresult.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-testrun.mdx`（新增全譯）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-teststep.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-teststepinfo.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-timeouterror.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-touchscreen.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-tracing.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-video.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-weberror.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-webmcp.mdx`（新增全譯）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-websocket.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-websocketroute.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-webstorage.mdx`（新增全譯）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-worker.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/api/class-workerinfo.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/aria-snapshots.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/auth.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/best-practices.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/browser-contexts.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/browsers.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/canary-releases.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/chrome-extensions.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/ci-intro.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/ci.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/clock.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/codegen-intro.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/codegen.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/debug.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/dialogs.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/docker.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/downloads.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/emulation.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/evaluating.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/events.mdx`（全譯/補完）
+- [ ] `nodejs/versioned_docs/version-stable/extensibility.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/frames.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/getting-started-cli.mdx`（新增全譯）
+- [ ] `nodejs/versioned_docs/version-stable/getting-started-mcp.mdx`（新增全譯）
+- [ ] `nodejs/versioned_docs/version-stable/getting-started-vscode.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/handles.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/input.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/intro.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/languages.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/library.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/locators.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/mock-browser.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/mock.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/navigations.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/network.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/other-locators.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/pages.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/pom.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/protractor.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/puppeteer.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/release-notes.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/running-tests.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/screenshots.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/selenium-grid.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/service-workers.mdx`（新增全譯）
+- [ ] `nodejs/versioned_docs/version-stable/test-agents.mdx`（新增全譯）
+- [ ] `nodejs/versioned_docs/version-stable/test-annotations.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/test-assertions.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/test-cli.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/test-components.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/test-configuration.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/test-fixtures.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/test-global-setup-teardown.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/test-parallel.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/test-parameterize.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/test-projects.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/test-reporters.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/test-retries.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/test-sharding.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/test-snapshots.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/test-timeouts.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/test-typescript.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/test-ui-mode.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/test-use-options.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/test-webserver.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/testing-library.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/touch-events.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/trace-viewer-intro.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/trace-viewer.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/videos.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/webview2.mdx`（增量重譯）
+- [ ] `nodejs/versioned_docs/version-stable/writing-tests.mdx`（增量重譯）
+
+## python/docs
+
+- [ ] `python/docs/actionability.mdx`（增量重譯）
+- [ ] `python/docs/api-testing.mdx`（增量重譯）
+- [ ] `python/docs/api/class-apirequest.mdx`（增量重譯）
+- [ ] `python/docs/api/class-apirequestcontext.mdx`（增量重譯）
+- [ ] `python/docs/api/class-apiresponse.mdx`（全譯/補完）
+- [ ] `python/docs/api/class-apiresponseassertions.mdx`（全譯/補完）
+- [ ] `python/docs/api/class-browser.mdx`（全譯/補完）
+- [ ] `python/docs/api/class-browsercontext.mdx`（全譯/補完）
+- [ ] `python/docs/api/class-browsertype.mdx`（全譯/補完）
+- [ ] `python/docs/api/class-cdpsession.mdx`（全譯/補完）
+- [ ] `python/docs/api/class-clock.mdx`（全譯/補完）
+- [ ] `python/docs/api/class-consolemessage.mdx`（全譯/補完）
+- [ ] `python/docs/api/class-credentials.mdx`（新增全譯）
+- [ ] `python/docs/api/class-debugger.mdx`（新增全譯）
+- [ ] `python/docs/api/class-dialog.mdx`（全譯/補完）
+- [ ] `python/docs/api/class-disposable.mdx`（新增全譯）
+- [ ] `python/docs/api/class-download.mdx`（全譯/補完）
+- [ ] `python/docs/api/class-elementhandle.mdx`（全譯/補完）
+- [ ] `python/docs/api/class-error.mdx`（全譯/補完）
+- [ ] `python/docs/api/class-filechooser.mdx`（全譯/補完）
+- [ ] `python/docs/api/class-formdata.mdx`（新增全譯）
+- [ ] `python/docs/api/class-frame.mdx`（全譯/補完）
+- [ ] `python/docs/api/class-framelocator.mdx`（全譯/補完）
+- [ ] `python/docs/api/class-jshandle.mdx`（全譯/補完）
+- [ ] `python/docs/api/class-keyboard.mdx`（全譯/補完）
+- [ ] `python/docs/api/class-locator.mdx`（全譯/補完）
+- [ ] `python/docs/api/class-locatorassertions.mdx`（全譯/補完）
+- [ ] `python/docs/api/class-mouse.mdx`（全譯/補完）
+- [ ] `python/docs/api/class-page.mdx`（全譯/補完）
+- [ ] `python/docs/api/class-pageassertions.mdx`（全譯/補完）
+- [ ] `python/docs/api/class-playwright.mdx`（全譯/補完）
+- [ ] `python/docs/api/class-request.mdx`（全譯/補完）
+- [ ] `python/docs/api/class-response.mdx`（全譯/補完）
+- [ ] `python/docs/api/class-route.mdx`（全譯/補完）
+- [ ] `python/docs/api/class-screencast.mdx`（新增全譯）
+- [ ] `python/docs/api/class-selectors.mdx`（全譯/補完）
+- [ ] `python/docs/api/class-timeouterror.mdx`（全譯/補完）
+- [ ] `python/docs/api/class-touchscreen.mdx`（全譯/補完）
+- [ ] `python/docs/api/class-tracing.mdx`（全譯/補完）
+- [ ] `python/docs/api/class-video.mdx`（全譯/補完）
+- [ ] `python/docs/api/class-weberror.mdx`（全譯/補完）
+- [ ] `python/docs/api/class-webmcp.mdx`（新增全譯）
+- [ ] `python/docs/api/class-websocket.mdx`（全譯/補完）
+- [ ] `python/docs/api/class-websocketroute.mdx`（全譯/補完）
+- [ ] `python/docs/api/class-webstorage.mdx`（新增全譯）
+- [ ] `python/docs/api/class-worker.mdx`（全譯/補完）
+- [ ] `python/docs/aria-snapshots.mdx`（增量重譯）
+- [ ] `python/docs/auth.mdx`（增量重譯）
+- [ ] `python/docs/browser-contexts.mdx`（增量重譯）
+- [ ] `python/docs/browsers.mdx`（增量重譯）
+- [ ] `python/docs/chrome-extensions.mdx`（增量重譯）
+- [ ] `python/docs/ci-intro.mdx`（增量重譯）
+- [ ] `python/docs/ci.mdx`（增量重譯）
+- [ ] `python/docs/clock.mdx`（增量重譯）
+- [ ] `python/docs/codegen-intro.mdx`（增量重譯）
+- [ ] `python/docs/codegen.mdx`（增量重譯）
+- [ ] `python/docs/debug.mdx`（增量重譯）
+- [ ] `python/docs/dialogs.mdx`（增量重譯）
+- [ ] `python/docs/docker.mdx`（增量重譯）
+- [ ] `python/docs/downloads.mdx`（增量重譯）
+- [ ] `python/docs/emulation.mdx`（增量重譯）
+- [ ] `python/docs/evaluating.mdx`（增量重譯）
+- [ ] `python/docs/events.mdx`（增量重譯）
+- [ ] `python/docs/extensibility.mdx`（增量重譯）
+- [ ] `python/docs/frames.mdx`（增量重譯）
+- [ ] `python/docs/getting-started-cli.mdx`（新增全譯）
+- [ ] `python/docs/getting-started-mcp.mdx`（新增全譯）
+- [ ] `python/docs/handles.mdx`（增量重譯）
+- [ ] `python/docs/input.mdx`（增量重譯）
+- [ ] `python/docs/intro.mdx`（增量重譯）
+- [ ] `python/docs/languages.mdx`（增量重譯）
+- [ ] `python/docs/library.mdx`（增量重譯）
+- [ ] `python/docs/locators.mdx`（全譯/補完）
+- [ ] `python/docs/mock.mdx`（增量重譯）
+- [ ] `python/docs/navigations.mdx`（增量重譯）
+- [ ] `python/docs/network.mdx`（增量重譯）
+- [ ] `python/docs/other-locators.mdx`（增量重譯）
+- [ ] `python/docs/pages.mdx`（增量重譯）
+- [ ] `python/docs/pom.mdx`（增量重譯）
+- [ ] `python/docs/release-notes.mdx`（增量重譯）
+- [ ] `python/docs/running-tests.mdx`（全譯/補完）
+- [ ] `python/docs/screenshots.mdx`（增量重譯）
+- [ ] `python/docs/selenium-grid.mdx`（增量重譯）
+- [ ] `python/docs/service-workers.mdx`（新增全譯）
+- [ ] `python/docs/test-assertions.mdx`（全譯/補完）
+- [ ] `python/docs/test-runners.mdx`（增量重譯）
+- [ ] `python/docs/touch-events.mdx`（增量重譯）
+- [ ] `python/docs/trace-viewer-intro.mdx`（全譯/補完）
+- [ ] `python/docs/trace-viewer.mdx`（增量重譯）
+- [ ] `python/docs/videos.mdx`（增量重譯）
+- [ ] `python/docs/webview2.mdx`（增量重譯）
+- [ ] `python/docs/writing-tests.mdx`（增量重譯）
+
+## python/versioned_docs
+
+- [ ] `python/versioned_docs/version-stable/actionability.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/api-testing.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/api/class-apirequest.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/api/class-apirequestcontext.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/api/class-apiresponse.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/api/class-apiresponseassertions.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/api/class-browser.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/api/class-browsercontext.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/api/class-browsertype.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/api/class-cdpsession.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/api/class-clock.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/api/class-consolemessage.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/api/class-credentials.mdx`（新增全譯）
+- [ ] `python/versioned_docs/version-stable/api/class-debugger.mdx`（新增全譯）
+- [ ] `python/versioned_docs/version-stable/api/class-dialog.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/api/class-disposable.mdx`（新增全譯）
+- [ ] `python/versioned_docs/version-stable/api/class-download.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/api/class-elementhandle.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/api/class-error.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/api/class-filechooser.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/api/class-formdata.mdx`（新增全譯）
+- [ ] `python/versioned_docs/version-stable/api/class-frame.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/api/class-framelocator.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/api/class-jshandle.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/api/class-keyboard.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/api/class-locator.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/api/class-locatorassertions.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/api/class-mouse.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/api/class-page.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/api/class-pageassertions.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/api/class-playwright.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/api/class-request.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/api/class-response.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/api/class-route.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/api/class-screencast.mdx`（新增全譯）
+- [ ] `python/versioned_docs/version-stable/api/class-selectors.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/api/class-timeouterror.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/api/class-touchscreen.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/api/class-tracing.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/api/class-video.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/api/class-weberror.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/api/class-webmcp.mdx`（新增全譯）
+- [ ] `python/versioned_docs/version-stable/api/class-websocket.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/api/class-websocketroute.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/api/class-webstorage.mdx`（新增全譯）
+- [ ] `python/versioned_docs/version-stable/api/class-worker.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/aria-snapshots.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/auth.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/browser-contexts.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/browsers.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/chrome-extensions.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/ci-intro.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/ci.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/clock.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/codegen-intro.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/codegen.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/debug.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/dialogs.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/docker.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/downloads.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/emulation.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/evaluating.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/events.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/extensibility.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/frames.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/getting-started-cli.mdx`（新增全譯）
+- [ ] `python/versioned_docs/version-stable/getting-started-mcp.mdx`（新增全譯）
+- [ ] `python/versioned_docs/version-stable/handles.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/input.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/intro.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/languages.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/library.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/locators.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/mock.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/navigations.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/network.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/other-locators.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/pages.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/pom.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/release-notes.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/running-tests.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/screenshots.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/selenium-grid.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/service-workers.mdx`（新增全譯）
+- [ ] `python/versioned_docs/version-stable/test-assertions.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/test-runners.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/touch-events.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/trace-viewer-intro.mdx`（全譯/補完）
+- [ ] `python/versioned_docs/version-stable/trace-viewer.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/videos.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/webview2.mdx`（增量重譯）
+- [ ] `python/versioned_docs/version-stable/writing-tests.mdx`（增量重譯）
+
+## 第 0 批結構同步待併入的上游增量
+
+以下檔案三方合併時與譯文衝突，暫保留譯文，上游英文增量待增量重譯批次併入：
+
+- `dotnet/docs/api/class-browser.mdx`（衝突區塊 1）
+- `dotnet/docs/api/class-browsercontext.mdx`（衝突區塊 1）
+- `dotnet/docs/api/class-browsertype.mdx`（衝突區塊 1）
+- `dotnet/docs/api/class-locator.mdx`（衝突區塊 2）
+- `dotnet/docs/api/class-worker.mdx`（衝突區塊 2）
+- `dotnet/docs/aria-snapshots.mdx`（衝突區塊 1）
+- `dotnet/docs/browsers.mdx`（衝突區塊 1）
+- `dotnet/docs/ci.mdx`（衝突區塊 6）
+- `dotnet/docs/dialogs.mdx`（衝突區塊 2）
+- `dotnet/docs/docker.mdx`（衝突區塊 6）
+- `dotnet/docs/evaluating.mdx`（衝突區塊 1）
+- `dotnet/docs/locators.mdx`（衝突區塊 1）
+- `dotnet/docs/mock.mdx`（衝突區塊 1）
+- `dotnet/docs/release-notes.mdx`（衝突區塊 1）
+- `dotnet/versioned_docs/version-stable/api/class-browsercontext.mdx`（衝突區塊 2）
+- `dotnet/versioned_docs/version-stable/api/class-browsertype.mdx`（衝突區塊 2）
+- `dotnet/versioned_docs/version-stable/api/class-cdpsession.mdx`（衝突區塊 1）
+- `dotnet/versioned_docs/version-stable/api/class-frame.mdx`（衝突區塊 1）
+- `dotnet/versioned_docs/version-stable/api/class-locator.mdx`（衝突區塊 2）
+- `dotnet/versioned_docs/version-stable/api/class-page.mdx`（衝突區塊 3）
+- `dotnet/versioned_docs/version-stable/api/class-tracing.mdx`（衝突區塊 1）
+- `dotnet/versioned_docs/version-stable/aria-snapshots.mdx`（衝突區塊 3）
+- `dotnet/versioned_docs/version-stable/browsers.mdx`（衝突區塊 1）
+- `dotnet/versioned_docs/version-stable/ci.mdx`（衝突區塊 5）
+- `dotnet/versioned_docs/version-stable/dialogs.mdx`（衝突區塊 2）
+- `dotnet/versioned_docs/version-stable/docker.mdx`（衝突區塊 6）
+- `dotnet/versioned_docs/version-stable/emulation.mdx`（衝突區塊 1）
+- `dotnet/versioned_docs/version-stable/evaluating.mdx`（衝突區塊 1）
+- `dotnet/versioned_docs/version-stable/intro.mdx`（衝突區塊 1）
+- `dotnet/versioned_docs/version-stable/locators.mdx`（衝突區塊 1）
+- `dotnet/versioned_docs/version-stable/release-notes.mdx`（衝突區塊 2）
+- `dotnet/versioned_docs/version-stable/running-tests.mdx`（衝突區塊 2）
+- `dotnet/versioned_docs/version-stable/test-assertions.mdx`（衝突區塊 1）
+- `dotnet/versioned_docs/version-stable/test-runners.mdx`（衝突區塊 1）
+- `java/docs/api/class-browser.mdx`（衝突區塊 1）
+- `java/docs/api/class-browsercontext.mdx`（衝突區塊 1）
+- `java/docs/api/class-browsertype.mdx`（衝突區塊 1）
+- `java/docs/api/class-locator.mdx`（衝突區塊 2）
+- `java/docs/api/class-worker.mdx`（衝突區塊 2）
+- `java/docs/aria-snapshots.mdx`（衝突區塊 1）
+- `java/docs/ci.mdx`（衝突區塊 7）
+- `java/docs/dialogs.mdx`（衝突區塊 2）
+- `java/docs/docker.mdx`（衝突區塊 6）
+- `java/docs/evaluating.mdx`（衝突區塊 1）
+- `java/docs/intro.mdx`（衝突區塊 2）
+- `java/docs/locators.mdx`（衝突區塊 1）
+- `java/docs/mock.mdx`（衝突區塊 1）
+- `java/docs/release-notes.mdx`（衝突區塊 2）
+- `java/docs/test-runners.mdx`（衝突區塊 2）
+- `java/versioned_docs/version-stable/api/class-browsercontext.mdx`（衝突區塊 2）
+- `java/versioned_docs/version-stable/api/class-browsertype.mdx`（衝突區塊 2）
+- `java/versioned_docs/version-stable/api/class-locator.mdx`（衝突區塊 1）
+- `java/versioned_docs/version-stable/api/class-page.mdx`（衝突區塊 3）
+- `java/versioned_docs/version-stable/api/class-tracing.mdx`（衝突區塊 1）
+- `java/versioned_docs/version-stable/aria-snapshots.mdx`（衝突區塊 3）
+- `java/versioned_docs/version-stable/ci.mdx`（衝突區塊 6）
+- `java/versioned_docs/version-stable/dialogs.mdx`（衝突區塊 2）
+- `java/versioned_docs/version-stable/docker.mdx`（衝突區塊 6）
+- `java/versioned_docs/version-stable/emulation.mdx`（衝突區塊 1）
+- `java/versioned_docs/version-stable/evaluating.mdx`（衝突區塊 1）
+- `java/versioned_docs/version-stable/intro.mdx`（衝突區塊 1）
+- `java/versioned_docs/version-stable/release-notes.mdx`（衝突區塊 2）
+- `java/versioned_docs/version-stable/test-runners.mdx`（衝突區塊 2）
+- `nodejs/docs/api/class-androiddevice.mdx`（衝突區塊 1）
+- `nodejs/docs/api/class-browser.mdx`（衝突區塊 3）
+- `nodejs/docs/api/class-browsercontext.mdx`（衝突區塊 2）
+- `nodejs/docs/api/class-browsertype.mdx`（衝突區塊 2）
+- `nodejs/docs/api/class-electron.mdx`（衝突區塊 1）
+- `nodejs/docs/api/class-locator.mdx`（衝突區塊 2）
+- `nodejs/docs/api/class-testinfo.mdx`（衝突區塊 1）
+- `nodejs/docs/api/class-testoptions.mdx`（衝突區塊 1）
+- `nodejs/docs/api/class-worker.mdx`（衝突區塊 1）
+- `nodejs/docs/aria-snapshots.mdx`（衝突區塊 1）
+- `nodejs/docs/canary-releases.mdx`（衝突區塊 1）
+- `nodejs/docs/ci.mdx`（衝突區塊 11）
+- `nodejs/docs/dialogs.mdx`（衝突區塊 2）
+- `nodejs/docs/docker.mdx`（衝突區塊 7）
+- `nodejs/docs/evaluating.mdx`（衝突區塊 1）
+- `nodejs/docs/mock.mdx`（衝突區塊 1）
+- `nodejs/docs/test-cli.mdx`（衝突區塊 1）
+- `nodejs/versioned_docs/version-stable/api/class-browsercontext.mdx`（衝突區塊 1）
+- `nodejs/versioned_docs/version-stable/api/class-browsertype.mdx`（衝突區塊 5）
+- `nodejs/versioned_docs/version-stable/api/class-electron.mdx`（衝突區塊 1）
+- `nodejs/versioned_docs/version-stable/api/class-fixtures.mdx`（衝突區塊 1）
+- `nodejs/versioned_docs/version-stable/api/class-frame.mdx`（衝突區塊 1）
+- `nodejs/versioned_docs/version-stable/api/class-locator.mdx`（衝突區塊 3）
+- `nodejs/versioned_docs/version-stable/api/class-testconfig.mdx`（衝突區塊 4）
+- `nodejs/versioned_docs/version-stable/api/class-testinfo.mdx`（衝突區塊 1）
+- `nodejs/versioned_docs/version-stable/api/class-testproject.mdx`（衝突區塊 2）
+- `nodejs/versioned_docs/version-stable/aria-snapshots.mdx`（衝突區塊 3）
+- `nodejs/versioned_docs/version-stable/ci.mdx`（衝突區塊 10）
+- `nodejs/versioned_docs/version-stable/dialogs.mdx`（衝突區塊 2）
+- `nodejs/versioned_docs/version-stable/docker.mdx`（衝突區塊 7）
+- `nodejs/versioned_docs/version-stable/emulation.mdx`（衝突區塊 1）
+- `nodejs/versioned_docs/version-stable/evaluating.mdx`（衝突區塊 1）
+- `nodejs/versioned_docs/version-stable/release-notes.mdx`（衝突區塊 1）
+- `nodejs/versioned_docs/version-stable/test-reporters.mdx`（衝突區塊 1）
+- `nodejs/versioned_docs/version-stable/test-webserver.mdx`（衝突區塊 1）
+- `python/docs/api/class-browser.mdx`（衝突區塊 3）
+- `python/docs/api/class-browsercontext.mdx`（衝突區塊 2）
+- `python/docs/api/class-browsertype.mdx`（衝突區塊 1）
+- `python/docs/api/class-locator.mdx`（衝突區塊 2）
+- `python/docs/api/class-worker.mdx`（衝突區塊 2）
+- `python/docs/aria-snapshots.mdx`（衝突區塊 1）
+- `python/docs/ci.mdx`（衝突區塊 6）
+- `python/docs/dialogs.mdx`（衝突區塊 2）
+- `python/docs/docker.mdx`（衝突區塊 7）
+- `python/docs/evaluating.mdx`（衝突區塊 1）
+- `python/docs/locators.mdx`（衝突區塊 1）
+- `python/docs/mock.mdx`（衝突區塊 1）
+- `python/docs/release-notes.mdx`（衝突區塊 1）
+- `python/versioned_docs/version-stable/api/class-browsercontext.mdx`（衝突區塊 2）
+- `python/versioned_docs/version-stable/api/class-browsertype.mdx`（衝突區塊 2）
+- `python/versioned_docs/version-stable/api/class-cdpsession.mdx`（衝突區塊 1）
+- `python/versioned_docs/version-stable/api/class-locator.mdx`（衝突區塊 1）
+- `python/versioned_docs/version-stable/api/class-page.mdx`（衝突區塊 1）
+- `python/versioned_docs/version-stable/api/class-tracing.mdx`（衝突區塊 1）
+- `python/versioned_docs/version-stable/aria-snapshots.mdx`（衝突區塊 3）
+- `python/versioned_docs/version-stable/ci.mdx`（衝突區塊 6）
+- `python/versioned_docs/version-stable/dialogs.mdx`（衝突區塊 2）
+- `python/versioned_docs/version-stable/docker.mdx`（衝突區塊 7）
+- `python/versioned_docs/version-stable/emulation.mdx`（衝突區塊 1）
+- `python/versioned_docs/version-stable/evaluating.mdx`（衝突區塊 1）
+- `python/versioned_docs/version-stable/intro.mdx`（衝突區塊 1）
+- `python/versioned_docs/version-stable/library.mdx`（衝突區塊 1）
+- `python/versioned_docs/version-stable/release-notes.mdx`（衝突區塊 2）
+- `python/versioned_docs/version-stable/test-runners.mdx`（衝突區塊 1）

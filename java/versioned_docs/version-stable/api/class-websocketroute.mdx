@@ -5,6 +5,7 @@ title: "WebSocketRoute"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
+import ProgressiveImage from '@theme/ProgressiveImage';
 
 
 Whenever a [`WebSocket`](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket) route is set up with [Page.routeWebSocket()](/api/class-page.mdx#page-route-web-socket) or [BrowserContext.routeWebSocket()](/api/class-browsercontext.mdx#browser-context-route-web-socket), the `WebSocketRoute` object allows to handle the WebSocket, like an actual server would do.
@@ -82,22 +83,22 @@ page.routeWebSocket("/ws", ws -> {
 
 ---
 
-## Methods
+## 方法 (Methods)
 
-### close {/* #web-socket-route-close */}
+### close {#web-socket-route-close}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.48</font><x-search>webSocketRoute.close</x-search>
 
 Closes one side of the WebSocket connection.
 
-**Usage**
+**使用方式**
 
 ```java
 WebSocketRoute.close();
 WebSocketRoute.close(options);
 ```
 
-**Arguments**
+**參數**
 - `options` `WebSocketRoute.CloseOptions` *(optional)*
   - `setCode` [int] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-close-option-code"/><a href="#web-socket-route-close-option-code" class="list-anchor">#</a>
     
@@ -106,12 +107,12 @@ WebSocketRoute.close(options);
     
     Optional [close reason](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/close#reason).
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-close-return"/><a href="#web-socket-route-close-return" class="list-anchor">#</a>
 
 ---
 
-### connectToServer {/* #web-socket-route-connect-to-server */}
+### connectToServer {#web-socket-route-connect-to-server}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.48</font><x-search>webSocketRoute.connectToServer</x-search>
 
@@ -123,18 +124,18 @@ Once connected to the server:
 
 See examples at the top for more details.
 
-**Usage**
+**使用方式**
 
 ```java
 WebSocketRoute.connectToServer();
 ```
 
-**Returns**
+**傳回值**
 - [WebSocketRoute]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-connect-to-server-return"/><a href="#web-socket-route-connect-to-server-return" class="list-anchor">#</a>
 
 ---
 
-### onClose {/* #web-socket-route-on-close */}
+### onClose {#web-socket-route-on-close}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.48</font><x-search>webSocketRoute.onClose</x-search>
 
@@ -142,20 +143,20 @@ Allows to handle [`WebSocket.close`](https://developer.mozilla.org/en-US/docs/We
 
 By default, closing one side of the connection, either in the page or on the server, will close the other side. However, when [WebSocketRoute.onClose()](/api/class-websocketroute.mdx#web-socket-route-on-close) handler is set up, the default forwarding of closure is disabled, and handler should take care of it.
 
-**Usage**
+**使用方式**
 
 ```java
 WebSocketRoute.onClose(handler);
 ```
 
-**Arguments**
-- `handler` [BiConsumer]&lt;[Integer], [String]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-on-close-option-handler"/><a href="#web-socket-route-on-close-option-handler" class="list-anchor">#</a>
+**參數**
+- `handler` [Consumer]&lt;[null] | [int]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-on-close-option-handler"/><a href="#web-socket-route-on-close-option-handler" class="list-anchor">#</a>
   
   Function that will handle WebSocket closure. Received an optional [close code](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/close#code) and an optional [close reason](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/close#reason).
 
 ---
 
-### onMessage {/* #web-socket-route-on-message */}
+### onMessage {#web-socket-route-on-message}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.48</font><x-search>webSocketRoute.onMessage</x-search>
 
@@ -167,76 +168,51 @@ Once this method is called, messages are not automatically forwarded to the serv
 
 Calling this method again will override the handler with a new one.
 
-**Usage**
+**使用方式**
 
 ```java
 WebSocketRoute.onMessage(handler);
 ```
 
-**Arguments**
-- `handler` [Consumer]&lt;WebSocketFrame&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-on-message-option-handler"/><a href="#web-socket-route-on-message-option-handler" class="list-anchor">#</a>
+**參數**
+- `handler` [Consumer]&lt;[WebSocketFrame]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-on-message-option-handler"/><a href="#web-socket-route-on-message-option-handler" class="list-anchor">#</a>
   
   Function that will handle messages.
 
 ---
 
-### protocols {/* #web-socket-route-protocols */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.60</font><x-search>webSocketRoute.protocols</x-search>
-
-The list of WebSocket subprotocols requested by the page, as passed via the second argument to the [`WebSocket` constructor](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/WebSocket). Corresponds to the `Sec-WebSocket-Protocol` request header.
-
-Returns an empty array if no protocols were specified.
-
-**Usage**
-
-```java
-page.routeWebSocket("wss://example.com/ws", ws -> {
-  if (ws.protocols().contains("chat.v2")) {
-    ws.onMessage(frame -> ws.send("v2:" + frame.text()));
-  } else {
-    ws.close(1002, "Unsupported protocol");
-  }
-});
-```
-
-**Returns**
-- [List]&lt;[String]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-protocols-return"/><a href="#web-socket-route-protocols-return" class="list-anchor">#</a>
-
----
-
-### send {/* #web-socket-route-send */}
+### send {#web-socket-route-send}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.48</font><x-search>webSocketRoute.send</x-search>
 
 Sends a message to the WebSocket. When called on the original WebSocket, sends the message to the page. When called on the result of [WebSocketRoute.connectToServer()](/api/class-websocketroute.mdx#web-socket-route-connect-to-server), sends the message to the server. See examples at the top for more details.
 
-**Usage**
+**使用方式**
 
 ```java
 WebSocketRoute.send(message);
 ```
 
-**Arguments**
+**參數**
 - `message` [String] | [byte&#91;&#93;]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-send-option-message"/><a href="#web-socket-route-send-option-message" class="list-anchor">#</a>
   
   Message to send.
 
 ---
 
-### url {/* #web-socket-route-url */}
+### url {#web-socket-route-url}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.48</font><x-search>webSocketRoute.url</x-search>
 
 URL of the WebSocket created in the page.
 
-**Usage**
+**使用方式**
 
 ```java
 WebSocketRoute.url();
 ```
 
-**Returns**
+**傳回值**
 - [String]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="web-socket-route-url-return"/><a href="#web-socket-route-url-return" class="list-anchor">#</a>
 
 
@@ -250,8 +226,6 @@ WebSocketRoute.url();
 [CDPSession]: /api/class-cdpsession.mdx "CDPSession"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
-[Credentials]: /api/class-credentials.mdx "Credentials"
-[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -273,18 +247,15 @@ WebSocketRoute.url();
 [RequestOptions]: /api/class-requestoptions.mdx "RequestOptions"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
-[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
-[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
-[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -297,7 +268,6 @@ WebSocketRoute.url();
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
-[BiConsumer]: https://docs.oracle.com/javase/8/docs/api/java/util/function/BiConsumer.html "BiConsumer"
 [boolean]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "boolean"
 [byte&#91;&#93;]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "byte[]"
 [Consumer]: https://docs.oracle.com/javase/8/docs/api/java/util/function/Consumer.html "Consumer"
@@ -305,7 +275,6 @@ WebSocketRoute.url();
 [double]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "double"
 [InputStream]: https://docs.oracle.com/javase/8/docs/api/java/io/InputStream.html "InputStream"
 [int]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "int"
-[Integer]: https://docs.oracle.com/javase/8/docs/api/java/lang/Integer.html "Integer"
 [long]: https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html "long"
 [JsonObject]: https://www.javadoc.io/doc/com.google.code.gson/gson/latest/com.google.gson/com/google/gson/JsonObject.html "JsonObject"
 [List]: https://docs.oracle.com/javase/8/docs/api/java/util/List.html "List"

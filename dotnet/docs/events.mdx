@@ -1,20 +1,21 @@
 ---
 id: events
-title: "Events"
+title: "事件"
 ---
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
+import ProgressiveImage from '@theme/ProgressiveImage';
 
-## Introduction
+## 簡介
 
-Playwright allows listening to various types of events happening on the web page, such as network requests, creation of child pages, dedicated workers etc. There are several ways to subscribe to such events, such as waiting for events or adding or removing event listeners.
+Playwright 允許監聽網頁上發生的各種類型事件，例如網路請求、子頁面的建立、專用工作者等。有幾種方式可以訂閱此類事件，例如等待事件或添加或移除事件監聽器。
 
-## Waiting for event
+## 等待事件
 
-Most of the time, scripts will need to wait for a particular event to happen. Below are some of the typical event awaiting patterns.
+大多數時候，腳本需要等待特定事件發生。以下是一些典型的事件等待模式。
 
-Wait for a request with the specified url using [Page.RunAndWaitForRequestAsync()](/api/class-page.mdx#page-wait-for-request):
+使用 [Page.RunAndWaitForRequestAsync()](/api/class-page.mdx#page-wait-for-request) 等待指定 URL 的請求：
 
 ```csharp
 var waitForRequestTask = page.WaitForRequestAsync("**/*logo*.png");
@@ -23,7 +24,7 @@ var request = await waitForRequestTask;
 Console.WriteLine(request.Url);
 ```
 
-Wait for popup window:
+等待彈出視窗：
 
 ```csharp
 var popup = await page.RunAndWaitForPopupAsync(async =>
@@ -33,9 +34,9 @@ var popup = await page.RunAndWaitForPopupAsync(async =>
 await popup.GotoAsync("https://wikipedia.org");
 ```
 
-## Adding/removing event listener
+## 添加/移除事件監聽器
 
-Sometimes, events happen in random time and instead of waiting for them, they need to be handled. Playwright supports traditional language mechanisms for subscribing and unsubscribing from the events:
+有時，事件會隨機發生，與其等待它們，不如處理它們。Playwright 支援傳統語言機制來訂閱和取消訂閱事件：
 
 ```csharp
 page.Request += (_, request) => Console.WriteLine("Request sent: " + request.Url);
@@ -46,12 +47,13 @@ void listener(object sender, IRequest request)
 page.RequestFinished += listener;
 await page.GotoAsync("https://wikipedia.org");
 
-// Remove previously added listener.
+// 移除先前添加的監聽器。
 page.RequestFinished -= listener;
 await page.GotoAsync("https://www.openstreetmap.org/");
 ```
 
 
+[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -63,8 +65,6 @@ await page.GotoAsync("https://www.openstreetmap.org/");
 [CDPSessionEvent]: /api/class-cdpsessionevent.mdx "CDPSessionEvent"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
-[Credentials]: /api/class-credentials.mdx "Credentials"
-[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -72,7 +72,6 @@ await page.GotoAsync("https://www.openstreetmap.org/");
 [FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
-[FunctionAssertions]: /api/class-functionassertions.mdx "FunctionAssertions"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
 [Keyboard]: /api/class-keyboard.mdx "Keyboard"
 [Locator]: /api/class-locator.mdx "Locator"
@@ -81,24 +80,19 @@ await page.GotoAsync("https://www.openstreetmap.org/");
 [Page]: /api/class-page.mdx "Page"
 [PageAssertions]: /api/class-pageassertions.mdx "PageAssertions"
 [Playwright]: /api/class-playwright.mdx "Playwright"
-[PlaywrightAssertionException]: /api/class-playwrightassertionexception.mdx "PlaywrightAssertionException"
 [PlaywrightAssertions]: /api/class-playwrightassertions.mdx "PlaywrightAssertions"
-[PlaywrightException]: /api/class-playwrightexception.mdx "PlaywrightException"
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
-[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
-[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
-[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

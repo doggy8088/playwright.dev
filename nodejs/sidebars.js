@@ -2,7 +2,7 @@ module.exports = {
   docs: [
     {
       type: 'category',
-      label: 'Getting Started',
+      label: '開始使用',
       items: [
         { type: 'doc', id: 'intro' },
         { type: 'doc', id: 'writing-tests' },
@@ -10,21 +10,20 @@ module.exports = {
         { type: 'doc', id: 'running-tests' },
         { type: 'doc', id: 'trace-viewer-intro' },
         { type: 'doc', id: 'ci-intro' },
-        { type: 'doc', id: 'getting-started-vscode' },
       ],
       collapsed: false
     },
+    { type: 'doc', id: 'getting-started-vscode' },
     { type: 'doc', id: 'release-notes' },
     { type: 'doc', id: 'canary-releases' },
     {
       type: 'category',
-      label: 'Playwright Test',
+      label: 'Playwright 測試',
       items: [
-        { type: 'doc', id: 'test-agents' },
-        { type: 'doc', id: 'test-annotations' },
-        { type: 'doc', id: 'test-cli' },
         { type: 'doc', id: 'test-configuration' },
         { type: 'doc', id: 'test-use-options' },
+        { type: 'doc', id: 'test-annotations' },
+        { type: 'doc', id: 'test-cli' },
         { type: 'doc', id: 'emulation' },
         { type: 'doc', id: 'test-fixtures' },
         { type: 'doc', id: 'test-global-setup-teardown' },
@@ -43,7 +42,7 @@ module.exports = {
     },
     {
       type: 'category',
-      label: 'Guides',
+      label: '指南',
       items: [
         { type: 'doc', id: 'library' },
         { type: 'doc', id: 'accessibility-testing' },
@@ -75,7 +74,6 @@ module.exports = {
         { type: 'doc', id: 'pages' },
         { type: 'doc', id: 'pom' },
         { type: 'doc', id: 'screenshots' },
-        { type: 'doc', id: 'service-workers' },
         { type: 'doc', id: 'aria-snapshots' },
         { type: 'doc', id: 'codegen' },
         { type: 'doc', id: 'touch-events' },
@@ -88,7 +86,7 @@ module.exports = {
     },
     {
       type: 'category',
-      label: 'Migration',
+      label: '遷移',
       items: [
         { type: 'doc', id: 'protractor' },
         { type: 'doc', id: 'puppeteer' },
@@ -98,7 +96,7 @@ module.exports = {
     },
     {
       type: 'category',
-      label: 'Integrations',
+      label: '整合',
       items: [
         { type: 'doc', id: 'docker' },
         { type: 'doc', id: 'ci' },
@@ -111,17 +109,18 @@ module.exports = {
   api: [
     {
       type: 'category',
-      label: 'API reference',
+      label: 'API 參考',
       items: [
         { type: 'doc', id: 'api/class-test' },
         { type: 'doc', id: 'api/class-playwright' },
         {
           type: 'category',
-          label: 'Classes',
+          label: '類別',
           items: [
             { type: 'doc', id: 'api/class-apirequest' },
             { type: 'doc', id: 'api/class-apirequestcontext' },
             { type: 'doc', id: 'api/class-apiresponse' },
+            { type: 'doc', id: 'api/class-accessibility' },
             { type: 'doc', id: 'api/class-browser' },
             { type: 'doc', id: 'api/class-browsercontext' },
             { type: 'doc', id: 'api/class-browserserver' },
@@ -130,10 +129,7 @@ module.exports = {
             { type: 'doc', id: 'api/class-clock' },
             { type: 'doc', id: 'api/class-consolemessage' },
             { type: 'doc', id: 'api/class-coverage' },
-            { type: 'doc', id: 'api/class-credentials' },
-            { type: 'doc', id: 'api/class-debugger' },
             { type: 'doc', id: 'api/class-dialog' },
-            { type: 'doc', id: 'api/class-disposable' },
             { type: 'doc', id: 'api/class-download' },
             { type: 'doc', id: 'api/class-elementhandle' },
             { type: 'doc', id: 'api/class-filechooser' },
@@ -148,37 +144,33 @@ module.exports = {
             { type: 'doc', id: 'api/class-request' },
             { type: 'doc', id: 'api/class-response' },
             { type: 'doc', id: 'api/class-route' },
-            { type: 'doc', id: 'api/class-screencast' },
             { type: 'doc', id: 'api/class-selectors' },
             { type: 'doc', id: 'api/class-timeouterror' },
             { type: 'doc', id: 'api/class-touchscreen' },
             { type: 'doc', id: 'api/class-tracing' },
             { type: 'doc', id: 'api/class-video' },
             { type: 'doc', id: 'api/class-weberror' },
-            { type: 'doc', id: 'api/class-webmcp' },
             { type: 'doc', id: 'api/class-websocket' },
             { type: 'doc', id: 'api/class-websocketroute' },
-            { type: 'doc', id: 'api/class-webstorage' },
             { type: 'doc', id: 'api/class-worker' }
           ],
           collapsed: false
         },
         {
           type: 'category',
-          label: 'Assertions',
+          label: '斷言',
           items: [
             { type: 'doc', id: 'api/class-apiresponseassertions' },
             { type: 'doc', id: 'api/class-genericassertions' },
             { type: 'doc', id: 'api/class-locatorassertions' },
             { type: 'doc', id: 'api/class-pageassertions' },
-            { type: 'doc', id: 'api/class-playwrightassertions' },
             { type: 'doc', id: 'api/class-snapshotassertions' }
           ],
           collapsed: false
         },
         {
           type: 'category',
-          label: 'Test Runner',
+          label: '測試執行器',
           items: [
             { type: 'doc', id: 'api/class-fixtures' },
             { type: 'doc', id: 'api/class-fullconfig' },
@@ -197,21 +189,20 @@ module.exports = {
         },
         {
           type: 'category',
-          label: 'Test Reporter',
+          label: '測試報告器',
           items: [
             { type: 'doc', id: 'api/class-reporter' },
             { type: 'doc', id: 'api/class-suite' },
             { type: 'doc', id: 'api/class-testcase' },
             { type: 'doc', id: 'api/class-testerror' },
             { type: 'doc', id: 'api/class-testresult' },
-            { type: 'doc', id: 'api/class-testrun' },
             { type: 'doc', id: 'api/class-teststep' }
           ],
           collapsed: false
         },
         {
           type: 'category',
-          label: 'Experimental',
+          label: '實驗性',
           items: [
             { type: 'doc', id: 'api/class-android' },
             { type: 'doc', id: 'api/class-androiddevice' },

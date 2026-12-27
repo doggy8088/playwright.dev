@@ -5,185 +5,45 @@ title: "APIRequestContext"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
+import ProgressiveImage from '@theme/ProgressiveImage';
 
 
 This API is used for the Web API testing. You can use it to trigger API endpoints, configure micro-services, prepare environment or the service to your e2e test.
 
-Each Playwright browser context has an associated [APIRequestContext], accessible via [browserContext.request](/api/class-browsercontext.mdx#browser-context-request) or [page.request](/api/class-page.mdx#page-request) (these return the
-
-**same instance** — `page.request` is a shortcut for `page.context().request`). You can also create a standalone, isolated instance with [apiRequest.newContext()](/api/class-apirequest.mdx#api-request-new-context).
+Each Playwright browser context has associated with it [APIRequestContext] instance which shares cookie storage with the browser context and can be accessed via [browserContext.request](/api/class-browsercontext.mdx#browser-context-request) or [page.request](/api/class-page.mdx#page-request). It is also possible to create a new APIRequestContext instance manually by calling [apiRequest.newContext()](/api/class-apirequest.mdx#api-request-new-context).
 
 **Cookie management**
 
-The [APIRequestContext] returned by [browserContext.request](/api/class-browsercontext.mdx#browser-context-request) and
+[APIRequestContext] returned by [browserContext.request](/api/class-browsercontext.mdx#browser-context-request) and [page.request](/api/class-page.mdx#page-request) shares cookie storage with the corresponding [BrowserContext]. Each API request will have `Cookie` header populated with the values from the browser context. If the API response contains `Set-Cookie` header it will automatically update [BrowserContext] cookies and requests made from the page will pick them up. This means that if you log in using this API, your e2e test will be logged in and vice versa.
 
-[page.request](/api/class-page.mdx#page-request) uses the same cookie jar as its [BrowserContext]:
-
-If you want API requests that do **not** share cookies with the browser, create an isolated context via [apiRequest.newContext()](/api/class-apirequest.mdx#api-request-new-context). Such `APIRequestContext` object will have its own isolated cookie storage.
+If you want API requests to not interfere with the browser cookies you should create a new [APIRequestContext] by calling [apiRequest.newContext()](/api/class-apirequest.mdx#api-request-new-context). Such `APIRequestContext` object will have its own isolated cookie storage.
 
 
 ---
 
-## Methods
+## 方法 (Methods)
 
-### addCookies {/* #api-request-context-add-cookies */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.64</font><x-search>apiRequestContext.addCookies</x-search>
-
-Adds cookies into this request context. They will be sent with matching subsequent requests. For [browserContext.request](/api/class-browsercontext.mdx#browser-context-request) and [page.request](/api/class-page.mdx#page-request), this is equivalent to calling [browserContext.addCookies()](/api/class-browsercontext.mdx#browser-context-add-cookies) on the corresponding browser context.
-
-**Usage**
-
-```js
-await request.addCookies([cookieObject1, cookieObject2]);
-```
-
-**Arguments**
-- `cookies` [Array]&lt;[Object]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-add-cookies-option-cookies"/><a href="#api-request-context-add-cookies-option-cookies" class="list-anchor">#</a>
-  - `name` [string]
-    
-    
-  - `value` [string]
-    
-    
-  - `url` [string] *(optional)*
-    
-    Either `url` or both `domain` and `path` are required. Optional.
-  - `domain` [string] *(optional)*
-    
-    For the cookie to apply to all subdomains as well, prefix domain with a dot, like this: ".example.com". Either `url` or both `domain` and `path` are required. Optional.
-  - `path` [string] *(optional)*
-    
-    Either `url` or both `domain` and `path` are required. Optional.
-  - `expires` [number] *(optional)*
-    
-    Unix time in seconds. Optional.
-  - `httpOnly` [boolean] *(optional)*
-    
-    Optional.
-  - `secure` [boolean] *(optional)*
-    
-    Optional.
-  - `sameSite` "Strict" | "Lax" | "None" *(optional)*
-    
-    Optional.
-  - `partitionKey` [string] *(optional)*
-    
-    For partitioned third-party cookies (aka [CHIPS](https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/Privacy_sandbox/Partitioned_cookies)), the partition key. Optional.
-
-**Returns**
-- [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-add-cookies-return"/><a href="#api-request-context-add-cookies-return" class="list-anchor">#</a>
-
----
-
-### clearCookies {/* #api-request-context-clear-cookies */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.64</font><x-search>apiRequestContext.clearCookies</x-search>
-
-Removes cookies from this request context. Accepts optional filter. For [browserContext.request](/api/class-browsercontext.mdx#browser-context-request) and [page.request](/api/class-page.mdx#page-request), this is equivalent to calling [browserContext.clearCookies()](/api/class-browsercontext.mdx#browser-context-clear-cookies) on the corresponding browser context.
-
-**Usage**
-
-```js
-await request.clearCookies();
-await request.clearCookies({ name: 'session-id' });
-await request.clearCookies({ domain: 'my-origin.com' });
-await request.clearCookies({ domain: /.*my-origin\.com/ });
-await request.clearCookies({ path: '/api/v1' });
-await request.clearCookies({ name: 'session-id', domain: 'my-origin.com' });
-```
-
-**Arguments**
-- `options` [Object] *(optional)*
-  - `domain` [string] | [RegExp] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-clear-cookies-option-domain"/><a href="#api-request-context-clear-cookies-option-domain" class="list-anchor">#</a>
-    
-    Only removes cookies with the given domain.
-  - `name` [string] | [RegExp] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-clear-cookies-option-name"/><a href="#api-request-context-clear-cookies-option-name" class="list-anchor">#</a>
-    
-    Only removes cookies with the given name.
-  - `path` [string] | [RegExp] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-clear-cookies-option-path"/><a href="#api-request-context-clear-cookies-option-path" class="list-anchor">#</a>
-    
-    Only removes cookies with the given path.
-
-**Returns**
-- [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-clear-cookies-return"/><a href="#api-request-context-clear-cookies-return" class="list-anchor">#</a>
-
----
-
-### cookies {/* #api-request-context-cookies */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.64</font><x-search>apiRequestContext.cookies</x-search>
-
-If no URLs are specified, this method returns all cookies. If URLs are specified, only cookies that affect those URLs are returned. For [browserContext.request](/api/class-browsercontext.mdx#browser-context-request) and [page.request](/api/class-page.mdx#page-request), this is equivalent to calling [browserContext.cookies()](/api/class-browsercontext.mdx#browser-context-cookies) on the corresponding browser context.
-
-**Usage**
-
-```js
-await apiRequestContext.cookies();
-await apiRequestContext.cookies(urls);
-```
-
-**Arguments**
-- `urls` [string] | [Array]&lt;[string]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-cookies-option-urls"/><a href="#api-request-context-cookies-option-urls" class="list-anchor">#</a>
-  
-  Optional list of URLs.
-
-**Returns**
-- [Promise]&lt;[Array]&lt;[Object]&gt;&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-cookies-return"/><a href="#api-request-context-cookies-return" class="list-anchor">#</a>
-  - `name` [string]
-    
-    
-  - `value` [string]
-    
-    
-  - `domain` [string]
-    
-    
-  - `path` [string]
-    
-    
-  - `expires` [number]
-    
-    Unix time in seconds.
-  - `httpOnly` [boolean]
-    
-    
-  - `secure` [boolean]
-    
-    
-  - `sameSite` "Strict" | "Lax" | "None"
-    
-    
-  - `partitionKey` [string] *(optional)*
-    
-    
----
-
-### delete {/* #api-request-context-delete */}
+### delete {#api-request-context-delete}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.delete</x-search>
 
 Sends HTTP(S) [DELETE](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/DELETE) request and returns its response. The method will populate request cookies from the context and update context cookies from the response. The method will automatically follow redirects.
 
-**Usage**
+**使用方式**
 
 ```js
 await apiRequestContext.delete(url);
 await apiRequestContext.delete(url, options);
 ```
 
-**Arguments**
+**參數**
 - `url` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-option-url"/><a href="#api-request-context-delete-option-url" class="list-anchor">#</a>
   
   Target URL.
 - `options` [Object] *(optional)*
   - `data` [string] | [Buffer] | [Serializable] *(optional)* <font size="2">Added in: v1.17</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-option-data"/><a href="#api-request-context-delete-option-data" class="list-anchor">#</a>
     
-    Allows to set post data of the request. If the data parameter is an object other than a [Buffer], it will be serialized to JSON and the `content-type` header will be set to `application/json` if not explicitly set.
-    
-    If the data parameter is a string and the explicitly set `content-type` is `application/json` (case-insensitive, with optional parameters such as `charset=utf-8`), the string is sent as is if it parses as JSON. Otherwise, it is JSON-encoded as a string, including quotes and escaping. Strings with other content types are sent as is.
-    
-    Pass a [Buffer], such as `Buffer.from(body, 'utf8')`, to send exact bytes without JSON encoding, for example to send deliberately malformed JSON or a body used to compute a signature. For strings and buffers, the `content-type` header defaults to `application/octet-stream` if not explicitly set.
+    Allows to set post data of the request. If the data parameter is an object, it will be serialized to json string and `content-type` header will be set to `application/json` if not explicitly set. Otherwise the `content-type` header will be set to `application/octet-stream` if not explicitly set.
   - `failOnStatusCode` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-option-fail-on-status-code"/><a href="#api-request-context-delete-option-fail-on-status-code" class="list-anchor">#</a>
     
     Whether to throw on response codes other than 2xx and 3xx. By default response object is returned for all status codes.
@@ -217,49 +77,46 @@ await apiRequestContext.delete(url, options);
   - `params` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [URLSearchParams] | [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-option-params"/><a href="#api-request-context-delete-option-params" class="list-anchor">#</a>
     
     Query parameters to be sent with the URL.
-  - `signal` [AbortSignal] *(optional)* <font size="2">Added in: v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-option-signal"/><a href="#api-request-context-delete-option-signal" class="list-anchor">#</a>
-    
-    Allows to cancel the operation using an [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal). If the signal is aborted, the operation will be aborted and throw an error. Note that providing a signal does not disable the default timeout, which can be changed using [browserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout); pass `timeout: 0` to disable the timeout entirely.
   - `timeout` [number] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-option-timeout"/><a href="#api-request-context-delete-option-timeout" class="list-anchor">#</a>
     
     Request timeout in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout.
 
-**Returns**
+**傳回值**
 - [Promise]&lt;[APIResponse]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-return"/><a href="#api-request-context-delete-return" class="list-anchor">#</a>
 
 ---
 
-### dispose {/* #api-request-context-dispose */}
+### dispose {#api-request-context-dispose}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.dispose</x-search>
 
 All responses returned by [apiRequestContext.get()](/api/class-apirequestcontext.mdx#api-request-context-get) and similar methods are stored in the memory, so that you can later call [apiResponse.body()](/api/class-apiresponse.mdx#api-response-body).This method discards all its resources, calling any method on disposed [APIRequestContext] will throw an exception.
 
-**Usage**
+**使用方式**
 
 ```js
 await apiRequestContext.dispose();
 await apiRequestContext.dispose(options);
 ```
 
-**Arguments**
+**參數**
 - `options` [Object] *(optional)*
   - `reason` [string] *(optional)* <font size="2">Added in: v1.45</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-dispose-option-reason"/><a href="#api-request-context-dispose-option-reason" class="list-anchor">#</a>
     
     The reason to be reported to the operations interrupted by the context disposal.
 
-**Returns**
+**傳回值**
 - [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-dispose-return"/><a href="#api-request-context-dispose-return" class="list-anchor">#</a>
 
 ---
 
-### fetch {/* #api-request-context-fetch */}
+### fetch {#api-request-context-fetch}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.fetch</x-search>
 
 Sends HTTP(S) request and returns its response. The method will populate request cookies from the context and update context cookies from the response. The method will automatically follow redirects.
 
-**Usage**
+**使用方式**
 
 JSON objects can be passed directly to the request:
 
@@ -287,18 +144,14 @@ await request.fetch('https://example.com/api/uploadForm', {
 });
 ```
 
-**Arguments**
+**參數**
 - `urlOrRequest` [string] | [Request]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-option-url-or-request"/><a href="#api-request-context-fetch-option-url-or-request" class="list-anchor">#</a>
   
   Target URL or Request to get all parameters from.
 - `options` [Object] *(optional)*
   - `data` [string] | [Buffer] | [Serializable] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-option-data"/><a href="#api-request-context-fetch-option-data" class="list-anchor">#</a>
     
-    Allows to set post data of the request. If the data parameter is an object other than a [Buffer], it will be serialized to JSON and the `content-type` header will be set to `application/json` if not explicitly set.
-    
-    If the data parameter is a string and the explicitly set `content-type` is `application/json` (case-insensitive, with optional parameters such as `charset=utf-8`), the string is sent as is if it parses as JSON. Otherwise, it is JSON-encoded as a string, including quotes and escaping. Strings with other content types are sent as is.
-    
-    Pass a [Buffer], such as `Buffer.from(body, 'utf8')`, to send exact bytes without JSON encoding, for example to send deliberately malformed JSON or a body used to compute a signature. For strings and buffers, the `content-type` header defaults to `application/octet-stream` if not explicitly set.
+    Allows to set post data of the request. If the data parameter is an object, it will be serialized to json string and `content-type` header will be set to `application/json` if not explicitly set. Otherwise the `content-type` header will be set to `application/octet-stream` if not explicitly set.
   - `failOnStatusCode` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-option-fail-on-status-code"/><a href="#api-request-context-fetch-option-fail-on-status-code" class="list-anchor">#</a>
     
     Whether to throw on response codes other than 2xx and 3xx. By default response object is returned for all status codes.
@@ -335,25 +188,22 @@ await request.fetch('https://example.com/api/uploadForm', {
   - `params` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [URLSearchParams] | [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-option-params"/><a href="#api-request-context-fetch-option-params" class="list-anchor">#</a>
     
     Query parameters to be sent with the URL.
-  - `signal` [AbortSignal] *(optional)* <font size="2">Added in: v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-option-signal"/><a href="#api-request-context-fetch-option-signal" class="list-anchor">#</a>
-    
-    Allows to cancel the operation using an [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal). If the signal is aborted, the operation will be aborted and throw an error. Note that providing a signal does not disable the default timeout, which can be changed using [browserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout); pass `timeout: 0` to disable the timeout entirely.
   - `timeout` [number] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-option-timeout"/><a href="#api-request-context-fetch-option-timeout" class="list-anchor">#</a>
     
     Request timeout in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout.
 
-**Returns**
+**傳回值**
 - [Promise]&lt;[APIResponse]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-return"/><a href="#api-request-context-fetch-return" class="list-anchor">#</a>
 
 ---
 
-### get {/* #api-request-context-get */}
+### get {#api-request-context-get}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.get</x-search>
 
 Sends HTTP(S) [GET](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/GET) request and returns its response. The method will populate request cookies from the context and update context cookies from the response. The method will automatically follow redirects.
 
-**Usage**
+**使用方式**
 
 Request parameters can be configured with `params` option, they will be serialized into the URL search parameters:
 
@@ -378,18 +228,14 @@ const queryString = 'isbn=1234&page=23&page=24';
 await request.get('https://example.com/api/getText', { params: queryString });
 ```
 
-**Arguments**
+**參數**
 - `url` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-option-url"/><a href="#api-request-context-get-option-url" class="list-anchor">#</a>
   
   Target URL.
 - `options` [Object] *(optional)*
   - `data` [string] | [Buffer] | [Serializable] *(optional)* <font size="2">Added in: v1.26</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-option-data"/><a href="#api-request-context-get-option-data" class="list-anchor">#</a>
     
-    Allows to set post data of the request. If the data parameter is an object other than a [Buffer], it will be serialized to JSON and the `content-type` header will be set to `application/json` if not explicitly set.
-    
-    If the data parameter is a string and the explicitly set `content-type` is `application/json` (case-insensitive, with optional parameters such as `charset=utf-8`), the string is sent as is if it parses as JSON. Otherwise, it is JSON-encoded as a string, including quotes and escaping. Strings with other content types are sent as is.
-    
-    Pass a [Buffer], such as `Buffer.from(body, 'utf8')`, to send exact bytes without JSON encoding, for example to send deliberately malformed JSON or a body used to compute a signature. For strings and buffers, the `content-type` header defaults to `application/octet-stream` if not explicitly set.
+    Allows to set post data of the request. If the data parameter is an object, it will be serialized to json string and `content-type` header will be set to `application/json` if not explicitly set. Otherwise the `content-type` header will be set to `application/octet-stream` if not explicitly set.
   - `failOnStatusCode` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-option-fail-on-status-code"/><a href="#api-request-context-get-option-fail-on-status-code" class="list-anchor">#</a>
     
     Whether to throw on response codes other than 2xx and 3xx. By default response object is returned for all status codes.
@@ -423,43 +269,36 @@ await request.get('https://example.com/api/getText', { params: queryString });
   - `params` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [URLSearchParams] | [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-option-params"/><a href="#api-request-context-get-option-params" class="list-anchor">#</a>
     
     Query parameters to be sent with the URL.
-  - `signal` [AbortSignal] *(optional)* <font size="2">Added in: v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-option-signal"/><a href="#api-request-context-get-option-signal" class="list-anchor">#</a>
-    
-    Allows to cancel the operation using an [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal). If the signal is aborted, the operation will be aborted and throw an error. Note that providing a signal does not disable the default timeout, which can be changed using [browserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout); pass `timeout: 0` to disable the timeout entirely.
   - `timeout` [number] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-option-timeout"/><a href="#api-request-context-get-option-timeout" class="list-anchor">#</a>
     
     Request timeout in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout.
 
-**Returns**
+**傳回值**
 - [Promise]&lt;[APIResponse]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-return"/><a href="#api-request-context-get-return" class="list-anchor">#</a>
 
 ---
 
-### head {/* #api-request-context-head */}
+### head {#api-request-context-head}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.head</x-search>
 
 Sends HTTP(S) [HEAD](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/HEAD) request and returns its response. The method will populate request cookies from the context and update context cookies from the response. The method will automatically follow redirects.
 
-**Usage**
+**使用方式**
 
 ```js
 await apiRequestContext.head(url);
 await apiRequestContext.head(url, options);
 ```
 
-**Arguments**
+**參數**
 - `url` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-option-url"/><a href="#api-request-context-head-option-url" class="list-anchor">#</a>
   
   Target URL.
 - `options` [Object] *(optional)*
   - `data` [string] | [Buffer] | [Serializable] *(optional)* <font size="2">Added in: v1.26</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-option-data"/><a href="#api-request-context-head-option-data" class="list-anchor">#</a>
     
-    Allows to set post data of the request. If the data parameter is an object other than a [Buffer], it will be serialized to JSON and the `content-type` header will be set to `application/json` if not explicitly set.
-    
-    If the data parameter is a string and the explicitly set `content-type` is `application/json` (case-insensitive, with optional parameters such as `charset=utf-8`), the string is sent as is if it parses as JSON. Otherwise, it is JSON-encoded as a string, including quotes and escaping. Strings with other content types are sent as is.
-    
-    Pass a [Buffer], such as `Buffer.from(body, 'utf8')`, to send exact bytes without JSON encoding, for example to send deliberately malformed JSON or a body used to compute a signature. For strings and buffers, the `content-type` header defaults to `application/octet-stream` if not explicitly set.
+    Allows to set post data of the request. If the data parameter is an object, it will be serialized to json string and `content-type` header will be set to `application/json` if not explicitly set. Otherwise the `content-type` header will be set to `application/octet-stream` if not explicitly set.
   - `failOnStatusCode` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-option-fail-on-status-code"/><a href="#api-request-context-head-option-fail-on-status-code" class="list-anchor">#</a>
     
     Whether to throw on response codes other than 2xx and 3xx. By default response object is returned for all status codes.
@@ -493,43 +332,36 @@ await apiRequestContext.head(url, options);
   - `params` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [URLSearchParams] | [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-option-params"/><a href="#api-request-context-head-option-params" class="list-anchor">#</a>
     
     Query parameters to be sent with the URL.
-  - `signal` [AbortSignal] *(optional)* <font size="2">Added in: v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-option-signal"/><a href="#api-request-context-head-option-signal" class="list-anchor">#</a>
-    
-    Allows to cancel the operation using an [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal). If the signal is aborted, the operation will be aborted and throw an error. Note that providing a signal does not disable the default timeout, which can be changed using [browserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout); pass `timeout: 0` to disable the timeout entirely.
   - `timeout` [number] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-option-timeout"/><a href="#api-request-context-head-option-timeout" class="list-anchor">#</a>
     
     Request timeout in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout.
 
-**Returns**
+**傳回值**
 - [Promise]&lt;[APIResponse]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-return"/><a href="#api-request-context-head-return" class="list-anchor">#</a>
 
 ---
 
-### patch {/* #api-request-context-patch */}
+### patch {#api-request-context-patch}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.patch</x-search>
 
 Sends HTTP(S) [PATCH](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/PATCH) request and returns its response. The method will populate request cookies from the context and update context cookies from the response. The method will automatically follow redirects.
 
-**Usage**
+**使用方式**
 
 ```js
 await apiRequestContext.patch(url);
 await apiRequestContext.patch(url, options);
 ```
 
-**Arguments**
+**參數**
 - `url` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-option-url"/><a href="#api-request-context-patch-option-url" class="list-anchor">#</a>
   
   Target URL.
 - `options` [Object] *(optional)*
   - `data` [string] | [Buffer] | [Serializable] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-option-data"/><a href="#api-request-context-patch-option-data" class="list-anchor">#</a>
     
-    Allows to set post data of the request. If the data parameter is an object other than a [Buffer], it will be serialized to JSON and the `content-type` header will be set to `application/json` if not explicitly set.
-    
-    If the data parameter is a string and the explicitly set `content-type` is `application/json` (case-insensitive, with optional parameters such as `charset=utf-8`), the string is sent as is if it parses as JSON. Otherwise, it is JSON-encoded as a string, including quotes and escaping. Strings with other content types are sent as is.
-    
-    Pass a [Buffer], such as `Buffer.from(body, 'utf8')`, to send exact bytes without JSON encoding, for example to send deliberately malformed JSON or a body used to compute a signature. For strings and buffers, the `content-type` header defaults to `application/octet-stream` if not explicitly set.
+    Allows to set post data of the request. If the data parameter is an object, it will be serialized to json string and `content-type` header will be set to `application/json` if not explicitly set. Otherwise the `content-type` header will be set to `application/octet-stream` if not explicitly set.
   - `failOnStatusCode` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-option-fail-on-status-code"/><a href="#api-request-context-patch-option-fail-on-status-code" class="list-anchor">#</a>
     
     Whether to throw on response codes other than 2xx and 3xx. By default response object is returned for all status codes.
@@ -563,25 +395,22 @@ await apiRequestContext.patch(url, options);
   - `params` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [URLSearchParams] | [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-option-params"/><a href="#api-request-context-patch-option-params" class="list-anchor">#</a>
     
     Query parameters to be sent with the URL.
-  - `signal` [AbortSignal] *(optional)* <font size="2">Added in: v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-option-signal"/><a href="#api-request-context-patch-option-signal" class="list-anchor">#</a>
-    
-    Allows to cancel the operation using an [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal). If the signal is aborted, the operation will be aborted and throw an error. Note that providing a signal does not disable the default timeout, which can be changed using [browserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout); pass `timeout: 0` to disable the timeout entirely.
   - `timeout` [number] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-option-timeout"/><a href="#api-request-context-patch-option-timeout" class="list-anchor">#</a>
     
     Request timeout in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout.
 
-**Returns**
+**傳回值**
 - [Promise]&lt;[APIResponse]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-return"/><a href="#api-request-context-patch-return" class="list-anchor">#</a>
 
 ---
 
-### post {/* #api-request-context-post */}
+### post {#api-request-context-post}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.post</x-search>
 
 Sends HTTP(S) [POST](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/POST) request and returns its response. The method will populate request cookies from the context and update context cookies from the response. The method will automatically follow redirects.
 
-**Usage**
+**使用方式**
 
 JSON objects can be passed directly to the request:
 
@@ -619,18 +448,14 @@ await request.post('https://example.com/api/uploadForm', {
 });
 ```
 
-**Arguments**
+**參數**
 - `url` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-option-url"/><a href="#api-request-context-post-option-url" class="list-anchor">#</a>
   
   Target URL.
 - `options` [Object] *(optional)*
   - `data` [string] | [Buffer] | [Serializable] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-option-data"/><a href="#api-request-context-post-option-data" class="list-anchor">#</a>
     
-    Allows to set post data of the request. If the data parameter is an object other than a [Buffer], it will be serialized to JSON and the `content-type` header will be set to `application/json` if not explicitly set.
-    
-    If the data parameter is a string and the explicitly set `content-type` is `application/json` (case-insensitive, with optional parameters such as `charset=utf-8`), the string is sent as is if it parses as JSON. Otherwise, it is JSON-encoded as a string, including quotes and escaping. Strings with other content types are sent as is.
-    
-    Pass a [Buffer], such as `Buffer.from(body, 'utf8')`, to send exact bytes without JSON encoding, for example to send deliberately malformed JSON or a body used to compute a signature. For strings and buffers, the `content-type` header defaults to `application/octet-stream` if not explicitly set.
+    Allows to set post data of the request. If the data parameter is an object, it will be serialized to json string and `content-type` header will be set to `application/json` if not explicitly set. Otherwise the `content-type` header will be set to `application/octet-stream` if not explicitly set.
   - `failOnStatusCode` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-option-fail-on-status-code"/><a href="#api-request-context-post-option-fail-on-status-code" class="list-anchor">#</a>
     
     Whether to throw on response codes other than 2xx and 3xx. By default response object is returned for all status codes.
@@ -664,43 +489,36 @@ await request.post('https://example.com/api/uploadForm', {
   - `params` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [URLSearchParams] | [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-option-params"/><a href="#api-request-context-post-option-params" class="list-anchor">#</a>
     
     Query parameters to be sent with the URL.
-  - `signal` [AbortSignal] *(optional)* <font size="2">Added in: v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-option-signal"/><a href="#api-request-context-post-option-signal" class="list-anchor">#</a>
-    
-    Allows to cancel the operation using an [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal). If the signal is aborted, the operation will be aborted and throw an error. Note that providing a signal does not disable the default timeout, which can be changed using [browserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout); pass `timeout: 0` to disable the timeout entirely.
   - `timeout` [number] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-option-timeout"/><a href="#api-request-context-post-option-timeout" class="list-anchor">#</a>
     
     Request timeout in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout.
 
-**Returns**
+**傳回值**
 - [Promise]&lt;[APIResponse]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-return"/><a href="#api-request-context-post-return" class="list-anchor">#</a>
 
 ---
 
-### put {/* #api-request-context-put */}
+### put {#api-request-context-put}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.put</x-search>
 
 Sends HTTP(S) [PUT](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/PUT) request and returns its response. The method will populate request cookies from the context and update context cookies from the response. The method will automatically follow redirects.
 
-**Usage**
+**使用方式**
 
 ```js
 await apiRequestContext.put(url);
 await apiRequestContext.put(url, options);
 ```
 
-**Arguments**
+**參數**
 - `url` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-option-url"/><a href="#api-request-context-put-option-url" class="list-anchor">#</a>
   
   Target URL.
 - `options` [Object] *(optional)*
   - `data` [string] | [Buffer] | [Serializable] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-option-data"/><a href="#api-request-context-put-option-data" class="list-anchor">#</a>
     
-    Allows to set post data of the request. If the data parameter is an object other than a [Buffer], it will be serialized to JSON and the `content-type` header will be set to `application/json` if not explicitly set.
-    
-    If the data parameter is a string and the explicitly set `content-type` is `application/json` (case-insensitive, with optional parameters such as `charset=utf-8`), the string is sent as is if it parses as JSON. Otherwise, it is JSON-encoded as a string, including quotes and escaping. Strings with other content types are sent as is.
-    
-    Pass a [Buffer], such as `Buffer.from(body, 'utf8')`, to send exact bytes without JSON encoding, for example to send deliberately malformed JSON or a body used to compute a signature. For strings and buffers, the `content-type` header defaults to `application/octet-stream` if not explicitly set.
+    Allows to set post data of the request. If the data parameter is an object, it will be serialized to json string and `content-type` header will be set to `application/json` if not explicitly set. Otherwise the `content-type` header will be set to `application/octet-stream` if not explicitly set.
   - `failOnStatusCode` [boolean] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-option-fail-on-status-code"/><a href="#api-request-context-put-option-fail-on-status-code" class="list-anchor">#</a>
     
     Whether to throw on response codes other than 2xx and 3xx. By default response object is returned for all status codes.
@@ -734,44 +552,38 @@ await apiRequestContext.put(url, options);
   - `params` [Object]&lt;[string], [string] | [number] | [boolean]&gt; | [URLSearchParams] | [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-option-params"/><a href="#api-request-context-put-option-params" class="list-anchor">#</a>
     
     Query parameters to be sent with the URL.
-  - `signal` [AbortSignal] *(optional)* <font size="2">Added in: v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-option-signal"/><a href="#api-request-context-put-option-signal" class="list-anchor">#</a>
-    
-    Allows to cancel the operation using an [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal). If the signal is aborted, the operation will be aborted and throw an error. Note that providing a signal does not disable the default timeout, which can be changed using [browserContext.setDefaultTimeout()](/api/class-browsercontext.mdx#browser-context-set-default-timeout) or [page.setDefaultTimeout()](/api/class-page.mdx#page-set-default-timeout); pass `timeout: 0` to disable the timeout entirely.
   - `timeout` [number] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-option-timeout"/><a href="#api-request-context-put-option-timeout" class="list-anchor">#</a>
     
     Request timeout in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout.
 
-**Returns**
+**傳回值**
 - [Promise]&lt;[APIResponse]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-return"/><a href="#api-request-context-put-return" class="list-anchor">#</a>
 
 ---
 
-### storageState {/* #api-request-context-storage-state */}
+### storageState {#api-request-context-storage-state}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.storageState</x-search>
 
 Returns storage state for this request context, contains current cookies and local storage snapshot if it was passed to the constructor.
 
-**Usage**
+**使用方式**
 
 ```js
 await apiRequestContext.storageState();
 await apiRequestContext.storageState(options);
 ```
 
-**Arguments**
+**參數**
 - `options` [Object] *(optional)*
   - `indexedDB` [boolean] *(optional)* <font size="2">Added in: v1.51</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-storage-state-option-indexed-db"/><a href="#api-request-context-storage-state-option-indexed-db" class="list-anchor">#</a>
     
     Set to `true` to include IndexedDB in the storage state snapshot.
-  - `opfs` [boolean] *(optional)* <font size="2">Added in: v1.63</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-storage-state-option-opfs"/><a href="#api-request-context-storage-state-option-opfs" class="list-anchor">#</a>
-    
-    Set to `true` to include the origin private file system in the storage state snapshot.
   - `path` [string] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-storage-state-option-path"/><a href="#api-request-context-storage-state-option-path" class="list-anchor">#</a>
     
     The file path to save the storage state to. If [path](/api/class-apirequestcontext.mdx#api-request-context-storage-state-option-path) is a relative path, then it is resolved relative to current working directory. If no path is provided, storage state is still returned, but won't be saved to the disk.
 
-**Returns**
+**傳回值**
 - [Promise]&lt;[Object]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-storage-state-return"/><a href="#api-request-context-storage-state-return" class="list-anchor">#</a>
   - `cookies` [Array]&lt;[Object]&gt;
     - `name` [string]
@@ -812,26 +624,14 @@ await apiRequestContext.storageState(options);
         
       
     
----
-
-## Properties
-
-### tracing {/* #api-request-context-tracing */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.60</font><x-search>apiRequestContext.tracing</x-search>
-
-Tracing recorder for requests made through this API request context.
-
-**Usage**
-
-```js
-apiRequestContext.tracing
-```
-
-**Type**
-- [Tracing]
 
 
+[Accessibility]: /api/class-accessibility.mdx "Accessibility"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -844,11 +644,10 @@ apiRequestContext.tracing
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
-[Credentials]: /api/class-credentials.mdx "Credentials"
-[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
-[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -867,7 +666,6 @@ apiRequestContext.tracing
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
-[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -875,18 +673,9 @@ apiRequestContext.tracing
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
-[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
-[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -904,7 +693,6 @@ apiRequestContext.tracing
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
-[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -917,7 +705,6 @@ apiRequestContext.tracing
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
-[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -939,7 +726,6 @@ apiRequestContext.tracing
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
-[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

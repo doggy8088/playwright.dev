@@ -5,6 +5,7 @@ title: "JSHandle"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
+import ProgressiveImage from '@theme/ProgressiveImage';
 
 
 JSHandle represents an in-page JavaScript object. JSHandles can be created with the [page.evaluateHandle()](/api/class-page.mdx#page-evaluate-handle) method.
@@ -21,43 +22,43 @@ JSHandle instances can be used as an argument in [page.$eval()](/api/class-page.
 
 ---
 
-## Methods
+## 方法 (Methods)
 
-### asElement {/* #js-handle-as-element */}
+### asElement {#js-handle-as-element}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>jsHandle.asElement</x-search>
 
 Returns either `null` or the object handle itself, if the object handle is an instance of [ElementHandle].
 
-**Usage**
+**使用方式**
 
 ```js
 jsHandle.asElement();
 ```
 
-**Returns**
+**傳回值**
 - [null] | [ElementHandle]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-as-element-return"/><a href="#js-handle-as-element-return" class="list-anchor">#</a>
 
 ---
 
-### dispose {/* #js-handle-dispose */}
+### dispose {#js-handle-dispose}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>jsHandle.dispose</x-search>
 
 The `jsHandle.dispose` method stops referencing the element handle.
 
-**Usage**
+**使用方式**
 
 ```js
 await jsHandle.dispose();
 ```
 
-**Returns**
+**傳回值**
 - [Promise]&lt;[void]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-dispose-return"/><a href="#js-handle-dispose-return" class="list-anchor">#</a>
 
 ---
 
-### evaluate {/* #js-handle-evaluate */}
+### evaluate {#js-handle-evaluate}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>jsHandle.evaluate</x-search>
 
@@ -67,31 +68,27 @@ This method passes this handle as the first argument to [pageFunction](/api/clas
 
 If [pageFunction](/api/class-jshandle.mdx#js-handle-evaluate-option-expression) returns a [Promise], then `handle.evaluate` would wait for the promise to resolve and return its value.
 
-**Usage**
+**使用方式**
 
 ```js
 const tweetHandle = await page.$('.tweet .retweets');
 expect(await tweetHandle.evaluate(node => node.innerText)).toBe('10 retweets');
 ```
 
-**Arguments**
+**參數**
 - `pageFunction` [function] | [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-evaluate-option-expression"/><a href="#js-handle-evaluate-option-expression" class="list-anchor">#</a>
   
   Function to be evaluated in the page context.
 - `arg` [EvaluationArgument] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-evaluate-option-arg"/><a href="#js-handle-evaluate-option-arg" class="list-anchor">#</a>
   
   Optional argument to pass to [pageFunction](/api/class-jshandle.mdx#js-handle-evaluate-option-expression).
-- `options` [Object] *(optional)*
-  - `exposeFunctions` [boolean] *(optional)* <font size="2">Added in: v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-evaluate-option-expose-functions"/><a href="#js-handle-evaluate-option-expose-functions" class="list-anchor">#</a>
-    
-    When set to `true`, functions passed inside [arg](/api/class-jshandle.mdx#js-handle-evaluate-option-arg) are exposed in the page and can be called from the page function. Calling one returns a [Promise] of its result. Under the hood, each function is exposed via [page.exposeFunction()](/api/class-page.mdx#page-expose-function), so it is technically accessible from all frames of the page. Exposed functions are cleared upon the top-level navigation. Defaults to `false`, in which case functions are not serializable and passing one throws an error.
 
-**Returns**
+**傳回值**
 - [Promise]&lt;[Serializable]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-evaluate-return"/><a href="#js-handle-evaluate-return" class="list-anchor">#</a>
 
 ---
 
-### evaluateHandle {/* #js-handle-evaluate-handle */}
+### evaluateHandle {#js-handle-evaluate-handle}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>jsHandle.evaluateHandle</x-search>
 
@@ -105,37 +102,33 @@ If the function passed to the `jsHandle.evaluateHandle` returns a [Promise], the
 
 See [page.evaluateHandle()](/api/class-page.mdx#page-evaluate-handle) for more details.
 
-**Usage**
+**使用方式**
 
 ```js
 await jsHandle.evaluateHandle(pageFunction);
-await jsHandle.evaluateHandle(pageFunction, arg, options);
+await jsHandle.evaluateHandle(pageFunction, arg);
 ```
 
-**Arguments**
+**參數**
 - `pageFunction` [function] | [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-evaluate-handle-option-expression"/><a href="#js-handle-evaluate-handle-option-expression" class="list-anchor">#</a>
   
   Function to be evaluated in the page context.
 - `arg` [EvaluationArgument] *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-evaluate-handle-option-arg"/><a href="#js-handle-evaluate-handle-option-arg" class="list-anchor">#</a>
   
   Optional argument to pass to [pageFunction](/api/class-jshandle.mdx#js-handle-evaluate-handle-option-expression).
-- `options` [Object] *(optional)*
-  - `exposeFunctions` [boolean] *(optional)* <font size="2">Added in: v1.62</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-evaluate-handle-option-expose-functions"/><a href="#js-handle-evaluate-handle-option-expose-functions" class="list-anchor">#</a>
-    
-    When set to `true`, functions passed inside [arg](/api/class-jshandle.mdx#js-handle-evaluate-handle-option-arg) are exposed in the page and can be called from the page function. Calling one returns a [Promise] of its result. Under the hood, each function is exposed via [page.exposeFunction()](/api/class-page.mdx#page-expose-function), so it is technically accessible from all frames of the page. Exposed functions are cleared upon the top-level navigation. Defaults to `false`, in which case functions are not serializable and passing one throws an error.
 
-**Returns**
+**傳回值**
 - [Promise]&lt;[JSHandle]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-evaluate-handle-return"/><a href="#js-handle-evaluate-handle-return" class="list-anchor">#</a>
 
 ---
 
-### getProperties {/* #js-handle-get-properties */}
+### getProperties {#js-handle-get-properties}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>jsHandle.getProperties</x-search>
 
 The method returns a map with **own property names** as keys and JSHandle instances for the property values.
 
-**Usage**
+**使用方式**
 
 ```js
 const handle = await page.evaluateHandle(() => ({ window, document }));
@@ -145,34 +138,34 @@ const documentHandle = properties.get('document');
 await handle.dispose();
 ```
 
-**Returns**
+**傳回值**
 - [Promise]&lt;[Map]&lt;[string], [JSHandle]&gt;&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-get-properties-return"/><a href="#js-handle-get-properties-return" class="list-anchor">#</a>
 
 ---
 
-### getProperty {/* #js-handle-get-property */}
+### getProperty {#js-handle-get-property}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>jsHandle.getProperty</x-search>
 
 Fetches a single property from the referenced object.
 
-**Usage**
+**使用方式**
 
 ```js
 await jsHandle.getProperty(propertyName);
 ```
 
-**Arguments**
+**參數**
 - `propertyName` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-get-property-option-property-name"/><a href="#js-handle-get-property-option-property-name" class="list-anchor">#</a>
   
   property to get
 
-**Returns**
+**傳回值**
 - [Promise]&lt;[JSHandle]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-get-property-return"/><a href="#js-handle-get-property-return" class="list-anchor">#</a>
 
 ---
 
-### jsonValue {/* #js-handle-json-value */}
+### jsonValue {#js-handle-json-value}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added before v1.9</font><x-search>jsHandle.jsonValue</x-search>
 
@@ -183,16 +176,22 @@ Returns a JSON representation of the object. If the object has a `toJSON` functi
 The method will return an empty JSON object if the referenced object is not stringifiable. It will throw an error if the object has circular references.
 :::
 
-**Usage**
+**使用方式**
 
 ```js
 await jsHandle.jsonValue();
 ```
 
-**Returns**
+**傳回值**
 - [Promise]&lt;[Serializable]&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="js-handle-json-value-return"/><a href="#js-handle-json-value-return" class="list-anchor">#</a>
 
 
+[Accessibility]: /api/class-accessibility.mdx "Accessibility"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -205,11 +204,10 @@ await jsHandle.jsonValue();
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
-[Credentials]: /api/class-credentials.mdx "Credentials"
-[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
-[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -228,7 +226,6 @@ await jsHandle.jsonValue();
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
-[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -236,18 +233,9 @@ await jsHandle.jsonValue();
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
-[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
-[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -265,7 +253,6 @@ await jsHandle.jsonValue();
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
-[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -278,7 +265,6 @@ await jsHandle.jsonValue();
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
-[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -300,7 +286,6 @@ await jsHandle.jsonValue();
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
-[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

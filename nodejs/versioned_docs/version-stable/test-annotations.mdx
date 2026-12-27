@@ -1,28 +1,29 @@
 ---
 id: test-annotations
-title: "Annotations"
+title: "註釋"
 ---
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
+import ProgressiveImage from '@theme/ProgressiveImage';
 
-## Introduction
+## 簡介
 
-Playwright supports tags and annotations that are displayed in the test report.
+Playwright 支援在測試報告中顯示的標籤和註釋。
 
-You can add your own tags and annotations at any moment, but Playwright comes with a few built-in ones:
-- [test.skip()](/api/class-test.mdx#test-skip) marks the test as irrelevant. Playwright does not run such a test. Use this annotation when the test is not applicable in some configuration.
-- [test.fail()](/api/class-test.mdx#test-fail) marks the test as failing. Playwright will run this test and ensure it does indeed fail. If the test does not fail, Playwright will complain.
-- [test.fixme()](/api/class-test.mdx#test-fixme) marks the test as failing. Playwright will not run this test, as opposed to the `fail` annotation. Use `fixme` when running the test is slow or crashes.
-- [test.slow()](/api/class-test.mdx#test-slow) marks the test as slow and triples the test timeout.
+您可以隨時添加自己的標籤和註釋，但 Playwright 提供了一些內建的：
+- [`test.skip()`](/api/class-test.mdx#test-skip) 將測試標記為不相關。Playwright 不會執行此類測試。當測試在某些組態設定中不適用時，請使用此註釋。
+- [`test.fail()`](/api/class-test.mdx#test-fail) 將測試標記為失敗。Playwright 會執行此測試並確保它確實失敗。如果測試沒有失敗，Playwright 會報錯。
+- [`test.fixme()`](/api/class-test.mdx#test-fixme) 將測試標記為失敗。與 `fail` 註釋不同，Playwright 不會執行此測試。當執行測試很慢或會當機時，請使用 `fixme`。
+- [`test.slow()`](/api/class-test.mdx#test-slow) 將測試標記為緩慢並將測試逾時增加三倍。
 
-Annotations can be added to a single test or a group of tests.
+註釋可以添加到單一測試或一組測試。
 
-Built-in annotations can be conditional, in which case they apply when the condition is truthy, and may depend on test fixtures. There could be multiple annotations on the same test, possibly in different configurations.
+內建註釋可以是有條件的，在這種情況下，當條件為真時它們會套用，並且可能依賴於測試佈置。同一個測試上可能有多個註釋，可能在不同的組態設定中。
 
-## Focus a test
+## 聚焦測試
 
-You can focus some tests. When there are focused tests, only these tests run.
+您可以聚焦某些測試。當有聚焦的測試時，只有這些測試會執行。
 
 ```js
 test.only('focus this test', async ({ page }) => {
@@ -30,9 +31,9 @@ test.only('focus this test', async ({ page }) => {
 });
 ```
 
-## Skip a test
+## 跳過測試
 
-Mark a test as skipped.
+將測試標記為跳過。
 
 ```js
 test.skip('skip this test', async ({ page }) => {
@@ -40,9 +41,9 @@ test.skip('skip this test', async ({ page }) => {
 });
 ```
 
-## Conditionally skip a test
+## 有條件地跳過測試
 
-You can skip certain test based on the condition.
+您可以根據條件跳過特定測試。
 
 ```js
 test('skip this test', async ({ page, browserName }) => {
@@ -50,9 +51,9 @@ test('skip this test', async ({ page, browserName }) => {
 });
 ```
 
-## Group tests
+## 群組測試
 
-You can group tests to give them a logical name or to scope before/after hooks to the group.
+您可以將測試分組以為它們提供邏輯名稱，或將 before/after 掛勾的範圍限定在群組內。
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -68,11 +69,11 @@ test.describe('two tests', () => {
 });
 ```
 
-## Tag tests
+## 標籤測試
 
-Sometimes you want to tag your tests as `@fast` or `@slow`, and then filter by tag in the test report. Or you might want to only run tests that have a certain tag.
+有時您希望將測試標記為 `@fast` 或 `@slow`，然後在測試報告中按標籤篩選。或者您可能只想執行具有特定標籤的測試。
 
-To tag a test, either provide an additional details object when declaring a test, or add `@`-token to the test title. Note that tags must start with `@` symbol.
+要標記測試，在宣告測試時提供額外的詳細資訊物件，或在測試標題中添加 `@` 符號。請注意，標籤必須以 `@` 符號開頭。
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -88,7 +89,7 @@ test('test full report @slow', async ({ page }) => {
 });
 ```
 
-You can also tag all tests in a group or provide multiple tags:
+您也可以標記群組中的所有測試或提供多個標籤：
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -108,7 +109,7 @@ test.describe('group', {
 });
 ```
 
-You can now run tests that have a particular tag with [`--grep`](./test-cli.mdx#all-options) command line option.
+您現在可以使用 [`--grep`](./test-cli.mdx#all-options) 命令行選項執行具有特定標籤的測試。
 
 <Tabs
   groupId="bash-flavor"
@@ -142,7 +143,7 @@ npx playwright test --grep @fast
 </TabItem>
 </Tabs>
 
-Or if you want the opposite, you can skip the tests with a certain tag:
+或者如果您想要相反的情況，您可以跳過具有特定標籤的測試：
 
 <Tabs
   groupId="bash-flavor"
@@ -176,7 +177,7 @@ npx playwright test --grep-invert @fast
 </TabItem>
 </Tabs>
 
-To run tests containing either tag (logical `OR` operator):
+要執行包含任一標籤的測試（邏輯 `OR` 運算子）：
 
 <Tabs
   groupId="bash-flavor"
@@ -210,19 +211,19 @@ npx playwright test --grep "@fast^|@slow"
 </TabItem>
 </Tabs>
 
-Or run tests containing both tags (logical `AND` operator) using regex lookaheads:
+或使用正規表示式先行斷言執行包含兩個標籤的測試（邏輯 `AND` 運算子）：
 
 ```bash
 npx playwright test --grep "(?=.*@fast)(?=.*@slow)"
 ```
 
-You can also filter tests in the configuration file via [testConfig.grep](/api/class-testconfig.mdx#test-config-grep) and [testProject.grep](/api/class-testproject.mdx#test-project-grep).
+您也可以透過 [`testConfig.grep`](/api/class-testconfig.mdx#test-config-grep) 和 [`testProject.grep`](/api/class-testproject.mdx#test-project-grep) 在組態檔案中篩選測試。
 
-## Annotate tests
+## 標註測試
 
-If you would like to annotate your tests with something more substantial than a tag, you can do that when declaring a test. Annotations have a `type` and a `description` for more context and available in reporter API. Playwright's built-in HTML reporter shows all annotations, except those where `type` starts with `_` symbol.
+如果您想用比標籤更實質的東西來標註您的測試，您可以在宣告測試時這樣做。註釋具有 `type` 和 `description` 以提供更多內容，並在報告器 API 中可用。Playwright 的內建 HTML 報告器會顯示所有註釋，除了 `type` 以 `_` 符號開頭的註釋。
 
-For example, to annotate a test with an issue url:
+例如，要使用議題 URL 標註測試：
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -237,7 +238,7 @@ test('test login page', {
 });
 ```
 
-You can also annotate all tests in a group or provide multiple annotations:
+您也可以標註群組中的所有測試或提供多個標註：
 
 ```js
 import { test, expect } from '@playwright/test';
@@ -260,9 +261,9 @@ test.describe('report tests', {
 });
 ```
 
-## Conditionally skip a group of tests
+## 有條件地跳過一組測試
 
-For example, you can run a group of tests just in Chromium by passing a callback.
+例如，您可以透過傳遞回呼函數來僅在 Chromium 中執行一組測試。
 
 ```js title="example.spec.ts"
 
@@ -283,9 +284,9 @@ test.describe('chromium only', () => {
 });
 ```
 
-## Use fixme in `beforeEach` hook
+## 在 `beforeEach` 掛勾中使用 fixme
 
-To avoid running `beforeEach` hooks, you can put annotations in the hook itself.
+為了避免執行 `beforeEach` 掛勾，您可以將註釋放在掛勾本身中。
 
 ```js title="example.spec.ts"
 
@@ -301,9 +302,9 @@ test('user profile', async ({ page }) => {
 });
 ```
 
-## Runtime annotations
+## 執行時註釋
 
-While the test is already running, you can add annotations to [`test.info().annotations`](./api/class-testinfo#test-info-annotations).
+在測試已經執行時，您可以添加註釋到 [`test.info().annotations`](./api/class-testinfo#test-info-annotations)。
 
 ```js title="example.spec.ts"
 
@@ -318,6 +319,12 @@ test('example test', async ({ page, browser }) => {
 ```
 
 
+[Accessibility]: /api/class-accessibility.mdx "Accessibility"
+[Android]: /api/class-android.mdx "Android"
+[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
+[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
+[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
+[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -330,11 +337,10 @@ test('example test', async ({ page, browser }) => {
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
 [Coverage]: /api/class-coverage.mdx "Coverage"
-[Credentials]: /api/class-credentials.mdx "Credentials"
-[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
-[Disposable]: /api/class-disposable.mdx "Disposable"
 [Download]: /api/class-download.mdx "Download"
+[Electron]: /api/class-electron.mdx "Electron"
+[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
 [FileChooser]: /api/class-filechooser.mdx "FileChooser"
 [Frame]: /api/class-frame.mdx "Frame"
@@ -353,7 +359,6 @@ test('example test', async ({ page, browser }) => {
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
-[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [SnapshotAssertions]: /api/class-snapshotassertions.mdx "SnapshotAssertions"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
@@ -361,18 +366,9 @@ test('example test', async ({ page, browser }) => {
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
-[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
-[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
-[Electron]: /api/class-electron.mdx "Electron"
-[ElectronApplication]: /api/class-electronapplication.mdx "ElectronApplication"
-[Android]: /api/class-android.mdx "Android"
-[AndroidDevice]: /api/class-androiddevice.mdx "AndroidDevice"
-[AndroidInput]: /api/class-androidinput.mdx "AndroidInput"
-[AndroidSocket]: /api/class-androidsocket.mdx "AndroidSocket"
-[AndroidWebView]: /api/class-androidwebview.mdx "AndroidWebView"
 [Fixtures]: /api/class-fixtures.mdx "Fixtures"
 [FullConfig]: /api/class-fullconfig.mdx "FullConfig"
 [FullProject]: /api/class-fullproject.mdx "FullProject"
@@ -390,7 +386,6 @@ test('example test', async ({ page, browser }) => {
 [TestCase]: /api/class-testcase.mdx "TestCase"
 [TestError]: /api/class-testerror.mdx "TestError"
 [TestResult]: /api/class-testresult.mdx "TestResult"
-[TestRun]: /api/class-testrun.mdx "TestRun"
 [TestStep]: /api/class-teststep.mdx "TestStep"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"
@@ -403,7 +398,6 @@ test('example test', async ({ page, browser }) => {
 [UnixTime]: https://en.wikipedia.org/wiki/Unix_time "Unix Time"
 [xpath]: https://developer.mozilla.org/en-US/docs/Web/XPath "xpath"
 
-[AbortSignal]: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal "AbortSignal"
 [Array]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array "Array"
 [boolean]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#Boolean_type "Boolean"
 [Buffer]: https://nodejs.org/api/buffer.html#buffer_class_buffer "Buffer"
@@ -425,7 +419,6 @@ test('example test', async ({ page, browser }) => {
 [string]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Data_structures#String_type "string"
 [void]: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/undefined "void"
 [URL]: https://nodejs.org/api/url.html "URL"
-[URLPattern]: https://developer.mozilla.org/en-US/docs/Web/API/URLPattern "URLPattern"
 [URLSearchParams]: https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams "URLSearchParams"
 
 [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"

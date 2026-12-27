@@ -5,188 +5,54 @@ title: "APIRequestContext"
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HTMLCard from '@site/src/components/HTMLCard';
+import ProgressiveImage from '@theme/ProgressiveImage';
 
 
 This API is used for the Web API testing. You can use it to trigger API endpoints, configure micro-services, prepare environment or the service to your e2e test.
 
-Each Playwright browser context has an associated [APIRequestContext], accessible via [BrowserContext.APIRequest](/api/class-browsercontext.mdx#browser-context-request) or [Page.APIRequest](/api/class-page.mdx#page-request) (these return the
-
-**same instance** — `page.request` is a shortcut for `page.context().request`). You can also create a standalone, isolated instance with [ApiRequest.NewContextAsync()](/api/class-apirequest.mdx#api-request-new-context).
+Each Playwright browser context has associated with it [APIRequestContext] instance which shares cookie storage with the browser context and can be accessed via [BrowserContext.APIRequest](/api/class-browsercontext.mdx#browser-context-request) or [Page.APIRequest](/api/class-page.mdx#page-request). It is also possible to create a new APIRequestContext instance manually by calling [ApiRequest.NewContextAsync()](/api/class-apirequest.mdx#api-request-new-context).
 
 **Cookie management**
 
-The [APIRequestContext] returned by [BrowserContext.APIRequest](/api/class-browsercontext.mdx#browser-context-request) and
+[APIRequestContext] returned by [BrowserContext.APIRequest](/api/class-browsercontext.mdx#browser-context-request) and [Page.APIRequest](/api/class-page.mdx#page-request) shares cookie storage with the corresponding [BrowserContext]. Each API request will have `Cookie` header populated with the values from the browser context. If the API response contains `Set-Cookie` header it will automatically update [BrowserContext] cookies and requests made from the page will pick them up. This means that if you log in using this API, your e2e test will be logged in and vice versa.
 
-[Page.APIRequest](/api/class-page.mdx#page-request) uses the same cookie jar as its [BrowserContext]:
-
-If you want API requests that do **not** share cookies with the browser, create an isolated context via [ApiRequest.NewContextAsync()](/api/class-apirequest.mdx#api-request-new-context). Such `APIRequestContext` object will have its own isolated cookie storage.
+If you want API requests to not interfere with the browser cookies you should create a new [APIRequestContext] by calling [ApiRequest.NewContextAsync()](/api/class-apirequest.mdx#api-request-new-context). Such `APIRequestContext` object will have its own isolated cookie storage.
 
 
 ---
 
-## Methods
+## 方法 (Methods)
 
-### AddCookiesAsync {/* #api-request-context-add-cookies */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.64</font><x-search>apiRequestContext.AddCookiesAsync</x-search>
-
-Adds cookies into this request context. They will be sent with matching subsequent requests. For [BrowserContext.APIRequest](/api/class-browsercontext.mdx#browser-context-request) and [Page.APIRequest](/api/class-page.mdx#page-request), this is equivalent to calling [BrowserContext.AddCookiesAsync()](/api/class-browsercontext.mdx#browser-context-add-cookies) on the corresponding browser context.
-
-**Usage**
-
-```csharp
-await request.AddCookiesAsync(new[] { cookie1, cookie2 });
-```
-
-**Arguments**
-- `cookies` [IEnumerable]&lt;Cookies&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-add-cookies-option-cookies"/><a href="#api-request-context-add-cookies-option-cookies" class="list-anchor">#</a>
-  - `Name` [string]
-    
-    
-  - `Value` [string]
-    
-    
-  - `Url` [string]? *(optional)*
-    
-    Either `url` or both `domain` and `path` are required. Optional.
-  - `Domain` [string]? *(optional)*
-    
-    For the cookie to apply to all subdomains as well, prefix domain with a dot, like this: ".example.com". Either `url` or both `domain` and `path` are required. Optional.
-  - `Path` [string]? *(optional)*
-    
-    Either `url` or both `domain` and `path` are required. Optional.
-  - `Expires` [float]? *(optional)*
-    
-    Unix time in seconds. Optional.
-  - `HttpOnly` [bool]? *(optional)*
-    
-    Optional.
-  - `Secure` [bool]? *(optional)*
-    
-    Optional.
-  - `SameSite` `enum SameSiteAttribute { Strict, Lax, None }?` *(optional)*
-    
-    Optional.
-  - `PartitionKey` [string]? *(optional)*
-    
-    For partitioned third-party cookies (aka [CHIPS](https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/Privacy_sandbox/Partitioned_cookies)), the partition key. Optional.
-
-**Returns**
-- [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-add-cookies-return"/><a href="#api-request-context-add-cookies-return" class="list-anchor">#</a>
-
----
-
-### ClearCookiesAsync {/* #api-request-context-clear-cookies */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.64</font><x-search>apiRequestContext.ClearCookiesAsync</x-search>
-
-Removes cookies from this request context. Accepts optional filter. For [BrowserContext.APIRequest](/api/class-browsercontext.mdx#browser-context-request) and [Page.APIRequest](/api/class-page.mdx#page-request), this is equivalent to calling [BrowserContext.ClearCookiesAsync()](/api/class-browsercontext.mdx#browser-context-clear-cookies) on the corresponding browser context.
-
-**Usage**
-
-```csharp
-await request.ClearCookiesAsync();
-await request.ClearCookiesAsync(new() { Name = "session-id" });
-await request.ClearCookiesAsync(new() { Domain = "my-origin.com" });
-await request.ClearCookiesAsync(new() { Path = "/api/v1" });
-await request.ClearCookiesAsync(new() { Name = "session-id", Domain = "my-origin.com" });
-```
-
-**Arguments**
-- `options` `ApiRequestContextClearCookiesOptions?` *(optional)*
-  - `Domain|DomainRegex` [string]? | [Regex]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-clear-cookies-option-domain"/><a href="#api-request-context-clear-cookies-option-domain" class="list-anchor">#</a>
-    
-    Only removes cookies with the given domain.
-  - `Name|NameRegex` [string]? | [Regex]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-clear-cookies-option-name"/><a href="#api-request-context-clear-cookies-option-name" class="list-anchor">#</a>
-    
-    Only removes cookies with the given name.
-  - `Path|PathRegex` [string]? | [Regex]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-clear-cookies-option-path"/><a href="#api-request-context-clear-cookies-option-path" class="list-anchor">#</a>
-    
-    Only removes cookies with the given path.
-
-**Returns**
-- [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-clear-cookies-return"/><a href="#api-request-context-clear-cookies-return" class="list-anchor">#</a>
-
----
-
-### CookiesAsync {/* #api-request-context-cookies */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.64</font><x-search>apiRequestContext.CookiesAsync</x-search>
-
-If no URLs are specified, this method returns all cookies. If URLs are specified, only cookies that affect those URLs are returned. For [BrowserContext.APIRequest](/api/class-browsercontext.mdx#browser-context-request) and [Page.APIRequest](/api/class-page.mdx#page-request), this is equivalent to calling [BrowserContext.CookiesAsync()](/api/class-browsercontext.mdx#browser-context-cookies) on the corresponding browser context.
-
-**Usage**
-
-```csharp
-await ApiRequestContext.CookiesAsync(urls);
-```
-
-**Arguments**
-- `urls` [string]? | [IEnumerable]?&lt;[string]&gt; *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-cookies-option-urls"/><a href="#api-request-context-cookies-option-urls" class="list-anchor">#</a>
-  
-  Optional list of URLs.
-
-**Returns**
-- [IReadOnlyList]&lt;Cookies&gt;<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-cookies-return"/><a href="#api-request-context-cookies-return" class="list-anchor">#</a>
-  - `name` [string]
-    
-    
-  - `value` [string]
-    
-    
-  - `domain` [string]
-    
-    
-  - `path` [string]
-    
-    
-  - `expires` [float]
-    
-    Unix time in seconds.
-  - `httpOnly` [bool]
-    
-    
-  - `secure` [bool]
-    
-    
-  - `sameSite` `enum SameSiteAttribute { Strict, Lax, None }`
-    
-    
-  - `partitionKey` [string]? *(optional)*
-    
-    
----
-
-### CreateFormData {/* #api-request-context-create-form-data */}
+### CreateFormData {#api-request-context-create-form-data}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.23</font><x-search>apiRequestContext.CreateFormData</x-search>
 
 Creates a new [FormData] instance which is used for providing form and multipart data when making HTTP requests.
 
-**Usage**
+**使用方式**
 
 ```csharp
 ApiRequestContext.CreateFormData
 ```
 
-**Returns**
+**傳回值**
 - [FormData]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-create-form-data-return"/><a href="#api-request-context-create-form-data-return" class="list-anchor">#</a>
 
 ---
 
-### DeleteAsync {/* #api-request-context-delete */}
+### DeleteAsync {#api-request-context-delete}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.DeleteAsync</x-search>
 
 Sends HTTP(S) [DELETE](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/DELETE) request and returns its response. The method will populate request cookies from the context and update context cookies from the response. The method will automatically follow redirects.
 
-**Usage**
+**使用方式**
 
 ```csharp
 await ApiRequestContext.DeleteAsync(url, options);
 ```
 
-**Arguments**
+**參數**
 - `url` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-option-url"/><a href="#api-request-context-delete-option-url" class="list-anchor">#</a>
   
   Target URL.
@@ -229,41 +95,41 @@ await ApiRequestContext.DeleteAsync(url, options);
     
     Request timeout in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout.
 
-**Returns**
+**傳回值**
 - [APIResponse]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-delete-return"/><a href="#api-request-context-delete-return" class="list-anchor">#</a>
 
 ---
 
-### DisposeAsync {/* #api-request-context-dispose */}
+### DisposeAsync {#api-request-context-dispose}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.DisposeAsync</x-search>
 
 All responses returned by [ApiRequestContext.GetAsync()](/api/class-apirequestcontext.mdx#api-request-context-get) and similar methods are stored in the memory, so that you can later call [ApiResponse.BodyAsync()](/api/class-apiresponse.mdx#api-response-body).This method discards all its resources, calling any method on disposed [APIRequestContext] will throw an exception.
 
-**Usage**
+**使用方式**
 
 ```csharp
 await ApiRequestContext.DisposeAsync(options);
 ```
 
-**Arguments**
+**參數**
 - `options` `ApiRequestContextDisposeOptions?` *(optional)*
   - `Reason` [string]? *(optional)* <font size="2">Added in: v1.45</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-dispose-option-reason"/><a href="#api-request-context-dispose-option-reason" class="list-anchor">#</a>
     
     The reason to be reported to the operations interrupted by the context disposal.
 
-**Returns**
+**傳回值**
 - [void]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-dispose-return"/><a href="#api-request-context-dispose-return" class="list-anchor">#</a>
 
 ---
 
-### FetchAsync {/* #api-request-context-fetch */}
+### FetchAsync {#api-request-context-fetch}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.FetchAsync</x-search>
 
 Sends HTTP(S) request and returns its response. The method will populate request cookies from the context and update context cookies from the response. The method will automatically follow redirects.
 
-**Usage**
+**使用方式**
 
 JSON objects can be passed directly to the request:
 
@@ -289,7 +155,7 @@ multipart.Set("fileField", file);
 await Request.FetchAsync("https://example.com/api/uploadScript", new() { Method = "post", Multipart = multipart });
 ```
 
-**Arguments**
+**參數**
 - `urlOrRequest` [string] | [Request]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-option-url-or-request"/><a href="#api-request-context-fetch-option-url-or-request" class="list-anchor">#</a>
   
   Target URL or Request to get all parameters from.
@@ -335,18 +201,18 @@ await Request.FetchAsync("https://example.com/api/uploadScript", new() { Method 
     
     Request timeout in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout.
 
-**Returns**
+**傳回值**
 - [APIResponse]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-fetch-return"/><a href="#api-request-context-fetch-return" class="list-anchor">#</a>
 
 ---
 
-### GetAsync {/* #api-request-context-get */}
+### GetAsync {#api-request-context-get}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.GetAsync</x-search>
 
 Sends HTTP(S) [GET](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/GET) request and returns its response. The method will populate request cookies from the context and update context cookies from the response. The method will automatically follow redirects.
 
-**Usage**
+**使用方式**
 
 Request parameters can be configured with `params` option, they will be serialized into the URL search parameters:
 
@@ -359,7 +225,7 @@ var queryParams = new Dictionary<string, object>()
 await request.GetAsync("https://example.com/api/getText", new() { Params = queryParams });
 ```
 
-**Arguments**
+**參數**
 - `url` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-option-url"/><a href="#api-request-context-get-option-url" class="list-anchor">#</a>
   
   Target URL.
@@ -402,24 +268,24 @@ await request.GetAsync("https://example.com/api/getText", new() { Params = query
     
     Request timeout in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout.
 
-**Returns**
+**傳回值**
 - [APIResponse]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-get-return"/><a href="#api-request-context-get-return" class="list-anchor">#</a>
 
 ---
 
-### HeadAsync {/* #api-request-context-head */}
+### HeadAsync {#api-request-context-head}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.HeadAsync</x-search>
 
 Sends HTTP(S) [HEAD](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/HEAD) request and returns its response. The method will populate request cookies from the context and update context cookies from the response. The method will automatically follow redirects.
 
-**Usage**
+**使用方式**
 
 ```csharp
 await ApiRequestContext.HeadAsync(url, options);
 ```
 
-**Arguments**
+**參數**
 - `url` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-option-url"/><a href="#api-request-context-head-option-url" class="list-anchor">#</a>
   
   Target URL.
@@ -462,24 +328,24 @@ await ApiRequestContext.HeadAsync(url, options);
     
     Request timeout in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout.
 
-**Returns**
+**傳回值**
 - [APIResponse]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-head-return"/><a href="#api-request-context-head-return" class="list-anchor">#</a>
 
 ---
 
-### PatchAsync {/* #api-request-context-patch */}
+### PatchAsync {#api-request-context-patch}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.PatchAsync</x-search>
 
 Sends HTTP(S) [PATCH](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/PATCH) request and returns its response. The method will populate request cookies from the context and update context cookies from the response. The method will automatically follow redirects.
 
-**Usage**
+**使用方式**
 
 ```csharp
 await ApiRequestContext.PatchAsync(url, options);
 ```
 
-**Arguments**
+**參數**
 - `url` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-option-url"/><a href="#api-request-context-patch-option-url" class="list-anchor">#</a>
   
   Target URL.
@@ -522,18 +388,18 @@ await ApiRequestContext.PatchAsync(url, options);
     
     Request timeout in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout.
 
-**Returns**
+**傳回值**
 - [APIResponse]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-patch-return"/><a href="#api-request-context-patch-return" class="list-anchor">#</a>
 
 ---
 
-### PostAsync {/* #api-request-context-post */}
+### PostAsync {#api-request-context-post}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.PostAsync</x-search>
 
 Sends HTTP(S) [POST](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/POST) request and returns its response. The method will populate request cookies from the context and update context cookies from the response. The method will automatically follow redirects.
 
-**Usage**
+**使用方式**
 
 JSON objects can be passed directly to the request:
 
@@ -568,7 +434,7 @@ multipart.Set("fileField", file);
 await request.PostAsync("https://example.com/api/uploadScript", new() { Multipart = multipart });
 ```
 
-**Arguments**
+**參數**
 - `url` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-option-url"/><a href="#api-request-context-post-option-url" class="list-anchor">#</a>
   
   Target URL.
@@ -611,24 +477,24 @@ await request.PostAsync("https://example.com/api/uploadScript", new() { Multipar
     
     Request timeout in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout.
 
-**Returns**
+**傳回值**
 - [APIResponse]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-post-return"/><a href="#api-request-context-post-return" class="list-anchor">#</a>
 
 ---
 
-### PutAsync {/* #api-request-context-put */}
+### PutAsync {#api-request-context-put}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.PutAsync</x-search>
 
 Sends HTTP(S) [PUT](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/PUT) request and returns its response. The method will populate request cookies from the context and update context cookies from the response. The method will automatically follow redirects.
 
-**Usage**
+**使用方式**
 
 ```csharp
 await ApiRequestContext.PutAsync(url, options);
 ```
 
-**Arguments**
+**參數**
 - `url` [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-option-url"/><a href="#api-request-context-put-option-url" class="list-anchor">#</a>
   
   Target URL.
@@ -671,58 +537,37 @@ await ApiRequestContext.PutAsync(url, options);
     
     Request timeout in milliseconds. Defaults to `30000` (30 seconds). Pass `0` to disable timeout.
 
-**Returns**
+**傳回值**
 - [APIResponse]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-put-return"/><a href="#api-request-context-put-return" class="list-anchor">#</a>
 
 ---
 
-### StorageStateAsync {/* #api-request-context-storage-state */}
+### StorageStateAsync {#api-request-context-storage-state}
 
 <font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.16</font><x-search>apiRequestContext.StorageStateAsync</x-search>
 
 Returns storage state for this request context, contains current cookies and local storage snapshot if it was passed to the constructor.
 
-**Usage**
+**使用方式**
 
 ```csharp
 await ApiRequestContext.StorageStateAsync(options);
 ```
 
-**Arguments**
+**參數**
 - `options` `ApiRequestContextStorageStateOptions?` *(optional)*
   - `IndexedDB` [bool]? *(optional)* <font size="2">Added in: v1.51</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-storage-state-option-indexed-db"/><a href="#api-request-context-storage-state-option-indexed-db" class="list-anchor">#</a>
     
     Set to `true` to include IndexedDB in the storage state snapshot.
-  - `Opfs` [bool]? *(optional)* <font size="2">Added in: v1.63</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-storage-state-option-opfs"/><a href="#api-request-context-storage-state-option-opfs" class="list-anchor">#</a>
-    
-    Set to `true` to include the origin private file system in the storage state snapshot.
   - `Path` [string]? *(optional)*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-storage-state-option-path"/><a href="#api-request-context-storage-state-option-path" class="list-anchor">#</a>
     
     The file path to save the storage state to. If [Path](/api/class-apirequestcontext.mdx#api-request-context-storage-state-option-path) is a relative path, then it is resolved relative to current working directory. If no path is provided, storage state is still returned, but won't be saved to the disk.
 
-**Returns**
+**傳回值**
 - [string]<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="api-request-context-storage-state-return"/><a href="#api-request-context-storage-state-return" class="list-anchor">#</a>
 
----
 
-## Properties
-
-### Tracing {/* #api-request-context-tracing */}
-
-<font size="2" style={{position: "relative", top: "-20px"}}>Added in: v1.60</font><x-search>apiRequestContext.Tracing</x-search>
-
-Tracing recorder for requests made through this API request context.
-
-**Usage**
-
-```csharp
-ApiRequestContext.Tracing
-```
-
-**Type**
-- [Tracing]
-
-
+[Accessibility]: /api/class-accessibility.mdx "Accessibility"
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"
 [APIRequestContext]: /api/class-apirequestcontext.mdx "APIRequestContext"
 [APIResponse]: /api/class-apiresponse.mdx "APIResponse"
@@ -734,8 +579,6 @@ ApiRequestContext.Tracing
 [CDPSessionEvent]: /api/class-cdpsessionevent.mdx "CDPSessionEvent"
 [Clock]: /api/class-clock.mdx "Clock"
 [ConsoleMessage]: /api/class-consolemessage.mdx "ConsoleMessage"
-[Credentials]: /api/class-credentials.mdx "Credentials"
-[Debugger]: /api/class-debugger.mdx "Debugger"
 [Dialog]: /api/class-dialog.mdx "Dialog"
 [Download]: /api/class-download.mdx "Download"
 [ElementHandle]: /api/class-elementhandle.mdx "ElementHandle"
@@ -743,7 +586,6 @@ ApiRequestContext.Tracing
 [FormData]: /api/class-formdata.mdx "FormData"
 [Frame]: /api/class-frame.mdx "Frame"
 [FrameLocator]: /api/class-framelocator.mdx "FrameLocator"
-[FunctionAssertions]: /api/class-functionassertions.mdx "FunctionAssertions"
 [JSHandle]: /api/class-jshandle.mdx "JSHandle"
 [Keyboard]: /api/class-keyboard.mdx "Keyboard"
 [Locator]: /api/class-locator.mdx "Locator"
@@ -752,24 +594,19 @@ ApiRequestContext.Tracing
 [Page]: /api/class-page.mdx "Page"
 [PageAssertions]: /api/class-pageassertions.mdx "PageAssertions"
 [Playwright]: /api/class-playwright.mdx "Playwright"
-[PlaywrightAssertionException]: /api/class-playwrightassertionexception.mdx "PlaywrightAssertionException"
 [PlaywrightAssertions]: /api/class-playwrightassertions.mdx "PlaywrightAssertions"
-[PlaywrightException]: /api/class-playwrightexception.mdx "PlaywrightException"
 [Request]: /api/class-request.mdx "Request"
 [Response]: /api/class-response.mdx "Response"
 [Route]: /api/class-route.mdx "Route"
-[Screencast]: /api/class-screencast.mdx "Screencast"
 [Selectors]: /api/class-selectors.mdx "Selectors"
 [TimeoutError]: /api/class-timeouterror.mdx "TimeoutError"
 [Touchscreen]: /api/class-touchscreen.mdx "Touchscreen"
 [Tracing]: /api/class-tracing.mdx "Tracing"
 [Video]: /api/class-video.mdx "Video"
 [WebError]: /api/class-weberror.mdx "WebError"
-[WebMCP]: /api/class-webmcp.mdx "WebMCP"
 [WebSocket]: /api/class-websocket.mdx "WebSocket"
 [WebSocketFrame]: /api/class-websocketframe.mdx "WebSocketFrame"
 [WebSocketRoute]: /api/class-websocketroute.mdx "WebSocketRoute"
-[WebStorage]: /api/class-webstorage.mdx "WebStorage"
 [Worker]: /api/class-worker.mdx "Worker"
 [Element]: https://developer.mozilla.org/en-US/docs/Web/API/element "Element"
 [EvaluationArgument]: /evaluating.mdx#evaluation-argument "EvaluationArgument"

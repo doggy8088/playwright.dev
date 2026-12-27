@@ -37,9 +37,7 @@ let plugins = [
   [
     require.resolve('@docusaurus/plugin-ideal-image'),
     {
-      // The plugin will take the min of this and the actual dimensions
-      // https://github.com/slorber/responsive-loader/blob/master/src/index.js#L187C32-L187C46
-      max: Number.MAX_SAFE_INTEGER,
+      max: 1024,
       min: 640,
       steps: 4,
       disableInDev: false
@@ -53,19 +51,14 @@ if (isProd) {
 
 module.exports = {
   title: "Playwright Java",
-  tagline: "Fast and reliable end-to-end testing for modern web apps",
+  tagline: "快速且可靠的現代 Web 應用程式端對端測試",
   // Repo config for GitHub Pages
   url: "https://playwright.dev",
   baseUrl: "/java/",
   organizationName: "microsoft",
   projectName: "playwright.dev",
   onBrokenLinks: "throw",
-  markdown: {
-    mermaid: true,
-    hooks: {
-      onBrokenMarkdownLinks: "throw",
-    },
-  },
+  onBrokenMarkdownLinks: "throw",
   scripts: ["/java/js/redirection.js"],
   favicon: "img/playwright-logo.ico",
   themeConfig: {
@@ -79,7 +72,7 @@ module.exports = {
       additionalLanguages: ['java', 'bash', 'batch', 'powershell'],
     },
     navbar: {
-      title: "Playwright for Java",
+      title: "Playwright（Java）",
       logo: {
         alt: "Playwright logo",
         src: "img/playwright-logo.svg",
@@ -88,7 +81,7 @@ module.exports = {
         {
           type: "doc",
           docId: "intro",
-          label: "Docs",
+          label: "文件",
           position: "left",
         },
         {
@@ -98,16 +91,21 @@ module.exports = {
           position: "left",
         },
         {
+          position: "right",
+          label: "🥇 多奇教育訓練課程",
+          href: "https://learn.duotify.com/courses/e2e-playwright",
+        },
+        {
           href: "https://github.com/microsoft/playwright-java",
           position: "right",
           className: "header-github-link",
-          "aria-label": "GitHub repository",
+          "aria-label": "GitHub 儲存庫",
         },
         {
           href: "https://aka.ms/playwright/discord",
           position: "right",
           className: "header-discord-link",
-          "aria-label": "Discord server",
+          "aria-label": "Discord 伺服器",
         },
         {
           label: 'Java',
@@ -137,7 +135,7 @@ module.exports = {
         },
         {
           to: '/community/welcome',
-          label: 'Community',
+          label: '社群',
           position: 'left',
           activeBaseRegex: `/community/`,
         },
@@ -147,28 +145,28 @@ module.exports = {
       style: "dark",
       links: [
         {
-          title: "Learn",
+          title: "學習",
           items: [
             {
-              label: "Getting started",
+              label: "快速上手",
               to: "docs/intro",
             },
             {
-              label: "Playwright Training",
+              label: "訓練課程",
               href: "https://learn.microsoft.com/en-us/training/modules/build-with-playwright/",
             },
             {
-              label: "Learn Videos",
+              label: "教學影片",
               to: "/community/learn-videos",
             },
             {
-              label: "Feature Videos",
+              label: "精選影片",
               to: "/community/feature-videos",
             },
           ],
         },
         {
-          title: "Community",
+          title: "社群",
           items: [
             {
               label: "Stack Overflow",
@@ -179,8 +177,8 @@ module.exports = {
               href: "https://aka.ms/playwright/discord",
             },
             {
-              label: "X",
-              href: "https://x.com/playwrightweb",
+              label: "Twitter",
+              href: "https://twitter.com/playwrightweb",
             },
             {
               label: "LinkedIn",
@@ -189,7 +187,7 @@ module.exports = {
           ],
         },
         {
-          title: "More",
+          title: "更多",
           items: [
             {
               label: "GitHub",
@@ -200,21 +198,17 @@ module.exports = {
               href: "https://www.youtube.com/channel/UC46Zj8pDH5tDosqm1gd7WTg",
             },
             {
-              label: "Blog",
+              label: "部落格",
               href: "https://dev.to/playwright",
             },
             {
-              label: "Ambassadors",
+              label: "推廣大使",
               href: "/community/ambassadors",
-            },
-            {
-              label: "Microsoft Privacy Statement",
-              href: "https://go.microsoft.com/fwlink/?LinkId=521839",
             },
           ],
         },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} Microsoft`,
+      copyright: `Copyright © ${new Date().getFullYear()} Microsoft | 正體中文翻譯由 <a href="https://www.facebook.com/will.fans/">Will 保哥</a> 提供`,
     },
     algolia: {
       indexName: 'playwright-java',
@@ -231,7 +225,6 @@ module.exports = {
       },
     ],
     '@docusaurus/theme-search-algolia',
-    '@docusaurus/theme-mermaid',
   ],
   plugins,
   customFields: {
@@ -239,7 +232,7 @@ module.exports = {
   },
   trailingSlash: false,
   future: {
-    faster: true,
+    experimental_faster: true,
     v4: true,
   },
 } satisfies Config;
