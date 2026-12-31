@@ -723,9 +723,9 @@ const { chromium } = require('playwright');  // Or 'webkit' or 'firefox'.
 - `options` [Object] *（選填）*
   - `allowedHosts` [Array]&lt;[string]&gt; *（選填）* <font size="2">新增於 v1.66</font><a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-server-option-allowed-hosts"/><a href="#browser-type-launch-server-option-allowed-hosts" class="list-anchor">#</a>
     
-    伺服器接受的 `Host` 標頭值清單，例如用戶端透過 `ws://playwright:3000/` 的反向代理連接時的 `['playwright:3000']`。每個值必須與 `Host` 標頭完全相符，當標頭包含連接埠時也須包含連接埠。傳入 `['*']` 可接受任何值。
+    用戶端用來連到伺服器的主機名稱清單，例如用戶端透過 `ws://playwright:3000/` 的反向代理連接時的 `['playwright']`。伺服器會將它們與 `Host` 標頭比對。不含連接埠的名稱接受任何連接埠，而 `playwright:3000` 只接受該連接埠。傳入 `['*']` 可接受任何名稱。
     
-    此清單會取代預設清單。預設情況下，迴路位址上的伺服器僅接受任意連接埠的 `localhost`、`127.0.0.1` 與 `[::1]`，以保護其免受 DNS 重新繫結攻擊；其他位址上的伺服器則接受任何值。
+    此清單會加到預設清單：`localhost`、IP 位址與 [host](/api/class-browsertype.mdx#browser-type-launch-server-option-host)。若未使用此選項，迴路位址上的伺服器僅接受預設清單，其他位址上的伺服器則接受任何名稱。伺服器一律不接受來自網頁的連線。
   - `args` [Array]&lt;[string]&gt; *（選填）*<a aria-hidden="true" tabIndex="-1" class="list-anchor-link" id="browser-type-launch-server-option-args"/><a href="#browser-type-launch-server-option-args" class="list-anchor">#</a>
     
     :::warning
@@ -824,9 +824,9 @@ const { chromium } = require('playwright');  // Or 'webkit' or 'firefox'.
     
     :::warning
     
-    任何知道 `wsPath` 的程序或網頁（包括在 Playwright 中執行的）都能控制作業系統使用者。因此，使用此選項時應使用無法猜測的權杖。
+    任何知道 `wsPath` 的程序都能控制作業系統使用者。因此，使用此選項時應使用無法猜測的權杖。
     
-    無法猜測的路徑可保護迴路介面上的伺服器，免受網頁與其他本機程序的侵害。它不能取代網路存取控制：路徑是 URL 的一部分，會以純文字透過 `ws://` 傳送。請參閱 [host](/api/class-browsertype.mdx#browser-type-launch-server-option-host)。
+    此路徑並非存取控制。同一台機器的其他使用者可以讀取它，而且它會以純文字透過 `ws://` 傳送。請參閱 [host](/api/class-browsertype.mdx#browser-type-launch-server-option-host)。
     :::
     
 **傳回值**

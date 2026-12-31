@@ -834,7 +834,7 @@ var frame = page.Frame("frame-name");
 ```
 
 ```csharp
-var frame = page.FrameByUrl(".*domain.*");
+var frame = page.FrameByUrl(new Regex(".*domain.*"));
 ```
 
 **參數**
@@ -3181,6 +3181,29 @@ page.Console += async (_, msg) =>
 };
 
 await page.EvaluateAsync("console.log('hello', 5, { foo: 'bar' })");
+```
+
+如果您不需要這些引數，請在不使用引數控制代碼的情況下接收訊息。當訊息很多時，這樣使用的記憶體較少：
+
+```csharp
+page.ConsoleWithoutArgs += (_, msg) => Console.WriteLine($"{msg.Type} {msg.Text}");
+```
+
+**事件資料**
+- [ConsoleMessage]
+
+---
+
+### event ConsoleWithoutArgs {/* #page-event-console-without-args */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.67</font><x-search>page.event ConsoleWithoutArgs</x-search>
+
+與 [Page.Console](/api/class-page.mdx#page-event-console) 相同，但訊息的 [ConsoleMessage.Args](/api/class-consolemessage.mdx#console-message-args) 為空。除非 [Page.Console](/api/class-page.mdx#page-event-console) 監聽器或 [Page.ConsoleMessagesAsync()](/api/class-page.mdx#page-console-messages) 需要，否則不會建立引數控制代碼。
+
+**使用方式**
+
+```csharp
+page.ConsoleWithoutArgs += (_, msg) => Console.WriteLine($"{msg.Type} {msg.Text}");
 ```
 
 **事件資料**

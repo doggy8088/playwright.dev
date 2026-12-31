@@ -335,3 +335,9 @@
 - locate only visible elements → 只定位可見的元素；browser profile → 瀏覽器設定檔；Blink mode → Blink 模式（保留原文）
 - WebKit preferences → WebKit 偏好設定；initial preferences → 初始偏好設定；route handler → 路由處理器
 - form-associated custom element → 與表單相關聯的自訂元素；associated label → 關聯標籤
+
+## 新增術語（1.67 同步，2026-12-31）
+- host name → 主機名稱；allowed hosts → 允許的主機；virtual machine → 虛擬機器
+- declarative tool → 宣告式工具；register/unregister a tool → 註冊／取消註冊工具；frame detachment → 框架分離
+- argument handle → 參數控制代碼（.NET 文件用引數控制代碼）；omit args → 省略參數
+- compilation cache → 編譯快取；cookie storage → cookie 儲存區

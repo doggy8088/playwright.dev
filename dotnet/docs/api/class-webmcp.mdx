@@ -13,7 +13,7 @@ import HTMLCard from '@site/src/components/HTMLCard';
 
 :::note
 
-WebMCP 是實驗性的瀏覽器功能。Chromium 可透過啟動參數 `--enable-features=WebMCP` 啟用，Firefox 則需啟用 `dom.modelcontext.enabled` 與 `dom.modelcontext.testing.enabled` 偏好設定；WebKit 尚未實作此功能。
+WebMCP 是實驗性的瀏覽器功能。Chromium 可透過啟動參數 `--enable-features=WebMCP,WebMCPv2` 啟用，Firefox 則需啟用 `dom.modelcontext.enabled` 與 `dom.modelcontext.testing.enabled` 偏好設定；WebKit 尚未實作此功能。
 :::
 
 工具名稱、說明、輸入結構描述（schema）與結果皆由頁面提供，請將其視為不可信任的輸入。
@@ -95,6 +95,29 @@ await WebMCP.ToolsAsync(options);
       此工具會執行具重大影響的動作，例如下訂單。
     
     頁面提供的工具提示資訊。
+
+---
+
+## 事件 (Events)
+
+### event ToolsUpdated {/* #web-mcp-event-tools-updated */}
+
+<font size="2" style={{position: "relative", top: "-20px"}}>新增於 v1.67</font><x-search>webMCP.event ToolsUpdated</x-search>
+
+當框架註冊或取消註冊工具時觸發，包括宣告式工具。請使用 [WebMCP.ToolsAsync()](/api/class-webmcp.mdx#web-mcp-tools) 讀取目前的工具清單。導航與框架分離會重設框架的工具，但不會觸發此事件。
+
+[Page.Webmcp](/api/class-page.mdx#page-webmcp) 只會回報主框架的工具。若要取得子框架的工具，請在其 [Frame.Webmcp](/api/class-frame.mdx#frame-webmcp) 上監聽。
+
+:::note
+
+WebMCP 事件目前僅支援已啟用 WebMCP 的 Chromium。
+:::
+
+**使用方式**
+
+```csharp
+WebMCP.ToolsUpdated += async (_, void) => {};
+```
 
 
 [APIRequest]: /api/class-apirequest.mdx "APIRequest"

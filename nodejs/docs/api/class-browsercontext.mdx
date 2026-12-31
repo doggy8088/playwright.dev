@@ -1124,7 +1124,7 @@ await browserContext.unrouteAll(options);
 ```js
 const pagePromise = context.waitForEvent('page');
 await page.getByRole('button').click();
-const page = await pagePromise;
+const newPage = await pagePromise;
 ```
 
 **參數**
@@ -1278,6 +1278,12 @@ context.on('console', async msg => {
   console.log(...values);
 });
 await page.evaluate(() => console.log('hello', 5, { foo: 'bar' }));
+```
+
+如果您不需要這些參數，請在不使用參數控制代碼的情況下接收訊息。當訊息很多時，這樣使用的記憶體較少：
+
+```js
+context.on('console', msg => console.log(msg.type(), msg.text()), { omitArgs: true });
 ```
 
 **事件資料**
